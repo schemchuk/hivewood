@@ -126,12 +126,13 @@ Clarifications (2026-11-27):
 1. Heroes (the circle may grow later): кум Опанас, кума Одарка, дід Гнат Якович, a чорт and
    a horse, кінь Гнідко. The чорт and the horse carry traits of figures from Russian politics;
    Volodymyr will give reference pictures when character design starts.
-   *Open: is "Гнат Якович" the grandad's name or the чорт's (the answer lacked a comma).*
+   Clarified: дід Гнат Якович is the grandad; the чорт is a separate hero.
 2. World: the village Плітківці. *Setting proposal (hut, fence, well, tavern, fair; modern
    life enters: blackout, smartphone, prices) not explicitly confirmed; in the summary.*
 3. Cadence: start with 1 reel per day; 2 if the format takes off. Yes.
-4. Political episodes: the чорт in about 1 of 4-5 episodes, the horse with the same frequency.
+4. Political episodes: the чорт and the horse each in about 1 of 4-5 episodes, often together,
+   so political episodes stay at about 1 in 3-4. Agreed.
 5. Taboo: no jokes about the dead and wounded, prisoners, religion, nationalities as such,
    children. Language: authentic Ukrainian folk words "on the edge of a foul" are allowed
-   (срака, пісяти, цицьки, дупа and the like). *Assumed: hard obscenities (мат) stay out;
-   in the summary.*
+   (срака, пісяти, цицьки, дупа and the like). Hard obscenities (мат) stay out; no strong
+   words in the first seconds of a reel (YouTube is stricter there). Agreed.

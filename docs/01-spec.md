@@ -3,7 +3,7 @@
 What Hivewood makes and why: requirements, rules, non-goals, success checks. No technology here
 (that is gate 3).
 
-Status: **draft v1 (2026-11-27)**, waiting for Volodymyr's "так".
+Status: **approved v1 (2026-11-27).**
 Sources: `docs/00-interview.md` (rounds 0-4, closed 2026-11-27),
 `docs/research/001-viral-scan.md`.
 

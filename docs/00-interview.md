@@ -136,3 +136,24 @@ Clarifications (2026-11-27):
    children. Language: authentic Ukrainian folk words "on the edge of a foul" are allowed
    (срака, пісяти, цицьки, дупа and the like). Hard obscenities (мат) stay out; no strong
    words in the first seconds of a reel (YouTube is stricter there). Agreed.
+
+## Summary of rounds 3-4, confirmed 2026-11-27 ("так")
+
+1. Milestone 1: 20M qualified Shorts views in 90 days (YouTube rule for new channels from
+   2027-02-01). Milestone 2: at least 1000 EUR per month by about 2027-05-27.
+2. Income from a mix: Shorts pool after YPP, brand integrations, viewers abroad, long-form
+   compilations, TikTok (60+ s). Nothing that brings strikes, limited ads or shame.
+3. Format: village micro-sitcom with recurring heroes; the laugh grows out of characters and
+   situations, not from retold anecdotes.
+4. Voices: Volodymyr's cloned voice and his wife's voice. Pylyp does not come.
+5. Heroes: кум Опанас, кума Одарка, дід Гнат Якович, a чорт, кінь Гнідко. The чорт and the
+   horse carry traits of Russian political figures (reference pictures from Volodymyr at
+   character design). The circle may grow.
+6. World: the village Плітківці; hut, fence, well, tavern, fair; modern life enters
+   (blackout, smartphone, prices).
+7. Cadence: 1 reel per day, 2 if the format takes off.
+8. Politics: about 1 episode in 3-4 (чорт and horse often together).
+9. Taboo: the dead and wounded, prisoners, religion, nationalities as such, children. Folk
+   words on the edge of a foul are allowed; no мат; no strong words in the first seconds.
+
+Gate 1 (interview) closed 2026-11-27.

@@ -183,9 +183,49 @@ Source: YouTube advertiser-friendly content guidelines
 wit, not as the focus of every Short. Most episodes stay plain village humour, which is safe
 for ads. Political episodes may get the yellow icon; that is acceptable in a minority.
 
-## 7. Still open for pass 2, part B
+## 7. Pass 2, part B: recent sample (2026-11-27)
 
-- 50-100 top Ukrainian comedy Shorts of the last 90 days, scored by the virality model.
+Method: 10 YouTube Shorts searches (gl=UA, hl=uk), mostly limited to the last month:
+анекдот українською, гумор українською, смішно село, кум кума анекдот, путін чорт мультик,
+приколи українською, дід баба смішно, мультфільм гумор дорослих українською, жарти про
+русню, смішна анімація. 117 results, 96 unique Shorts.
+
+Limitation: search ranks by relevance, not by views, so this shows what is findable, not
+the true top. The YouTube provider has no "most viewed Shorts" filter.
+
+Findings:
+- Last month's best in the sample: 100-170K views (Жартую за гроші again on top, a
+  compilation of jokes, a Квартал 95 clip). Recent Ukrainian comedy Shorts mostly sit at
+  5-100K.
+- The dominant formats are: (1) a joke as a text card over a picture, (2) **AI-photoreal
+  "people"** (a fake grandad in a vyshyvanka, a fake soldier, a fake husband) with the joke
+  as captions or voice, (3) clips from TV comedy. Real cartoon animation is almost absent.
+- Village pair "Дід і Баба" exists as AI-photoreal stills (UCmJ594M: 32K, 19K, 17K), promoting
+  a website. Mother-in-law (теща) jokes are a steady sub-genre (53-59K).
+- The query "путін чорт мультик" found nothing notable: the folk-devil Putin in animation is
+  an empty spot.
+
+**Consequence:** the gap from pass 1 is confirmed. Demand for Ukrainian jokes and village
+humour is steady, the supply is static cards and AI-photoreal stills, which are exactly what
+YouTube calls generic or repetitive. A real cartoon with recurring heroes and a real human
+voice stands apart on both counts: originality and authenticity.
+
+## 8. Test ideas (format check, not final jokes)
+
+Three loglines to judge the format: 10-20 s, one scene, a loop ending, Volodymyr's voice.
+
+1. **Щука.** Дід ловить щуку, щука: «Відпусти, виконаю бажання». Дід: «Хай світло вимикають
+   за графіком, а не за настроєм». Щука, після паузи: «Діду, я щука, а не міністр». Дід
+   закидає вудку знову (loop).
+2. **Чорт на ярмарку.** Чорт зі знайомою мордою пропонує баці обміняти корову на «вічну
+   дружбу». Баба: «Дружбу ми вже раз брали. Досі паркан лагодимо». Чорт зникає в диму,
+   корова: «Му» (loop: дим, і чорт з'являється знову, з новою пропозицією).
+3. **Кум і теща.** Кум клеїть оголошення «Продам санки». Кума: «Навіщо? Теща ж тільки
+   приїхала». Кум: «Тому й продаю: хай пішки йде, звідки приїхала» (fits the теща genre;
+   loop on the poster).
+
+## 9. Still open
+
 - Ukrainian TikTok in the same niche.
 - Whether the joke-card channels are monetized.
-- 2-3 test scripts.
+- After Volodymyr picks the format: the scored virality checklist (section 2) for the spec.

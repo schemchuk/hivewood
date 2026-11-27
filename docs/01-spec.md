@@ -1,0 +1,192 @@
+# 01 — Spec
+
+What Hivewood makes and why: requirements, rules, non-goals, success checks. No technology here
+(that is gate 3).
+
+Status: **draft v1 (2026-11-27)**, waiting for Volodymyr's "так".
+Sources: `docs/00-interview.md` (rounds 0-4, closed 2026-11-27),
+`docs/research/001-viral-scan.md`.
+
+## 1. Vision and goals
+
+Hivewood is a small cartoon studio that runs on its own. Every day it makes a short, simple
+animated Ukrainian-language sitcom episode about the village of Плітківці and publishes it to
+YouTube Shorts, with TikTok second. Topics and formats follow data on what Ukrainian viewers
+actually watch; the wording comes from Volodymyr's own way of talking; two heroes speak with his
+cloned voice and his wife's. Volodymyr leads ("командує парадом") and spends about one hour a day.
+
+Goals, in order:
+1. **Milestone 1: YouTube monetization.** 20M qualified Shorts views in 90 days (the rule for
+   new YPP applicants from 2027-02-01).
+2. **Milestone 2: income.** At least 1000 EUR per month by about 2027-05-27, from a mix: Shorts
+   revenue after YPP, brand integrations, viewers abroad, long-form compilations, TikTok.
+3. **No negatives.** No strikes, no limited-ads channel, nothing that makes Volodymyr blush in
+   front of viewers.
+
+## 2. People and roles
+
+| Role | Who | Does |
+|---|---|---|
+| Showrunner | Volodymyr | approves or rejects episodes, switches autopilot on and off, reads the daily report, gives reference pictures and his corrections to wording; about 1 hour a day |
+| Voice | Volodymyr's wife | lends her voice for female roles (кума Одарка, others later); her consent recorded 2026-11-27 |
+| Studio | Claude, within the cheapest Claude subscription | monitoring, ideas, scripts, production, publishing hand-off, reports |
+| Viewer | the public | watches, comments, shares |
+
+The studio stores no personal data of viewers beyond what the platforms' own statistics show.
+
+## 3. The show
+
+### 3.1 Format
+
+- A **village micro-sitcom**: one scene, one situation, two or three heroes. The laugh grows out
+  of who the heroes are (Ostap Vyshnia's warm village humour, Ilf and Petrov's schemer,
+  Podervianskyi's deadpan), not from a retold anecdote.
+- **Length** 10-30 seconds; the first 1-2 seconds must stop the swipe; the ending feeds back into
+  the beginning (a loop) wherever the story allows.
+- **Look**: simple, almost schematic 2D animation, flat colours, few moving parts. Recognisable
+  heroes beat detailed drawing.
+- **Language**: Ukrainian; burned-in Ukrainian captions on every line (many watch without sound).
+- **Audience**: adults and teenagers. Not "made for kids".
+
+### 3.2 Heroes (the circle may grow)
+
+| Hero | Character (first draft, refined at character design) | Voice |
+|---|---|---|
+| кум Опанас | schemer in Ostap Bender's line: always starting a "business", always one step from success | Volodymyr |
+| кума Одарка | sharp tongue, wins every argument, knows all the village gossip | Volodymyr's wife |
+| дід Гнат Якович | silent for most of the scene, then one word that settles everything | Volodymyr, altered |
+| чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers", always leaves with nothing | to be decided at gate 3 |
+| кінь Гнідко | a horse with traits of a figure from Russian politics | to be decided at gate 3 |
+
+Volodymyr gives reference pictures for the чорт and the horse when character design starts.
+The satire targets the figures and their deeds, never Russians as a people.
+
+### 3.3 World
+
+The village **Плітківці**: hut, fence, well, tavern, fair. Modern life walks in: blackouts,
+smartphones, prices, queues, bureaucracy.
+
+### 3.4 Cadence and mix
+
+- 1 episode per day at the start; 2 per day if the format takes off (decided on data).
+- Political episodes (чорт and/or the horse): about 1 in 3-4. The rest is plain village life.
+
+## 4. Core flow
+
+1. **Monitor.** The studio regularly scans Ukrainian Shorts (and later TikTok) for what is
+   rising: topics, situations, formats, lengths. It also reads the channel's own statistics.
+2. **Ideas.** From the scan, the studio proposes episode ideas that fit the show (section 3).
+   A trend is used only as a spin in our world, never copied.
+3. **Script.** Each idea becomes a script: scene, heroes, lines, the hook, the loop. Wording
+   follows Volodymyr's voice base. Every script passes the checks in section 6 before production.
+4. **Produce.** The studio makes the episode: picture, animation, voices, captions, sound.
+5. **Approve.** Volodymyr gets the finished episode with two buttons: **approve** (publish this
+   one) and **autopilot** (publish without asking from now on). Reject sends it back with his note.
+6. **Publish.** Approved episodes go to YouTube Shorts and to TikTok through postpilot. TikTok
+   stays a manual finish while postpilot only sends drafts there.
+7. **Report.** Every day Volodymyr gets a short report (section 5.6).
+8. **Learn.** The statistics feed the next monitoring round: what held viewers is done more,
+   what lost them is changed.
+
+## 5. Requirements
+
+IDs are referenced by tasks and tests later.
+
+### 5.1 Monitoring
+- **F1** The studio keeps a written **virality model**: a checklist of what makes a Short work
+  (hook in 1-2 s, retention, loop, payoff, clear topic, evergreen vs trend), based on
+  `docs/research/001-viral-scan.md` and updated as data comes in.
+- **F2** A monitoring round finds rising Ukrainian Shorts in comedy and everyday life and
+  records, per item: views, age, length, format, topic, why it works (by the model).
+- **F3** Monitoring runs on a schedule (frequency decided at gate 3) and its results are kept,
+  so later rounds can compare.
+
+### 5.2 Ideas and scripts
+- **F4** Each idea states which data point it comes from and which hero(es) carry it.
+- **F5** Each script states: hook (first 1-2 s), situation, lines per hero, ending (loop or
+  punchline), length estimate, political or not.
+- **F6** Scripts use Volodymyr's turns of phrase from the shared voice base; they do not copy
+  jokes from other channels word for word.
+- **F7** Every script is scored against the virality model (F1) before production; a script
+  below the bar is reworked or dropped.
+
+### 5.3 Production
+- **F8** Heroes look the same in every episode (one design per hero, reused).
+- **F9** Each line is voiced by its hero's assigned voice; captions match the spoken words.
+- **F10** Episodes fit Shorts: vertical, 10-30 s (longer only by decision).
+- **F11** Every episode carries the platforms' AI/synthetic-content disclosure where the
+  platform requires it.
+
+### 5.4 Approval and autopilot
+- **F12** Volodymyr can approve, reject (with a note) or switch autopilot on and off, from his
+  phone, with one tap each.
+- **F13** On autopilot, episodes still pass every check in section 6; a failed check stops that
+  episode and tells Volodymyr.
+- **F14** The first 10-20 episodes are approved by hand; autopilot is offered only after that.
+
+### 5.5 Publishing
+- **F15** Publishing goes through postpilot, to Hivewood's own YouTube channel and TikTok
+  account (not the beekeeper ones).
+- **F16** An episode is never published twice; a failed publish can be retried safely.
+
+### 5.6 Reports
+- **F17** A daily report for Volodymyr, readable in about 5 minutes: yesterday's episode(s),
+  views, viewed vs swiped away, average percentage viewed, subscribers, progress to 20M in 90
+  days, the best and the worst episode of the week and why.
+- **F18** A weekly note proposes changes to the show (heroes, topics, length) based on data.
+
+### 5.7 Later (designed now, built after milestone 1 is in sight)
+- **F19** Long-form compilations (several episodes, 60+ s for TikTok, several minutes for
+  YouTube).
+- **F20** Brand integrations into episodes, only on Volodymyr's yes per brand.
+
+## 6. Content rules (checked for every script and episode)
+
+- **C1 Taboo**: no jokes about the dead and wounded, prisoners, religion, nationalities as such,
+  children.
+- **C2 Language**: Ukrainian folk words "on the edge of a foul" are allowed (срака, пісяти,
+  цицьки, дупа and the like); no мат; no strong words in the first seconds of an episode.
+- **C3 Satire**: mocks the figures and their deeds, not a people; no calls to violence; not the
+  focus of every episode (section 3.4).
+- **C4 Originality**: our heroes, our world, our wording. No re-dubbed clips of other cartoons,
+  no characters from other studios, no word-for-word copies of other channels' jokes.
+- **C5 Not repetitive**: episodes differ in situation and story, not just in text on the same
+  template.
+- **C6 Blush test**: nothing Volodymyr would be ashamed to show to viewers, friends or an
+  employer.
+
+## 7. Non-goals
+
+- No Pylyp, no beekeeper cast, no beekeeping bias (only Volodymyr's voice is shared).
+- No languages other than Ukrainian for now.
+- No paid AI API by default; nothing paid beyond 10 EUR per month on top of the Claude
+  subscription without Volodymyr's yes.
+- No static joke cards, no AI-photoreal "people", no reused clips.
+- No kids' content.
+- No live streams, no long-form originals (only compilations, later).
+
+## 8. Constraints
+
+- Budget: cheapest Claude subscription plus at most 10 EUR per month.
+- Tokens: economical, at the level of the beekeeper factory.
+- Volodymyr's time: about 1 hour per day.
+- Secrets only in `.env`; Volodymyr puts them there himself.
+- Ask before: creating the GitHub repo, creating channels, publishing, spending money.
+
+## 9. Success checks
+
+- **Day 30 after the first episode** (proposal): at least 25 episodes published; at least one
+  episode over 100K views; average "viewed vs swiped away" improving week to week. If no episode
+  passes 20K, the format is reviewed with Volodymyr before going on.
+- **Day 90**: 20M qualified Shorts views in the last 90 days, or a clear trend toward it. If far
+  off, the show changes (heroes, topics, length) based on the weekly notes.
+- **About 2027-05-27**: at least 1000 EUR per month from the income mix.
+
+## 10. Open for gate 3 (architecture)
+
+- How episodes are animated within the subscription and the budget.
+- How the two voices are cloned and kept (consent stored); voices for the чорт and the horse.
+- How monitoring reads YouTube (and later TikTok) data, how often, and at what cost.
+- Postpilot: publishing to a second YouTube channel and TikTok account.
+- Where the approve and autopilot buttons live (for example a Telegram bot).
+- Where the shared voice base lives long term.

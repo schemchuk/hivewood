@@ -102,3 +102,10 @@ Clarifications (2026-11-27):
   now 20M Shorts views in 90 days.
 - Direction for pass 2: the hypothesis "animated Ukrainian joke / village micro-sitcom" stands.
   Satire: Putin is drawn with a recognisable face and embodies the чорт (the folk devil).
+- Income: agreed, a mix (Shorts pool after YPP, brand integrations, viewers abroad, long-form
+  compilations, TikTok 60+ s). Nothing that brings negatives (strikes, limited ads, shame).
+- Volodymyr proposes to bring in Pylyp with his voice (the factory's hero, voiced with
+  Volodymyr's cloned voice, see `../beekeeper-ai-integrator/docs/adr/003-voices.md`); his role
+  to be discussed. *Conflicts with the rule set the same morning ("Pylyp and the beekeeper cast
+  have no influence"). Asked him to confirm the rule change; CLAUDE.md and BRIEF.md untouched
+  until he does.*

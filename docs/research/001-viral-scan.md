@@ -1,4 +1,4 @@
-# 001 — Viral scan (pass 1, 2026-11-27)
+# 001 — Viral scan (pass 1 and pass 2 part A, 2026-11-27)
 
 Goal (interview, rounds 1-2): find the niche and the kind of heroes for simple, almost
 schematic Ukrainian-language cartoons on YouTube Shorts (TikTok second) that can reach YouTube
@@ -133,3 +133,59 @@ Risks:
 5. Turn section 2 into a scored checklist (the virality model) to judge each script before
    production.
 6. Two or three test script ideas in the chosen niche, for Volodymyr to judge.
+
+## 6. Pass 2, part A: money and satire (2026-11-27)
+
+### 6.1 Ukrainian audience pays little
+
+- Dynamoi, all YouTube formats: $0.111 per 1000 views from Ukraine viewers
+  (2025-11-22 to 2026-11-20), rank 78 of 86 markets; all-market average $1.07
+  (https://dynamoi.com/data/youtube-adsense-rpm/ua). Shorts pay a fraction of that.
+- Monetiz (2026-11-18): no public Shorts RPM for Ukraine; general Shorts estimates
+  $0.02-0.20 per 1000 views. Creators get 45% of their share of the Shorts pool
+  (https://monetiz.space/en/blog/youtube-shorts-pay-per-1000-views/).
+- Monetiz itself pays UAH 9 per 1000 views from Ukraine for videos made to a brand brief,
+  2,000-100,000 paid views per video, no subscriber minimum. That is direct pay from brands,
+  several times the Shorts pool at low RPM.
+
+**Math:** at $0.02-0.05 per 1000 Ukrainian Shorts views, 1000 EUR per month needs roughly
+20-50M views every month from ads alone.
+**Conclusion:** Shorts ads alone will not reach 1000 EUR per month in six months with a
+Ukrainian audience. Shorts are the audience engine; the money has to come from a mix: Shorts
+pool after YPP, brand integrations (direct or via a platform such as Monetiz), viewers abroad
+(the diaspora in Germany and elsewhere pays more per view), and later long-form compilations
+(long-form RPM is several times higher).
+
+### 6.2 TikTok Creator Rewards
+
+Sources: creatorsagency.co, aureliatalent.com, shortfast.com (all 2026).
+- 18+, personal account, at least 10,000 followers, 100,000 views in the last 30 days,
+  account based in an eligible country (Germany is one).
+- Only original videos of at least one minute earn rewards. Shorter clips still grow
+  followers and views.
+**Consequence:** TikTok money needs a second format: 60+ second compilations or longer
+episodes. Short Shorts feed the audience.
+
+### 6.3 Satire and ads
+
+Source: YouTube advertiser-friendly content guidelines
+(https://support.google.com/youtube/answer/6162278).
+- Can earn ads: "criticizing an individual's or group's opinion, views, or actions without
+  any incendiary or demeaning intent"; satire or comedy "may be exempt", but stating comedic
+  intent is not enough.
+- Limited or no ads: content that "focuses on shaming or insulting an individual",
+  "malicious personal attacks". A channel can lose ads entirely if most of its content is
+  unsuitable.
+- Hate against a nationality is never advertiser-friendly: the joke targets the man and his
+  deeds, never Russians as a people.
+
+**Consequence:** Putin as the чорт works best as a recurring guest who loses to village
+wit, not as the focus of every Short. Most episodes stay plain village humour, which is safe
+for ads. Political episodes may get the yellow icon; that is acceptable in a minority.
+
+## 7. Still open for pass 2, part B
+
+- 50-100 top Ukrainian comedy Shorts of the last 90 days, scored by the virality model.
+- Ukrainian TikTok in the same niche.
+- Whether the joke-card channels are monetized.
+- 2-3 test scripts.

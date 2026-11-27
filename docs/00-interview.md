@@ -116,3 +116,7 @@ Clarifications (2026-11-27):
 - Voices: Volodymyr's wife also agrees to lend her voice to the cartoons (female roles such as
   кума or баба). Recorded as her consent given via Volodymyr, 2026-11-27; how it is recorded
   and cloned is a gate-3 question.
+- Format decided (2026-11-27): humour stays, as a **village micro-sitcom with recurring
+  heroes**, not retold anecdotes. The laugh grows out of who the heroes are and the situation
+  (Ostap Vyshnia, Ilf and Petrov), not from a borrowed punchline. Volodymyr: "формат тягне".
+  A wider genre scan (education, horror, tales) was offered and declined.

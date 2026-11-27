@@ -15,6 +15,82 @@ Settled the same day:
 - His speech style is one shared base for all projects
   (`../beekeeper-ai-integrator/voice/volodymyr.md`), grown by the rules agreed earlier.
 
-## Round 1
+## Round 1 (2026-11-27)
 
-(not started)
+Questions asked:
+1. Why: income (YouTube Partner Program), portfolio, a product to sell, or a mix; which comes first?
+2. Audience and language(s) of the cartoons.
+3. Characters: one recurring cast, or a new cast per trend?
+4. Niche: one theme, or wherever the virality data points?
+5. Volodymyr's role and time: approves every script, or the studio runs on its own; hours per week.
+6. Success in numbers after 1 and 3 months.
+
+Answers (2026-11-27):
+1. Goal: income first.
+2. Audience and language: Claude monitors, draws conclusions and proposes; Volodymyr picks.
+3. Characters: start by chasing viral trends with ad-hoc characters. If one cartoon sparks
+   strong interest, turn it into a series with recurring characters.
+4. Niche: none fixed; follow the virality data ("we are like a fly in boiling water" for now).
+5. Role: the studio runs on its own; Volodymyr only reads a report.
+   *Open: does "on its own" include publishing without his approval (conflicts with the
+   current rule "ask before publishing"); hours per week not answered. Re-asked in round 2.*
+6. Success numbers: not answered. Re-asked in round 2.
+
+## Round 2 (2026-11-27)
+
+Correction to round 1, answer 4: the niche is not "wherever the data points week by week".
+It is chosen once, from a deep analysis, together with what the heroes do for fun, so that
+viewers are stunned. No fighting the algorithm: no mass-produced look-alike reels.
+
+Additional answers:
+- Language: Ukrainian.
+- Authenticity: the scripts copy Volodymyr's way of talking and his turns of phrase (from the
+  shared voice base). *Note: this refines "the voice base does not steer the scripts": it
+  shapes the wording, not the choice of topic.*
+- Volodymyr leads: he steers, so the flock does not scatter.
+
+**Q1. Publishing.** Two buttons: "approve" (one reel) and "autopilot" (publish without asking).
+**Q2. Time.** One hour (per week, to be confirmed).
+**Q3. Success.** Long term: a comfortable income ("батистові портянки і крем «Марго» кожного
+дня"). First milestone: YouTube monetization (10M Shorts views in 90 days, plus 1000
+subscribers). *Open: the long-term goal in EUR per month.*
+**Q4. Budget.** Simple, almost schematic cartoons, made within the cheapest Claude subscription,
+as in the factory. Monitoring and niche search target the same kind of cartoons.
+**Q5. Research.** Yes, maximum effort before the start: a viral scan in
+`docs/research/001-viral-scan.md`, to "find the golden needle in a puddle of mud".
+
+Clarifications (2026-11-27):
+- Language: Ukrainian stays, because his turns of phrase add authenticity. Open to revisit
+  after the viral scan, if the data says so.
+- Agreed split: data choose topic and niche; wording and turns of phrase come from him.
+- Time: one hour per day.
+- Spending: at most 10 EUR per month on top of the Claude subscription.
+- Income goal: at least 1000 EUR per month within six months (by about 2027-05-27).
+  Beyond that, by the end of 2027, an ironic dream list (harem, horses, a free bowl of rice,
+  a villa on the Maldives): growth, no fixed number.
+  *Note: Shorts ad revenue per 1000 views is low; the viral scan must estimate how many views
+  1000 EUR needs and which other income sources fit.*
+- Other income sources: Volodymyr leaves them to Claude's later advice (after the scan).
+- Publishing: postpilot already has YouTube and TikTok connectors. Checked in
+  `../postpilot/docs/publishing-contract.md`: YouTube publishes Shorts; TikTok only sends a
+  draft to the TikTok inbox for manual completion. *Open for gate 3: Hivewood needs its own
+  channels (not the beekeeper ones); whether postpilot can publish to a second account.*
+
+## Summary of rounds 1-2, confirmed 2026-11-27 ("вйо бо дощ", his "go")
+
+1. Goal: income. Milestone 1: YouTube monetization (10M Shorts views in 90 days, 1000
+   subscribers). Milestone 2: at least 1000 EUR per month by about 2027-05-27.
+2. Budget: at most 10 EUR per month on top of the Claude subscription (cheapest plan).
+3. Language: Ukrainian; channels: YouTube Shorts first, TikTok second. Revisit only if the
+   viral scan demands it.
+4. Niche: chosen once, by deep analysis, together with what the heroes do for fun. No
+   mass-produced look-alike reels.
+5. Heroes: first per trend; a hit grows into a series with recurring characters.
+6. Data choose topic and niche; wording and turns of phrase come from Volodymyr's voice base.
+7. Cartoons: simple, almost schematic, made within the subscription, like the factory.
+   Monitoring targets the same kind of cartoons.
+8. Publishing: "approve" and "autopilot" buttons; Volodymyr leads. TikTok stays a manual
+   finish while postpilot only sends drafts there.
+9. Volodymyr's time: one hour per day.
+10. Next: viral scan with maximum effort (`docs/research/001-viral-scan.md`), then proposals
+    on niche, heroes and income sources. Only after that, the spec.

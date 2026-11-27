@@ -120,3 +120,18 @@ Clarifications (2026-11-27):
   heroes**, not retold anecdotes. The laugh grows out of who the heroes are and the situation
   (Ostap Vyshnia, Ilf and Petrov), not from a borrowed punchline. Volodymyr: "формат тягне".
   A wider genre scan (education, horror, tales) was offered and declined.
+
+## Round 4 (2026-11-27): heroes and world
+
+1. Heroes (the circle may grow later): кум Опанас, кума Одарка, дід Гнат Якович, a чорт and
+   a horse, кінь Гнідко. The чорт and the horse carry traits of figures from Russian politics;
+   Volodymyr will give reference pictures when character design starts.
+   *Open: is "Гнат Якович" the grandad's name or the чорт's (the answer lacked a comma).*
+2. World: the village Плітківці. *Setting proposal (hut, fence, well, tavern, fair; modern
+   life enters: blackout, smartphone, prices) not explicitly confirmed; in the summary.*
+3. Cadence: start with 1 reel per day; 2 if the format takes off. Yes.
+4. Political episodes: the чорт in about 1 of 4-5 episodes, the horse with the same frequency.
+5. Taboo: no jokes about the dead and wounded, prisoners, religion, nationalities as such,
+   children. Language: authentic Ukrainian folk words "on the edge of a foul" are allowed
+   (срака, пісяти, цицьки, дупа and the like). *Assumed: hard obscenities (мат) stay out;
+   in the summary.*

@@ -1,0 +1,93 @@
+# 02 — Architecture
+
+How Hivewood works technically. Status: **draft v1 (2026-11-27)**, waiting for Volodymyr's
+"так". Source: `docs/01-spec.md` (approved v1). Decisions: `docs/decisions/001-*.md` to
+`007-*.md`, all PROPOSED.
+
+Principle: learn from the beekeeper factory (`../beekeeper-ai-integrator`, ADRs 001-011),
+which already turns a script into a published reel on Volodymyr's laptop for free. Hivewood
+takes what proved itself there and adds what the factory does not have: monitoring, a daily
+cadence and the virality checks. No code is shared by copy without a reason written in the ADR.
+
+## 1. Overview
+
+```
+ YouTube Data API ──> monitor ──> research/*.yaml ──> ideas ──> script (episode.yaml)
+   (free key)          (daily)      (in git)           (Claude headless, subscription)
+                                                              │ checks: content rules C1-C6,
+                                                              │ virality score (F7)
+                                                              v
+ Telegram bot  <── report, preview ── build: voices -> timing -> render -> check
+ (approve / reject /                    (HolosTTS clones,  (Remotion,  (output
+  autopilot buttons)                     Volodymyr + wife)   SVG heroes)  contract)
+        │ approve or autopilot
+        v
+ GitHub release reel/<id> on schemchuk/hivewood ──> postpilot ──> YouTube Shorts, TikTok draft
+        │
+ YouTube Analytics (own channel) ──> daily report, weekly note ──> next monitor round
+```
+
+## 2. Parts
+
+| Part | What it does | Decision |
+|---|---|---|
+| Episode source | One `episodes/NNN-slug/episode.yaml` per episode: scene, heroes, lines (UA only), hook, loop, political flag, post text. Everything else is generated into `out/`. | ADR 001 |
+| Pipeline | Python package, one CLI `hivewood`, steps `monitor`, `voices`, `timing`, `render`, `check`, `release`; each step skips unchanged work. CPU only, on the laptop. | ADR 002 |
+| Brain | `claude -p` headless runs with versioned prompts, limited tools, JSON answers; validation loop up to 3 tries. Covers ideas, scripts, the virality score, the content checks. Within the cheapest subscription. | ADR 003 |
+| Voices | HolosTTS (UA). Опанас and Гнат Якович from Volodymyr's recording (Гнат Якович with pitch/tempo fx), Одарка from his wife's recording; чорт and Гнідко from mixes of preset voices plus fx, so no third person's voice is reproduced. Consent of both recorded in the repo. | ADR 004 |
+| Picture | Remotion renders 1080x1920, 30 fps: heroes as SVG part sets (idle, talk, a few poses), a scene library for Плітківці, burned-in UA captions. Simple flat style. | ADR 005 |
+| Monitoring and stats | YouTube Data API v3 with a free API key for the market scan (region UA, language uk, recent, sorted by views); YouTube Analytics API (read-only, own channel) for the daily report. | ADR 006 |
+| Bot and runtime | One systemd user service on the laptop: Telegram bot (own bot token), internal clock, one worker. Buttons: approve, reject with note, autopilot on/off; the daily report arrives here. | ADR 007 |
+| State | Ideas, queue, episodes, research snapshots in git (`content:` commits by the service); caches and the Telegram offset stay local. | ADR 007 |
+| Publishing | GitHub release `reel/<id>` with `manifest.json` (contract v2) in Hivewood's own public repo; postpilot project `hivewood`, approval `auto` (approval happens in Hivewood's bot), `max_per_day = 2`. | ADR 007 |
+
+## 3. Daily cycle (one episode per day)
+
+| When (Berlin) | Step |
+|---|---|
+| 06:00 | `monitor`: market scan + yesterday's own stats; snapshot to `research/` |
+| 06:30 | Brain: 3 ideas from the snapshot and the queue; best one scripted, scored, checked |
+| 07:00 | `build`: voices, timing, render, check |
+| 08:00 | Telegram: daily report + preview of today's episode with buttons |
+| until 17:00 | Volodymyr taps approve or reject (on autopilot: no tap needed) |
+| 18:00 | Release to postpilot with `release_at` 18:00-19:00 (evening is prime time; to be tuned by data) |
+
+Reject with a note: the brain reworks the script once and the build reruns; a second reject
+drops the episode and today's slot stays empty. Times are a starting point, tuned later.
+
+## 4. Costs
+
+- Claude: the cheapest subscription; per day about 5 short headless runs (ideas, script,
+  score, checks, report text). Checked against the plan's limits in the first week.
+- YouTube Data API: free (10,000 units per day; a search costs 100, a video lookup 1). The
+  daily scan uses about 1,500-2,500 units.
+- TTS, rendering: local, free.
+- Firecrawl: not used in the running studio (it was a research tool only).
+- Budget left of 10 EUR per month: unused at the start.
+
+## 5. What Volodymyr does once (asks before each)
+
+1. Make `schemchuk/hivewood` on GitHub, **public** (postpilot reads public releases only).
+2. A new YouTube channel for Hivewood, and a TikTok account (see the open question in 6).
+3. A Google Cloud API key for the YouTube Data API, into `.env`.
+4. A new Telegram bot via BotFather, token into `.env`.
+5. Two voice recordings: his (he already has one for the factory) and his wife's, about
+   1-2 minutes each of clean speech.
+6. Reference pictures for the чорт and Гнідко.
+
+## 6. Open question for Volodymyr
+
+**Hivewood's own YouTube channel through postpilot.** Postpilot publishes to one set of
+"Volodymyr's accounts"; its channel `youtube` is the beekeeper one. Hivewood needs its own
+channel (Ukrainian village sitcom and German IT automation in one channel would confuse the
+algorithm and both audiences). Options:
+- **A (recommended):** a request to postpilot, in its own process, to support a second YouTube
+  channel and TikTok account (for example `youtube-hivewood`, `tiktok-hivewood`). Postpilot stays
+  the one publisher of all his projects; Hivewood adds nothing Hivewood-specific to it.
+- B: Hivewood uploads to YouTube itself. Faster, but a second publisher with its own tokens,
+  against "never handle social tokens".
+- C: publish to the existing beekeeper channel. Not recommended (above).
+
+Also: the YouTube Analytics read-only token for the daily report. With A it could come from
+postpilot's statistics later; until then Hivewood reads its own channel with a read-only
+OAuth token in `.env` (ADR 006).

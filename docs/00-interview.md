@@ -176,3 +176,5 @@ Gate 1 (interview) closed 2026-11-27.
   request (`../postpilot/docs/00-interview.md`, round 4); social tokens belong to postpilot.
 - Lumara pages dropped: Hivewood gets a new Facebook page "Плітківці" and new accounts.
   Note: Luna.lumara was reactivated on 2026-11-27 and no longer deletes itself.
+- Channels narrowed (2026-11-27): no Facebook or Instagram Reels for now. Hivewood publishes to
+  **YouTube Shorts and TikTok** only, as in spec v1. No Facebook page is created.

@@ -113,3 +113,6 @@ Clarifications (2026-11-27):
   for Pylyp); Pylyp himself does not come. Hivewood's heroes are its own. A beekeeper is a
   legitimate village persona if a film needs one, but not Pylyp's image: the image must fit
   the film. The rule "the beekeeper cast has no influence" stands.
+- Voices: Volodymyr's wife also agrees to lend her voice to the cartoons (female roles such as
+  кума or баба). Recorded as her consent given via Volodymyr, 2026-11-27; how it is recorded
+  and cloned is a gate-3 question.

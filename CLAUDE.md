@@ -33,7 +33,17 @@ No code, no tech stack choice before gate 3 is approved.
 ## Neighbours
 - `../beekeeper-ai-integrator`: the beekeeper cartoon factory (Remotion, Claude via
   subscription, Telegram bot). Prior art to learn from, not to copy blindly. Do not change it
-  from this project. His speech style: `../beekeeper-ai-integrator/voice/volodymyr.md`.
+  from this project, except the shared speech base below. Pylyp and the beekeeper cast must
+  not influence Hivewood's scripts: those follow the viral research only.
+
+## Shared base: how Volodymyr talks
+- One base for all his projects: `../beekeeper-ai-integrator/voice/volodymyr.md`.
+- At session start, process new files in `../beekeeper-ai-integrator/voice/inbox/`.
+- At session end, add what you learned about his speech in this session. Phrases are saved
+  at once; push them in one PR to that repo at session end. Never record his swearing.
+- Tell him which phrases you saved. Biography stays implied (no personal numbers).
+- He drops stories and commands mixed in chat, often by voice. Never ask him to use files
+  or the inbox himself.
 - `../postpilot`: publishing. Contract: `../postpilot/docs/publishing-contract.md`.
   Hivewood hands finished reels to postpilot; do not push Hivewood's own needs into postpilot.
 - `../handmake`: the reference for this gated process (`docs/00-interview.md` .. `03-tasks.md`).

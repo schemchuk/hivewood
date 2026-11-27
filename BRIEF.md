@@ -28,11 +28,24 @@ monitoring YouTube and analysing what actually goes viral.
 8. Built by the rules: interview -> spec -> architecture/ADRs -> tasks -> code. Not
    "flopping like a fish in a swamp", as the factory did.
 
+## Settled before the interview (Volodymyr, 2026-11-27)
+
+- Script choice is driven only by Claude's research and by what the YouTube audience wants:
+  only what actually goes viral there. Pylyp and the rest of the beekeeper cast have no
+  influence on what gets made. No beekeeper bias in topics, characters or jokes.
+- One shared base of how Volodymyr talks, for all his projects:
+  `../beekeeper-ai-integrator/voice/volodymyr.md`. It grows by the rules already agreed
+  there: new files in `voice/inbox/` processed at session start, what Claude learned about
+  his speech added at session end, phrases saved at once and pushed in one PR at session end,
+  his swearing never recorded. The factory bot also appends to it daily. Hivewood reads it
+  to talk with him in his way and adds to it by the same rules. It does not steer the
+  scripts. Whether the base later moves to its own home is an architecture question.
+
 ## Topics the interview must cover (not answered yet)
 
 - Why: income (YouTube Partner Program), portfolio, audience, a product to sell, or a mix?
 - Audience and language(s) of the cartoons.
-- Characters and world: new and original, or shared with the beekeeper universe?
+- Characters and world: brand new; recurring heroes or a new cast per trend?
 - Niche: one topic, or wherever the virality data points?
 - How the viral research works: which data, how often, how deep; what "goes viral" means
   in numbers.

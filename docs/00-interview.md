@@ -157,3 +157,13 @@ Clarifications (2026-11-27):
    words on the edge of a foul are allowed; no мат; no strong words in the first seconds.
 
 Gate 1 (interview) closed 2026-11-27.
+
+## After gate 2 (2026-11-27): accounts
+
+- GitHub repo `schemchuk/hivewood` created by Volodymyr, public; `main` pushed.
+- Hivewood's own accounts are made from his real Facebook account; channels: Facebook Reels,
+  TikTok and YouTube (Reels is new compared with spec v1, which named YouTube and TikTok).
+  First check which networks the account already has, then decide whether to use them.
+  The second Facebook profile is where the beekeeper tales are published.
+- Way of working for setup: Claude gives the direct link, Volodymyr sends a screenshot,
+  Claude says what to click and type.

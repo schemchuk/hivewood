@@ -169,3 +169,8 @@ Gate 1 (interview) closed 2026-11-27.
   Claude says what to click and type.
 - Instagram added as a fourth channel (Reels). The existing Meta accounts (Facebook profile,
   Instagram `volodymyrshemchuk_`, Threads) belong to the beekeeper; Hivewood gets new ones.
+- Channel name: **Плітківці** (handle idea `@plitkivtsi`), the same on all channels. Agreed.
+- Volodymyr proposes reviving the deactivated Facebook page "Luna.lumara" (from the archived
+  LUMARA esoteric academy; 22 days left before deletion as of 2026-11-27) and renaming it.
+  Note: the lumara and social_bridge folders and their keys were deleted on 2026-11-18 at his
+  request (`../postpilot/docs/00-interview.md`, round 4); social tokens belong to postpilot.

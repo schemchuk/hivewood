@@ -7,5 +7,4 @@
 - **Blocked on:** nothing.
 - **Open questions for Volodymyr:** GitHub repo: private or public, and when.
 - **Open for gate 3:** own YouTube/TikTok channels via postpilot (second account?).
-- **Key finding:** from 2027-02-01 new channels need 20M qualified Shorts views in 90 days
-  for YPP (interview milestone 1 said 10M: tell Volodymyr, update after his word).
+- **Milestone 1:** 20M Shorts views in 90 days (YPP rule from 2027-02-01), agreed.

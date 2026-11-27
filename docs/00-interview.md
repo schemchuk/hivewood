@@ -94,3 +94,11 @@ Clarifications (2026-11-27):
 9. Volodymyr's time: one hour per day.
 10. Next: viral scan with maximum effort (`docs/research/001-viral-scan.md`), then proposals
     on niche, heroes and income sources. Only after that, the spec.
+
+## Round 3 (2026-11-27), after viral scan pass 1
+
+- Milestone 1 updated: YouTube's new rule from 2027-02-01 (new YPP applicants need 20M
+  qualified Shorts views in 90 days). Volodymyr: "проти вітру не попісяєш". Milestone 1 is
+  now 20M Shorts views in 90 days.
+- Direction for pass 2: the hypothesis "animated Ukrainian joke / village micro-sitcom" stands.
+  Satire: Putin is drawn with a recognisable face and embodies the чорт (the folk devil).

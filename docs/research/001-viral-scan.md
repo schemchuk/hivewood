@@ -224,7 +224,13 @@ Three loglines to judge the format: 10-20 s, one scene, a loop ending, Volodymyr
    приїхала». Кум: «Тому й продаю: хай пішки йде, звідки приїхала» (fits the теща genre;
    loop on the poster).
 
-## 9. Still open
+## 9. Decision after the scan (2026-11-27)
+
+Volodymyr chose: humour as a **village micro-sitcom with recurring heroes**. Anecdote data
+above stays as evidence of demand; scripts build situations from the heroes' characters
+instead of retelling known jokes. The test loglines in section 8 are format checks only.
+
+## 10. Still open
 
 - Ukrainian TikTok in the same niche.
 - Whether the joke-card channels are monetized.

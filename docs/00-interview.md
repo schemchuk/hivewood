@@ -109,3 +109,7 @@ Clarifications (2026-11-27):
   to be discussed. *Conflicts with the rule set the same morning ("Pylyp and the beekeeper cast
   have no influence"). Asked him to confirm the rule change; CLAUDE.md and BRIEF.md untouched
   until he does.*
+- Decided: option (a). Hivewood takes only Volodymyr's cloned voice (the one the factory uses
+  for Pylyp); Pylyp himself does not come. Hivewood's heroes are its own. A beekeeper is a
+  legitimate village persona if a film needs one, but not Pylyp's image: the image must fit
+  the film. The rule "the beekeeper cast has no influence" stands.

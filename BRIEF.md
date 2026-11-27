@@ -41,6 +41,9 @@ monitoring YouTube and analysing what actually goes viral.
   to talk with him in his way and adds to it by the same rules. It does not steer the
   scripts. Whether the base later moves to its own home is an architecture question.
 
+- Voice (2026-11-27): Hivewood may use Volodymyr's cloned voice (the one the factory uses
+  for Pylyp). Pylyp himself and his image do not come to Hivewood.
+
 ## Topics the interview must cover (not answered yet)
 
 - Why: income (YouTube Partner Program), portfolio, audience, a product to sell, or a mix?

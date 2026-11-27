@@ -174,3 +174,5 @@ Gate 1 (interview) closed 2026-11-27.
   LUMARA esoteric academy; 22 days left before deletion as of 2026-11-27) and renaming it.
   Note: the lumara and social_bridge folders and their keys were deleted on 2026-11-18 at his
   request (`../postpilot/docs/00-interview.md`, round 4); social tokens belong to postpilot.
+- Lumara pages dropped: Hivewood gets a new Facebook page "Плітківці" and new accounts.
+  Note: Luna.lumara was reactivated on 2026-11-27 and no longer deletes itself.

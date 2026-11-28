@@ -16,11 +16,11 @@ Handoff for the next session (updated 2026-11-28, session 3).
   network). Postpilot builds it in its own process; T17 waits for it.
 - **T02 done (2026-11-28):** PR #2 merged: `hivewood validate`, cast of six, sample 000-sample.
 - **PAUSED (2026-11-28) until the shared brain project is ready.** Volodymyr decided: a new
-  private project (working name `mozok`) holds only him (speech base, voice samples, fables
+  private project `../my_vision_of-_the_world` (github.com/schemchuk/my_vision_of-_the_world) holds only him (speech base, voice samples, fables
   and sentences, rules for working with coding agents) plus a library for running Claude and
   feeding the base. Factory and Hivewood switch to it, new projects plug in. Then back here.
 - **T04:** PR #3 (brain runner, port of factory brain.py) is open and green; not merged.
-  Decide after `mozok` exists: merge as is, or replace by the shared library.
+  Decide when the brain is ready: merge as is, or replace by the shared library.
 - **Then:** T03 (virality model, needs his 5-minute read).
 - **Merging:** the auto-mode classifier blocks `gh pr merge` unless he says so in chat; ask him
   per PR ("зливай") or he adds a permission rule.

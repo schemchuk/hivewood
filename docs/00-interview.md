@@ -212,7 +212,7 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   - кінь Гнідко: speaks sometimes, in short, same-type phrases; sympathises with the friends
     and always hints at the link between the чорт and Одарка.
 
-## Summary of round 5 (waiting for "так")
+## Summary of round 5 (waiting for "так"; item 11 corrected 2026-11-28)
 
 1. дід Гнат Якович renamed to дід **Гриць Якович**.
 2. New hero **кум Степан**, Опанас's best friend ("не-розлий вода").
@@ -224,4 +224,10 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
 8. Гриць Якович: the arbiter, every verdict with a joke.
 9. Чорт: the tell-tale, secretly Одарка's ally; own voice (preset mix, ADR 004).
 10. Гнідко: rare short same-type phrases, on the friends' side, hints at чорт + Одарка.
-11. Core of plain episodes: кум і кум проти Одарки; Гриць Якович closes the scene.
+11. The кums never scheme against Одарка. They live their own men's pastimes: fishing,
+    hunting, horilka, football and sport (mostly watched, sometimes done in their own way),
+    curious magazines, tinkering with machines. They are inventors of new and long-forgotten
+    old ideas, keen on the pranks of all the village men; ideas gush out of them on the edge
+    of fantasy. Одарка steps in because the plans touch home life, not because she is the
+    target. Гриць Якович settles the dispute.
+12. Одарка's voice: cloned from Volodymyr's wife's own recording (as in ADR 004).

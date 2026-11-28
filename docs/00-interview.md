@@ -212,7 +212,7 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   - кінь Гнідко: speaks sometimes, in short, same-type phrases; sympathises with the friends
     and always hints at the link between the чорт and Одарка.
 
-## Summary of round 5 (waiting for "так"; item 11 corrected 2026-11-28)
+## Summary of round 5, confirmed 2026-11-28 ("приймаю"; item 11 corrected before that)
 
 1. дід Гнат Якович renamed to дід **Гриць Якович**.
 2. New hero **кум Степан**, Опанас's best friend ("не-розлий вода").
@@ -228,6 +228,6 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
     hunting, horilka, football and sport (mostly watched, sometimes done in their own way),
     curious magazines, tinkering with machines. They are inventors of new and long-forgotten
     old ideas, keen on the pranks of all the village men; ideas gush out of them on the edge
-    of fantasy. Одарка steps in because the plans touch home life, not because she is the
-    target. Гриць Якович settles the dispute.
+    of fantasy. Одарка steps in because the plans touch the house and the household, not
+    because she is the target. Гриць Якович settles the dispute.
 12. Одарка's voice: cloned from Volodymyr's wife's own recording (as in ADR 004).

@@ -63,8 +63,13 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in
 their own way), curious magazines, tinkering with machines. They are inventors of new and
 long-forgotten old ideas and keen on the pranks of all the village men. Одарка steps in
-because their plans touch the house and the household. Whatever they do in full secrecy, she
-finds out (the чорт tells). Гриць Якович settles the dispute.
+mostly from envy that the men have such worthy and interesting pastimes; this is also her
+kinship of spirit with the чорт. Whatever they do in full secrecy, she finds out (the чорт
+tells). Гриць Якович settles the dispute.
+
+*Writers' room note, never on screen:* Volodymyr's folk tale explains her: God made man first,
+free to create; egged on by the чорт, He envied man's carefree life and made woman to slow his
+growth. The tale touches religion (C1), so no episode tells, shows or hints at it.
 
 **Endings.** Usually the friends seem to give in, then their wit and humour get them what they
 want: "і вовк ситий і вівці цілі". About 1 episode in 4-5, Одарка wins almost cleanly, and

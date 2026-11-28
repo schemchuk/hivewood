@@ -228,8 +228,8 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
     hunting, horilka, football and sport (mostly watched, sometimes done in their own way),
     curious magazines, tinkering with machines. They are inventors of new and long-forgotten
     old ideas, keen on the pranks of all the village men; ideas gush out of them on the edge
-    of fantasy. Одарка steps in because the plans touch the house and the household, not
-    because she is the target. Гриць Якович settles the dispute.
+    of fantasy. Одарка steps in mostly from envy of their worthy, interesting pastimes
+    (corrected in the addition below), not because she is the target. Гриць Якович settles the dispute.
 12. Одарка's voice: cloned from Volodymyr's wife's own recording (as in ADR 004).
 
 ## Round 5, addition (2026-11-28): why Одарка steps in
@@ -245,4 +245,4 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   taboo C1 (religion) and his line "faith is never mocked". Proposal: Одарка's envy and her
   kinship with the чорт go into the spec as her motive; the tale itself stays an off-screen
   note for the writers' room and is never told or shown in an episode.
-- Waiting for "так" on the proposal.
+- Agreed 2026-11-28 ("згоден"); spec 3.2 updated.

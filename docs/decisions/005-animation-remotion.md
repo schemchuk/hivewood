@@ -1,6 +1,6 @@
 # 005. Picture: Remotion with SVG heroes
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec 3.1: simple, almost schematic 2D; heroes look the same in every episode (F8). The factory

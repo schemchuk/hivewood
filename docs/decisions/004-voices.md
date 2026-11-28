@@ -1,6 +1,6 @@
 # 004. Voices: HolosTTS clones of Volodymyr and his wife
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec 3.2: Опанас, Степан and Гриць Якович speak with Volodymyr's voice, Одарка with his wife's. The

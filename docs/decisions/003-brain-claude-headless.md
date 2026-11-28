@@ -1,6 +1,6 @@
 # 003. Brain: Claude headless within the subscription
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec: Claude does ideas, scripts and checks within the cheapest subscription, tokens economical.

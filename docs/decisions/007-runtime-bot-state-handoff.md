@@ -1,6 +1,6 @@
 # 007. Runtime, bot, state and handoff to postpilot
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec 4 and F12-F16: buttons on Volodymyr's phone, a daily report, publishing through

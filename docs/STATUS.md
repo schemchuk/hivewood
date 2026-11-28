@@ -6,7 +6,10 @@ Handoff for the next session (updated 2026-11-28, session 3).
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
 - **H1 done (2026-11-28):** brand channel **Плітківці** `@plitkivtsi`, id `UCN2eJhawT5VpakXUYizN_Kg`,
   under the same Google login as `shemchuk`; temporary avatar (wattle fence + speech bubble).
-- **Waiting for Volodymyr:** H2 (TikTok account), step by step.
+- **H2 done (2026-11-28):** TikTok **Плітківці** `@plitkivtsi` (https://www.tiktok.com/@plitkivtsi):
+  his old astrology account `@lumara48` repurposed (phone already bound to it; not linked to the
+  beekeeper), 3 old videos deleted, name/bio/avatar replaced. 13 old followers remain.
+- **Next:** T00 (issue to postpilot), waits for his OK on the issue text.
 - **Next steps after that:** T01-T04 (need no accounts); human tasks H1-H7 one at a time
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new

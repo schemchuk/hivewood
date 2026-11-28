@@ -84,7 +84,7 @@ def validate(episode: Any, world: World) -> list[str]:
     scene = episode.get("scene")
     if _blank(scene):
         errors.append("scene: missing")
-    elif scene not in world.scenes:
+    elif not isinstance(scene, str) or scene not in world.scenes:
         errors.append(f"scene: unknown scene {scene!r} (known: {_known(world.scenes)})")
 
     lines = episode.get("lines")
@@ -108,14 +108,14 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
     who = line.get("who")
     if _blank(who):
         errors.append(f"{where}: who is missing")
-    elif who not in world.heroes:
+    elif not isinstance(who, str) or who not in world.heroes:
         errors.append(f"{where}: unknown hero {who!r} (known: {_known(world.heroes)})")
 
     if _blank(line.get("ua")):
         errors.append(f"{where}: empty line, ua has no text")
 
     action = line.get("action")
-    if action is not None and action not in world.poses:
+    if action is not None and (not isinstance(action, str) or action not in world.poses):
         errors.append(f"{where}: unknown pose {action!r} (known: {_known(world.poses)})")
 
     pause = line.get("pause")

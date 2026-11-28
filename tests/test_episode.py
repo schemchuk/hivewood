@@ -113,3 +113,10 @@ def test_cli_reports_errors(tmp_path, episode, capsys):
 def test_cli_missing_file(tmp_path, capsys):
     assert main(["validate", str(tmp_path / "nope.yaml"), "--root", str(ROOT)]) == 1
     assert "no such file" in capsys.readouterr().err
+
+
+def test_non_text_keys_do_not_crash(world, episode):
+    episode["scene"] = ["fence"]
+    episode["lines"][0]["who"] = {"x": 1}
+    episode["lines"][0]["action"] = ["point"]
+    assert len(validate(episode, world)) == 3

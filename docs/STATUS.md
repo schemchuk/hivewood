@@ -2,9 +2,9 @@
 
 Handoff for the next session (updated 2026-11-28, session 2).
 
-- **Gate:** 4, tasks. Gates 1-3 closed (architecture and ADRs 001-007 accepted 2026-11-28,
+- **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
-- **Waiting for Volodymyr:** "так" on `docs/03-tasks.md` draft v1.
+- **Waiting for Volodymyr:** H1 (YouTube channel), step by step.
 - **Next steps after that:** T01-T04 (need no accounts); human tasks H1-H7 one at a time
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new

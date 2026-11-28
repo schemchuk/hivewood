@@ -22,7 +22,7 @@ Secrets go into `.env` only, by Volodymyr.
 
 | ID | What | Unblocks |
 |---|---|---|
-| H1 | YouTube channel **Плітківці** (handle `@plitkivtsi` if free) on a Google account that is not the beekeeper's. | T00, T17 |
+| H1 | YouTube channel **Плітківці** (handle `@plitkivtsi` if free) as a brand channel under the same Google login as `shemchuk` (decided 2026-11-28: no new account; separate channel and stats). | T00, T17 |
 | H2 | TikTok account **Плітківці**. | T00 |
 | H3 | Google Cloud project with "YouTube Data API v3" enabled; API key into `.env` as `YOUTUBE_API_KEY`. | T05 |
 | H4 | New Telegram bot via BotFather; `TELEGRAM_BOT_TOKEN` and his `TELEGRAM_OWNER_ID` into `.env`. | T15 |

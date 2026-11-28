@@ -1,6 +1,6 @@
 # 002. Python pipeline on the laptop, CPU only
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Budget: 10 EUR per month on top of the Claude subscription (spec section 8). The factory runs

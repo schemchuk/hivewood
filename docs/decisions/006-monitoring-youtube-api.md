@@ -1,6 +1,6 @@
 # 006. Monitoring and stats: YouTube Data API and Analytics API
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec F1-F3, F17. The research used Firecrawl's YouTube provider, which costs credits and

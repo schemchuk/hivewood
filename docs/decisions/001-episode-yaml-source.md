@@ -1,6 +1,6 @@
 # 001. Episode YAML is the source of truth
 
-Status: PROPOSED (2026-11-27)
+Status: ACCEPTED (2026-11-28)
 
 ## Context
 Spec F5, F8-F10: every episode needs a script with hook, lines per hero, ending, length and a

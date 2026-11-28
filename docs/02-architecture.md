@@ -1,8 +1,7 @@
 # 02 — Architecture
 
-How Hivewood works technically. Status: **draft v1 (2026-11-27)**, waiting for Volodymyr's
-"так". Source: `docs/01-spec.md` (approved v1). Decisions: `docs/decisions/001-*.md` to
-`007-*.md`, all PROPOSED.
+How Hivewood works technically. Status: **approved v1 (2026-11-28)**. Source: `docs/01-spec.md`
+(v1.1). Decisions: `docs/decisions/001-*.md` to `007-*.md`, all ACCEPTED.
 
 Principle: learn from the beekeeper factory (`../beekeeper-ai-integrator`, ADRs 001-011),
 which already turns a script into a published reel on Volodymyr's laptop for free. Hivewood
@@ -75,7 +74,7 @@ drops the episode and today's slot stays empty. Times are a starting point, tune
    1-2 minutes each of clean speech.
 6. Reference pictures for the чорт and Гнідко.
 
-## 6. Open question for Volodymyr
+## 6. Publishing to Hivewood's own channels (decided 2026-11-28: A)
 
 **Hivewood's own YouTube channel through postpilot.** Postpilot publishes to one set of
 "Volodymyr's accounts"; its channel `youtube` is the beekeeper one. Hivewood needs its own

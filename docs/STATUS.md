@@ -9,7 +9,9 @@ Handoff for the next session (updated 2026-11-28, session 3).
 - **H2 done (2026-11-28):** TikTok **Плітківці** `@plitkivtsi` (https://www.tiktok.com/@plitkivtsi):
   his old astrology account `@lumara48` repurposed (phone already bound to it; not linked to the
   beekeeper), 3 old videos deleted, name/bio/avatar replaced. 13 old followers remain.
-- **Next:** T00 (issue to postpilot), waits for his OK on the issue text.
+- **T00 done (2026-11-28):** https://github.com/schemchuk/postpilot/issues/76 (multi-account per
+  network). Postpilot builds it in its own process; T17 waits for it.
+- **Next:** T02 (episode format, cast, validator), then T03, T04.
 - **Next steps after that:** T01-T04 (need no accounts); human tasks H1-H7 one at a time
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new

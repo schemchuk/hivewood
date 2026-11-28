@@ -231,3 +231,18 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
     of fantasy. Одарка steps in because the plans touch the house and the household, not
     because she is the target. Гриць Якович settles the dispute.
 12. Одарка's voice: cloned from Volodymyr's wife's own recording (as in ADR 004).
+
+## Round 5, addition (2026-11-28): why Одарка steps in
+
+- Volodymyr corrects item 11: Одарка steps in not because the men's plans threaten the house,
+  but mostly from envy ("заздрощі", "завидки") that the men have such worthy and interesting
+  pastimes.
+- His folk tale behind it: God first made man and gave him every chance to create and express
+  himself; then, egged on by the чорт ("наштрополив"), He envied man's free and carefree life
+  and made woman to block not only his plans but his fast spiritual growth, which could equal
+  and even surpass the Creator's. Hence Одарка's character and her kinship with the чорт.
+- Claude's pushback: the tale makes God envious and steered by the чорт, which hits his own
+  taboo C1 (religion) and his line "faith is never mocked". Proposal: Одарка's envy and her
+  kinship with the чорт go into the spec as her motive; the tale itself stays an off-screen
+  note for the writers' room and is never told or shown in an episode.
+- Waiting for "так" on the proposal.

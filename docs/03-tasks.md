@@ -2,7 +2,7 @@
 
 Small reviewable tasks with owner, acceptance criteria and tests.
 
-Status: **draft v1 (2026-11-28)**, waiting for Volodymyr's "так". Sources: `docs/01-spec.md`
+Status: **approved v1 (2026-11-28)**. Sources: `docs/01-spec.md`
 (v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
 
 ## How tasks are done

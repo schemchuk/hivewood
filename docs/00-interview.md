@@ -193,3 +193,35 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   3. Does Одарка always win, or sometimes the plan half-works or she joins in?
   4. Степан's voice: Volodymyr's clone with a different `fx`, or a mix of preset voices?
   5. Do Опанас and Степан become the core of the plain village episodes?
+- Answers (2026-11-28):
+  1. Одарка is Опанас's wife. Yes.
+  2. Опанас invents, Степан ("золоті руки", no brakes) rushes to do it. Yes.
+  3. When Одарка steps in, the friends seem to give in, but their natural wit and humour
+     almost always get them what they want: "і вовк ситий і вівці цілі". Одарка wins almost
+     cleanly about 1 time in 4-5, and even then the friends pull a smaller trick as
+     satisfaction. She never gets full agreement: the friends live by "послухай бабу і зроби
+     навпаки".
+  4. Voices: left to Claude ("дотримуйся своїх ідей"): Степан is Volodymyr's clone, lower and
+     hoarse, so the three men sound different.
+  5. Not answered directly; the answers imply the duo is the core of plain episodes.
+- Extra roles given with the answers:
+  - дід Гриць Якович: the arbiter ("третейський суддя"); his verdicts always carry a touch
+    of humour.
+  - чорт: has his own voice; mainly the tell-tale ("ябеда"). When the friends pull a deal in
+    full secrecy, Одарка always finds out: implicitly, the чорт is more her ally.
+  - кінь Гнідко: speaks sometimes, in short, same-type phrases; sympathises with the friends
+    and always hints at the link between the чорт and Одарка.
+
+## Summary of round 5 (waiting for "так")
+
+1. дід Гнат Якович renamed to дід **Гриць Якович**.
+2. New hero **кум Степан**, Опанас's best friend ("не-розлий вода").
+3. Одарка is Опанас's wife; she steps into every plan of the friends.
+4. Опанас invents, Степан does at once, with inspiration and no brakes.
+5. Usual ending: the friends seem to give in, then outwit her ("і вовк ситий і вівці цілі").
+6. About 1 in 4-5: Одарка wins almost cleanly, the friends still pull a smaller trick.
+7. Never full agreement: "послухай бабу і зроби навпаки".
+8. Гриць Якович: the arbiter, every verdict with a joke.
+9. Чорт: the tell-tale, secretly Одарка's ally; own voice (preset mix, ADR 004).
+10. Гнідко: rare short same-type phrases, on the friends' side, hints at чорт + Одарка.
+11. Core of plain episodes: кум і кум проти Одарки; Гриць Якович closes the scene.

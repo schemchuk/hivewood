@@ -20,3 +20,14 @@ uv run --no-sync hivewood --help
 ```
 
 Keys go into `.env` (template: `.env.example`), never into git.
+
+## Episodes
+
+One folder per episode, `episodes/NNN-slug/episode.yaml` (ADR 001): `id`, `title`, `date`,
+`source`, `scene`, `political`, `hook`, `loop`, `post` and `lines`. A line has `who` (a hero
+key from `characters/cast.yaml`) and `ua`, plus optional `action` (a pose), `shot`,
+`onscreen`, `sfx` and `pause` (seconds). Scenes are listed in `scenes/scenes.yaml`.
+
+```sh
+uv run --no-sync hivewood validate episodes/000-sample
+```

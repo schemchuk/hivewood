@@ -1,0 +1,7 @@
+# Scenes of the village Плітківці (spec 3.3). T13 draws them.
+scenes:
+  hut: хата
+  fence: тин
+  well: криниця
+  tavern: шинок
+  fair: ярмарок

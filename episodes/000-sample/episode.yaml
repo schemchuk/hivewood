@@ -1,0 +1,25 @@
+# Hand-written sample for the validator (T02). Never published.
+id: 000-sample
+title: Вудка з дзвіночком
+date: 2026-11-28
+source: hand sample, no research item
+scene: fence
+political: false
+hook: Опанас тягне через тин вудку з будильником замість дзвіночка.
+loop: Останній дзвоник будильника збігається з першим кадром.
+post: Опанас винайшов рибалку, на якій можна спати. Одарка винайшла будильник.
+lines:
+  - who: opanas
+    ua: Степане, дивись! Риба клює, будильник дзвонить, а я сплю.
+    action: point
+  - who: stepan
+    ua: Золота думка, куме! Я вже й гачок до нього прикрутив.
+    action: laugh
+  - who: odarka
+    ua: А хто ж тоді корову доїтиме, винахідники?
+    action: talking
+    pause: 0.4
+  - who: hryts
+    ua: Будильник хай доїть. Він же в вас тепер найрозумніший.
+    action: shrug
+    sfx: alarm

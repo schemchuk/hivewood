@@ -11,7 +11,10 @@ Handoff for the next session (updated 2026-11-28, session 3).
   beekeeper), 3 old videos deleted, name/bio/avatar replaced. 13 old followers remain.
 - **T00 done (2026-11-28):** https://github.com/schemchuk/postpilot/issues/76 (multi-account per
   network). Postpilot builds it in its own process; T17 waits for it.
-- **Next:** T02 (episode format, cast, validator), then T03, T04.
+- **T02 done (2026-11-28):** PR #2 merged: `hivewood validate`, cast of six, sample 000-sample.
+- **Next:** T04 (brain runner), T03 (virality model, needs his 5-minute read).
+- **Merging:** the auto-mode classifier blocks `gh pr merge` unless he says so in chat; ask him
+  per PR ("зливай") or he adds a permission rule.
 - **Next steps after that:** T01-T04 (need no accounts); human tasks H1-H7 one at a time
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new

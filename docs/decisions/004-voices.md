@@ -3,13 +3,13 @@
 Status: PROPOSED (2026-11-27)
 
 ## Context
-Spec 3.2: Опанас and Гнат Якович speak with Volodymyr's voice, Одарка with his wife's. The
+Spec 3.2: Опанас and Гриць Якович speak with Volodymyr's voice, Одарка with his wife's. The
 factory already clones Volodymyr in Ukrainian with HolosTTS (factory ADR 003); HolosTTS preset
 voices were taken without their owners' consent and must not be used as they are.
 
 ## Decision
 1. HolosTTS for all Ukrainian lines, settings per hero in `characters/cast.yaml`.
-2. Опанас: Volodymyr's clone. Гнат Якович: the same clone with pitch/tempo `fx` (older, slower).
+2. Опанас: Volodymyr's clone. Гриць Якович: the same clone with pitch/tempo `fx` (older, slower).
    Одарка: his wife's clone from her own recording.
 3. Чорт and Гнідко: mixes of two preset voices plus `fx`, so no single real person's voice is
    reproduced; auditioned before use.

@@ -7,3 +7,10 @@ node_modules/
 out/
 work/
 .DS_Store
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# voice recordings and caches stay local (ADR 004, ADR 007)
+recordings/
+cache/
+*.wav

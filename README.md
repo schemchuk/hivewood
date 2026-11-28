@@ -4,4 +4,19 @@ A cartoon studio for YouTube Shorts and TikTok. Scripts start from data: what go
 YouTube, analysed against an explicit model of virality, then turned into original cartoons
 and handed to [postpilot](../postpilot) for publishing.
 
-Status: interview phase. See [BRIEF.md](BRIEF.md) and [docs/STATUS.md](docs/STATUS.md).
+The show: **Плітківці**, a Ukrainian village micro-sitcom (heroes and rules in
+[docs/01-spec.md](docs/01-spec.md)).
+
+Status: building, task by task ([docs/03-tasks.md](docs/03-tasks.md)). See
+[docs/STATUS.md](docs/STATUS.md).
+
+## Develop
+
+```sh
+uv venv --python 3.11
+uv pip install -e ".[dev]"
+uv run --no-sync pytest -q
+uv run --no-sync hivewood --help
+```
+
+Keys go into `.env` (template: `.env.example`), never into git.

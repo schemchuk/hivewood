@@ -123,10 +123,10 @@ Clarifications (2026-11-27):
 
 ## Round 4 (2026-11-27): heroes and world
 
-1. Heroes (the circle may grow later): кум Опанас, кума Одарка, дід Гнат Якович, a чорт and
+1. Heroes (the circle may grow later): кум Опанас, кума Одарка, дід Гриць Якович, a чорт and
    a horse, кінь Гнідко. The чорт and the horse carry traits of figures from Russian politics;
    Volodymyr will give reference pictures when character design starts.
-   Clarified: дід Гнат Якович is the grandad; the чорт is a separate hero.
+   Clarified: дід Гриць Якович is the grandad; the чорт is a separate hero.
 2. World: the village Плітківці. *Setting proposal (hut, fence, well, tavern, fair; modern
    life enters: blackout, smartphone, prices) not explicitly confirmed; in the summary.*
 3. Cadence: start with 1 reel per day; 2 if the format takes off. Yes.
@@ -146,7 +146,7 @@ Clarifications (2026-11-27):
 3. Format: village micro-sitcom with recurring heroes; the laugh grows out of characters and
    situations, not from retold anecdotes.
 4. Voices: Volodymyr's cloned voice and his wife's voice. Pylyp does not come.
-5. Heroes: кум Опанас, кума Одарка, дід Гнат Якович, a чорт, кінь Гнідко. The чорт and the
+5. Heroes: кум Опанас, кума Одарка, дід Гриць Якович, a чорт, кінь Гнідко. The чорт and the
    horse carry traits of Russian political figures (reference pictures from Volodymyr at
    character design). The circle may grow.
 6. World: the village Плітківці; hut, fence, well, tavern, fair; modern life enters
@@ -178,3 +178,18 @@ Gate 1 (interview) closed 2026-11-27.
   Note: Luna.lumara was reactivated on 2026-11-27 and no longer deletes itself.
 - Channels narrowed (2026-11-27): no Facebook or Instagram Reels for now. Hivewood publishes to
   **YouTube Shorts and TikTok** only, as in spec v1. No Facebook page is created.
+
+## Round 5 (2026-11-28): heroes revisited
+
+Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes need a new "так").
+
+- Rename: дід Гнат Якович becomes **дід Гриць Якович**. Done in all docs.
+- New hero: **кум Степан**, Опанас's кум. "Друзі не-розлий вода": endless mischievous
+  ("бешкетуваті") ideas that they rush to turn into life at once, with inspiration; every plan
+  gets wrecked because Одарка steps in ("встрягає").
+- Open questions (asked 2026-11-28):
+  1. Who is Одарка to them (Опанас's wife, Степан's wife, or the village кума)?
+  2. Roles in the duo: who invents, who does?
+  3. Does Одарка always win, or sometimes the plan half-works or she joins in?
+  4. Степан's voice: Volodymyr's clone with a different `fx`, or a mix of preset voices?
+  5. Do Опанас and Степан become the core of the plain village episodes?

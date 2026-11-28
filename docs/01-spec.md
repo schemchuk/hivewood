@@ -54,7 +54,7 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 |---|---|---|
 | кум Опанас | schemer in Ostap Bender's line: always starting a "business", always one step from success | Volodymyr |
 | кума Одарка | sharp tongue, wins every argument, knows all the village gossip | Volodymyr's wife |
-| дід Гнат Якович | silent for most of the scene, then one word that settles everything | Volodymyr, altered |
+| дід Гриць Якович | silent for most of the scene, then one word that settles everything | Volodymyr, altered |
 | чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers", always leaves with nothing | to be decided at gate 3 |
 | кінь Гнідко | a horse with traits of a figure from Russian politics | to be decided at gate 3 |
 

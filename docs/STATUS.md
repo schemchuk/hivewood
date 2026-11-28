@@ -9,6 +9,9 @@ Handoff for the next session (updated 2026-11-28, session 3).
 - **H2 done (2026-11-28):** TikTok **Плітківці** `@plitkivtsi` (https://www.tiktok.com/@plitkivtsi):
   his old astrology account `@lumara48` repurposed (phone already bound to it; not linked to the
   beekeeper), 3 old videos deleted, name/bio/avatar replaced. 13 old followers remain.
+  **Open:** backup email `shemchukaga+plitkivtsi@gmail.com` not added yet (web settings
+  https://www.tiktok.com/setting had no clear spot; the account is not on his phone). Do it when
+  postpilot connects TikTok, or earlier if he has a minute.
 - **T00 done (2026-11-28):** https://github.com/schemchuk/postpilot/issues/76 (multi-account per
   network). Postpilot builds it in its own process; T17 waits for it.
 - **T02 done (2026-11-28):** PR #2 merged: `hivewood validate`, cast of six, sample 000-sample.

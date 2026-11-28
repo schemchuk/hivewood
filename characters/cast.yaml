@@ -1,0 +1,23 @@
+# Heroes of Плітківці (spec 3.2, ADR 004). Keys are used in episode.yaml `who`.
+# Voice settings are first drafts; T08 (voice audition) tunes them.
+poses: [idle, talking, point, shrug, laugh]
+
+heroes:
+  opanas:
+    name: кум Опанас
+    voice: {base: volodymyr}
+  stepan:
+    name: кум Степан
+    voice: {base: volodymyr, fx: {pitch: -2, hoarse: 0.4}}
+  odarka:
+    name: Одарка
+    voice: {base: wife}
+  hryts:
+    name: дід Гриць Якович
+    voice: {base: volodymyr, fx: {pitch: -3, tempo: 0.85}}
+  chort:
+    name: чорт
+    voice: {base: mix, fx: {pitch: 2}}
+  hnidko:
+    name: кінь Гнідко
+    voice: {base: mix, fx: {pitch: -4}}

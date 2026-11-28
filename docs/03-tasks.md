@@ -1,0 +1,188 @@
+# 03 — Tasks
+
+Small reviewable tasks with owner, acceptance criteria and tests.
+
+Status: **draft v1 (2026-11-28)**, waiting for Volodymyr's "так". Sources: `docs/01-spec.md`
+(v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
+
+## How tasks are done
+
+- One task per branch `feat/<id>-<slug>`, one PR per task, reviewable in about 10 minutes.
+- Owner: Claude Code. A task is done when CI is green, docs are updated and the PR is merged.
+- Claude Code reviews its own PR (`/code-review`) and merges it. Volodymyr's OK first only for
+  tasks marked **OK**: anything that goes public, touches another repo or needs his ear or eye.
+- Ports from the factory (`../beekeeper-ai-integrator`) are named in the PR, with the reason.
+- Order: the production path first (a pilot episode made by hand), because accounts and keys
+  are not ready yet; then monitoring, bot and publishing.
+
+## Human tasks (Volodymyr only: accounts, secrets, recordings)
+
+Claude Code gives the direct link and the steps one at a time; Volodymyr sends a screenshot.
+Secrets go into `.env` only, by Volodymyr.
+
+| ID | What | Unblocks |
+|---|---|---|
+| H1 | YouTube channel **Плітківці** (handle `@plitkivtsi` if free) on a Google account that is not the beekeeper's. | T00, T17 |
+| H2 | TikTok account **Плітківці**. | T00 |
+| H3 | Google Cloud project with "YouTube Data API v3" enabled; API key into `.env` as `YOUTUBE_API_KEY`. | T05 |
+| H4 | New Telegram bot via BotFather; `TELEGRAM_BOT_TOKEN` and his `TELEGRAM_OWNER_ID` into `.env`. | T15 |
+| H5 | His wife's recording: 1-2 minutes of clean speech, in a quiet room, into a local folder (path given by Claude Code). His own recording exists in the factory. | T08 |
+| H6 | Reference pictures for the чорт and Гнідко. | T12 |
+| H7 | Read-only YouTube Analytics OAuth token for the Плітківці channel (Claude Code guides when T18 is ready). | T18 |
+
+## Tasks
+
+### T00 — Request to postpilot: second YouTube channel and TikTok account · **OK**
+- Depends on: H1, H2 (the channels exist).
+- Change: an issue in `schemchuk/postpilot` (option A, architecture section 6): support more
+  than one account per network, e.g. channels `youtube-hivewood`, `tiktok-hivewood`. Generic
+  wording, nothing Hivewood-specific. Postpilot builds it in its own process.
+- Accept: the issue is open and linked in `docs/STATUS.md`.
+
+### T01 — Workspace scaffold
+- Change: Python package `hivewood` (CLI `hivewood` with empty steps), ruff, pytest, GitHub
+  Actions CI, `.env.example` with all key names (no values), `.gitignore` for `.env`, `out/`,
+  recordings and caches.
+- Accept: `hivewood --help` lists the steps; CI runs lint and tests on the PR.
+- Tests: CLI smoke test.
+
+### T02 — Episode format, cast and validator (ADR 001)
+- Change: schema for `episodes/NNN-slug/episode.yaml` and `characters/cast.yaml` with the six
+  heroes of spec 3.2 (key, name, voice settings, allowed poses); `scenes.yaml` listing the
+  scenes that exist; `hivewood validate <episode>`.
+- Accept: a hand-written sample episode validates; unknown hero, pose or scene, empty line,
+  missing hook or loop each fail with a clear message.
+- Tests: one test per rule.
+
+### T03 — Virality model (F1)
+- Change: `docs/virality-model.md` from `docs/research/001-viral-scan.md`: a checklist with
+  weights (hook 1-2 s, loop, payoff, clear situation, hero recognisable, length) and the bar
+  a script must pass.
+- Accept: every checklist item cites the research; Volodymyr reads it (5 minutes).
+- Tests: n/a (docs).
+
+### T04 — Brain runner (ADR 003)
+- Change: wrapper for `claude -p`: prompt from `prompts/`, JSON output, timeout, limited
+  tools, validation loop up to 3 tries, an alert on the third failure.
+- Accept: a fake `claude` in tests covers ok, bad JSON, timeout and three failures.
+- Tests: unit tests with the fake.
+
+### T05 — Monitor: market scan (ADR 006, F2, F3)
+- Depends on: H3.
+- Change: `hivewood monitor` runs the search set, keeps Shorts by length and writes
+  `research/YYYY-MM-DD.yaml`; compares with earlier days to mark rising items; counts quota.
+- Accept: one live run under 2,500 units; the snapshot is readable and committed.
+- Tests: recorded API answers (no key in tests).
+
+### T06 — Brain jobs: ideas, script, review, rework (F4-F7, C1-C6)
+- Depends on: T02, T03, T04 (T05 for live ideas; a hand snapshot works before).
+- Change: prompts `ideas`, `script`, `review`, `rework`; they load spec 3.2 (heroes, the
+  engine of plain episodes, endings), the voice base and the virality model; `review` returns
+  the score and each content rule as a JSON verdict.
+- Accept: from one snapshot, 3 ideas each naming its source and heroes; one script that
+  validates; review rejects a planted taboo line and a мат word in the first seconds.
+- Tests: fixture runs with the fake; one live dry run noted in the PR.
+
+### T07 — Voices: synthesis (ADR 004)
+- Change: `synthesize(text, voice) -> wav` on HolosTTS (port from the factory), per-hero
+  settings and `fx` from `cast.yaml`, loudness normalised, 48 kHz; `hivewood voices <episode>`
+  skips unchanged lines; `consent/` notes for Volodymyr and his wife.
+- Accept: the sample episode is voiced; a second run synthesises nothing.
+- Tests: interface and cache tests with a fake engine.
+
+### T08 — Voice audition · **OK**
+- Depends on: T07, H5.
+- Change: one short line per hero, all six voices, in one audio file; settings tuned until
+  Volodymyr picks.
+- Accept: Volodymyr tells Опанас, Степан and Гриць Якович apart by ear and says "так" to all
+  six. Settings committed in `cast.yaml`.
+
+### T09 — Timing (ADR 001)
+- Change: `hivewood timing` builds the timeline from real wav durations plus pauses; length
+  check 10-30 s.
+- Accept: the sample episode gets a timeline; a too-long episode fails with its length.
+- Tests: unit tests.
+
+### T10 — Remotion render skeleton (ADR 005)
+- Change: Remotion project rendering 1080x1920, 30 fps from the timeline: one placeholder
+  scene, placeholder heroes with the mouth switching while their line plays, burned-in UA
+  captions in the Shorts safe area, audio mixed in.
+- Accept: the sample episode renders locally to MP4; captions match the lines.
+- Tests: render of a 2-second fixture in CI if it fits the time, else a local check script.
+
+### T11 — Hero designs: Опанас, Степан, Одарка, Гриць Якович · **OK**
+- Change: SVG part sets (idle, talking, point, shrug, laugh) in one flat style; a sheet with
+  all four side by side.
+- Accept: Volodymyr says "так" to the sheet; heroes are recognisable at phone size.
+
+### T12 — Hero designs: чорт and Гнідко · **OK**
+- Depends on: H6.
+- Change: as T11, from his reference pictures; satire of the figures, not of a people (C3).
+- Accept: Volodymyr's "так" on the sheet.
+
+### T13 — Scene library: Плітківці
+- Change: scenes hut, fence, well, tavern, fair (plus the men's places from spec 3.2 if the
+  ideas need them: river bank, garage); listed in `scenes.yaml`.
+- Accept: each scene renders with two heroes in front; Volodymyr glances at a sheet.
+
+### T14 — Check step (ADR 002)
+- Change: `hivewood check` enforces the output contract: H.264 yuv420p, 1080x1920, 30 fps,
+  AAC 48 kHz, 10-30 s, size within postpilot's limits, first frame usable as cover.
+- Accept: a good file passes; each broken property fails by name.
+- Tests: small generated fixtures.
+
+### T15 — Pilot episode, by hand · **OK**
+- Depends on: T06, T08, T09, T10, T11, T13, T14.
+- Change: one full episode from script to MP4 with the real heroes and voices; nothing is
+  published.
+- Accept: Volodymyr watches it and says it would not make him blush. Lessons go into the
+  virality model and the prompts.
+
+### T16 — Telegram bot and service (ADR 007, F12)
+- Depends on: H4.
+- Change: systemd user service: poller, clock (every 15 min and on wake), one worker; only
+  his user ID; preview with buttons approve, reject (asks for a note), autopilot (hidden).
+- Accept: a preview reaches his phone; approve and reject with a note change the episode
+  state in git; a stranger's message is ignored.
+- Tests: handlers with a fake Telegram.
+
+### T17 — Release to postpilot (ADR 007, F15, F16) · **OK**
+- Depends on: T00 done in postpilot, T14.
+- Change: `hivewood release` makes GitHub release `reel/<id>` with `manifest.json` (contract
+  v2, `ai: true`), `video.mp4`, `cover.png`, `post_de.txt`; never twice for one id. A PR in
+  postpilot adds project `hivewood` (`approval = "auto"`, `max_per_day = 2`).
+- Accept: the first real release goes out only after his OK; postpilot accepts it.
+- Tests: manifest and dedup tests.
+
+### T18 — Own stats and daily report (ADR 006, F17)
+- Depends on: H7, T16.
+- Change: YouTube Analytics read-only; the 08:00 report in Telegram: yesterday's episodes,
+  views, engaged views, average percentage viewed, subscribers, progress to 20M in 90 days,
+  best and worst of the week.
+- Accept: a report readable in 5 minutes; missing metrics are named, not guessed.
+- Tests: recorded API answers.
+
+### T19 — Daily cycle (architecture section 3)
+- Depends on: T05, T06, T16, T17.
+- Change: the clock runs monitor, ideas, script, build, preview and release at the set times;
+  reject with a note triggers one rework; a second reject drops the slot.
+- Accept: a full day runs on its own with one approve tap.
+
+### T20 — Weekly note (F18)
+- Change: Sunday note in Telegram with proposals on heroes, topics and length from the week's
+  data; the virality model is updated by PR.
+- Accept: the first note cites the numbers it relies on.
+
+### T21 — Autopilot (F13, F14) · **OK**
+- Depends on: 10-20 approved episodes.
+- Change: the autopilot button appears; on autopilot every check still runs, a failed check
+  stops that episode and tells him.
+- Accept: Volodymyr switches it on himself.
+
+## Order of work
+
+1. T01, T02, T03, T04 (no accounts needed).
+2. T07, T09, T10, T14, T11 in parallel with H3-H6.
+3. T08 (after H5), T06, T13, T12 (after H6), then **T15 pilot**.
+4. T05, T16, then T00 and T17 (after H1, H2 and postpilot), T18, T19.
+5. T20 and T21 when there is data.

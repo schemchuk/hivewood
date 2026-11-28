@@ -13,6 +13,8 @@ Handoff for the next session (written 2026-11-27, end of session 1).
   YouTube channel "Плітківці" (`@plitkivtsi` if free), TikTok "Плітківці", Google API key for
   YouTube Data API into `.env`, new Telegram bot token into `.env`, the wife's voice recording.
   Then gate 4: `docs/03-tasks.md`.
+- **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new
+  кум Степан; Одарка is Опанас's wife; roles, endings and voices in spec 3.2 and ADR 004.
 - **Channels:** YouTube Shorts and TikTok only (Facebook/Instagram Reels dropped 2026-11-27).
   Name everywhere: **Плітківці**. Existing Meta accounts are the beekeeper's.
 - **Facebook leftovers:** page Luna.lumara was reactivated by mistake on 2026-11-27; it no

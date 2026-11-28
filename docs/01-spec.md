@@ -3,8 +3,8 @@
 What Hivewood makes and why: requirements, rules, non-goals, success checks. No technology here
 (that is gate 3).
 
-Status: **approved v1 (2026-11-27).**
-Sources: `docs/00-interview.md` (rounds 0-4, closed 2026-11-27),
+Status: **approved v1 (2026-11-27); v1.1 (2026-11-28): heroes from interview round 5.**
+Sources: `docs/00-interview.md` (rounds 0-4 closed 2026-11-27, round 5 closed 2026-11-28),
 `docs/research/001-viral-scan.md`.
 
 ## 1. Vision and goals
@@ -28,7 +28,7 @@ Goals, in order:
 | Role | Who | Does |
 |---|---|---|
 | Showrunner | Volodymyr | approves or rejects episodes, switches autopilot on and off, reads the daily report, gives reference pictures and his corrections to wording; about 1 hour a day |
-| Voice | Volodymyr's wife | lends her voice for female roles (кума Одарка, others later); her consent recorded 2026-11-27 |
+| Voice | Volodymyr's wife | lends her voice for female roles (Одарка, others later); her consent recorded 2026-11-27 |
 | Studio | Claude, within the cheapest Claude subscription | monitoring, ideas, scripts, production, publishing hand-off, reports |
 | Viewer | the public | watches, comments, shares |
 
@@ -52,11 +52,24 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 
 | Hero | Character (first draft, refined at character design) | Voice |
 |---|---|---|
-| кум Опанас | schemer in Ostap Bender's line: always starting a "business", always one step from success | Volodymyr |
-| кума Одарка | sharp tongue, wins every argument, knows all the village gossip | Volodymyr's wife |
-| дід Гриць Якович | silent for most of the scene, then one word that settles everything | Volodymyr, altered |
-| чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers", always leaves with nothing | to be decided at gate 3 |
-| кінь Гнідко | a horse with traits of a figure from Russian politics | to be decided at gate 3 |
+| кум Опанас | the inventor in Ostap Bender's line: ideas gush out of him on the edge of fantasy | Volodymyr |
+| кум Степан | Опанас's friend "не-розлий вода"; "золоті руки" with no brakes, rushes to turn every idea into life at once | Volodymyr, lower and hoarse |
+| Одарка | Опанас's wife; sharp tongue, knows all the village gossip, steps into every plan of the friends | Volodymyr's wife (her own recording) |
+| дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | Volodymyr, altered (older, slower) |
+| чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices) |
+| кінь Гнідко | a horse with traits of a figure from Russian politics; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | own voice (mix of preset voices) |
+
+**Engine of plain episodes.** The kums never scheme against Одарка. They live their men's
+pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in
+their own way), curious magazines, tinkering with machines. They are inventors of new and
+long-forgotten old ideas and keen on the pranks of all the village men. Одарка steps in
+because their plans touch the house and the household. Whatever they do in full secrecy, she
+finds out (the чорт tells). Гриць Якович settles the dispute.
+
+**Endings.** Usually the friends seem to give in, then their wit and humour get them what they
+want: "[…]". About 1 episode in 4-5, Одарка wins almost cleanly, and
+the friends still pull a smaller trick as satisfaction. She never gets full agreement: the
+friends live by "[…]".
 
 Volodymyr gives reference pictures for the чорт and the horse when character design starts.
 The satire targets the figures and their deeds, never Russians as a people.

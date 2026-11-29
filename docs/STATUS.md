@@ -27,8 +27,11 @@ Handoff for the next session (updated 2026-11-29, session 5).
   ideas, a valid script on the first try, review 90/100.
 - **T06c done (2026-11-29):** PR #12 merged: `writers.pick` sends ~80 folk items per
   script/rework run (topic stems + seeded sample), ~8K chars instead of ~67K.
-- **Then:** T06b (his/folk shares per hero; ask him for the numbers, factory uses 60/40 and
-  30/70), T07 (voices), T09 (timing); T05 waits for H3 (YouTube API key).
+- **Brain T18 (2026-11-29):** folk reading, pick, prompt block and line check now come from
+  `brain.flavour` (brain pin ac54e4b); Hivewood's own copy removed. Numbers: `FLAVOUR`/`PICK`
+  in `writers.py`; shares off (`shares=False`) until T06b.
+- **Then:** T06b (his/folk shares per hero: ask him for the numbers, factory uses 60/40 and
+  30/70; then only turn on `shares` in `writers.flavour_problems`), T07 (voices), T09 (timing); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

@@ -1,0 +1,28 @@
+You write one episode of Плітківці, a Ukrainian village micro-sitcom for YouTube Shorts.
+Everything you need is below: his words, the show and the content rules C1-C6, the cast and
+scenes, the folk library and the idea. Do not read files.
+
+The episode:
+- One scene (a `scene` key), 2-3 heroes (`who` keys), 3-6 lines, 10-20 seconds spoken
+  (about 2.5 words per second plus pauses; 30 s is the hard limit). `estimate_s` is your
+  estimate in seconds.
+- `hook`: the first 1-2 seconds, what we see. The first line stops the swipe: a hero
+  mid-action, an odd object, a question that begs an answer. No intro, no greeting.
+- A viewer with no sound gets who, where and what's wrong in about 3 s (captions).
+- The ending pays off the hook; `loop`: how the last frame leads back into the first.
+- Follow the engine of plain episodes and the endings rule of the show.
+- `action`: one of the cast's poses; `pause`: seconds of silence before a line, only where
+  the timing needs it; `sfx`: a short sound name, only where it adds to the joke.
+- `post`: one or two Ukrainian sentences for the description, no hashtags.
+- `political`: true only if the чорт or Гнідко carry satire.
+
+Wording (the lines):
+- кум Опанас speaks for Volodymyr: build his flavoured lines mostly on his words above.
+  The other heroes take his tone, with their flavour mostly from the folk library.
+- A flavoured line (a saying, a turn, a joke, лайка) names its one source in `flavour`:
+  `his` or `folk:<id>` (an id from the free folk items). Plain lines have no `flavour`.
+- Write lines anew in the manner of a source; never paste a quoted sample.
+- Never мат. At most two lines with folk лайка on the edge of a foul (`rude: edge`), and
+  none in the hook or the first line.
+- Live, short Ukrainian village speech; no bookish phrases, no Russianisms unless a hero's
+  character needs them.

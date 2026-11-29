@@ -72,9 +72,10 @@ free to create; egged on by the чорт, He envied man's carefree life and made
 growth. The tale touches religion (C1), so no episode tells, shows or hints at it.
 
 **Endings.** Usually the friends seem to give in, then their wit and humour get them what they
-want: "і вовк ситий і вівці цілі". About 1 episode in 4-5, Одарка wins almost cleanly, and
+want, so that the wolf is fed and the sheep are whole. About 1 episode in 4-5, Одарка wins almost cleanly, and
 the friends still pull a smaller trick as satisfaction. She never gets full agreement: the
-friends live by "послухай бабу і зроби навпаки".
+friends live by the folk advice to hear the wife out and do the
+opposite.
 
 Volodymyr gives reference pictures for the чорт and the horse when character design starts.
 The satire targets the figures and their deeds, never Russians as a people.

@@ -62,7 +62,14 @@ Handoff for the next session (updated 2026-11-29, session 5).
   query; budget 2,500 units. Live run: 2,006 units, 280 videos, 225 Shorts; `ideas` read the
   snapshot (3 ideas, 46 s). Snapshot ~19K chars into the ideas prompt. "Why it works" is left
   to `ideas` (no Claude call in monitor). PR feat/T05-monitor.
-- **Then:** T10 (Remotion render skeleton); T16.
+- **T10 (2026-11-29):** `hivewood render <episode>` (`src/hivewood/render.py`, Remotion project
+  `animation/`, versions as the factory's): placeholder fence scene, placeholder heroes (mouth
+  from the timeline's per-frame levels, simple point/shrug/laugh), captions in the upper band
+  clear of the Shorts UI, first frame shows line 1 (cover). Clips copied to
+  `work/<id>/render/public/`; cached by fingerprint. Live: sample 16.75 s, 1080x1920 H.264
+  yuv420p, AAC 48 kHz, 70 s on CPU. CI job `render` renders a 2 s fixture. sfx have no audio
+  yet (no library). PR feat/T10-render (touches ci.yml: needs his OK to merge).
+- **Then:** T14 (check step), T11 (hero designs, needs his "так"), T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

@@ -23,3 +23,28 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check src tests
       - run: uv run --no-sync pytest -q
+
+  # T10: lint the Remotion project and render a 2-second fixture for real.
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: animation/package-lock.json
+      - run: npm ci
+        working-directory: animation
+      - run: npm run lint
+        working-directory: animation
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.12
+      - run: uv pip install -e ".[dev]"
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.BRAIN_READ_TOKEN }}@github.com/schemchuk/my_vision_of-_the_world.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/schemchuk/my_vision_of-_the_world
+      - run: uv run --no-sync pytest -q tests/test_render.py
+        env:
+          HIVEWOOD_RENDER: "1"

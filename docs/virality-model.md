@@ -1,0 +1,56 @@
+# Virality model (F1)
+
+The checklist every script is scored against before production (spec F7). It is built from
+`docs/research/001-viral-scan.md` (cited as "research §N") and changes as our own data comes
+in (spec F18). Weights are a starting hypothesis, not a law.
+
+## 1. Before scoring: content rules
+
+A script that breaks any content rule C1-C6 (spec section 6) is not scored. It goes back to
+rework or is dropped.
+
+## 2. The checklist
+
+Each item gets 0 (missing), 1 (partly there) or 2 (clearly there). Points = mark / 2 × weight.
+
+| ID | Item | Weight | 2 means | Source |
+|---|---|---|---|---|
+| V1 | **Hook in 1-2 s** | 25 | The first frame and first line stop the swipe: a hero mid-action, an odd object, a question that begs an answer. No intro, no "hello" | research §2.1: viewed vs swiped away is the master metric, decided in the first 1-2 s, feed autoplay |
+| V2 | **Clear situation at a glance** | 15 | A viewer with no sound gets who, where and what's wrong within about 3 s | research §2.5: clear topic in one glance; spec 3.1: captions, many watch muted |
+| V3 | **Payoff** | 20 | The ending pays off the hook: a twist or a verdict that makes the viewer glad they watched | research §2.4: clickbait without payoff gets throttled |
+| V4 | **Loop** | 10 | The last frame or line leads back into the first, so a replay feels natural | research §2.2: under 30 s, replays push average viewed past 100%; §2.3: the shortest clips loop the most |
+| V5 | **Length** | 10 | 10-20 s; 1 if 21-30 s; 0 over 30 s | research §2.2: average watch about 16 s; §2.3: top Shorts 20-40 s, very short ones loop most; spec F10: 10-30 s |
+| V6 | **Heroes carry it** | 10 | The laugh comes from who the heroes are (Опанас's idea, Степан's hands, Одарка's tongue, the verdict of Гриць Якович), not from a retold joke | research §1.2 and §7: recurring heroes and a real voice set us apart from generic, repetitive content; §9: situations from characters |
+| V7 | **Topic with demand** | 10 | A topic the data shows Ukrainians watch (village life, men's pastimes, the wife, kums, satire of the enemy as a guest) and that stays funny for months; a rising trend counts too | research §3 and §7: steady demand for village and family humour; §6.3: satire in a minority; §2.6: evergreen keeps earning, most views in 3 days |
+
+Total: 100.
+
+## 3. The bar
+
+A script goes to production when:
+
+- it scores **70 or more**, and
+- V1 (hook) and V3 (payoff) are not 0.
+
+A missing hook means nobody sees the episode, and a missing payoff means the system throttles
+it (research §2.1, §2.4). No other score makes up for either of those.
+
+Below the bar, the review names the weakest items and the script goes to rework (spec F7).
+After two failed reworks it is dropped.
+
+## 4. What the review returns
+
+For every script, one verdict per item (`V1`..`V7`: mark 0-2, one line why), the total and
+pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
+
+## 5. When to change this model
+
+- The weekly note (spec F18) compares the scores with real views and retention, and proposes
+  new weights or items.
+- Monitoring (spec F2) records "why it works" against these items. An item that keeps
+  showing up in rising Shorts but is not on the list gets proposed.
+- Volodymyr approves every change. The changelog goes below.
+
+## Changelog
+
+- 2026-11-29: first version (T03).

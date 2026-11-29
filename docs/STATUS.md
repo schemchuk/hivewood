@@ -36,5 +36,5 @@ Handoff for the next session (updated 2026-11-28, session 3).
 - **Repo:** https://github.com/schemchuk/hivewood (public), branch `main`.
 - **Research:** `docs/research/001-viral-scan.md` (passes 1-2; TikTok scan still open).
 - **Milestone 1:** 20M Shorts views in 90 days (YPP rule from 2027-02-01).
-- **Voice base:** session 1 phrases are in `../beekeeper-ai-integrator/voice/volodymyr.md`
-  (PR opened at session end).
+- **Voice base:** his words now live in his private brain (2026-11-28); session 1 phrases
+  were moved there from the factory's old `voice/volodymyr.md`.

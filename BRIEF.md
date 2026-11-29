@@ -33,13 +33,10 @@ monitoring YouTube and analysing what actually goes viral.
 - Script choice is driven only by Claude's research and by what the YouTube audience wants:
   only what actually goes viral there. Pylyp and the rest of the beekeeper cast have no
   influence on what gets made. No beekeeper bias in topics, characters or jokes.
-- One shared base of how Volodymyr talks, for all his projects:
-  `../beekeeper-ai-integrator/voice/volodymyr.md`. It grows by the rules already agreed
-  there: new files in `voice/inbox/` processed at session start, what Claude learned about
-  his speech added at session end, phrases saved at once and pushed in one PR at session end,
-  his swearing never recorded. The factory bot also appends to it daily. Hivewood reads it
-  to talk with him in his way and adds to it by the same rules. It does not steer the
-  scripts. Whether the base later moves to its own home is an architecture question.
+- One shared base of how Volodymyr talks, for all his projects: his private brain
+  (moved there 2026-11-28). Hivewood reads it (MCP tool `search`) to talk with him in his
+  way and saves his words there (skill `brain:save-words`), never in this public repo; his
+  swearing is never recorded. It does not steer the scripts.
 
 - Voice (2026-11-27): Hivewood may use Volodymyr's cloned voice (the one the factory uses
   for Pylyp). Pylyp himself and his image do not come to Hivewood.

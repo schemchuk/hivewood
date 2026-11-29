@@ -1,6 +1,6 @@
 # 004. Voices: HolosTTS clones of Volodymyr and his wife
 
-Status: ACCEPTED (2026-11-28)
+Status: ACCEPTED (2026-11-28), amended 2026-11-29 (T08 audition, see below)
 
 ## Context
 Spec 3.2: Опанас, Степан and Гриць Якович speak with Volodymyr's voice, Одарка with his wife's. The
@@ -21,3 +21,13 @@ voices were taken without their owners' consent and must not be used as they are
 
 ## Consequences
 - Recordings stay local, outside git. Clone quality is checked by audition before episode 1.
+
+## Amendment 2026-11-29 (T08 audition, Volodymyr's choice)
+Decision 2 changed after he listened. Степан and Гриць Якович no longer use his clone: the
+pitch-shifted clone did not set the three men apart, and a 4-semitone shift sounded metallic.
+- Опанас: his clone, HolosTTS speed 1.1. Одарка: his wife's clone, speed 1.2.
+- Степан, Гриць Якович, Гнідко: the beekeeper factory's wolf, bear and hedgehog preset mixes
+  (his explicit choice), with light fx. Чорт: a preset mix of its own, never his clone.
+- Lesson: keep rubberband pitch shifts within about 2 semitones; slow or speed a voice with
+  the engine's `speed`, not with fx tempo.
+Settings: `characters/cast.yaml`. The audition tool: `tools/audition.py`.

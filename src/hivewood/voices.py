@@ -45,6 +45,7 @@ class Voice:
     pitch: float = 0.0  # semitones
     tempo: float = 1.0  # ratio
     hoarse: float = 0.0  # 0..1
+    speed: float = 1.0  # the engine's speaking rate, before fx (HolosTTS `speed`)
     stand_in: bool = False  # the real recording is missing; never publish this clip
 
     def fx(self) -> list[str]:
@@ -52,7 +53,7 @@ class Voice:
 
 
 class Engine(Protocol):
-    def say(self, text: str, base: Base, root: Path, dst: Path) -> None:
+    def say(self, text: str, base: Base, root: Path, dst: Path, speed: float = 1.0) -> None:
         """Write the raw (unprocessed) speech of `text` in `base`'s voice to `dst`."""
 
 
@@ -93,7 +94,11 @@ def load_voices(root: Path) -> dict[str, Voice]:
         hoarse = float(fx.get("hoarse", 0.0))
         if tempo <= 0 or not 0 <= hoarse <= 1:
             raise CastError(f"{path}: {hero}: fx tempo must be > 0 and hoarse 0..1")
-        voices[hero] = Voice(hero, base, float(fx.get("pitch", 0.0)), tempo, hoarse, stand_in)
+        speed = float(spec.get("speed", 1.0))
+        if speed <= 0:
+            raise CastError(f"{path}: {hero}: speed must be > 0")
+        pitch = float(fx.get("pitch", 0.0))
+        voices[hero] = Voice(hero, base, pitch, tempo, hoarse, speed, stand_in)
     return voices
 
 
@@ -111,7 +116,7 @@ def clip_key(text: str, voice: Voice, root: Path) -> str:
     if voice.base.clone:
         base["clone"] = hashlib.sha256((root / voice.base.clone).read_bytes()).hexdigest()
     blob = json.dumps(
-        {"v": FORMAT, "text": text, "base": base, "fx": voice.fx()},
+        {"v": FORMAT, "text": text, "base": base, "fx": voice.fx(), "speed": voice.speed},
         sort_keys=True,
         ensure_ascii=False,
     )
@@ -122,7 +127,7 @@ def synthesize(text: str, voice: Voice, dst: Path, root: Path, engine: Engine) -
     """The one interface of ADR 004: text in, finished 48 kHz wav at `dst`."""
     with tempfile.TemporaryDirectory(dir=dst.parent, prefix=".tmp-") as tmp:
         raw, done = Path(tmp) / "raw.wav", Path(tmp) / "line.wav"
-        engine.say(text, voice.base, root, raw)
+        engine.say(text, voice.base, root, raw, voice.speed)
         audio.finish(raw, done, voice.fx())
         done.replace(dst)  # only a complete clip lands in the cache
 
@@ -198,14 +203,14 @@ class Holos:
                 self._clones[ref] = VoiceEncoder(self.REPO, device="cpu")(ref).squeeze()
         return self._clones[ref]
 
-    def say(self, text: str, base: Base, root: Path, dst: Path) -> None:
+    def say(self, text: str, base: Base, root: Path, dst: Path, speed: float = 1.0) -> None:
         import soundfile as sf
         import torch
 
         model, stress, ipa = self._load()
         voice = self.embedding(base, root)
         with torch.inference_mode():
-            wav = model.generate(ipa(stress(text)), voice=voice)
+            wav = model.generate(ipa(stress(text)), voice=voice, speed=speed)
         sf.write(dst, wav.squeeze().cpu().numpy(), self.SR)
 
 

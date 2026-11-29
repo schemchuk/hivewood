@@ -62,8 +62,9 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: n/a (docs).
 
 ### T04 — Brain runner (ADR 003)
-- Change: wrapper for `claude -p`: prompt from `prompts/`, JSON output, timeout, limited
-  tools, validation loop up to 3 tries, an alert on the third failure.
+- Change: wrapper around the brain's shared `claude -p` runner (ADR 003, decision 6):
+  prompt from `prompts/`, JSON output, timeout, limited tools, validation loop up to 3
+  tries, an alert on the third failure.
 - Accept: a fake `claude` in tests covers ok, bad JSON, timeout and three failures.
 - Tests: unit tests with the fake.
 

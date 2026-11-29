@@ -55,7 +55,14 @@ Handoff for the next session (updated 2026-11-29, session 5).
   postpilot's uploads), YouTube Data API v3 enabled, key `hivewood-monitor` restricted to that
   API, in `.env` as `YOUTUBE_API_KEY`; checked with channels.list (1 unit). The key was
   visible on a chat screenshot; low risk (no billing), he may regenerate it later.
-- **Then:** T05 (monitor) is unblocked; T10 (Remotion render skeleton).
+- **T05 (2026-11-29):** `hivewood monitor` (`src/hivewood/monitor.py`): 20 searches from
+  `research/queries.yaml` (UA, uk, 7 days, by views, short), video details, Shorts <=180 s,
+  Russian titles dropped (Ukrainian letters win over a `ru` tag), top 50 by views per day into
+  `research/YYYY-MM-DD.yaml`; `rising`/`gain_per_day` against earlier snapshots, `was` per
+  query; budget 2,500 units. Live run: 2,006 units, 280 videos, 225 Shorts; `ideas` read the
+  snapshot (3 ideas, 46 s). Snapshot ~19K chars into the ideas prompt. "Why it works" is left
+  to `ideas` (no Claude call in monitor). PR feat/T05-monitor.
+- **Then:** T10 (Remotion render skeleton); T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

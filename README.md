@@ -59,7 +59,9 @@ uv run --no-sync hivewood voices episodes/000-sample
 Ukrainian captions. The clips are copied to `work/<id>/render/public/`; a render is skipped
 when the timeline, audio and `animation/` sources are unchanged (`--force` renders anyway).
 Needs Node 22. Sound effects (`sfx` in a line) are synthesized by `src/hivewood/sfx.py`;
-the names allowed are in `sounds/sounds.yaml`.
+the names allowed are in `sounds/sounds.yaml`. Scenes (`scene` in an episode) are listed in
+`scenes/scenes.yaml` and drawn in `animation/src/scenes/`; the sheet of all of them with two
+heroes: `(cd animation && npx remotion still SceneSheet ../docs/scenes/t13-sheet.png)`.
 
 ```sh
 (cd animation && npm ci)

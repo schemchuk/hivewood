@@ -1,4 +1,4 @@
-// Placeholder look until the hero designs (T11, T12) and the scene library (T13).
+// Frame and layout shared by the heroes and the scenes.
 
 export const WIDTH = 1080;
 export const HEIGHT = 1920;

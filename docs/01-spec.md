@@ -53,11 +53,11 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 | Hero | Character (first draft, refined at character design) | Voice |
 |---|---|---|
 | кум Опанас | the inventor in Ostap Bender's line: ideas gush out of him on the edge of fantasy | Volodymyr |
-| кум Степан | Опанас's friend "не-розлий вода"; "золоті руки" with no brakes, rushes to turn every idea into life at once | Volodymyr, lower and hoarse |
+| кум Степан | Опанас's friend "не-розлий вода"; "золоті руки" with no brakes, rushes to turn every idea into life at once | mix of preset voices, lower and hoarse (the factory's wolf; T08, 2026-11-29) |
 | Одарка | Опанас's wife; sharp tongue, knows all the village gossip, steps into every plan of the friends | Volodymyr's wife (her own recording) |
-| дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | Volodymyr, altered (older, slower) |
-| чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices) |
-| кінь Гнідко | a horse with traits of a figure from Russian politics; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | own voice (mix of preset voices) |
+| дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | mix of preset voices, low and slow (the factory's bear; T08, 2026-11-29) |
+| чорт | the folk devil; traits of a figure from Russian politics; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices, not Volodymyr's) |
+| кінь Гнідко | a horse with traits of a figure from Russian politics; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | mix of preset voices (the factory's hedgehog; T08, 2026-11-29) |
 
 **Engine of plain episodes.** The kums never scheme against Одарка. They live their men's
 pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in

@@ -30,7 +30,7 @@ class FakeEngine:
     def __init__(self):
         self.said: list[tuple[str, str]] = []
 
-    def say(self, text, base, root, dst):
+    def say(self, text, base, root, dst, speed=1.0):
         self.said.append((text, base.name))
         write_wav(dst)
 
@@ -56,8 +56,9 @@ def test_every_hero_has_a_voice(root):
     found = load_voices(root)
     assert set(found) == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
     assert found["opanas"].base.clone == "recordings/volodymyr.wav"
-    assert found["stepan"].pitch == -2 and found["stepan"].hoarse == 0.4
-    assert found["hryts"].tempo == 0.85
+    assert found["stepan"].base.name == "mix_wolf" and found["stepan"].hoarse == 0.3
+    assert found["hryts"].base.name == "mix_bear" and found["hryts"].speed == 0.85
+    assert found["odarka"].speed == 1.2
     assert found["chort"].base.presets and not found["chort"].stand_in
 
 
@@ -104,7 +105,7 @@ def test_one_changed_line_revoices_one_line_and_drops_the_old_clip(root):
     episode = sample(root)
     episode["lines"][1]["ua"] = "Ні, куме, будильник мій."
     second = voice_episode(episode, found, out, root, engine, log=lambda _: None)
-    assert engine.said[-1] == ("Ні, куме, будильник мій.", "volodymyr")
+    assert engine.said[-1] == ("Ні, куме, будильник мій.", "mix_wolf")
     assert len(engine.said) == 5
     assert not (out / first[1].file).exists()
     assert len(list(out.glob("*.wav"))) == 4 and second[1].file != first[1].file
@@ -117,6 +118,7 @@ def test_key_follows_text_fx_and_recording(root):
     assert key == clip_key("Добрий день", plain, root)
     assert key != clip_key("Добрий вечір", plain, root)
     assert key != clip_key("Добрий день", Voice("stepan", base, pitch=-2), root)
+    assert key != clip_key("Добрий день", Voice("opanas", base, speed=1.1), root)
     write_wav(root / "recordings/volodymyr.wav", seconds=0.7)  # a new recording
     assert key != clip_key("Добрий день", plain, root)
 

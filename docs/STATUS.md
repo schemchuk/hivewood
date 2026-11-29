@@ -42,7 +42,11 @@ Handoff for the next session (updated 2026-11-29, session 5).
   factory to `recordings/volodymyr.wav` (local only). PR feat/T07-voices.
 - **H5 done (2026-11-29):** his wife agreed in chat; her recording (WhatsApp, 84 s) is
   `recordings/wife.wav` (local only), `consent/wife.md` filled. Одарка now speaks with her clone.
-- **Then:** T09 (timing); T08 after H5; T05 waits for H3 (YouTube API key).
+- **T08 done (2026-11-29):** he picked all six voices by ear (`tools/audition.py`, 3 variants
+  each): Опанас his clone speed 1.1; Степан/Гриць Якович/Гнідко the factory's wolf/bear/
+  hedgehog mixes; чорт own mix; Одарка his wife's clone speed 1.2. ADR 004 amended, spec 3.2
+  updated. Heavy pitch shifts sound metallic: keep within ~2 semitones.
+- **Then:** T09 (timing); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

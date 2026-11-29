@@ -41,13 +41,14 @@ REWORK = Job("rework", voice=True)
 REVIEW = Job("review", timeout=5 * 60)
 
 RULES = ("C1", "C2", "C3", "C4", "C5", "C6")
-# Folk in heroes' lines (brain T17, the code is `brain.flavour` since T18). Shares are not
-# counted yet (T06b asks him the numbers first); мат, `quoted` and the edge limit are.
+# Folk in heroes' lines (brain T17, the code is `brain.flavour` since T18). His/folk shares,
+# the edge limit and his hero come from `characters/flavour.yaml` (T06b); these are defaults.
+FLAVOUR_FILE = Path("characters/flavour.yaml")
 FLAVOUR = flavour.Rules(hero="opanas", edge_max=2)
 PICK = flavour.Pick()  # ~80 folk items per script or rework run, not the whole library
 # Folk words on the edge of a foul (spec C2): allowed in a scene, never in its first seconds.
 STRONG = re.compile(
-    r"\b(?:с|в|по|за|об)?(?:срак|сра[влт]|срач|пісят|пісял|сцят|сцял|"
+    r"\b(?:с|в|по|за|об)?(?:срак|сра[влт]|срач|пісят|пісял|сц[яиу]|цюн|пуц|"
     r"цицьк|курв|вкурв|скурв)|\bдуп(?:а|у|і|ою|ці|ка)\b",
     re.IGNORECASE,
 )
@@ -140,14 +141,31 @@ def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
 # --- script and rework ------------------------------------------------------------------
 
 
-def flavour_problems(episode: dict[str, Any], items: flavour.Folk | None) -> list[str]:
-    """His words and the folk library in heroes' lines (`brain.flavour`), plus spec C2:
-    no strong word in the hook or the first line."""
+def rules(root: Path) -> flavour.Rules:
+    """The flavour numbers of this repo (`characters/flavour.yaml`)."""
+    return flavour.load_rules(root / FLAVOUR_FILE, FLAVOUR)
+
+
+def shares_note(rules: flavour.Rules) -> str:
+    """The prompt part with the shares, so the model aims at what the code counts."""
+    return (
+        f"Shares of flavoured lines (counted in code, ±{rules.slack} line): {rules.hero} "
+        f"{rules.hero_his:.0%} `his`, {1 - rules.hero_his:.0%} `folk:<id>`; every other hero "
+        f"{rules.others_his:.0%} `his`, {1 - rules.others_his:.0%} `folk:<id>`. At most "
+        f"{rules.edge_max} lines of edge лайка (rude: edge) per episode."
+    )
+
+
+def flavour_problems(
+    episode: dict[str, Any], items: flavour.Folk | None, rules: flavour.Rules = FLAVOUR
+) -> list[str]:
+    """His words and the folk library in heroes' lines (`brain.flavour`) with the shares of
+    `rules`, plus spec C2: no strong word in the hook or the first line."""
     lines = episode.get("lines") or []
     marks = [Line(str(ln.get("who", "")), _mark(ln.get("flavour"))) for ln in lines]
     texts = [("title", str(episode.get("title", ""))), ("hook", str(episode.get("hook", "")))]
     texts += [(f"lines[{n}].ua", str(ln.get("ua", ""))) for n, ln in enumerate(lines, 1)]
-    problems = flavour.check(marks, texts, items, FLAVOUR, shares=False)
+    problems = flavour.check(marks, texts, items, rules)
     first = [str(episode.get("hook", ""))] + [str(line.get("ua", "")) for line in lines[:1]]
     if any(STRONG.search(t) for t in first):
         problems.append("no strong words in the hook or the first line (C2)")
@@ -184,14 +202,14 @@ def _write_job(
     world = World.load(root)
     items = flavour.load(brain.data)  # every answer is checked against the whole library
     sent = flavour.pick(items or {}, task, ep_id, keep, PICK)
+    numbers = rules(root)
 
     def check(answer: dict[str, Any]) -> list[str]:
         episode = _episode(answer, ep_id, date, source)
-        return validate(episode, world) + flavour_problems(episode, items)
+        return validate(episode, world) + flavour_problems(episode, items, numbers)
 
-    answer = brain.ask_valid(
-        job, _task(show(root), world_block(root), flavour.block(sent), task), check
-    )
+    folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
+    answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task), check)
     return _write(root, _episode(answer, ep_id, date, source))
 
 
@@ -234,7 +252,8 @@ def review(brain: Brain, episode_path: Path) -> dict[str, Any]:
 
     answer = brain.ask_valid(REVIEW, _task(show(root), model(root), f"The episode:\n{text}"), check)
     episode = yaml.safe_load(text)
-    verdict = score(answer, weight, bar, flavour_problems(episode, flavour.load(brain.data)))
+    local = flavour_problems(episode, flavour.load(brain.data), rules(root))
+    verdict = score(answer, weight, bar, local)
     (episode_path.parent / REVIEW_FILE).write_text(
         yaml.safe_dump(verdict, allow_unicode=True, sort_keys=False), "utf-8"
     )

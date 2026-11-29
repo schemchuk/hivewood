@@ -78,9 +78,13 @@ Handoff for the next session (updated 2026-11-29, session 5).
   frame saved as `out/<id>/cover.png`, <=2,097,152 bytes (YouTube thumbnail) and not blank.
   Each property fails by name. Sample passes all 11. PR #21 merged; CI installs ffmpeg so
   the real-file tests run there too (his OK).
+- **H6 done (2026-11-29):** no pictures, a description: чорт has features like Putin's,
+  Гнідко like Lavrov's, the horse always in massive glasses. In spec 3.2. Unblocks T12.
+- **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
+  H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **Then:** T11 (hero designs, needs his "так"), T13 (scenes), T16.
+- **Next:** T11 (hero designs, needs his "так"), in a new window.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

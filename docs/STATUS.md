@@ -71,8 +71,13 @@ Handoff for the next session (updated 2026-11-29, session 5).
   yet (no library). PR #19 merged with his OK.
 - **T10b (2026-11-29):** sound effects library, 9 synthesized sounds (`sounds/sounds.yaml`,
   `src/hivewood/sfx.py`): validator, prompt, timing and render know them; the sample's alarm
-  is in the video. His rule: small tasks may go before the next planned one. PR feat/T10b-sfx.
-- **Then:** T14 (check step), T11 (hero designs, needs his "так"), T16.
+  is in the video (he heard it). His rule: small tasks may go before the next planned one.
+  PR #20 merged. Watch videos in Parole or a browser: VS Code's preview plays no AAC sound.
+- **T14 (2026-11-29):** `hivewood check <episode>` (`src/hivewood/check.py`): container, H.264,
+  yuv420p, 1080x1920, 30 fps, AAC, 48 kHz, 10-30 s, <=100,000,000 bytes (postpilot), first
+  frame saved as `out/<id>/cover.png`, <=2,097,152 bytes (YouTube thumbnail) and not blank.
+  Each property fails by name. Sample passes all 11. PR feat/T14-check.
+- **Then:** T11 (hero designs, needs his "так"), T13 (scenes), T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

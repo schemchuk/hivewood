@@ -219,9 +219,9 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
 2. New hero **кум Степан**, Опанас's best friend ("не-розлий вода").
 3. Одарка is Опанас's wife; she steps into every plan of the friends.
 4. Опанас invents, Степан does at once, with inspiration and no brakes.
-5. Usual ending: the friends seem to give in, then outwit her ("і вовк ситий і вівці цілі").
+5. Usual ending: the friends seem to give in, then outwit her (the wolf is fed and the sheep are whole).
 6. About 1 in 4-5: Одарка wins almost cleanly, the friends still pull a smaller trick.
-7. Never full agreement: "послухай бабу і зроби навпаки".
+7. Never full agreement: hear the wife out and do the opposite.
 8. Гриць Якович: the arbiter, every verdict with a joke.
 9. Чорт: the tell-tale, secretly Одарка's ally; own voice (preset mix, ADR 004).
 10. Гнідко: rare short same-type phrases, on the friends' side, hints at чорт + Одарка.

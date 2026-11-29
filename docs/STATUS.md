@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-29, session 4).
+Handoff for the next session (updated 2026-11-29, session 5).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -21,7 +21,12 @@ Handoff for the next session (updated 2026-11-29, session 4).
   runner (package `brain` pinned to a commit, ADR 003 decision 6), Python 3.12, CI installs
   it with `BRAIN_READ_TOKEN`. 45 tests, live smoke run passed. Merged 2026-11-29.
 - **T03 done (2026-11-29):** PR #10 merged, `docs/virality-model.md` (V1-V7, bar 70), his "так".
-- **Then:** T06 (brain jobs: ideas, script, review, rework); T05 waits for H3 (YouTube API key).
+- **T06 done (2026-11-29):** PR #11 merged: `hivewood ideas | script | review | rework`
+  (`src/hivewood/writers.py`), score counted in code, local мат/strong-word checks overrule
+  the model on C2. Hand snapshot `research/2026-11-27-hand.yaml` until T05. Live dry run: 3
+  ideas, a valid script on the first try, review 90/100. Folk block ~67K chars per script run.
+- **Then:** T06b (his/folk shares per hero; ask him for the numbers, factory uses 60/40 and
+  30/70), T07 (voices), T09 (timing); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

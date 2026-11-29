@@ -1,5 +1,6 @@
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 import { Episode, calculateEpisodeMetadata } from "./Episode";
+import { Sheet, sheetSize, type SheetProps } from "./Sheet";
 import { HEIGHT, WIDTH } from "./theme";
 import type { Timeline } from "./types";
 
@@ -18,7 +19,17 @@ const SAMPLE: Timeline = {
   heroes: {},
 };
 
+const HEROES: SheetProps = {
+  heroes: [
+    { who: "opanas", name: "кум Опанас" },
+    { who: "stepan", name: "кум Степан" },
+    { who: "odarka", name: "Одарка" },
+    { who: "hryts", name: "дід Гриць Якович" },
+  ],
+};
+
 export const RemotionRoot: React.FC = () => (
+  <>
   <Composition
     id="Episode"
     component={Episode}
@@ -29,4 +40,12 @@ export const RemotionRoot: React.FC = () => (
     calculateMetadata={calculateEpisodeMetadata}
     defaultProps={SAMPLE}
   />
+  <Still
+    id="Sheet"
+    component={Sheet}
+    {...sheetSize(HEROES.heroes.length)}
+    defaultProps={HEROES}
+    calculateMetadata={({ props }) => sheetSize(props.heroes.length)}
+  />
+  </>
 );

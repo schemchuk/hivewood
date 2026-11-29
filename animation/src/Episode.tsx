@@ -7,7 +7,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { fontFamily } from "./fonts";
-import { Hero } from "./Hero";
+import { HERO_ASPECT, Hero } from "./Hero";
 import { Scene } from "./Scene";
 import { GROUND_Y, SAFE, WIDTH } from "./theme";
 import type { Line, Mouth, Timeline } from "./types";
@@ -33,7 +33,7 @@ const Stage: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
   const cast = castOf(timeline.lines);
   const current = timeline.lines.find((l) => l.start <= frame && frame < l.end);
   const height = cast.length > 3 ? 470 : 540;
-  const width = height * 0.55;
+  const width = height * HERO_ASPECT;
   const slot = (WIDTH - 2 * 40) / cast.length;
   return (
     <AbsoluteFill>

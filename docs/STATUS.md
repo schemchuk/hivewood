@@ -80,11 +80,19 @@ Handoff for the next session (updated 2026-11-29, session 5).
   the real-file tests run there too (his OK).
 - **H6 done (2026-11-29):** no pictures, a description: чорт has features like Putin's,
   Гнідко like Lavrov's, the horse always in massive glasses. In spec 3.2. Unblocks T12.
+- **T11 (2026-11-29):** four heroes as SVG part sets (`animation/src/heroes/*.svg`, same part
+  ids as the factory's rig, own art): Опанас tall, flat cap, pencil, curled moustache, red
+  shirt, yellow scarf; Степан short and broad, bald, plaster, blue overalls with a wrench;
+  Одарка red dotted headscarf, beads, vest, apron, green skirt; Гриць Якович straw hat, white
+  drooping moustache, sheepskin vest, stick (his back arm stays with the stick). Poses in
+  `heroes/pose.ts`; Still `Sheet` renders the sheet (`docs/heroes/t11-sheet.png`), phone-size
+  frames of the sample in `docs/heroes/t11-phone.png`. чорт and Гнідко keep the placeholder
+  until T12. Waits for his "так" on the sheet.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **Next:** T11 (hero designs, needs his "так"), in a new window.
+- **Next:** his "так" on the T11 sheet, merge; then T13 (scene library), in a new window.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

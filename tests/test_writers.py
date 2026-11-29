@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from brain import flavour
 
 from hivewood import writers
 from hivewood.brain import Brain, BrainError, Run
@@ -51,36 +52,38 @@ def root(tmp_path):
     return repo
 
 
+S1, E1, M1, Q1 = (
+    "01S0000000000000000000000S",
+    "01E0000000000000000000000E",
+    "01M0000000000000000000000M",
+    "01Q0000000000000000000000Q",
+)
+FOLK = [
+    ("saying", S1, "Не кажи гоп", "none", "public-domain"),
+    ("word", E1, "срака", "edge", "public-domain"),
+    ("word", M1, "(мат)", "mat", "public-domain"),
+    ("humour", Q1, "Чужа гумореска про кума", "none", "quoted"),
+]
+
+
 @pytest.fixture
 def data(tmp_path):
     """A brain data clone: one of his phrases and four folk items."""
     brain = tmp_path / "brain"
     entry(brain / "entries" / "phrase", "p1", kind="phrase", text="Шо ти, куме, як не рідний")
     folk = brain / "folk"
-    entry(
-        folk / "saying",
-        "S1",
-        id="S1",
-        kind="saying",
-        text="Не кажи гоп",
-        rude="none",
-        rights="public-domain",
-    )
-    entry(
-        folk / "word", "E1", id="E1", kind="word", text="срака", rude="edge", rights="public-domain"
-    )
-    entry(
-        folk / "word", "M1", id="M1", kind="word", text="(мат)", rude="mat", rights="public-domain"
-    )
-    entry(
-        folk / "humour",
-        "Q1",
-        id="Q1",
-        kind="humour",
-        text="Чужа гумореска",
-        rude="none",
-        rights="quoted",
-    )
+    for kind, key, text, rude, rights in FOLK:
+        entry(
+            folk / kind,
+            key,
+            id=key,
+            kind=kind,
+            text=text,
+            rude=rude,
+            rights=rights,
+            source={"title": "test"},
+            tags=[],
+        )
     return brain
 
 
@@ -113,7 +116,7 @@ def script_answer(**change):
         "estimate_s": 15,
         "lines": [
             {"who": "opanas", "ua": "Степане, риба клює, а я сплю!", "action": "point"},
-            {"who": "stepan", "ua": "Не кажи гоп, куме.", "flavour": "folk:S1"},
+            {"who": "stepan", "ua": "Не кажи гоп, куме.", "flavour": f"folk:{S1}"},
             {"who": "odarka", "ua": "А корову хто доїтиме?", "flavour": "his"},
         ],
     }
@@ -151,10 +154,10 @@ def test_rework_answers_like_a_script():
 
 
 def test_folk_block_drops_mat_and_marks_quoted_as_manner(data):
-    block = writers.folk_block(writers.folk(data))
-    assert "S1 | saying | none | Не кажи гоп" in block
+    block = flavour.block(flavour.load(data))
+    assert f"{S1} | saying | none | Не кажи гоп" in block
     assert "(мат)" not in block
-    assert "Q1" not in block and "«Чужа гумореска»" in block
+    assert Q1 not in block and "«Чужа гумореска про кума»" in block
 
 
 # --- ideas ------------------------------------------------------------------------------
@@ -191,7 +194,7 @@ def test_script_writes_a_valid_episode(root, data):
     assert episode["source"] == "research/2026-11-27-hand.yaml#cat-logic"
     assert episode["date"] == DATE and episode["estimate_s"] == 15
     assert "Шо ти, куме" in fake.stdins[0]  # his words
-    assert "S1 | saying" in fake.stdins[0]  # the folk library
+    assert f"{S1} | saying" in fake.stdins[0]  # the folk library
 
 
 def test_invalid_script_goes_back_with_the_validator_errors(root, data):
@@ -234,26 +237,28 @@ def lines(*texts, flavour=None):
 
 
 def test_flavour_accepts_his_words_free_folk_and_late_edge(data):
-    items = writers.folk(data)
+    items = flavour.load(data)
     ep = lines("Куме!", "Ну й срака з тим будильником.")
     ep["lines"][0]["flavour"] = "his"
-    ep["lines"][1]["flavour"] = "folk:E1"
+    ep["lines"][1]["flavour"] = f"folk:{E1}"
     assert writers.flavour_problems(ep, items) == []
 
 
 @pytest.mark.parametrize(
     ("episode", "problem"),
     [
-        (lines("Куме!", "Та пішов ти нахуй."), "line 2: мат is never allowed"),
+        (lines("Куме!", "Та пішов ти нахуй."), "lines[2].ua: мат, never in a script"),
         (lines("Ну й срака, куме!"), "no strong words in the hook or the first line"),
-        (lines("Куме!", flavour="folk:NOPE"), "neither 'his' nor a folk item id"),
-        (lines("Куме!", flavour="folk:M1"), "folk item M1 may not be used"),
-        (lines("Куме!", flavour="folk:Q1"), "folk item Q1 may not be used"),
-        (lines("Куме!", "а", "б", "в", flavour="folk:E1"), "4 lines of лайка"),
+        (lines("Куме!", flavour="folk:NOPE"), "folk:NOPE is not in the folk library"),
+        (lines("Куме!", flavour="joke"), "'joke' is neither 'his' nor 'folk:<id>'"),
+        (lines("Куме!", flavour=f"folk:{M1}"), f"folk:{M1} is мат"),
+        (lines("Куме!", flavour=f"folk:{Q1}"), f"folk:{Q1} is rights: quoted"),
+        (lines("Куме!", "а", "б", "в", flavour=f"folk:{E1}"), "4 lines of edge лайка"),
+        (lines("Куме!", "А він: чужа гумореска про кума!"), "verbatim from a rights: quoted item"),
     ],
 )
 def test_flavour_problems(data, episode, problem):
-    assert any(problem in p for p in writers.flavour_problems(episode, writers.folk(data)))
+    assert any(problem in p for p in writers.flavour_problems(episode, flavour.load(data)))
 
 
 # --- review -----------------------------------------------------------------------------
@@ -320,45 +325,10 @@ def test_cli_knows_the_brain_jobs():
 # --- picking folk items for one episode -------------------------------------------------
 
 
-def library(n=200):
-    items = {
-        f"S{i}": {
-            "kind": "saying",
-            "text": f"Приказка номер {i}",
-            "rude": "none",
-            "rights": "public-domain",
-        }
-        for i in range(n)
-    }
-    items["FISH"] = {
-        "kind": "saying",
-        "text": "Без вудки й рибалки нема",
-        "rude": "none",
-        "rights": "public-domain",
-        "tags": ["риба"],
-    }
-    items["W1"] = {"kind": "word", "text": "срака", "rude": "edge", "rights": "public-domain"}
-    items["M1"] = {"kind": "word", "text": "(мат)", "rude": "mat", "rights": "public-domain"}
-    items["Q1"] = {"kind": "humour", "text": "Чужа гумореска", "rude": "none", "rights": "quoted"}
-    return items
-
-
-def test_pick_sends_a_few_items_for_the_topic_not_the_library():
-    items = library()
-    sent = writers.pick(items, "Опанас ловить рибу вудкою на рибалці", "001-vudka", keep=("S7",))
-    assert len(sent) <= writers.FOLK_PICK + writers.MANNER_PICK
-    assert {"FISH", "W1", "S7", "Q1"} <= set(sent)  # topic, words, kept, manner
-    assert "M1" not in sent
-    assert writers.pick(items, "рибалка", "001-vudka") == writers.pick(
-        items, "рибалка", "001-vudka"
-    )
-    assert writers.pick(items, "рибалка", "001-a") != writers.pick(items, "рибалка", "002-b")
-
-
 def test_rework_sends_the_folk_items_the_episode_already_uses(root, data, monkeypatch):
-    monkeypatch.setattr(writers, "FOLK_PICK", 1)
+    monkeypatch.setattr(writers, "PICK", flavour.Pick(size=1))
     b, _ = brain(root, data, script_answer())
     first = writers.script(b, IDEA, "001-vudka", DATE)
     b, fake = brain(root, data, script_answer())
     writers.rework(b, first, "Коротше.")
-    assert "S1 | saying" in fake.stdins[0]
+    assert f"{S1} | saying" in fake.stdins[0]

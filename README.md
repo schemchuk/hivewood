@@ -50,3 +50,20 @@ uv pip install --index-url https://download.pytorch.org/whl/cpu torch
 uv pip install -e ".[dev,voices]"   # same GIT_CONFIG_* as above
 uv run --no-sync hivewood voices episodes/000-sample
 ```
+
+## Timing and render
+
+`hivewood timing <episode>` lays the lines out from the real wav lengths into
+`out/<id>/timeline.json` (30 fps, 10-30 s). `hivewood render <episode>` turns it into
+`out/<id>/video.mp4` with Remotion (ADR 005): 1080x1920, H.264 yuv420p, AAC 48 kHz, burned-in
+Ukrainian captions. The clips are copied to `work/<id>/render/public/`; a render is skipped
+when the timeline, audio and `animation/` sources are unchanged (`--force` renders anyway).
+Needs Node 22.
+
+```sh
+(cd animation && npm ci)
+uv run --no-sync hivewood timing episodes/000-sample
+uv run --no-sync hivewood render episodes/000-sample
+HIVEWOOD_RENDER=1 uv run --no-sync pytest -q tests/test_render.py   # a real 2 s render
+(cd animation && npm run dev)   # Remotion studio
+```

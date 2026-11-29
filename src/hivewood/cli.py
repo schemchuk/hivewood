@@ -50,6 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
+        if name == "render":
+            step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
+            step.add_argument("--force", action="store_true", help="render even if cached")
         step.add_argument(
             "--root", type=Path, default=Path("."), help="repo root with characters/, scenes/"
         )
@@ -121,6 +124,20 @@ def run_timing(episode: Path, root: Path) -> int:
     return 0
 
 
+def run_render(episode: Path, root: Path, force: bool) -> int:
+    from hivewood.render import RenderError, run
+
+    try:
+        video, rendered, timeline = run(episode, root, force)
+    except RenderError as e:
+        print(f"hivewood render: {e}", file=sys.stderr)
+        return 1
+    print(f"{timeline['seconds']} s -> {video}" + ("" if rendered else " (cached)"))
+    if timeline["stand_in"]:
+        print(f"stand-in voices, not for publishing: {', '.join(timeline['stand_in'])}")
+    return 0
+
+
 def run_monitor(root: Path) -> int:
     from hivewood.monitor import MonitorError, run
 
@@ -161,6 +178,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_voices(args.episode, args.root)
     if args.command == "timing":
         return run_timing(args.episode, args.root)
+    if args.command == "render":
+        return run_render(args.episode, args.root, args.force)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)

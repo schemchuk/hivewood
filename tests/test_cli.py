@@ -25,5 +25,5 @@ def test_version(capsys):
 
 
 def test_unbuilt_step_fails_clearly(capsys):
-    assert main(["render"]) == 2
+    assert main(["check"]) == 2
     assert "not built yet" in capsys.readouterr().err

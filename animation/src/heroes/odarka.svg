@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" id="odarka">
+<title>Одарка</title>
+<!-- Red headscarf with white dots, red beads, embroidered blouse, dark-red vest, apron, green
+     skirt, arched brows: the sharp tongue of the village. -->
+<ellipse cx="150" cy="388" rx="78" ry="8" fill="#000" opacity=".3"/>
+<g id="legs" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M120 386 Q120 370 140 370 L146 372 L146 388 Z" fill="#8e2a1e"/>
+  <path d="M180 386 Q180 370 160 370 L154 372 L154 388 Z" fill="#8e2a1e"/>
+</g>
+<g id="arm-back">
+  <path d="M114 184 L104 262" stroke="#2a1a12" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M114 184 L104 262" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <path d="M112 200 L108 236" stroke="#c0392b" stroke-width="6" fill="none"/>
+  <circle cx="103" cy="269" r="10" fill="#efbf9c" stroke="#2a1a12" stroke-width="3"/>
+</g>
+<g id="body" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M100 250 L200 250 L224 368 Q150 382 76 368 Z" fill="#2f7d4f"/>
+  <path d="M80 352 Q150 366 220 352" fill="none" stroke="#f1c40f" stroke-width="5"/>
+  <path d="M110 176 Q150 164 190 176 L198 256 L102 256 Z" fill="#f6efe2"/>
+  <path d="M110 176 Q122 172 132 172 L128 256 L102 256 Z M190 176 Q178 172 168 172 L172 256 L198 256 Z" fill="#8e2a3a"/>
+  <g stroke="none" fill="#c0392b">
+    <rect x="145" y="190" width="10" height="10" transform="rotate(45 150 195)"/>
+    <rect x="145" y="210" width="10" height="10" transform="rotate(45 150 215)"/>
+    <rect x="137" y="200" width="7" height="7" transform="rotate(45 140.5 203.5)"/>
+    <rect x="156" y="200" width="7" height="7" transform="rotate(45 159.5 203.5)"/>
+  </g>
+  <path d="M118 252 L182 252 L192 352 Q150 362 108 352 Z" fill="#fbf7ef"/>
+  <path d="M111 336 Q150 346 189 336" fill="none" stroke="#c0392b" stroke-width="5"/>
+  <rect x="100" y="246" width="100" height="10" fill="#c0392b"/>
+</g>
+<rect x="140" y="148" width="20" height="22" fill="#efbf9c" stroke="#2a1a12" stroke-width="3"/>
+<g stroke="#2a1a12" stroke-width="2.5" fill="#d62828">
+  <circle cx="128" cy="170" r="5.5"/><circle cx="139" cy="176" r="5.5"/><circle cx="150" cy="178" r="5.5"/>
+  <circle cx="161" cy="176" r="5.5"/><circle cx="172" cy="170" r="5.5"/>
+  <circle cx="133" cy="184" r="4.5"/><circle cx="150" cy="188" r="4.5"/><circle cx="167" cy="184" r="4.5"/>
+</g>
+<g id="head" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M106 108 Q100 152 120 164 L180 164 Q200 152 194 108 Z" fill="#b83227"/>
+  <ellipse cx="150" cy="114" rx="35" ry="40" fill="#efbf9c"/>
+  <circle cx="128" cy="128" r="7" fill="#f2899a" stroke="none" opacity=".7"/>
+  <circle cx="172" cy="128" r="7" fill="#f2899a" stroke="none" opacity=".7"/>
+  <g id="eyes-open">
+    <ellipse cx="136" cy="110" rx="7" ry="8" fill="#fff"/>
+    <ellipse cx="164" cy="110" rx="7" ry="8" fill="#fff"/>
+    <circle cx="137" cy="111" r="4" fill="#1d1d1d" stroke="none"/>
+    <circle cx="165" cy="111" r="4" fill="#1d1d1d" stroke="none"/>
+    <path d="M128 103 L124 99 M131 101 L129 96 M172 103 L176 99 M169 101 L171 96" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="eyes-closed" style="display:none" fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M129 112 Q136 104 143 112"/>
+    <path d="M157 112 Q164 104 171 112"/>
+  </g>
+  <path d="M126 96 Q136 88 146 96 M154 96 Q164 88 174 96" fill="none" stroke-width="4" stroke-linecap="round"/>
+  <path d="M150 110 Q156 124 150 128" fill="none" stroke-width="3" stroke-linecap="round"/>
+  <g id="mouth-closed"><path d="M141 140 Q150 145 159 140 Q150 138 141 140 Z" fill="#c0392b" stroke-width="2.5"/></g>
+  <g id="mouth-open" style="display:none"><ellipse cx="150" cy="141" rx="8" ry="6" fill="#7a1f24" stroke="#c0392b"/></g>
+  <g id="mouth-wide" style="display:none">
+    <path d="M137 135 Q150 137 163 135 Q162 156 150 156 Q138 156 137 135 Z" fill="#7a1f24" stroke="#c0392b"/>
+    <path d="M143 150 Q150 146 157 150 Q155 155 150 155 Q145 155 143 150 Z" fill="#e06666" stroke="none"/>
+  </g>
+  <g id="hat">
+    <path d="M108 118 Q100 62 150 58 Q200 62 192 118 Q188 96 174 86 Q150 78 126 86 Q112 96 108 118 Z" fill="#c0392b"/>
+    <g fill="#fff" stroke="none">
+      <circle cx="132" cy="72" r="3"/><circle cx="150" cy="66" r="3"/><circle cx="168" cy="72" r="3"/>
+      <circle cx="118" cy="90" r="3"/><circle cx="182" cy="90" r="3"/><circle cx="141" cy="80" r="2.5"/>
+      <circle cx="159" cy="80" r="2.5"/><circle cx="112" cy="108" r="2.5"/><circle cx="188" cy="108" r="2.5"/>
+    </g>
+    <path d="M118 150 L104 172 L124 166 Z M182 150 L196 172 L176 166 Z" fill="#c0392b"/>
+  </g>
+</g>
+<g id="arm-front">
+  <path d="M186 184 L196 262" stroke="#2a1a12" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M186 184 L196 262" stroke="#fbf5ea" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <path d="M188 200 L192 236" stroke="#c0392b" stroke-width="6" fill="none"/>
+  <circle cx="197" cy="269" r="10" fill="#efbf9c" stroke="#2a1a12" stroke-width="3"/>
+</g>
+</svg>

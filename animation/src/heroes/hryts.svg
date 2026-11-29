@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" id="hryts">
+<title>дід Гриць Якович</title>
+<!-- Old man: straw hat, long white drooping moustache, bushy white brows, sheepskin vest over
+     a white shirt, red sash, a walking stick in the back hand: the arbiter. -->
+<ellipse cx="150" cy="388" rx="72" ry="8" fill="#000" opacity=".3"/>
+<g id="legs" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <rect x="126" y="284" width="22" height="96" rx="9" fill="#5b4a3a"/>
+  <rect x="152" y="284" width="22" height="96" rx="9" fill="#5b4a3a"/>
+  <path d="M114 386 Q114 370 136 372 L148 374 L148 388 Z" fill="#1d1d1d"/>
+  <path d="M186 386 Q186 370 164 372 L152 374 L152 388 Z" fill="#1d1d1d"/>
+</g>
+<g id="arm-back">
+  <path d="M100 282 L94 386" stroke="#2a1a12" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <path d="M100 282 L94 386" stroke="#8a5a32" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M116 188 L102 272" stroke="#2a1a12" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M116 188 L102 272" stroke="#ece5d8" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <circle cx="101" cy="280" r="11" fill="#e3b08e" stroke="#2a1a12" stroke-width="3"/>
+</g>
+<g id="body" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M112 180 Q150 168 188 180 L194 292 Q150 302 106 292 Z" fill="#ece5d8"/>
+  <path d="M112 180 Q126 174 138 174 L136 290 L106 292 Z M188 180 Q174 174 162 174 L164 290 L194 292 Z" fill="#8b5a2b"/>
+  <path d="M138 174 L136 290 M162 174 L164 290" fill="none" stroke="#f3e6c8" stroke-width="8"/>
+  <path d="M112 180 Q126 174 138 174 M188 180 Q174 174 162 174" fill="none" stroke="#f3e6c8" stroke-width="8"/>
+  <rect x="106" y="262" width="88" height="14" fill="#b03a2e"/>
+  <path d="M176 274 L182 300 L170 300 Z" fill="#b03a2e"/>
+</g>
+<rect x="140" y="152" width="20" height="24" fill="#e3b08e" stroke="#2a1a12" stroke-width="3"/>
+<g id="head" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <ellipse cx="114" cy="120" rx="8" ry="11" fill="#e3b08e"/>
+  <ellipse cx="186" cy="120" rx="8" ry="11" fill="#e3b08e"/>
+  <ellipse cx="150" cy="118" rx="35" ry="42" fill="#e3b08e"/>
+  <path d="M116 100 Q108 112 114 124 Q118 112 120 104 Z M184 100 Q192 112 186 124 Q182 112 180 104 Z" fill="#f4f1ea"/>
+  <g id="eyes-open">
+    <path d="M128 112 Q136 106 144 112 Q136 116 128 112 Z" fill="#fff"/>
+    <path d="M156 112 Q164 106 172 112 Q164 116 156 112 Z" fill="#fff"/>
+    <circle cx="137" cy="111.5" r="3" fill="#1d1d1d" stroke="none"/>
+    <circle cx="165" cy="111.5" r="3" fill="#1d1d1d" stroke="none"/>
+  </g>
+  <g id="eyes-closed" style="display:none" fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M128 113 Q136 106 144 113"/>
+    <path d="M156 113 Q164 106 172 113"/>
+  </g>
+  <path d="M124 122 L130 126 M176 122 L170 126" fill="none" stroke-width="2"/>
+  <path d="M122 104 Q128 92 146 100 Q134 96 124 106 Z M178 104 Q172 92 154 100 Q166 96 176 106 Z" fill="#f4f1ea"/>
+  <path d="M150 108 Q162 130 152 136 Q142 136 144 128" fill="#d6977a"/>
+  <g id="mouth-closed"><path d="M143 150 Q150 152 157 150" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="mouth-open" style="display:none"><ellipse cx="150" cy="151" rx="8" ry="6" fill="#6b1f1f"/></g>
+  <g id="mouth-wide" style="display:none"><path d="M138 146 Q150 148 162 146 Q161 166 150 166 Q139 166 138 146 Z" fill="#6b1f1f"/></g>
+  <path d="M150 132 C134 128 118 136 116 158 Q114 174 122 178 Q128 168 130 156 C134 146 142 144 150 146 Z" fill="#f4f1ea"/>
+  <path d="M150 132 C166 128 182 136 184 158 Q186 174 178 178 Q172 168 170 156 C166 146 158 144 150 146 Z" fill="#f4f1ea"/>
+  <g id="hat">
+    <path d="M118 84 Q120 50 150 48 Q180 50 182 84 Z" fill="#d9b25a"/>
+    <rect x="118" y="74" width="64" height="10" fill="#6b3e1f"/>
+    <ellipse cx="150" cy="86" rx="66" ry="12" fill="#e3c16f"/>
+    <path d="M96 86 Q150 96 204 86" fill="none" stroke="#b8923f" stroke-width="2"/>
+    <path d="M132 56 L134 72 M150 52 L150 72 M168 56 L166 72" fill="none" stroke="#b8923f" stroke-width="2"/>
+  </g>
+</g>
+<g id="arm-front">
+  <path d="M184 188 L194 272" stroke="#2a1a12" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M184 188 L194 272" stroke="#f2ece1" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <circle cx="195" cy="280" r="11" fill="#e3b08e" stroke="#2a1a12" stroke-width="3"/>
+</g>
+</svg>

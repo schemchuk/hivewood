@@ -1,5 +1,6 @@
 import { Composition, Still } from "remotion";
 import { Episode, calculateEpisodeMetadata } from "./Episode";
+import { SceneSheet, sceneSheetSize } from "./SceneSheet";
 import { Sheet, sheetSize, type SheetProps } from "./Sheet";
 import { HEIGHT, WIDTH } from "./theme";
 import type { Timeline } from "./types";
@@ -47,5 +48,6 @@ export const RemotionRoot: React.FC = () => (
     defaultProps={HEROES}
     calculateMetadata={({ props }) => sheetSize(props.heroes.length)}
   />
+  <Still id="SceneSheet" component={SceneSheet} {...sceneSheetSize()} />
   </>
 );

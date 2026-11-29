@@ -1,0 +1,48 @@
+# Hand snapshot for T06, before monitoring (T05) exists. Built from
+# docs/research/001-viral-scan.md sections 3 and 7 (YouTube search, region UA, 2026-11-27).
+# T05 writes the same shape to research/YYYY-MM-DD.yaml from the YouTube Data API.
+date: 2026-11-27
+source: hand, docs/research/001-viral-scan.md
+items:
+  - id: joke-card-putin
+    channel: Жартую за гроші
+    views: 8500000
+    length_s: 4
+    format: static card, caricature and speech bubbles
+    topic: short Ukrainian joke about Putin
+    why: V1 joke in the first second, V4 loops at 4 s, V7 satire of the enemy
+  - id: village-family-sketch
+    channel: Stefanichka
+    views: 10000000
+    length_s: 49
+    format: live action sketch
+    topic: village family, husband and wife
+    why: V7 steady demand for village family humour, V6 recurring characters
+  - id: cat-logic
+    channel: Котяча логіка
+    views: 188000
+    length_s: 15
+    format: flat simple cartoon
+    topic: why does your cat do this
+    why: V2 clear topic at a glance, a tiny channel reaches 100K+ with simple animation
+  - id: mother-in-law
+    channel: various
+    views: 59000
+    age: under a month
+    format: joke as captions over a picture
+    topic: теща jokes, a steady sub-genre
+    why: V7 evergreen family topic
+  - id: did-i-baba
+    channel: UCmJ594M
+    views: 32000
+    age: under a month
+    format: AI-photoreal stills
+    topic: village pair Дід і Баба
+    why: V7 demand for an old village pair; the supply is stills, not a cartoon
+  - id: jokes-compilation
+    channel: Жартую за гроші
+    views: 170000
+    age: under a month
+    format: compilation of jokes
+    topic: Ukrainian jokes (анекдоти)
+    why: V7 steady demand for jokes; the best of last month's sample

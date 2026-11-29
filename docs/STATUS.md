@@ -87,12 +87,12 @@ Handoff for the next session (updated 2026-11-29, session 5).
   drooping moustache, sheepskin vest, stick (his back arm stays with the stick). Poses in
   `heroes/pose.ts`; Still `Sheet` renders the sheet (`docs/heroes/t11-sheet.png`), phone-size
   frames of the sample in `docs/heroes/t11-phone.png`. чорт and Гнідко keep the placeholder
-  until T12. Waits for his "так" on the sheet.
+  until T12. His "так" 2026-11-29 ("приймаєм"), PR #24 merged.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **Next:** his "так" on the T11 sheet, merge; then T13 (scene library), in a new window.
+- **Next:** T13 (scene library), in a new window.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

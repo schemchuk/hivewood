@@ -119,6 +119,13 @@ Secrets go into `.env` only, by Volodymyr.
 - Accept: the sample episode renders locally to MP4; captions match the lines.
 - Tests: render of a 2-second fixture in CI if it fits the time, else a local check script.
 
+### T10b — Sound effects library
+- Added 2026-11-29 (a small task before the next planned one, his OK).
+- Change: synthesized effects (no samples, no licences) in `src/hivewood/sfx.py`, names in
+  `sounds/sounds.yaml`; the validator and the writers know them; `timing` writes the wavs,
+  the render plays them from the line's start.
+- Accept: the sample's alarm is heard in the video. Animals wait for recorded CC0 samples.
+
 ### T11 — Hero designs: Опанас, Степан, Одарка, Гриць Якович · **OK**
 - Change: SVG part sets (idle, talking, point, shrug, laugh) in one flat style; a sheet with
   all four side by side.

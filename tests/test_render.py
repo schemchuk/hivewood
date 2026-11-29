@@ -11,6 +11,7 @@ import pytest
 
 from hivewood import render
 from hivewood.render import RenderError, load_timeline, stage
+from hivewood.sfx import write_sfx
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -34,6 +35,7 @@ def make_root(tmp_path: Path, seconds: float = 0.9) -> tuple[Path, dict]:
     voices.mkdir(parents=True)
     write_wav(voices / "00-opanas-a.wav", seconds)
     write_wav(voices / "01-stepan-b.wav", seconds)
+    write_sfx({"pop"}, tmp_path / "work" / "t" / "sfx")
     timeline = {
         "format": 1,
         "episode": "t",
@@ -67,7 +69,7 @@ def make_root(tmp_path: Path, seconds: float = 0.9) -> tuple[Path, dict]:
                 "action": "shrug",
                 "shot": None,
                 "onscreen": None,
-                "sfx": [],
+                "sfx": [{"name": "pop", "start": 33, "audio": "work/t/sfx/pop.wav"}],
                 "mouth": "1" * 27,
             },
         ],
@@ -89,7 +91,12 @@ def test_stage_copies_clips_and_adds_names(tmp_path):
     props_path, public = stage(root, timeline)
     props = json.loads(props_path.read_text("utf-8"))
     assert [ln["audio"] for ln in props["lines"]] == ["00-opanas-a.wav", "01-stepan-b.wav"]
-    assert sorted(p.name for p in public.iterdir()) == ["00-opanas-a.wav", "01-stepan-b.wav"]
+    assert sorted(p.name for p in public.iterdir()) == [
+        "00-opanas-a.wav",
+        "01-stepan-b.wav",
+        "sfx-pop.wav",
+    ]
+    assert props["lines"][1]["sfx"][0]["audio"] == "sfx-pop.wav"
     assert props["heroes"]["opanas"] == {"name": "кум Опанас"}
     assert props["lines"][0]["text"] == "Добрий день, куме!"
 

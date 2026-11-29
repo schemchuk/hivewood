@@ -38,7 +38,7 @@ class FakeEngine:
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A repo copy with the real cast and scenes and a fake recording of Volodymyr."""
-    for sub in ("characters", "scenes", "episodes/000-sample"):
+    for sub in ("characters", "scenes", "sounds", "episodes/000-sample"):
         shutil.copytree(REPO / sub, tmp_path / sub)
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav")

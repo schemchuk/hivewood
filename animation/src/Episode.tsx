@@ -108,6 +108,18 @@ export const Episode: React.FC<Timeline> = (timeline) => (
           name={`${line.who} ${line.index}`}
         >
           <Audio src={staticFile(line.audio)} />
+          {line.sfx
+            .filter((event) => event.audio)
+            .map((event) => (
+              <Sequence
+                key={event.name}
+                from={event.start - line.start}
+                name={`sfx ${event.name}`}
+                layout="none"
+              >
+                <Audio src={staticFile(event.audio!)} />
+              </Sequence>
+            ))}
           <Caption line={line} name={timeline.heroes[line.who]?.name ?? line.who} />
         </Sequence>
       );

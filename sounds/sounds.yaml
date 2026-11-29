@@ -1,0 +1,12 @@
+# Sound effects the writers may name in a line's `sfx` (task T10b). Synthesized in
+# src/hivewood/sfx.py, one function per name; the sound starts with its line.
+sounds:
+  alarm: старий будильник дзеленчить
+  bell: дзвоник (корова, двері крамниці)
+  thud: щось важке гупнуло
+  splash: бульк у воду
+  boing: комічна пружина
+  whistle: свист угору, ідея чи подив
+  creak: рипить хвіртка чи двері
+  crash: щось розбилося
+  pop: чпок, корок чи швидка думка

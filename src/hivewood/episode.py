@@ -17,6 +17,7 @@ import yaml
 
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
+SOUNDS_PATH = Path("sounds/sounds.yaml")
 EPISODE_FILE = "episode.yaml"
 
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -27,20 +28,24 @@ LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour
 
 @dataclass(frozen=True)
 class World:
-    """What exists: heroes, their poses and the scenes."""
+    """What exists: heroes, their poses, the scenes and the sound effects."""
 
     heroes: frozenset[str]
     poses: frozenset[str]
     scenes: frozenset[str]
+    sounds: frozenset[str] = frozenset()
 
     @classmethod
     def load(cls, root: Path) -> World:
         cast = _read_yaml(root / CAST_PATH)
         scenes = _read_yaml(root / SCENES_PATH)
+        sounds_path = root / SOUNDS_PATH
+        sounds = _read_yaml(sounds_path) if sounds_path.exists() else {}
         return cls(
             heroes=frozenset((cast.get("heroes") or {}).keys()),
             poses=frozenset(cast.get("poses") or ()),
             scenes=frozenset((scenes.get("scenes") or {}).keys()),
+            sounds=frozenset((sounds.get("sounds") or {}).keys()),
         )
 
 
@@ -118,6 +123,10 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
     action = line.get("action")
     if action is not None and (not isinstance(action, str) or action not in world.poses):
         errors.append(f"{where}: unknown pose {action!r} (known: {_known(world.poses)})")
+
+    sfx = line.get("sfx")
+    if sfx is not None and (not isinstance(sfx, str) or sfx not in world.sounds):
+        errors.append(f"{where}: unknown sfx {sfx!r} (known: {_known(world.sounds)})")
 
     pause = line.get("pause")
     if pause is not None and (

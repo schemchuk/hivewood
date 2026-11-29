@@ -315,3 +315,50 @@ def test_cli_knows_the_brain_jobs():
     args = parser.parse_args(["script", "ideas/x.yaml", "2", "001-vudka", "--date", "2026-11-29"])
     assert (args.number, args.id, args.date) == (2, "001-vudka", DATE)
     assert parser.parse_args(["rework", "episodes/001-vudka", "коротше"]).note == "коротше"
+
+
+# --- picking folk items for one episode -------------------------------------------------
+
+
+def library(n=200):
+    items = {
+        f"S{i}": {
+            "kind": "saying",
+            "text": f"Приказка номер {i}",
+            "rude": "none",
+            "rights": "public-domain",
+        }
+        for i in range(n)
+    }
+    items["FISH"] = {
+        "kind": "saying",
+        "text": "Без вудки й рибалки нема",
+        "rude": "none",
+        "rights": "public-domain",
+        "tags": ["риба"],
+    }
+    items["W1"] = {"kind": "word", "text": "срака", "rude": "edge", "rights": "public-domain"}
+    items["M1"] = {"kind": "word", "text": "(мат)", "rude": "mat", "rights": "public-domain"}
+    items["Q1"] = {"kind": "humour", "text": "Чужа гумореска", "rude": "none", "rights": "quoted"}
+    return items
+
+
+def test_pick_sends_a_few_items_for_the_topic_not_the_library():
+    items = library()
+    sent = writers.pick(items, "Опанас ловить рибу вудкою на рибалці", "001-vudka", keep=("S7",))
+    assert len(sent) <= writers.FOLK_PICK + writers.MANNER_PICK
+    assert {"FISH", "W1", "S7", "Q1"} <= set(sent)  # topic, words, kept, manner
+    assert "M1" not in sent
+    assert writers.pick(items, "рибалка", "001-vudka") == writers.pick(
+        items, "рибалка", "001-vudka"
+    )
+    assert writers.pick(items, "рибалка", "001-a") != writers.pick(items, "рибалка", "002-b")
+
+
+def test_rework_sends_the_folk_items_the_episode_already_uses(root, data, monkeypatch):
+    monkeypatch.setattr(writers, "FOLK_PICK", 1)
+    b, _ = brain(root, data, script_answer())
+    first = writers.script(b, IDEA, "001-vudka", DATE)
+    b, fake = brain(root, data, script_answer())
+    writers.rework(b, first, "Коротше.")
+    assert "S1 | saying" in fake.stdins[0]

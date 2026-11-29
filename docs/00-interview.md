@@ -98,7 +98,7 @@ Clarifications (2026-11-27):
 ## Round 3 (2026-11-27), after viral scan pass 1
 
 - Milestone 1 updated: YouTube's new rule from 2027-02-01 (new YPP applicants need 20M
-  qualified Shorts views in 90 days). Volodymyr: "[…]". Milestone 1 is
+  qualified Shorts views in 90 days). Volodymyr: there is no point fighting the wind. Milestone 1 is
   now 20M Shorts views in 90 days.
 - Direction for pass 2: the hypothesis "animated Ukrainian joke / village micro-sitcom" stands.
   Satire: Putin is drawn with a recognisable face and embodies the чорт (the folk devil).
@@ -197,9 +197,11 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   1. Одарка is Опанас's wife. Yes.
   2. Опанас invents, Степан ("золоті руки", no brakes) rushes to do it. Yes.
   3. When Одарка steps in, the friends seem to give in, but their natural wit and humour
-     almost always get them what they want: "[…]". Одарка wins almost
+     almost always get them what they want, so that the wolf is fed and the sheep
+     are whole. Одарка wins almost
      cleanly about 1 time in 4-5, and even then the friends pull a smaller trick as
-     satisfaction. She never gets full agreement: the friends live by "[…]".
+     satisfaction. She never gets full agreement: the friends live by the folk advice to
+     hear the wife out and do the opposite.
   4. Voices: left to Claude ("дотримуйся своїх ідей"): Степан is Volodymyr's clone, lower and
      hoarse, so the three men sound different.
   5. Not answered directly; the answers imply the duo is the core of plain episodes.

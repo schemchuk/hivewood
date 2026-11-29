@@ -1,0 +1,30 @@
+# Search set of `hivewood monitor` (T05, ADR 006). Each query costs 100 quota units;
+# 20 queries + video details are about 2,020 of the 10,000 free units a day.
+# Sources: docs/research/001-viral-scan.md sections 3 and 7 (comedy and everyday life, uk).
+region: UA
+language: uk
+days: 7            # publishedAfter = now - days
+max_length_s: 180  # Shorts are up to 3 minutes
+keep: 50           # items written to the snapshot, by views per day
+budget: 2500       # quota units one run may spend
+queries:
+  - анекдот українською
+  - гумор українською
+  - приколи українською
+  - українські жарти
+  - смішно село
+  - сільський гумор
+  - кум кума анекдот
+  - дід баба смішно
+  - теща анекдот
+  - чоловік і жінка гумор
+  - жарти про русню
+  - путін чорт мультик
+  - смішний мультик
+  - мультик українською
+  - смішна анімація
+  - анекдот мультик українською
+  - мультик про село українською
+  - скетч українською
+  - озвучка українською смішно
+  - смішне відео українською

@@ -121,6 +121,22 @@ def run_timing(episode: Path, root: Path) -> int:
     return 0
 
 
+def run_monitor(root: Path) -> int:
+    from hivewood.monitor import MonitorError, run
+
+    try:
+        path, snap = run(root)
+    except MonitorError as e:
+        print(f"hivewood monitor: {e}", file=sys.stderr)
+        return 1
+    rising = sum(bool(it.get("rising")) for it in snap["items"])
+    print(
+        f"{snap['videos']['found']} videos, {snap['videos']['shorts']} Shorts, "
+        f"{len(snap['items'])} kept ({rising} rising), {snap['quota_units']} quota units -> {path}"
+    )
+    return 0
+
+
 def run_validate(episode: Path, root: Path) -> int:
     errors = validate_path(episode, root)
     if errors:
@@ -139,6 +155,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "validate":
         return run_validate(args.episode, args.root)
+    if args.command == "monitor":
+        return run_monitor(args.root)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "timing":

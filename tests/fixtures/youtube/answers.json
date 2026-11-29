@@ -1,0 +1,266 @@
+{
+ "search": {
+  "анекдот українською": {
+   "kind": "youtube#searchListResponse",
+   "etag": "xYXpB438tS6Sm8wximWIqofZ4gU",
+   "regionCode": "UA",
+   "pageInfo": {
+    "totalResults": 8096,
+    "resultsPerPage": 50
+   },
+   "items": [
+    {
+     "kind": "youtube#searchResult",
+     "etag": "0I4p8H6FE-0H5g2pUlbfV7sDJcw",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "yOct0SFpbTg"
+     }
+    },
+    {
+     "kind": "youtube#searchResult",
+     "etag": "CGRUKaJnvV-5g1xmy8P77rw_dcE",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "XyuqmL4aTwg"
+     }
+    },
+    {
+     "kind": "youtube#searchResult",
+     "etag": "zwTWcxpwtDsCPPUuEwkD1CQV-YM",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "oqDSQz2BQSI"
+     }
+    },
+    {
+     "kind": "youtube#searchResult",
+     "etag": "T5uLG_TsbodcXG4jexYRjBSNlbY",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "g9KUQJPWbrU"
+     }
+    }
+   ]
+  },
+  "теща анекдот": {
+   "kind": "youtube#searchListResponse",
+   "etag": "rZ48VZySBkyqcU1IC_3BsV2RJmY",
+   "regionCode": "UA",
+   "pageInfo": {
+    "totalResults": 13066,
+    "resultsPerPage": 50
+   },
+   "items": [
+    {
+     "kind": "youtube#searchResult",
+     "etag": "8nDegB24rtHFIitGwqD_FWWC_Yc",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "e10VERqSrsg"
+     }
+    },
+    {
+     "kind": "youtube#searchResult",
+     "etag": "edited",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "yOct0SFpbTg"
+     }
+    },
+    {
+     "kind": "youtube#searchResult",
+     "etag": "edited",
+     "id": {
+      "kind": "youtube#video",
+      "videoId": "jpQpchfFrDQ"
+     }
+    }
+   ]
+  }
+ },
+ "videos": {
+  "kind": "youtube#videoListResponse",
+  "items": [
+   {
+    "kind": "youtube#video",
+    "etag": "Br0Pqosw2y-krCEiqKKObab7TSs",
+    "id": "yOct0SFpbTg",
+    "snippet": {
+     "publishedAt": "2026-11-27T12:15:11Z",
+     "channelId": "UCA1aETB3d7Ib_TVA0kr6PXQ",
+     "title": "Поки ще теплий #приколи #анекдот #жарти #гумор #дружина",
+     "channelTitle": "Анекдоти від R.K",
+     "categoryId": "23",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "uk",
+     "defaultAudioLanguage": "uk"
+    },
+    "contentDetails": {
+     "duration": "PT6S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": true,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "179298",
+     "likeCount": "1226",
+     "favoriteCount": "0",
+     "commentCount": "10"
+    }
+   },
+   {
+    "kind": "youtube#video",
+    "etag": "0_PJFCpbXNJl5-kfraYQdzv_9AI",
+    "id": "XyuqmL4aTwg",
+    "snippet": {
+     "publishedAt": "2026-11-24T20:00:13Z",
+     "channelId": "UCA1aETB3d7Ib_TVA0kr6PXQ",
+     "title": "Подарунок долі #приколи #анекдот #жарти #гумор #Іра",
+     "channelTitle": "Анекдоти від R.K",
+     "categoryId": "23",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "uk",
+     "defaultAudioLanguage": "uk"
+    },
+    "contentDetails": {
+     "duration": "PT6S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": true,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "128052",
+     "likeCount": "581",
+     "favoriteCount": "0",
+     "commentCount": "12"
+    }
+   },
+   {
+    "kind": "youtube#video",
+    "etag": "evQDomRpy8wLQRB9hx-cTvzKZac",
+    "id": "oqDSQz2BQSI",
+    "snippet": {
+     "publishedAt": "2026-11-27T09:15:38Z",
+     "channelId": "UCA1aETB3d7Ib_TVA0kr6PXQ",
+     "title": "Хто робить безлад #приколи #анекдот #жарти #гумор #чоловік",
+     "channelTitle": "Анекдоти від R.K",
+     "categoryId": "23",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "uk",
+     "defaultAudioLanguage": "uk"
+    },
+    "contentDetails": {
+     "duration": "PT7S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": true,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "170915",
+     "likeCount": "561",
+     "favoriteCount": "0",
+     "commentCount": "6"
+    }
+   },
+   {
+    "kind": "youtube#video",
+    "etag": "_B5N_AA6sOfP6FbDvjEAw7Pxu7o",
+    "id": "g9KUQJPWbrU",
+    "snippet": {
+     "publishedAt": "2026-11-23T15:15:12Z",
+     "channelId": "UCA1aETB3d7Ib_TVA0kr6PXQ",
+     "title": "Веселе поросятко #приколи #анекдот #жарти #гумор #друзі",
+     "channelTitle": "Анекдоти від R.K",
+     "categoryId": "23",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "uk",
+     "defaultAudioLanguage": "uk"
+    },
+    "contentDetails": {
+     "duration": "PT6S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": true,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "112261",
+     "likeCount": "583",
+     "favoriteCount": "0",
+     "commentCount": "6"
+    }
+   },
+   {
+    "kind": "youtube#video",
+    "etag": "rI5MCnZN6RbDIv2vu7yOu5NryZc",
+    "id": "e10VERqSrsg",
+    "snippet": {
+     "publishedAt": "2026-11-23T16:00:10Z",
+     "channelId": "UCR4IKCL56QQ7mDPRSTK3UDw",
+     "title": "Лекция о вреде алкоголизма 😂#Анекдот #СоветскийЮмор",
+     "channelTitle": "Юмор по-СССР — анекдоты, которые не стареют!",
+     "categoryId": "22",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "ru"
+    },
+    "contentDetails": {
+     "duration": "PT15S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": false,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "66098",
+     "likeCount": "475",
+     "favoriteCount": "0",
+     "commentCount": "2"
+    }
+   },
+   {
+    "kind": "youtube#video",
+    "etag": "JLnrS8qs80Yc71kPDXRrd6ORUZI",
+    "id": "jpQpchfFrDQ",
+    "snippet": {
+     "publishedAt": "2026-11-24T06:00:23Z",
+     "channelId": "UCh26wYv8CZ56keSAcqPj_CA",
+     "title": "СНІГОВИЧОК, ПРИВІТ! Весела пісенька для дітей про зиму | Мультик українською | Мімульті UA",
+     "channelTitle": "Мімульті UA",
+     "categoryId": "1",
+     "liveBroadcastContent": "none",
+     "defaultLanguage": "uk",
+     "defaultAudioLanguage": "uk"
+    },
+    "contentDetails": {
+     "duration": "PT3M11S",
+     "dimension": "2d",
+     "definition": "hd",
+     "caption": "false",
+     "licensedContent": false,
+     "contentRating": {},
+     "projection": "rectangular"
+    },
+    "statistics": {
+     "viewCount": "5430",
+     "likeCount": "13",
+     "favoriteCount": "0",
+     "commentCount": "0"
+    }
+   }
+  ]
+ }
+}

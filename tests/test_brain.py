@@ -4,6 +4,7 @@ import stat
 from pathlib import Path
 
 import pytest
+from brain.claude import subprocess_runner
 
 from hivewood.brain import (
     AUTH_MESSAGE,
@@ -12,9 +13,7 @@ from hivewood.brain import (
     BrainError,
     Job,
     Run,
-    check,
-    parse_result,
-    subprocess_runner,
+    his_words,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -107,16 +106,30 @@ def test_bad_write_folder_is_refused(folder):
         Brain(root=REPO).args(Job("script", writes=(folder,)), {})
 
 
-def test_prompt_task_and_voice_go_on_stdin(tmp_path):
-    voice = tmp_path / "voice.md"
-    voice.write_text("Гайда!", encoding="utf-8")
+def entry(root: Path, kind: str, entry_id: str, text: str) -> None:
+    path = root / "entries" / kind / f"{entry_id}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"---\nid: {entry_id}\nkind: {kind}\ntext: {text}\nheard_as: typed\n"
+        "source:\n  project: hivewood\n  channel: session\n  at: '2026-11-29T10:00:00+02:00'\n"
+        "status: new\ntags: []\n---\n",
+        encoding="utf-8",
+    )
+
+
+def test_prompt_task_and_his_words_go_on_stdin(tmp_path):
+    entry(tmp_path, "phrase", "01AAAAAAAAAAAAAAAAAAAAAAAA", "Гайда!")
     runner = Script(result(structured_output={"text": "ok"}))
-    brain = Brain(root=REPO, runner=runner, voice_path=voice)
+    brain = Brain(root=REPO, runner=runner, data=tmp_path)
     brain.ask(Job("hello", voice=True), "Завдання")
     _, stdin, cwd, _ = runner.calls[0]
     assert stdin.startswith((REPO / "prompts/hello.md").read_text(encoding="utf-8").rstrip())
-    assert "Гайда!" in stdin and stdin.rstrip().endswith("Завдання")
+    assert "- [phrase] «Гайда!»" in stdin and stdin.rstrip().endswith("Завдання")
     assert cwd == REPO
+
+
+def test_no_brain_on_the_machine(tmp_path):
+    assert "not on this machine" in his_words(tmp_path / "none")
 
 
 def test_missing_prompt_file():
@@ -136,22 +149,8 @@ def test_answer_off_schema_is_refused():
 def test_logged_out_claude_gives_his_message():
     run = Run(1, json.dumps({"is_error": True, "result": "Invalid API key · Please run /login"}))
     with pytest.raises(BrainAuthError) as exc:
-        parse_result(run, "hello")
+        Brain(root=REPO, runner=Script(run)).ask(Job("hello"), "x")
     assert str(exc.value) == AUTH_MESSAGE
-
-
-def test_check_subset():
-    schema = {
-        "type": "object",
-        "required": ["n"],
-        "properties": {"n": {"type": "integer"}, "k": {"enum": ["a"]}},
-        "additionalProperties": False,
-    }
-    assert check({"n": 1, "k": "a"}, schema) == []
-    assert check({"n": True, "x": 1}, schema) == [
-        "answer.n: expected integer",
-        "answer: unexpected 'x'",
-    ]
 
 
 # --- the validation loop (ADR 003, decision 3) ------------------------------------------

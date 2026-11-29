@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-28, session 3).
+Handoff for the next session (updated 2026-11-29, session 4).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -15,12 +15,11 @@ Handoff for the next session (updated 2026-11-28, session 3).
 - **T00 done (2026-11-28):** https://github.com/schemchuk/postpilot/issues/76 (multi-account per
   network). Postpilot builds it in its own process; T17 waits for it.
 - **T02 done (2026-11-28):** PR #2 merged: `hivewood validate`, cast of six, sample 000-sample.
-- **PAUSED (2026-11-28) until the shared brain project is ready.** Volodymyr decided: a new
-  private project `../my_vision_of-_the_world` (github.com/schemchuk/my_vision_of-_the_world) holds only him (speech base, voice samples, fables
-  and sentences, rules for working with coding agents) plus a library for running Claude and
-  feeding the base. Factory and Hivewood switch to it, new projects plug in. Then back here.
-- **T04:** PR #3 (brain runner, port of factory brain.py) is open and green; not merged.
-  Decide when the brain is ready: merge as is, or replace by the shared library.
+- **Pause lifted (2026-11-29):** the brain is ready (plugin, MCP, rules, guard); he chose
+  to move on with the shared runner ("варіант 2").
+- **T04:** PR #3 reworked (2026-11-29): `src/hivewood/brain.py` wraps the brain's shared
+  runner (package `brain` pinned to a commit, ADR 003 decision 6), Python 3.12, CI installs
+  it with `BRAIN_READ_TOKEN`. 45 tests, live smoke run passed. Waits for his "зливай".
 - **Then:** T03 (virality model, needs his 5-minute read).
 - **Merging:** the auto-mode classifier blocks `gh pr merge` unless he says so in chat; ask him
   per PR ("зливай") or he adds a permission rule.

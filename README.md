@@ -12,9 +12,13 @@ Status: building, task by task ([docs/03-tasks.md](docs/03-tasks.md)). See
 
 ## Develop
 
+The Claude runner comes from the private brain repo (package `brain`, ADR 003), fetched
+over SSH here:
+
 ```sh
-uv venv --python 3.11
-uv pip install -e ".[dev]"
+uv venv --python 3.12
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.git@github.com:.insteadOf \
+  GIT_CONFIG_VALUE_0=https://github.com/ uv pip install -e ".[dev]"
 uv run --no-sync pytest -q
 uv run --no-sync hivewood --help
 ```

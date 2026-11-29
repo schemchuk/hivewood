@@ -46,7 +46,12 @@ Handoff for the next session (updated 2026-11-29, session 5).
   each): Опанас his clone speed 1.1; Степан/Гриць Якович/Гнідко the factory's wolf/bear/
   hedgehog mixes; чорт own mix; Одарка his wife's clone speed 1.2. ADR 004 amended, spec 3.2
   updated. Heavy pitch shifts sound metallic: keep within ~2 semitones.
-- **Then:** T09 (timing); T05 waits for H3 (YouTube API key).
+- **T09 (2026-11-29):** `hivewood timing <episode>` (`src/hivewood/timing.py`): 30 fps frame
+  grid, 0.25 s breath between lines, `pause` = silence before a line, per-frame mouth levels
+  0/1/2 from the wav, 10-30 s check (timeline is still written when it fails).
+  `out/<id>/timeline.json`, audio paths relative to the repo root. Refuses stale clips (text
+  or cast changed). Live: sample re-voiced after T08, 16.73 s. PR feat/T09-timing.
+- **Then:** T10 (Remotion render skeleton); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

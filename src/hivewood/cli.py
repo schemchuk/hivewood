@@ -46,7 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-        if name in ("review", "rework", "voices"):
+        if name in ("review", "rework", "voices", "timing"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -106,6 +106,21 @@ def run_voices(episode: Path, root: Path) -> int:
     return 0
 
 
+def run_timing(episode: Path, root: Path) -> int:
+    from hivewood.timing import TimingError, run
+
+    try:
+        path, timeline = run(episode, root)
+    except TimingError as e:
+        for problem in e.problems:
+            print(f"hivewood timing: {problem}", file=sys.stderr)
+        return 1
+    print(f"{len(timeline['lines'])} lines, {timeline['seconds']} s -> {path}")
+    if timeline["stand_in"]:
+        print(f"stand-in voices, not for publishing: {', '.join(timeline['stand_in'])}")
+    return 0
+
+
 def run_validate(episode: Path, root: Path) -> int:
     errors = validate_path(episode, root)
     if errors:
@@ -126,6 +141,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.episode, args.root)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
+    if args.command == "timing":
+        return run_timing(args.episode, args.root)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)

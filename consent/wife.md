@@ -1,6 +1,5 @@
 # Volodymyr's wife
 
-- Voice: her own, recording `recordings/wife.wav`, about 1-2 minutes of clean speech.
+- Voice: her own, recording `recordings/wife.wav` (84 s, sent by Volodymyr 2026-11-29).
 - Use: cloned with HolosTTS for Одарка in Плітківці reels on YouTube and TikTok, labelled as AI.
-- Agreed: **not yet.** Fill in the date once she agrees and the recording is made (task H5).
-  Until then Одарка speaks with the stand-in mix `mix_odarka`, not for publishing.
+- Agreed: 2026-11-29, told by Volodymyr in chat ("дружина згодна на передачу голосу").

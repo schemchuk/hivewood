@@ -40,8 +40,8 @@ Handoff for the next session (updated 2026-11-29, session 5).
   `work/<id>/voices/`. Live run on 000-sample: 4 lines in 29 s, second run all cached.
   HolosTTS lives in `.venv` (extra `voices`), not in CI. His recording copied from the
   factory to `recordings/volodymyr.wav` (local only). PR feat/T07-voices.
-- **H5 asked (2026-11-29):** his wife's 1-2 min recording into `recordings/` plus her consent
-  in one line (then fill `consent/wife.md`). Until then Одарка = stand-in mix, `stand_in: true`.
+- **H5 done (2026-11-29):** his wife agreed in chat; her recording (WhatsApp, 84 s) is
+  `recordings/wife.wav` (local only), `consent/wife.md` filled. Одарка now speaks with her clone.
 - **Then:** T09 (timing); T08 after H5; T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

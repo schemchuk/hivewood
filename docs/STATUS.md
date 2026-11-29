@@ -19,10 +19,11 @@ Handoff for the next session (updated 2026-11-29, session 4).
   to move on with the shared runner ("варіант 2").
 - **T04:** PR #3 reworked (2026-11-29): `src/hivewood/brain.py` wraps the brain's shared
   runner (package `brain` pinned to a commit, ADR 003 decision 6), Python 3.12, CI installs
-  it with `BRAIN_READ_TOKEN`. 45 tests, live smoke run passed. Waits for his "зливай".
+  it with `BRAIN_READ_TOKEN`. 45 tests, live smoke run passed. Merged 2026-11-29.
 - **Then:** T03 (virality model, needs his 5-minute read).
-- **Merging:** the auto-mode classifier blocks `gh pr merge` unless he says so in chat; ask him
-  per PR ("зливай") or he adds a permission rule.
+- **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
+  touching workflows, secrets, legal texts or personal data need his OK in chat.
+- **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.
 - **Next steps after that:** T01-T04 (need no accounts); human tasks H1-H7 one at a time
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new

@@ -46,7 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-        if name in ("review", "rework", "voices", "timing"):
+        if name in ("review", "rework", "voices", "timing", "check"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -138,6 +138,19 @@ def run_render(episode: Path, root: Path, force: bool) -> int:
     return 0
 
 
+def run_check(episode: Path, root: Path) -> int:
+    from hivewood.check import CheckError, run
+
+    try:
+        results = run(episode, root)
+    except CheckError as e:
+        print(f"hivewood check: {e}", file=sys.stderr)
+        return 1
+    for r in results:
+        print(f"{'ok  ' if r.ok else 'FAIL'} {r.name}: {r.detail}")
+    return 0 if all(r.ok for r in results) else 1
+
+
 def run_monitor(root: Path) -> int:
     from hivewood.monitor import MonitorError, run
 
@@ -178,6 +191,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_voices(args.episode, args.root)
     if args.command == "timing":
         return run_timing(args.episode, args.root)
+    if args.command == "check":
+        return run_check(args.episode, args.root)
     if args.command == "render":
         return run_render(args.episode, args.root, args.force)
     if args.command in ("ideas", "script", "review", "rework"):

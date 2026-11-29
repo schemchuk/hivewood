@@ -65,6 +65,7 @@ the names allowed are in `sounds/sounds.yaml`.
 (cd animation && npm ci)
 uv run --no-sync hivewood timing episodes/000-sample
 uv run --no-sync hivewood render episodes/000-sample
+uv run --no-sync hivewood check episodes/000-sample    # output contract, writes cover.png
 HIVEWOOD_RENDER=1 uv run --no-sync pytest -q tests/test_render.py   # a real 2 s render
 (cd animation && npm run dev)   # Remotion studio
 ```

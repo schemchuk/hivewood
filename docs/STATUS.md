@@ -34,7 +34,15 @@ Handoff for the next session (updated 2026-11-29, session 5).
   запропонованих"): `characters/flavour.yaml` (Опанас 60/40 his/folk, others 30/70, ±1 line,
   edge ≤2), counted after every script, rework and review; the numbers go into the prompt.
   `STRONG` also knows сцить/цюняти/пуцати. PR feat/T06b-flavour-shares.
-- **Then:** T07 (voices), T09 (timing); T05 waits for H3 (YouTube API key).
+- **T07 (2026-11-29):** `hivewood voices <episode>` (`src/hivewood/voices.py`, `audio.py`):
+  HolosTTS on CPU, `cast.yaml` `bases` (clone of `recordings/*.wav` or a preset mix, none of
+  the factory's presets) + fx pitch/tempo/hoarse, 48 kHz, loudnorm, per-line cache in
+  `work/<id>/voices/`. Live run on 000-sample: 4 lines in 29 s, second run all cached.
+  HolosTTS lives in `.venv` (extra `voices`), not in CI. His recording copied from the
+  factory to `recordings/volodymyr.wav` (local only). PR feat/T07-voices.
+- **H5 asked (2026-11-29):** his wife's 1-2 min recording into `recordings/` plus her consent
+  in one line (then fill `consent/wife.md`). Until then Одарка = stand-in mix, `stand_in: true`.
+- **Then:** T09 (timing); T08 after H5; T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

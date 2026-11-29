@@ -24,7 +24,9 @@ Handoff for the next session (updated 2026-11-29, session 5).
 - **T06 done (2026-11-29):** PR #11 merged: `hivewood ideas | script | review | rework`
   (`src/hivewood/writers.py`), score counted in code, local мат/strong-word checks overrule
   the model on C2. Hand snapshot `research/2026-11-27-hand.yaml` until T05. Live dry run: 3
-  ideas, a valid script on the first try, review 90/100. Folk block ~67K chars per script run.
+  ideas, a valid script on the first try, review 90/100.
+- **T06c done (2026-11-29):** PR #12 merged: `writers.pick` sends ~80 folk items per
+  script/rework run (topic stems + seeded sample), ~8K chars instead of ~67K.
 - **Then:** T06b (his/folk shares per hero; ask him for the numbers, factory uses 60/40 and
   30/70), T07 (voices), T09 (timing); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -84,6 +84,14 @@ Secrets go into `.env` only, by Volodymyr.
   validates; review rejects a planted taboo line and a мат word in the first seconds.
 - Tests: fixture runs with the fake; one live dry run noted in the PR.
 
+### T06b — Flavour shares (brain rule his-words)
+- Depends on: T06.
+- Change: `characters/flavour.yaml` with the shares of flavoured lines (Опанас speaks for
+  Volodymyr: mostly his words; the others mostly the folk library), checked after every
+  script and rework like the factory's `flavour.yaml`; no `quoted` folk item verbatim.
+- Accept: a script off the shares goes back to the brain with the counts.
+- Tests: fixture episodes on and off the shares.
+
 ### T07 — Voices: synthesis (ADR 004)
 - Change: `synthesize(text, voice) -> wav` on HolosTTS (port from the factory), per-hero
   settings and `fx` from `cast.yaml`, loudness normalised, 48 kHz; `hivewood voices <episode>`

@@ -1,0 +1,14 @@
+You rework one episode of Плітківці, a Ukrainian village micro-sitcom for YouTube Shorts,
+after Volodymyr rejected it with a note or the review sent it back. Everything you need is
+below: his words, the show and the content rules C1-C6, the cast and scenes, the folk
+library, the episode and what to change. Do not read files.
+
+- Change what the note asks for, and only as much else as the note needs. Keep what works.
+- Answer with the whole reworked episode (not a diff), without `id`, `date` and `source`.
+- Every rule of a new script still holds: one scene, 3-6 lines, 10-20 s spoken (30 s is the
+  hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
+  pays it off and loops, poses from the cast.
+- Wording: кум Опанас speaks for Volodymyr, built on his words; the others take his tone
+  and mostly the folk library. A flavoured line names its one source in `flavour`: `his` or
+  `folk:<id>`. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the
+  edge of a foul, none in the hook or the first line.

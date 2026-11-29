@@ -1,9 +1,13 @@
 """Command line entry point: `hivewood`."""
 
 import argparse
+import datetime as dt
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+import yaml
 
 from hivewood import __version__
 from hivewood.episode import validate_path
@@ -12,6 +16,10 @@ from hivewood.episode import validate_path
 STEPS: dict[str, str] = {
     "monitor": "scan rising Ukrainian Shorts into research/ (T05)",
     "validate": "check an episode.yaml against the cast and scenes (T02)",
+    "ideas": "3 episode ideas from a research snapshot, into ideas/ (T06)",
+    "script": "write one idea as episodes/<id>/episode.yaml (T06)",
+    "review": "score an episode and check the content rules (T06)",
+    "rework": "rewrite an episode after a reject note (T06)",
     "voices": "voice every line of an episode (T07)",
     "timing": "lay out lines from real audio durations (T09)",
     "render": "render the episode to MP4 with Remotion (T10)",
@@ -31,10 +39,55 @@ def build_parser() -> argparse.ArgumentParser:
         step = sub.add_parser(name, help=help_text)
         if name == "validate":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
-            step.add_argument(
-                "--root", type=Path, default=Path("."), help="repo root with characters/, scenes/"
-            )
+        if name == "ideas":
+            step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
+        if name == "script":
+            step.add_argument("ideas", type=Path, help="an ideas/*.yaml file")
+            step.add_argument("number", type=int, help="which idea, from 1")
+            step.add_argument("id", help="episode id, e.g. 001-short-slug")
+            step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
+        if name in ("review", "rework"):
+            step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
+        if name == "rework":
+            step.add_argument("note", help="what to change, in plain words")
+        step.add_argument(
+            "--root", type=Path, default=Path("."), help="repo root with characters/, scenes/"
+        )
     return parser
+
+
+IDEAS_DIR = Path("ideas")
+
+
+def run_brain(args: argparse.Namespace) -> int:
+    """The brain jobs of T06; each runs `claude -p` on the subscription."""
+    from hivewood import writers
+    from hivewood.brain import Brain, BrainError
+    from hivewood.episode import episode_file
+
+    brain = Brain(root=args.root)
+    try:
+        if args.command == "ideas":
+            found = writers.ideas(brain, args.snapshot)
+            out = args.root / IDEAS_DIR / f"{args.snapshot.stem}.yaml"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(yaml.safe_dump(found, allow_unicode=True, sort_keys=False), "utf-8")
+            for n, idea in enumerate(found, start=1):
+                print(f"{n}. {idea['title']} ({', '.join(idea['heroes'])}; {idea['source']})")
+            print(out)
+        elif args.command == "script":
+            found = yaml.safe_load(args.ideas.read_text(encoding="utf-8"))
+            print(writers.script(brain, found[args.number - 1], args.id, args.date))
+        elif args.command == "review":
+            verdict = writers.review(brain, episode_file(args.episode))
+            print(json.dumps(verdict, ensure_ascii=False, indent=2))
+            return 0 if verdict["pass"] else 1
+        else:
+            print(writers.rework(brain, episode_file(args.episode), args.note))
+    except BrainError as e:
+        print(f"hivewood {args.command}: {e}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def run_validate(episode: Path, root: Path) -> int:
@@ -55,6 +108,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "validate":
         return run_validate(args.episode, args.root)
+    if args.command in ("ideas", "script", "review", "rework"):
+        return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)
     return 2
 

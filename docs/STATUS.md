@@ -76,7 +76,10 @@ Handoff for the next session (updated 2026-11-29, session 5).
 - **T14 (2026-11-29):** `hivewood check <episode>` (`src/hivewood/check.py`): container, H.264,
   yuv420p, 1080x1920, 30 fps, AAC, 48 kHz, 10-30 s, <=100,000,000 bytes (postpilot), first
   frame saved as `out/<id>/cover.png`, <=2,097,152 bytes (YouTube thumbnail) and not blank.
-  Each property fails by name. Sample passes all 11. PR feat/T14-check.
+  Each property fails by name. Sample passes all 11. PR #21 merged; CI installs ffmpeg so
+  the real-file tests run there too (his OK).
+- **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
+  One task = one window: after merge + STATUS, stop and tell him to open a new window.
 - **Then:** T11 (hero designs, needs his "так"), T13 (scenes), T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

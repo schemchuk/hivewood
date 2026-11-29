@@ -21,7 +21,8 @@ EPISODE_FILE = "episode.yaml"
 
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQUIRED_TEXT = ("title", "source", "hook", "loop", "post")
-LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause"}
+# flavour: the source of a flavoured line, "his" or "folk:<id>" (checked in writers.py)
+LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour"}
 
 
 @dataclass(frozen=True)

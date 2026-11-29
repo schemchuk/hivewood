@@ -2,6 +2,18 @@
 # Voice settings are first drafts; T08 (voice audition) tunes them.
 poses: [idle, talking, point, shrug, laugh]
 
+# Where a voice comes from (ADR 004). `clone`: a local recording, never in git (recordings/
+# is gitignored). `presets`: anonymous HolosTTS preset voices averaged, so no single real
+# person is heard. `stand_in`: the base used while the recording is still missing; the clip
+# is then marked stand_in and must not be published.
+bases:
+  volodymyr: {clone: recordings/volodymyr.wav}
+  wife: {clone: recordings/wife.wav, stand_in: mix_odarka}
+  mix_chort: {presets: [Speaker_20, Speaker_45]}
+  mix_hnidko: {presets: [Speaker_5, Speaker_60]}
+  mix_odarka: {presets: [Speaker_40, Speaker_50]}
+
+# fx: pitch in semitones, tempo as a ratio (0.85 = slower), hoarse 0..1 (added rasp).
 heroes:
   opanas:
     name: кум Опанас
@@ -17,7 +29,7 @@ heroes:
     voice: {base: volodymyr, fx: {pitch: -3, tempo: 0.85}}
   chort:
     name: чорт
-    voice: {base: mix, fx: {pitch: 2}}
+    voice: {base: mix_chort, fx: {pitch: 2}}
   hnidko:
     name: кінь Гнідко
-    voice: {base: mix, fx: {pitch: -4}}
+    voice: {base: mix_hnidko, fx: {pitch: -4}}

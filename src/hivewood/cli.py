@@ -46,7 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-        if name in ("review", "rework"):
+        if name in ("review", "rework", "voices"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -90,6 +90,22 @@ def run_brain(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_voices(episode: Path, root: Path) -> int:
+    from hivewood.voices import CastError, run
+
+    try:
+        clips = run(episode, root)
+    except CastError as e:
+        print(f"hivewood voices: {e}", file=sys.stderr)
+        return 1
+    new = sum(not c.cached for c in clips)
+    print(f"{len(clips)} lines, {new} synthesised, {len(clips) - new} from cache")
+    stand_ins = sorted({c.who for c in clips if c.stand_in})
+    if stand_ins:
+        print(f"stand-in voices, not for publishing: {', '.join(stand_ins)}")
+    return 0
+
+
 def run_validate(episode: Path, root: Path) -> int:
     errors = validate_path(episode, root)
     if errors:
@@ -108,6 +124,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "validate":
         return run_validate(args.episode, args.root)
+    if args.command == "voices":
+        return run_voices(args.episode, args.root)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)

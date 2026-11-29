@@ -51,7 +51,11 @@ Handoff for the next session (updated 2026-11-29, session 5).
   0/1/2 from the wav, 10-30 s check (timeline is still written when it fails).
   `out/<id>/timeline.json`, audio paths relative to the repo root. Refuses stale clips (text
   or cast changed). Live: sample re-voiced after T08, 16.73 s. PR feat/T09-timing.
-- **Then:** T10 (Remotion render skeleton); T05 waits for H3 (YouTube API key).
+- **H3 done (2026-11-29):** own Google Cloud project `hivewood` (separate quota from
+  postpilot's uploads), YouTube Data API v3 enabled, key `hivewood-monitor` restricted to that
+  API, in `.env` as `YOUTUBE_API_KEY`; checked with channels.list (1 unit). The key was
+  visible on a chat screenshot; low risk (no billing), he may regenerate it later.
+- **Then:** T05 (monitor) is unblocked; T10 (Remotion render skeleton).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

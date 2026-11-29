@@ -261,6 +261,63 @@ def test_flavour_problems(data, episode, problem):
     assert any(problem in p for p in writers.flavour_problems(episode, flavour.load(data)))
 
 
+def flavoured(who, *marks):
+    lines = [{"who": who, "ua": f"Рядок {n}.", "flavour": m} for n, m in enumerate(marks, 1)]
+    return {"hook": "Опанас біля тину.", "lines": lines}
+
+
+RULES = writers.rules(REPO)
+
+
+def test_flavour_yaml_holds_his_numbers():
+    assert RULES == flavour.Rules(hero="opanas", hero_his=0.6, others_his=0.3, slack=1, edge_max=2)
+
+
+@pytest.mark.parametrize(
+    "episode",
+    [
+        flavoured("opanas", "his", "his", "his", f"folk:{S1}", f"folk:{S1}"),  # 3 of 5, want 3
+        flavoured("opanas", "his", "his", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}"),  # 2, ±1
+        flavoured("stepan", "his", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}"),
+    ],
+)
+def test_flavour_on_the_shares(data, episode):
+    assert writers.flavour_problems(episode, flavour.load(data), RULES) == []
+
+
+@pytest.mark.parametrize(
+    ("episode", "problem"),
+    [
+        (
+            flavoured("opanas", *[f"folk:{S1}"] * 5),
+            "opanas (his hero) have 0 of 5 flavoured lines from his words, want 3",
+        ),
+        (
+            flavoured("stepan", *["his"] * 5),
+            "the other heroes have 5 of 5 flavoured lines from his words, want 2",
+        ),
+    ],
+)
+def test_flavour_off_the_shares(data, episode, problem):
+    found = writers.flavour_problems(episode, flavour.load(data), RULES)
+    assert any(problem in p for p in found), found
+
+
+def test_script_off_the_shares_goes_back_with_the_counts(root, data):
+    off = script_answer(
+        lines=[{"who": "stepan", "ua": f"Рядок {n}.", "flavour": "his"} for n in range(4)]
+    )
+    b, fake = brain(root, data, off, script_answer())
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert "60% `his`" in fake.stdins[0]  # the prompt names the shares
+    assert "the other heroes have 4 of 4 flavoured lines from his words" in fake.stdins[1]
+
+
+@pytest.mark.parametrize("word", ["хто там сцить", "цюняй", "пуцька"])
+def test_new_edge_words_are_strong(word):
+    assert writers.STRONG.search(word)
+
+
 # --- review -----------------------------------------------------------------------------
 
 

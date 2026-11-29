@@ -1,0 +1,8 @@
+# Flavoured lines in heroes' lines (brain rule his-words, task T06b). Read by
+# `brain.flavour.load_rules`; checked after every script and rework.
+# Volodymyr kept the factory's numbers (2026-11-29).
+hero: opanas      # кум Опанас speaks for Volodymyr
+hero_his: 0.6     # Опанас: 60% his words, 40% the folk library
+others_his: 0.3   # the other heroes: 30% his words, 70% the folk library
+slack: 1          # a share may miss its target by one line: an episode is short
+edge_max: 2       # lines of лайка on the edge of a foul (rude: edge) per episode

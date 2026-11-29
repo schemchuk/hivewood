@@ -32,6 +32,7 @@ SPEC = Path("docs/01-spec.md")
 MODEL = Path("docs/virality-model.md")
 CAST = Path("characters/cast.yaml")
 SCENES = Path("scenes/scenes.yaml")
+SOUNDS = Path("sounds/sounds.yaml")
 EPISODES = Path("episodes")
 REVIEW_FILE = "review.yaml"
 
@@ -91,7 +92,11 @@ def weights(root: Path) -> tuple[dict[str, int], int]:
 def world_block(root: Path) -> str:
     cast = (root / CAST).read_text(encoding="utf-8")
     scenes = (root / SCENES).read_text(encoding="utf-8")
-    return f"Cast (`who` keys, poses):\n{cast}\nScenes (`scene` keys):\n{scenes}"
+    sounds = (root / SOUNDS).read_text(encoding="utf-8")
+    return (
+        f"Cast (`who` keys, poses):\n{cast}\nScenes (`scene` keys):\n{scenes}\n"
+        f"Sound effects (`sfx` keys):\n{sounds}"
+    )
 
 
 def recent_titles(root: Path, limit: int = 30) -> list[str]:

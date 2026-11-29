@@ -171,6 +171,22 @@ def check_length(timeline: dict[str, Any]) -> None:
         raise TimingError([f"episode lasts {seconds:.1f} s, shorter than {MIN_S:.0f} s"])
 
 
+def add_sfx_audio(timeline: dict[str, Any], root: Path, rel_dir: Path) -> None:
+    """Synthesize the effects the timeline names (T10b) and give each event its `audio`."""
+    from hivewood.sfx import write_sfx
+
+    names = {event["name"] for line in timeline["lines"] for event in line["sfx"]}
+    if not names:
+        return
+    try:
+        paths = write_sfx(names, root / rel_dir)
+    except KeyError as e:
+        raise TimingError([str(e.args[0])]) from e
+    for line in timeline["lines"]:
+        for event in line["sfx"]:
+            event["audio"] = (rel_dir / paths[event["name"]].name).as_posix()
+
+
 def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     """`hivewood timing`: check the clips are current, lay out, check length, write JSON.
 
@@ -198,6 +214,7 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     timeline = build_timeline(episode, clips, rel_voices.as_posix(), voices_dir)
     out_dir = root / OUT_DIR / episode["id"]
     out_dir.mkdir(parents=True, exist_ok=True)
+    add_sfx_audio(timeline, root, WORK_DIR / episode["id"] / "sfx")
     path = out_dir / "timeline.json"
     path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     check_length(timeline)

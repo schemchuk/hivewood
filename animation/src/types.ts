@@ -4,7 +4,7 @@
 
 export type Mouth = 0 | 1 | 2;
 
-export type Sfx = { name: string; start: number };
+export type Sfx = { name: string; start: number; audio?: string };
 
 export type Line = {
   index: number;

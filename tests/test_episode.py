@@ -46,6 +46,12 @@ def test_unknown_pose(world, episode):
     assert error.startswith("line 2: unknown pose 'dance'")
 
 
+def test_unknown_sfx(world, episode):
+    episode["lines"][0]["sfx"] = "trumpet"
+    [error] = validate(episode, world)
+    assert error.startswith("line 1: unknown sfx 'trumpet'") and "alarm" in error
+
+
 def test_unknown_scene(world, episode):
     episode["scene"] = "moon"
     [error] = validate(episode, world)

@@ -44,7 +44,7 @@ def entry(folder: Path, name: str, **meta):
 def root(tmp_path):
     """A repo copy with the docs, cast, scenes and prompts the jobs read."""
     repo = tmp_path / "repo"
-    for part in ("characters", "scenes", "prompts", "research"):
+    for part in ("characters", "scenes", "sounds", "prompts", "research"):
         shutil.copytree(REPO / part, repo / part)
     (repo / "docs").mkdir()
     for doc in ("01-spec.md", "virality-model.md"):

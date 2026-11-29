@@ -68,7 +68,10 @@ Handoff for the next session (updated 2026-11-29, session 5).
   clear of the Shorts UI, first frame shows line 1 (cover). Clips copied to
   `work/<id>/render/public/`; cached by fingerprint. Live: sample 16.75 s, 1080x1920 H.264
   yuv420p, AAC 48 kHz, 70 s on CPU. CI job `render` renders a 2 s fixture. sfx have no audio
-  yet (no library). PR feat/T10-render (touches ci.yml: needs his OK to merge).
+  yet (no library). PR #19 merged with his OK.
+- **T10b (2026-11-29):** sound effects library, 9 synthesized sounds (`sounds/sounds.yaml`,
+  `src/hivewood/sfx.py`): validator, prompt, timing and render know them; the sample's alarm
+  is in the video. His rule: small tasks may go before the next planned one. PR feat/T10b-sfx.
 - **Then:** T14 (check step), T11 (hero designs, needs his "так"), T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

@@ -46,7 +46,7 @@ class FakeEngine:
 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
-    for sub in ("characters", "scenes", EP):
+    for sub in ("characters", "scenes", "sounds", EP):
         shutil.copytree(REPO / sub, tmp_path / sub)
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav", 0.5)
@@ -111,6 +111,13 @@ def test_sample_episode_gets_a_timeline(root, capsys):
     assert set(tl["lines"][0]["mouth"]) <= {"1", "2"}  # a steady tone keeps the mouth open
     assert 10 <= tl["seconds"] <= 30
     assert "4 lines" in capsys.readouterr().out
+    [alarm] = tl["lines"][3]["sfx"]
+    assert alarm == {
+        "name": "alarm",
+        "start": tl["lines"][3]["start"],
+        "audio": "work/000-sample/sfx/alarm.wav",
+    }
+    assert wav_seconds(root / alarm["audio"]) > 1
 
 
 def test_too_long_episode_fails_with_its_length(root, capsys):

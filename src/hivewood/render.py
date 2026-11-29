@@ -65,13 +65,25 @@ def stage(root: Path, timeline: dict[str, Any]) -> tuple[Path, Path]:
     if public.exists():
         shutil.rmtree(public)  # only clips of this timeline, nothing stale
     public.mkdir(parents=True)
+
+    def copy(rel: str, name: str, step: str) -> str:
+        src = root / rel
+        if not src.is_file():
+            raise RenderError(f"{src}: audio missing, run `hivewood {step}` first")
+        shutil.copyfile(src, public / name)
+        return name
+
     lines = []
     for line in timeline["lines"]:
-        src = root / line["audio"]
-        if not src.is_file():
-            raise RenderError(f"{src}: audio missing, run `hivewood voices` first")
-        shutil.copyfile(src, public / src.name)
-        lines.append({**line, "audio": src.name})
+        sfx = [
+            {**ev, "audio": copy(ev["audio"], f"sfx-{ev['name']}.wav", "timing")}
+            if ev.get("audio")
+            else ev
+            for ev in line["sfx"]
+        ]
+        lines.append(
+            {**line, "audio": copy(line["audio"], Path(line["audio"]).name, "voices"), "sfx": sfx}
+        )
     props = {**timeline, "lines": lines, "heroes": hero_names(root)}
     props_path = render_dir / "props.json"
     props_path.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\n", "utf-8")

@@ -58,7 +58,8 @@ uv run --no-sync hivewood voices episodes/000-sample
 `out/<id>/video.mp4` with Remotion (ADR 005): 1080x1920, H.264 yuv420p, AAC 48 kHz, burned-in
 Ukrainian captions. The clips are copied to `work/<id>/render/public/`; a render is skipped
 when the timeline, audio and `animation/` sources are unchanged (`--force` renders anyway).
-Needs Node 22.
+Needs Node 22. Sound effects (`sfx` in a line) are synthesized by `src/hivewood/sfx.py`;
+the names allowed are in `sounds/sounds.yaml`.
 
 ```sh
 (cd animation && npm ci)

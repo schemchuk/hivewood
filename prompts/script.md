@@ -12,7 +12,7 @@ The episode:
 - The ending pays off the hook; `loop`: how the last frame leads back into the first.
 - Follow the engine of plain episodes and the endings rule of the show.
 - `action`: one of the cast's poses; `pause`: seconds of silence before a line, only where
-  the timing needs it; `sfx`: a short sound name, only where it adds to the joke.
+  the timing needs it; `sfx`: one of the sound effects, only where it adds to the joke.
 - `post`: one or two Ukrainian sentences for the description, no hashtags.
 - `political`: true only if the чорт or Гнідко carry satire.
 

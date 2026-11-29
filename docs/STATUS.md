@@ -20,7 +20,8 @@ Handoff for the next session (updated 2026-11-29, session 4).
 - **T04:** PR #3 reworked (2026-11-29): `src/hivewood/brain.py` wraps the brain's shared
   runner (package `brain` pinned to a commit, ADR 003 decision 6), Python 3.12, CI installs
   it with `BRAIN_READ_TOKEN`. 45 tests, live smoke run passed. Merged 2026-11-29.
-- **Then:** T03 (virality model, needs his 5-minute read).
+- **T03 done (2026-11-29):** PR #10 merged, `docs/virality-model.md` (V1-V7, bar 70), his "так".
+- **Then:** T06 (brain jobs: ideas, script, review, rework); T05 waits for H3 (YouTube API key).
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

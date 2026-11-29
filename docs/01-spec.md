@@ -57,7 +57,7 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 | Одарка | Опанас's wife; sharp tongue, knows all the village gossip, steps into every plan of the friends | Volodymyr's wife (her own recording) |
 | дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | mix of preset voices, low and slow (the factory's bear; T08, 2026-11-29) |
 | чорт | the folk devil; features like Putin's; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices, not Volodymyr's) |
-| кінь Гнідко | a horse with features like Lavrov's, always in massive glasses ("без них ніяк"); speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | mix of preset voices (the factory's hedgehog; T08, 2026-11-29) |
+| кінь Гнідко | a horse with features like Lavrov's, always in massive glasses; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | mix of preset voices (the factory's hedgehog; T08, 2026-11-29) |
 
 **Engine of plain episodes.** The kums never scheme against Одарка. They live their men's
 pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in

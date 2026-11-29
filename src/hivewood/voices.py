@@ -1,0 +1,221 @@
+"""Voice step (ADR 004, task T07): one 48 kHz wav per line, cached by content hash.
+
+Voices come from `characters/cast.yaml`: `bases` say where a voice comes from (a local
+recording to clone, or anonymous presets to mix), each hero picks a base and its `fx`.
+`hivewood voices <episode>` writes `work/<id>/voices/NN-<hero>-<key>.wav` and `voices.json`;
+a line whose text, base and fx did not change is not synthesised again.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+import yaml
+
+from hivewood import audio
+from hivewood.episode import CAST_PATH
+
+FORMAT = 1  # bump to re-voice everything after a change in post-processing
+WORK_DIR = Path("work")
+
+
+class CastError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Base:
+    """Where a voice comes from: a recording to clone or presets to mix."""
+
+    name: str
+    clone: str | None = None  # path relative to the repo root
+    presets: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Voice:
+    hero: str
+    base: Base
+    pitch: float = 0.0  # semitones
+    tempo: float = 1.0  # ratio
+    hoarse: float = 0.0  # 0..1
+    stand_in: bool = False  # the real recording is missing; never publish this clip
+
+    def fx(self) -> list[str]:
+        return audio.fx_filters(self.pitch, self.tempo, self.hoarse)
+
+
+class Engine(Protocol):
+    def say(self, text: str, base: Base, root: Path, dst: Path) -> None:
+        """Write the raw (unprocessed) speech of `text` in `base`'s voice to `dst`."""
+
+
+@dataclass(frozen=True)
+class Clip:
+    line: int  # index in episode lines, from 0
+    who: str
+    file: str  # relative to the voices folder
+    key: str
+    duration: float
+    cached: bool
+    stand_in: bool
+
+
+def load_voices(root: Path) -> dict[str, Voice]:
+    """Every hero's voice; a missing clone recording falls back to its `stand_in` base."""
+    path = root / CAST_PATH
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    bases = {name: _base(path, name, raw) for name, raw in (data.get("bases") or {}).items()}
+    stand_ins = {n: (r or {}).get("stand_in") for n, r in (data.get("bases") or {}).items()}
+    voices = {}
+    for hero, raw in (data.get("heroes") or {}).items():
+        spec = (raw or {}).get("voice") or {}
+        name = spec.get("base")
+        if name not in bases:
+            raise CastError(f"{path}: {hero}: unknown voice base {name!r} (known: {sorted(bases)})")
+        base, stand_in = bases[name], False
+        if base.clone and not (root / base.clone).is_file():
+            fallback = stand_ins.get(name)
+            if fallback not in bases:
+                raise CastError(f"{path}: {hero}: recording {base.clone} is missing")
+            base, stand_in = bases[fallback], True
+        fx = spec.get("fx") or {}
+        extra = set(fx) - {"pitch", "tempo", "hoarse"}
+        if extra:
+            raise CastError(f"{path}: {hero}: unknown fx {', '.join(sorted(extra))}")
+        tempo = float(fx.get("tempo", 1.0))
+        hoarse = float(fx.get("hoarse", 0.0))
+        if tempo <= 0 or not 0 <= hoarse <= 1:
+            raise CastError(f"{path}: {hero}: fx tempo must be > 0 and hoarse 0..1")
+        voices[hero] = Voice(hero, base, float(fx.get("pitch", 0.0)), tempo, hoarse, stand_in)
+    return voices
+
+
+def _base(path: Path, name: str, raw: Any) -> Base:
+    raw = raw or {}
+    clone, presets = raw.get("clone"), tuple(raw.get("presets") or ())
+    if bool(clone) == bool(presets):
+        raise CastError(f"{path}: base {name}: needs exactly one of clone or presets")
+    return Base(name, clone, presets)
+
+
+def clip_key(text: str, voice: Voice, root: Path) -> str:
+    """Hash of everything that changes the sound; a new recording re-voices its heroes."""
+    base: dict[str, Any] = {"presets": list(voice.base.presets)}
+    if voice.base.clone:
+        base["clone"] = hashlib.sha256((root / voice.base.clone).read_bytes()).hexdigest()
+    blob = json.dumps(
+        {"v": FORMAT, "text": text, "base": base, "fx": voice.fx()},
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def synthesize(text: str, voice: Voice, dst: Path, root: Path, engine: Engine) -> None:
+    """The one interface of ADR 004: text in, finished 48 kHz wav at `dst`."""
+    with tempfile.TemporaryDirectory(dir=dst.parent, prefix=".tmp-") as tmp:
+        raw, done = Path(tmp) / "raw.wav", Path(tmp) / "line.wav"
+        engine.say(text, voice.base, root, raw)
+        audio.finish(raw, done, voice.fx())
+        done.replace(dst)  # only a complete clip lands in the cache
+
+
+def voice_episode(
+    episode: dict[str, Any],
+    voices: dict[str, Voice],
+    out_dir: Path,
+    root: Path,
+    engine: Engine,
+    log: Callable[[str], None] = print,
+) -> list[Clip]:
+    """Voice every line into out_dir; drop stale clips; write out_dir/voices.json."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    clips, keep = [], set()
+    for i, line in enumerate(episode["lines"]):
+        who, text = line["who"], line["ua"].strip()
+        voice = voices.get(who)
+        if voice is None:
+            raise CastError(f"cast.yaml has no voice for {who}")
+        key = clip_key(text, voice, root)
+        name = f"{i:02d}-{who}-{key}.wav"
+        dst = out_dir / name
+        cached = dst.exists()
+        if not cached:
+            log(f"voice {i:02d} {who}{' (stand-in)' if voice.stand_in else ''}: {text}")
+            synthesize(text, voice, dst, root, engine)
+        keep.add(name)
+        clips.append(Clip(i, who, name, key, audio.duration(dst), cached, voice.stand_in))
+    for stale in out_dir.glob("*.wav"):
+        if stale.name not in keep:
+            stale.unlink()
+    (out_dir / "voices.json").write_text(
+        json.dumps([asdict(c) for c in clips], ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return clips
+
+
+class Holos:
+    """HolosTTS on CPU. Heavy imports happen on first use, so tests and CI do not need them."""
+
+    SR = 24000
+    REPO = "patriotyk/HolosTTS"
+
+    def __init__(self) -> None:
+        self._model = None
+        self._clones: dict[str, Any] = {}
+
+    def _load(self):
+        if self._model is None:
+            from holos.models import HolosTTS
+            from ipa_uk import ipa
+            from ukrainian_word_stress import Stressifier
+
+            self._model = (HolosTTS(self.REPO, device="cpu"), Stressifier(), ipa)
+        return self._model
+
+    def embedding(self, base: Base, root: Path):
+        import torch
+
+        model, _, _ = self._load()
+        if base.presets:
+            unknown = [p for p in base.presets if p not in model.voices]
+            if unknown:
+                raise CastError(f"base {base.name}: unknown HolosTTS presets {unknown}")
+            return torch.stack([model.voices[p] for p in base.presets]).mean(0)
+        ref = str((root / base.clone).resolve())
+        if ref not in self._clones:
+            from holos.models import VoiceEncoder
+
+            with torch.inference_mode():
+                self._clones[ref] = VoiceEncoder(self.REPO, device="cpu")(ref).squeeze()
+        return self._clones[ref]
+
+    def say(self, text: str, base: Base, root: Path, dst: Path) -> None:
+        import soundfile as sf
+        import torch
+
+        model, stress, ipa = self._load()
+        voice = self.embedding(base, root)
+        with torch.inference_mode():
+            wav = model.generate(ipa(stress(text)), voice=voice)
+        sf.write(dst, wav.squeeze().cpu().numpy(), self.SR)
+
+
+def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Clip]:
+    """`hivewood voices`: validate, then voice the episode into work/<id>/voices/."""
+    from hivewood.episode import episode_file, validate_path
+
+    errors = validate_path(episode_path, root)
+    if errors:
+        raise CastError("episode is not valid: " + "; ".join(errors))
+    episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
+    out_dir = root / WORK_DIR / episode["id"] / "voices"
+    return voice_episode(episode, load_voices(root), out_dir, root, engine or Holos())

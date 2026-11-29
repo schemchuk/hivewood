@@ -18,6 +18,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+# HolosTTS on CPU for `hivewood voices` (ADR 004). Not in CI: tests use a fake engine.
+# Install torch from https://download.pytorch.org/whl/cpu first to skip the CUDA build.
+voices = [
+    "holos-tts",
+    "soundfile",
+    "ukrainian-word-stress @ git+https://github.com/patriotyk/ukrainian-word-stress.git",
+    "ipa-uk @ git+https://github.com/patriotyk/ipa-uk.git",
+]
 
 [project.scripts]
 hivewood = "hivewood.cli:main"

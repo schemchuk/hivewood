@@ -35,3 +35,18 @@ key from `characters/cast.yaml`) and `ua`, plus optional `action` (a pose), `sho
 ```sh
 uv run --no-sync hivewood validate episodes/000-sample
 ```
+
+## Voices
+
+`hivewood voices <episode>` voices every line with HolosTTS on CPU (ADR 004) into
+`work/<id>/voices/` (48 kHz mono wav per line, plus `voices.json`); unchanged lines come
+from the cache. Bases and per-hero `fx` live in `characters/cast.yaml`. Recordings to clone
+stay local in `recordings/` (gitignored): `volodymyr.wav`, later `wife.wav`. Until a
+recording exists its heroes speak with a stand-in mix, marked `stand_in`, not for
+publishing. Who agreed to what: `consent/`. Needs `ffmpeg` with rubberband.
+
+```sh
+uv pip install --index-url https://download.pytorch.org/whl/cpu torch
+uv pip install -e ".[dev,voices]"   # same GIT_CONFIG_* as above
+uv run --no-sync hivewood voices episodes/000-sample
+```

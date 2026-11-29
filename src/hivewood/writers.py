@@ -17,12 +17,13 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import random
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
-from brain.extract import swears
+from brain.extract import fold, swears
 
 from hivewood.brain import Brain, Job, data_path
 from hivewood.episode import EPISODE_FILE, World, validate
@@ -44,6 +45,55 @@ EDGE_MAX = 2  # folk лайка on the edge of a foul per episode, as in the fac
 HIS, FOLK = "his", "folk:"
 FOLK_KINDS = ("word", "saying", "humour")
 HUMOUR_LIMIT = 300  # characters of a folk anecdote in the prompt; the manner shows in the start
+FOLK_PICK = 80  # folk items per script or rework run, not the whole library (tokens)
+MANNER_PICK = 3  # quoted samples of manner per run
+HUMOUR_PICK = 4  # folk anecdotes per run: long, and they win on stems by length alone
+STEM = 5  # letters of a word compared when picking items for a topic
+WORDS = re.compile(r"[^\W\d_]{4,}")
+# Common words that say nothing about a topic.
+STOP = {
+    "тільк",
+    "якщо",
+    "коли",
+    "його",
+    "вона",
+    "вони",
+    "воно",
+    "мене",
+    "тебе",
+    "себе",
+    "нема",
+    "немає",
+    "буде",
+    "було",
+    "була",
+    "були",
+    "щоби",
+    "тому",
+    "тоді",
+    "також",
+    "свого",
+    "своє",
+    "свій",
+    "всіх",
+    "цього",
+    "того",
+    "який",
+    "яка",
+    "яке",
+    "які",
+    "бо",
+    "дуже",
+    "треба",
+    "можн",
+    "хоча",
+    "через",
+    "після",
+    "перед",
+    "навіт",
+    "вже",
+    "щось",
+}
 # Folk words on the edge of a foul (spec C2): allowed in a scene, never in its first seconds.
 STRONG = re.compile(
     r"\b(?:с|в|по|за|об)?(?:срак|сра[влт]|срач|пісят|пісял|сцят|сцял|"
@@ -115,6 +165,44 @@ def folk(data: Path | None = None) -> dict[str, dict[str, Any]]:
             if meta is not None:
                 items[str(meta.get("id", path.stem))] = meta
     return items
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:STEM] for w in WORDS.findall(fold(text))} - STOP
+
+
+def pick(
+    items: dict[str, dict[str, Any]], topic: str, seed: str, keep: tuple[str, ...] = ()
+) -> dict[str, dict[str, Any]]:
+    """The folk items worth sending for one episode, instead of the whole library.
+
+    Always: folk words (few and short) and the items in `keep` (used by the episode being
+    reworked). Then the items sharing the most word stems with `topic` (text, meaning,
+    tags), then a sample seeded by `seed` (the episode id), so runs differ between episodes
+    but repeat for one episode. Мат never goes; quoted items go as a few samples of manner.
+    """
+    free = {k: v for k, v in items.items() if v.get("rude") != "mat"}
+    quoted = sorted(k for k, v in free.items() if v.get("rights") == "quoted")
+    free = {k: v for k, v in free.items() if v.get("rights") != "quoted"}
+    chosen = [k for k in keep if k in free]
+    chosen += [k for k, v in free.items() if v.get("kind") == "word" and k not in chosen]
+    want = _stems(topic)
+
+    def hits(key: str) -> int:
+        item = free[key]
+        about = " ".join([item["text"], str(item.get("meaning") or "")])
+        return len(want & (_stems(about) | {fold(str(t))[:STEM] for t in item.get("tags") or ()}))
+
+    rest = [k for k in free if k not in chosen]
+    scored = sorted((k for k in rest if hits(k)), key=lambda k: (-hits(k), k))
+    humour = [k for k in scored if free[k].get("kind") == "humour"][:HUMOUR_PICK]
+    scored = [k for k in scored if free[k].get("kind") != "humour" or k in humour]
+    chosen += scored[: max(0, FOLK_PICK - len(chosen))]
+    rng = random.Random(seed)
+    others = [k for k in rest if k not in chosen and free[k].get("kind") != "humour"]
+    chosen += rng.sample(others, min(len(others), max(0, FOLK_PICK - len(chosen))))
+    chosen += rng.sample(quoted, min(len(quoted), MANNER_PICK))
+    return {k: items[k] for k in chosen}
 
 
 def folk_block(items: dict[str, dict[str, Any]]) -> str:
@@ -231,17 +319,26 @@ def _write(root: Path, episode: dict[str, Any]) -> Path:
     return path
 
 
-def _write_job(brain: Brain, job: Job, task: str, ep_id: str, date: dt.date, source: str) -> Path:
+def _write_job(
+    brain: Brain,
+    job: Job,
+    task: str,
+    ep_id: str,
+    date: dt.date,
+    source: str,
+    keep: tuple[str, ...] = (),
+) -> Path:
     root = brain.root
     world = World.load(root)
-    items = folk(brain.data)
+    items = folk(brain.data)  # every answer is checked against the whole library
+    sent = pick(items, task, ep_id, keep)
 
     def check(answer: dict[str, Any]) -> list[str]:
         episode = _episode(answer, ep_id, date, source)
         return validate(episode, world) + flavour_problems(episode, items)
 
     answer = brain.ask_valid(
-        job, _task(show(root), world_block(root), folk_block(items), task), check
+        job, _task(show(root), world_block(root), folk_block(sent), task), check
     )
     return _write(root, _episode(answer, ep_id, date, source))
 
@@ -261,7 +358,12 @@ def rework(brain: Brain, episode_path: Path, note: str) -> Path:
         f"What to change:\n{note}",
     )
     date = old["date"] if isinstance(old.get("date"), dt.date) else dt.date.today()
-    return _write_job(brain, REWORK, task, old["id"], date, str(old["source"]))
+    used = tuple(
+        str(line["flavour"]).removeprefix(FOLK)
+        for line in old.get("lines") or ()
+        if str(line.get("flavour", "")).startswith(FOLK)
+    )
+    return _write_job(brain, REWORK, task, old["id"], date, str(old["source"]), used)
 
 
 # --- review -----------------------------------------------------------------------------

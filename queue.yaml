@@ -1,3 +1,4 @@
 items:
 - episode: 001-svidok-na-rohy
   state: pending
+  message_id: 2

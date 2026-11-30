@@ -136,13 +136,12 @@ Handoff for the next session (updated 2026-11-30, session 11).
   mode for the channel owner's account. YouTube Analytics API enabled; only
   `yt-analytics.readonly` was requested. Client ID, client secret and refresh token are present in
   the ignored local `.env` (mode `0600`); no credential values are recorded here.
-- **T18 implementation (2026-11-30):** added a daily Telegram report for prior-day episode
-  metrics, channel subscribers, 90-day engaged Shorts views and weekly leaders. It explicitly
-  names unavailable viewed/swiped metrics and YouTube's Pacific reporting-day boundary. The
-  report uses the H7 read-only OAuth credentials and the existing Data API key; no secrets or
-  tokens are committed. Recorded-answer tests and the full suite pass locally (175 passed,
-  1 skipped); PR/CI is pending.
-- **Next:** merge T18 after PR CI is green, then T19.
+- **T18 done (2026-11-30, PR #31 merged, commit `433f3c4`):** added a daily Telegram report for
+  prior-day episode metrics, channel subscribers, 90-day engaged Shorts views and weekly leaders.
+  It names unavailable viewed/swiped metrics and YouTube's Pacific reporting-day boundary. The
+  report uses H7's read-only OAuth credentials and the existing Data API key; no secrets or tokens
+  are committed. Local suite: 175 passed, 1 skipped; PR `test`, `render` and `leak-guard` passed.
+- **Next:** T19 — automate the daily cycle.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

@@ -103,7 +103,8 @@ Handoff for the next session (updated 2026-11-30, session 8).
   all 11 `hivewood check` properties. Nothing was published. Volodymyr watched it in Chrome
   and approved it: "от тепер заїбісь". The first 7-word line took 2.42 s, so `script.md` now
   targets about 5 words in the hook and the virality model records the audio-duration lesson.
-  The script was written manually for this preview; no model review was run.
+  PR #27 passed `test`, `render` and `leak-guard`, then merged. The script was written
+  manually for this preview; no model review was run.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.

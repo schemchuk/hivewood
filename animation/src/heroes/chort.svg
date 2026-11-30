@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" id="chort">
+<title>чорт</title>
+<!-- Folk devil posing as a smooth-talking dealmaker: receding fair hair, narrow eyes, long
+     nose and a severe mouth; small horns, dark suit and a red tie make him unmistakable. -->
+<ellipse cx="150" cy="388" rx="70" ry="8" fill="#000" opacity=".3"/>
+<g id="legs" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M120 280 L116 374 L145 374 L150 286 Z" fill="#262532"/>
+  <path d="M158 286 L164 374 L192 374 L180 280 Z" fill="#262532"/>
+  <path d="M108 382 Q112 368 139 370 L148 374 L148 388 L106 388 Z" fill="#211d20"/>
+  <path d="M160 374 Q170 368 195 372 L202 388 L160 388 Z" fill="#211d20"/>
+</g>
+<g id="arm-back">
+  <path d="M112 192 L92 276" stroke="#2a1a12" stroke-width="27" stroke-linecap="round"/>
+  <path d="M112 192 L92 276" stroke="#34313d" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="91" cy="284" r="11" fill="#bd8062" stroke="#2a1a12" stroke-width="3"/>
+</g>
+<g id="body" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M108 184 Q150 170 192 184 L204 292 Q150 304 96 292 Z" fill="#34313d"/>
+  <path d="M137 178 L163 178 L174 280 L150 296 L126 280 Z" fill="#e8dfcc"/>
+  <path d="M145 183 L158 183 L166 254 L151 274 L137 254 Z" fill="#9d2928"/>
+  <path d="M143 184 L158 184 L153 193 L146 193 Z" fill="#c4483c"/>
+  <path d="M151 274 L166 254 L160 290 L151 299 L143 290 L136 254 Z" fill="#8b2425"/>
+  <path d="M104 199 L126 180 L136 187 L121 228 L100 218 Z M196 199 L174 180 L164 187 L179 228 L200 218 Z" fill="#403d49"/>
+  <path d="M110 279 L190 279 L194 292 Q150 302 106 292 Z" fill="#211e27"/>
+</g>
+<path d="M139 151 L161 151 L160 176 L140 176 Z" fill="#bd8062" stroke="#2a1a12" stroke-width="3"/>
+<g id="head" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <!-- tapered horns peek from behind the temples -->
+  <path d="M117 83 Q99 72 94 49 Q116 56 128 76 Z" fill="#6c3429"/>
+  <path d="M183 83 Q201 72 206 49 Q184 56 172 76 Z" fill="#6c3429"/>
+  <ellipse cx="150" cy="116" rx="39" ry="49" fill="#d5a080"/>
+  <!-- receding hair and short side comb-over -->
+  <path d="M112 103 Q108 76 126 68 Q138 61 151 69 Q170 61 187 75 Q194 84 188 104 L181 94 Q172 83 160 86 Q145 79 132 89 L119 105 Z" fill="#b99c6c"/>
+  <path d="M112 91 Q122 75 143 73 M158 72 Q179 70 188 87" fill="none" stroke="#dbc79a" stroke-width="4" stroke-linecap="round"/>
+  <g id="eyes-open">
+    <path d="M122 111 Q136 102 147 111 Q137 117 124 115 Z" fill="#fff"/>
+    <path d="M153 111 Q165 102 178 111 L176 115 Q163 117 153 111 Z" fill="#fff"/>
+    <circle cx="136" cy="111" r="3.5" fill="#231f20" stroke="none"/>
+    <circle cx="164" cy="111" r="3.5" fill="#231f20" stroke="none"/>
+  </g>
+  <g id="eyes-closed" style="display:none" fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M124 113 Q136 106 146 113 M154 113 Q164 106 176 113"/>
+  </g>
+  <path d="M119 103 Q134 94 148 103 M152 103 Q167 94 181 103" fill="none" stroke-width="6" stroke-linecap="round"/>
+  <path d="M149 108 Q145 127 143 137 Q146 143 154 141 Q161 138 155 130 Z" fill="#bd8062"/>
+  <g id="mouth-closed"><path d="M136 153 Q150 148 164 153" fill="none" stroke-width="4" stroke-linecap="round"/></g>
+  <g id="mouth-open" style="display:none"><ellipse cx="150" cy="154" rx="9" ry="6" fill="#5c1d22"/></g>
+  <g id="mouth-wide" style="display:none"><path d="M135 149 Q150 153 165 149 Q164 171 150 171 Q136 171 135 149 Z" fill="#5c1d22"/><path d="M141 164 Q150 160 159 164 Q155 170 150 170 Q145 170 141 164" fill="#d8736a" stroke="none"/></g>
+  <path d="M136 145 Q150 149 164 145" fill="none" stroke="#51392d" stroke-width="3"/>
+  <g id="hat"><!-- intentionally empty: horns and hair define the silhouette --></g>
+</g>
+<g id="arm-front">
+  <path d="M188 192 L210 267" stroke="#2a1a12" stroke-width="27" stroke-linecap="round"/>
+  <path d="M188 192 L210 267" stroke="#34313d" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="212" cy="276" r="11" fill="#bd8062" stroke="#2a1a12" stroke-width="3"/>
+</g>
+</svg>

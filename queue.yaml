@@ -1,2 +1,3 @@
-# Bot decisions only. Free-text notes stay in ignored work/queue-notes/.
-items: []
+items:
+- episode: 001-svidok-na-rohy
+  state: pending

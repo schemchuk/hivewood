@@ -1,0 +1,16 @@
+[Unit]
+Description=Hivewood Telegram approval bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/VS_Code_projects/hivewood
+ExecStart=%h/VS_Code_projects/hivewood/.venv/bin/hivewood bot run
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

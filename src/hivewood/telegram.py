@@ -1,0 +1,252 @@
+"""Small Telegram Bot API client used by the approval bot (T16).
+
+Plain httpx keeps the wire protocol easy to test with MockTransport. Secrets are read from
+the environment or .env and are never included in request errors or logs.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+API = "https://api.telegram.org"
+ENV_FILE = Path(".env")
+MAX_TEXT = 4096
+MAX_CALLBACK_DATA = 64
+Buttons = Sequence[Sequence[tuple[str, str]]]
+
+
+class TelegramError(RuntimeError):
+    """A Bot API request or configuration failed."""
+
+
+@dataclass(frozen=True)
+class Config:
+    token: str
+    owner_id: int
+
+
+@dataclass(frozen=True)
+class Update:
+    update_id: int
+    kind: str
+    user_id: int
+    chat_id: int
+    message_id: int | None = None
+    text: str = ""
+    reply_to: int | None = None
+    callback_id: str = ""
+    data: str = ""
+
+
+def load_env(path: Path = ENV_FILE) -> dict[str, str]:
+    """Read KEY=value without sourcing the file or printing any values."""
+    if not path.is_file():
+        return {}
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        values[name.strip()] = value.strip().strip("'\"")
+    return values
+
+
+def load_config(path: Path = ENV_FILE, environ: dict[str, str] | None = None) -> Config:
+    environ = os.environ if environ is None else environ
+    file_values = load_env(path)
+
+    def get(name: str) -> str:
+        value = environ.get(name) or file_values.get(name)
+        if not value:
+            raise TelegramError(f"{name} is not set (environment or {path})")
+        return value
+
+    token = get("TELEGRAM_BOT_TOKEN")
+    try:
+        owner_id = int(get("TELEGRAM_OWNER_ID"))
+    except ValueError as exc:
+        raise TelegramError("TELEGRAM_OWNER_ID must be a number") from exc
+    return Config(token, owner_id)
+
+
+def parse_update(raw: dict[str, Any]) -> Update | None:
+    """Reduce a Telegram update to a private text message or inline-button press."""
+    update_id = raw.get("update_id")
+    if not isinstance(update_id, int):
+        return None
+    callback = raw.get("callback_query")
+    if isinstance(callback, dict):
+        message = callback.get("message") or {}
+        user = callback.get("from") or {}
+        chat = message.get("chat") or {}
+        if not all(isinstance(value, int) for value in (user.get("id"), chat.get("id"))):
+            return None
+        return Update(
+            update_id=update_id,
+            kind="button",
+            user_id=user["id"],
+            chat_id=chat["id"],
+            message_id=message.get("message_id"),
+            callback_id=str(callback.get("id", "")),
+            data=str(callback.get("data", "")),
+        )
+
+    message = raw.get("message")
+    if not isinstance(message, dict):
+        return None
+    user, chat = message.get("from") or {}, message.get("chat") or {}
+    if not all(isinstance(value, int) for value in (user.get("id"), chat.get("id"))):
+        return None
+    reply = message.get("reply_to_message") or {}
+    return Update(
+        update_id=update_id,
+        kind="text" if isinstance(message.get("text"), str) else "other",
+        user_id=user["id"],
+        chat_id=chat["id"],
+        message_id=message.get("message_id"),
+        text=message.get("text", "") if isinstance(message.get("text"), str) else "",
+        reply_to=reply.get("message_id") if isinstance(reply.get("message_id"), int) else None,
+    )
+
+
+def keyboard(buttons: Buttons) -> dict[str, Any]:
+    rows = []
+    for row in buttons:
+        cells = []
+        for label, data in row:
+            if not label or not data or len(data.encode("utf-8")) > MAX_CALLBACK_DATA:
+                raise TelegramError(f"button needs a label and 1-{MAX_CALLBACK_DATA} bytes of data")
+            cells.append({"text": label, "callback_data": data})
+        rows.append(cells)
+    return {"inline_keyboard": rows}
+
+
+class Telegram:
+    def __init__(
+        self,
+        config: Config,
+        transport: httpx.BaseTransport | None = None,
+        sleep=time.sleep,
+    ) -> None:
+        self.config = config
+        self._sleep = sleep
+        self._http = httpx.Client(transport=transport, timeout=httpx.Timeout(10.0, read=65.0))
+
+    def close(self) -> None:
+        self._http.close()
+
+    def __enter__(self) -> Telegram:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def get_updates(self, offset: int | None, timeout: int = 50) -> tuple[list[Update], int | None]:
+        payload: dict[str, Any] = {
+            "timeout": timeout,
+            "allowed_updates": ["message", "callback_query"],
+        }
+        if offset is not None:
+            payload["offset"] = offset
+        raw = self._call("getUpdates", json_body=payload)
+        if not isinstance(raw, list):
+            raise TelegramError("getUpdates: invalid result")
+        next_offset = offset
+        updates = []
+        for item in raw:
+            if isinstance(item, dict) and isinstance(item.get("update_id"), int):
+                candidate = item["update_id"] + 1
+                next_offset = max(next_offset or 0, candidate)
+                update = parse_update(item)
+                if update is not None:
+                    updates.append(update)
+        return updates, next_offset
+
+    def send_message(
+        self,
+        chat_id: int,
+        text: str,
+        *,
+        buttons: Buttons | None = None,
+        force_reply: bool = False,
+    ) -> int:
+        if not text or len(text) > MAX_TEXT:
+            raise TelegramError(f"message must be 1-{MAX_TEXT} characters")
+        payload: dict[str, Any] = {"chat_id": chat_id, "text": text}
+        if buttons is not None:
+            payload["reply_markup"] = keyboard(buttons)
+        elif force_reply:
+            payload["reply_markup"] = {"force_reply": True, "selective": True}
+        result = self._call("sendMessage", json_body=payload)
+        return int(result["message_id"])
+
+    def send_video(self, chat_id: int, path: Path, caption: str, buttons: Buttons) -> int:
+        if not path.is_file():
+            raise TelegramError(f"preview video not found: {path}")
+        if len(caption) > 1024:
+            raise TelegramError("video caption is longer than 1024 characters")
+        markup = json.dumps(keyboard(buttons), ensure_ascii=False)
+        url = f"{API}/bot{self.config.token}/sendVideo"
+        try:
+            with path.open("rb") as video:
+                response = self._http.post(
+                    url,
+                    data={"chat_id": str(chat_id), "caption": caption, "reply_markup": markup},
+                    files={"video": (path.name, video, "video/mp4")},
+                )
+        except OSError as exc:
+            raise TelegramError(f"sendVideo: {type(exc).__name__}") from None
+        except httpx.HTTPError as exc:
+            raise TelegramError(f"sendVideo: {type(exc).__name__}") from None
+        return int(self._result(response, "sendVideo")["message_id"])
+
+    def answer_callback(self, callback_id: str, text: str) -> None:
+        self._call(
+            "answerCallbackQuery", json_body={"callback_query_id": callback_id, "text": text}
+        )
+
+    def remove_buttons(self, chat_id: int, message_id: int) -> None:
+        self._call(
+            "editMessageReplyMarkup",
+            json_body={
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": {"inline_keyboard": []},
+            },
+        )
+
+    def _call(self, method: str, *, json_body: dict[str, Any]) -> Any:
+        url = f"{API}/bot{self.config.token}/{method}"
+        try:
+            response = self._http.post(url, json=json_body)
+        except httpx.HTTPError as exc:
+            raise TelegramError(f"{method}: {type(exc).__name__}") from None
+        return self._result(response, method)
+
+    def _result(self, response: httpx.Response, method: str) -> Any:
+        try:
+            body = response.json()
+        except ValueError:
+            raise TelegramError(
+                f"{method}: invalid response (HTTP {response.status_code})"
+            ) from None
+        if not isinstance(body, dict):
+            raise TelegramError(f"{method}: invalid response (HTTP {response.status_code})")
+        if response.status_code == 429:
+            retry = (body.get("parameters") or {}).get("retry_after", 1)
+            self._sleep(float(retry))
+            raise TelegramError(f"{method}: rate limited; retry the operation")
+        if response.status_code >= 400 or not body.get("ok"):
+            detail = str(body.get("description") or f"HTTP {response.status_code}")
+            detail = detail.replace(self.config.token, "[redacted]")
+            raise TelegramError(f"{method}: {detail}")
+        return body.get("result")

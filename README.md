@@ -71,3 +71,22 @@ uv run --no-sync hivewood check episodes/000-sample    # output contract, writes
 HIVEWOOD_RENDER=1 uv run --no-sync pytest -q tests/test_render.py   # a real 2 s render
 (cd animation && npm run dev)   # Remotion studio
 ```
+
+## Telegram approvals
+
+After creating the bot with [BotFather](https://t.me/BotFather), put its token and your
+numeric Telegram user ID in `.env` as `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_ID`. Never send
+the token in chat. Send one local preview with `hivewood bot preview episodes/NNN-slug`; run
+the poller and 15-minute clock with `hivewood bot run`.
+
+For the user service, copy `deploy/hivewood.service` to
+`~/.config/systemd/user/hivewood.service`, then run:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now hivewood.service
+journalctl --user -u hivewood.service -f
+```
+
+Approval decisions are committed in `queue.yaml`. Rejection notes stay in ignored local
+`work/queue-notes/`, because they may contain your own words. The autopilot button is hidden.

@@ -90,3 +90,12 @@ journalctl --user -u hivewood.service -f
 
 Approval decisions are committed in `queue.yaml`. Rejection notes stay in ignored local
 `work/queue-notes/`, because they may contain your own words. The autopilot button is hidden.
+
+## Publishing through postpilot
+
+`hivewood release episodes/NNN-slug --confirm` packages an episode approved in Telegram as a
+postpilot contract v2 GitHub release (`reel/<id>`). It checks the MP4 and caption, uses the
+first-frame cover, labels the media as AI-generated, and refuses an existing release tag. The
+default release time is one hour ahead; override it with `--release-at` and an ISO 8601 offset.
+The command requires `gh` CLI authentication. Only use `--confirm` after Volodymyr's OK for the
+first public Hivewood release. Never put social credentials in Hivewood.

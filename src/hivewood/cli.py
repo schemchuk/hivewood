@@ -45,6 +45,17 @@ def build_parser() -> argparse.ArgumentParser:
             bot_actions.add_parser("run", help="poll Telegram and process decisions")
             preview = bot_actions.add_parser("preview", help="send one episode to the owner")
             preview.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
+        if name == "release":
+            step.add_argument("episode", type=Path, help="approved episode folder or episode.yaml")
+            step.add_argument(
+                "--release-at",
+                help="ISO 8601 release time with UTC offset (defaults to one hour from now)",
+            )
+            step.add_argument(
+                "--confirm",
+                action="store_true",
+                help="confirm creating a public GitHub release after owner approval",
+            )
         if name == "ideas":
             step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
         if name == "script":
@@ -194,6 +205,23 @@ def run_bot(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_release(args: argparse.Namespace) -> int:
+    from hivewood.release import ReleaseError, prepare, publish
+
+    try:
+        if not args.confirm:
+            raise ReleaseError(
+                "creating this public GitHub release requires --confirm after Volodymyr's OK"
+            )
+        plan = prepare(args.episode, args.root, release_at=args.release_at)
+        tag = publish(plan)
+    except ReleaseError as exc:
+        print(f"hivewood release: {exc}", file=sys.stderr)
+        return 1
+    print(f"created GitHub release {tag}")
+    return 0
+
+
 def run_validate(episode: Path, root: Path) -> int:
     errors = validate_path(episode, root)
     if errors:
@@ -216,6 +244,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_monitor(args.root)
     if args.command == "bot":
         return run_bot(args)
+    if args.command == "release":
+        return run_release(args)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "timing":

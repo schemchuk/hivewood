@@ -25,5 +25,7 @@ def test_version(capsys):
 
 
 def test_unbuilt_step_fails_clearly(capsys):
-    assert main(["release"]) == 2
-    assert "not built yet" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as exc:
+        main(["release"])
+    assert exc.value.code == 2
+    assert "the following arguments are required: episode" in capsys.readouterr().err

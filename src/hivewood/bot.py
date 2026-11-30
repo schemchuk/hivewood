@@ -9,18 +9,23 @@ import subprocess
 import threading
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import yaml
 
 from hivewood.episode import episode_file, validate_path
+from hivewood.stats import AnalyticsError
 from hivewood.telegram import Telegram, TelegramError, Update
 
 log = logging.getLogger("hivewood.bot")
 QUEUE_FILE = Path("queue.yaml")
 OFFSET_FILE = Path("work/telegram/offset")
 NOTE_DIR = Path("work/queue-notes")
+REPORT_DATE = Path("work/telegram/daily-report-date")
+REPORT_TIMEZONE = ZoneInfo("Europe/Berlin")
 APPROVALS = [[("✅ Погодити", "approve"), ("↩️ Відхилити", "reject")]]
 
 
@@ -178,6 +183,31 @@ class BotController:
             elif item.get("state") == "awaiting_note" and not item.get("note_prompt_id"):
                 self._ask_for_note(item["episode"])
 
+    def tick(self, now: datetime | None = None) -> None:
+        """Recover interrupted approvals and send one daily report at/after 08:00 Berlin time."""
+        self.recover()
+        current = now or datetime.now(REPORT_TIMEZONE)
+        current = current.astimezone(REPORT_TIMEZONE)
+        if current.hour < 8:
+            return
+        marker = self.root / REPORT_DATE
+        day = current.date().isoformat()
+        if marker.is_file() and marker.read_text(encoding="utf-8").strip() == day:
+            return
+
+        from hivewood.stats import YouTubeAnalytics, build_report, format_report
+
+        api = YouTubeAnalytics(self.root)
+        try:
+            report = build_report(api, now=current)
+            self.telegram.send_message(self.owner_id, format_report(report))
+        finally:
+            api.client.close()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        temp = marker.with_suffix(".tmp")
+        temp.write_text(day + "\n", encoding="utf-8")
+        temp.replace(marker)
+
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")
         item = self.store.get(episode_id) if separator else None
@@ -246,12 +276,12 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
             job = jobs.get()
             try:
                 if job.tick:
-                    controller.recover()
+                    controller.tick()
                 elif job.update is not None:
                     controller.handle(job.update)
                     offsets.save(job.update.update_id + 1)
                 job.ok = True
-            except (BotError, TelegramError, OSError) as exc:
+            except (BotError, TelegramError, AnalyticsError, OSError) as exc:
                 log.warning("bot work failed: %s", exc)
             except Exception as exc:
                 # Keep the single worker alive without logging potentially private payloads.

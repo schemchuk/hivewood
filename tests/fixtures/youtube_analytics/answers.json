@@ -1,0 +1,34 @@
+{
+  "token": {"access_token": "recorded-access-token", "expires_in": 3600},
+  "channel": {
+    "items": [{"contentDetails": {"relatedPlaylists": {"uploads": "uploads-id"}}}]
+  },
+  "uploads": {
+    "items": [
+      {"snippet": {"title": "Новий епізод", "publishedAt": "2026-11-29T18:00:00Z"}, "contentDetails": {"videoId": "yesterday-id"}},
+      {"snippet": {"title": "Епізод тижня", "publishedAt": "2026-11-27T18:00:00Z"}, "contentDetails": {"videoId": "week-id"}}
+    ]
+  },
+  "yesterday": {
+    "columnHeaders": [
+      {"name": "video"}, {"name": "views"}, {"name": "engagedViews"},
+      {"name": "averageViewPercentage"}, {"name": "subscribersGained"}
+    ],
+    "rows": [["yesterday-id", 120, 80, 63.5, 2]]
+  },
+  "week": {
+    "columnHeaders": [
+      {"name": "video"}, {"name": "views"}, {"name": "engagedViews"},
+      {"name": "averageViewPercentage"}, {"name": "subscribersGained"}
+    ],
+    "rows": [["yesterday-id", 300, 210, 63.5, 3], ["week-id", 500, 420, 71.0, 5]]
+  },
+  "progress": {
+    "columnHeaders": [{"name": "creatorContentType"}, {"name": "engagedViews"}],
+    "rows": [["SHORTS", 1234], ["VIDEO_ON_DEMAND", 999]]
+  },
+  "subscribers": {
+    "columnHeaders": [{"name": "subscribersGained"}],
+    "rows": [[4]]
+  }
+}

@@ -1,0 +1,93 @@
+"""Own-channel Analytics report from recorded API answers; no live tokens or network."""
+
+import datetime as dt
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from hivewood.stats import (
+    AnalyticsError,
+    YouTubeAnalytics,
+    build_report,
+    format_report,
+)
+
+ANSWERS = json.loads(
+    (Path(__file__).parent / "fixtures/youtube_analytics/answers.json").read_text("utf-8")
+)
+NOW = dt.datetime(2026, 11, 30, 20, 0, tzinfo=dt.UTC)
+
+
+class Recorded:
+    def __init__(self):
+        self.requests: list[httpx.Request] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json=ANSWERS["token"])
+        if request.url.path.endswith("/channels"):
+            return httpx.Response(200, json=ANSWERS["channel"])
+        if request.url.path.endswith("/playlistItems"):
+            return httpx.Response(200, json=ANSWERS["uploads"])
+        params = request.url.params
+        if params.get("dimensions") == "creatorContentType":
+            answer = ANSWERS["progress"]
+        elif params.get("dimensions") == "video" and params.get("startDate") == "2026-11-29":
+            answer = ANSWERS["yesterday"]
+        elif params.get("dimensions") == "video":
+            answer = ANSWERS["week"]
+        else:
+            answer = ANSWERS["subscribers"]
+        return httpx.Response(200, json=answer)
+
+
+@pytest.fixture
+def api(tmp_path, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_ID", "fixture-client-id")
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_SECRET", "fixture-client-secret")
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_REFRESH_TOKEN", "fixture-refresh-token")
+    monkeypatch.setenv("YOUTUBE_API_KEY", "fixture-data-key")
+    recorded = Recorded()
+    client = httpx.Client(transport=httpx.MockTransport(recorded))
+    return YouTubeAnalytics(tmp_path, client), recorded
+
+
+def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
+    client, recorded = api
+    report = build_report(client, NOW)
+
+    assert report.day == dt.date(2026, 11, 29)  # Berlin calendar date for the scheduled report.
+    assert report.episodes[0]["title"] == "Новий епізод"
+    assert report.episodes[0]["averageViewPercentage"] == 63.5
+    assert report.shorts_engaged_90d == 1234
+    assert report.subscribers_gained == 4
+    assert report.week[0]["title"] == "Епізод тижня"
+    queries = [r for r in recorded.requests if r.url.path.endswith("/reports")]
+    assert len(queries) == 4
+    assert all(r.headers["Authorization"] == "Bearer recorded-access-token" for r in queries)
+    assert any(r.url.params.get("filters") == "video==yesterday-id,week-id" for r in queries)
+    assert any(r.url.params.get("dimensions") == "creatorContentType" for r in queries)
+
+    text = format_report(report)
+    assert "120" in text and "80" in text and "63.5%" in text
+    assert "переглянули / гортнули" in text.lower()
+    assert "1 234 / 20 000 000" in text
+    assert "Найкращий: Епізод тижня" in text
+
+
+def test_api_error_does_not_echo_credentials(tmp_path, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_ID", "secret-id")
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_SECRET", "secret-value")
+    monkeypatch.setenv("YOUTUBE_ANALYTICS_REFRESH_TOKEN", "refresh-value")
+
+    def rejected(request):
+        return httpx.Response(401, text="refresh-value secret-value")
+
+    api = YouTubeAnalytics(tmp_path, httpx.Client(transport=httpx.MockTransport(rejected)))
+    with pytest.raises(AnalyticsError, match="HTTP 401") as error:
+        api.query(dt.date(2026, 1, 1), dt.date(2026, 1, 1), "views")
+    assert "secret-value" not in str(error.value)
+    assert "refresh-value" not in str(error.value)

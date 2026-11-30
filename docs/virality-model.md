@@ -54,3 +54,6 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
 ## Changelog
 
 - 2026-11-29: first version (T03).
+- 2026-11-30: T15 pilot's 7-word first line took 2.42 s in the chosen voice. Aim for about
+  5 words in the opening line and check its real audio duration before render. Keep the
+  weights unchanged until audience retention data exists.

@@ -8,6 +8,9 @@ The episode:
   estimate in seconds.
 - `hook`: the first 1-2 seconds, what we see. The first line stops the swipe: a hero
   mid-action, an odd object, a question that begs an answer. No intro, no greeting.
+- Keep the opening line to about 5 spoken words; avoid an address or setup before the odd
+  claim or question. After voices are made, check its real duration and rework it if it runs
+  past 2 seconds.
 - A viewer with no sound gets who, where and what's wrong in about 3 s (captions).
 - The ending pays off the hook; `loop`: how the last frame leads back into the first.
 - Follow the engine of plain episodes and the endings rule of the show.

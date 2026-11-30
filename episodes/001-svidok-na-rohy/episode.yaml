@@ -1,0 +1,29 @@
+# T15 pilot. Local preview only; never published.
+id: 001-svidok-na-rohy
+title: Свідок на власні роги
+date: 2026-11-30
+source: research/2026-11-29.yaml#PQXbyJXXg3Q
+scene: fence
+political: true
+hook: Чорт урочисто заявляє, що він свідок, хоча в шинку його не було.
+loop: Питання Одарки «Хто ж свідок?» повертає до першої репліки чорта.
+post: Чорт усе бачив на власні роги. Каже, що самого його там не було.
+lines:
+  - who: chort
+    ua: "Одарко, я свідок: мене там не було!"
+    action: point
+  - who: odarka
+    ua: "А де був Опанас?"
+    action: talking
+  - who: chort
+    ua: "У шинку. На власні роги бачив."
+    action: shrug
+  - who: opanas
+    ua: "Ти ж там не був!"
+    action: point
+  - who: chort
+    ua: "Не був. Але свідок є!"
+    action: laugh
+  - who: odarka
+    ua: "Хто ж свідок?"
+    action: talking

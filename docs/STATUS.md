@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-30, session 7).
+Handoff for the next session (updated 2026-11-30, session 8).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -98,11 +98,17 @@ Handoff for the next session (updated 2026-11-30, session 7).
   `docs/heroes/t12-sheet.png`. The чорт has the described facial likeness, horns and a dark
   dealmaker's suit; Гнідко has an equine muzzle, mane, upright ears and oversized glasses.
   Volodymyr's "так" 2026-11-30; PR #26 passed `test`, `render` and `leak-guard`, then merged.
+- **T15 (2026-11-30):** local pilot `episodes/001-svidok-na-rohy/episode.yaml` is voiced with
+  the chosen cast, timed at 11.3 s, rendered to `out/001-svidok-na-rohy/video.mp4` and passes
+  all 11 `hivewood check` properties. Nothing was published. Volodymyr watched it in Chrome
+  and approved it: "от тепер заїбісь". The first 7-word line took 2.42 s, so `script.md` now
+  targets about 5 words in the hook and the virality model records the audio-duration lesson.
+  The script was written manually for this preview; no model review was run.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **Next:** T15 pilot in a new window.
+- **Next:** H4/T16.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

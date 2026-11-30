@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-30, session 9).
+Handoff for the next session (updated 2026-11-30, session 10).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -124,12 +124,18 @@ Handoff for the next session (updated 2026-11-30, session 9).
 - **T17 (2026-11-30, PR #29 merged, commit `853df44`):** added `hivewood release` with
   Telegram approval check, contract-v2 manifest/assets, MP4/caption/time validation, explicit
   `--confirm`, and duplicate-tag refusal. Local suite: 172 passed, 1 skipped; PR CI passed.
-  **T17 is not complete:** postpilot issue #76 remains OPEN, so the Hivewood-specific YouTube
-  and TikTok accounts cannot yet be routed safely. No release was created. After T00, request
-  approval for the postpilot `hivewood` project entry (`approval = "auto"`, `max_per_day = 2`)
-  and for the first public release.
-- **Next:** finish T17 after postpilot #76 closes and the owner approves the project entry and
-  first release.
+  Postpilot account routing is now merged (#83-#85); project `hivewood` and its own
+  `youtube-plitkivtsi`/`tiktok-plitkivtsi` accounts are configured in postpilot PR #87. The
+  project is `approval = "auto"`, `max_per_day = 1` (the earlier T17 brief said 2); keep the
+  live config unless Volodymyr asks to widen it. T32e notes both account tokens are in the DB
+  and `check-tokens` was clean. Issue #76 remains open administratively, but its requested
+  account-routing work is merged. No public release exists yet. T15 plan is ready as
+  `reel/001-svidok-na-rohy`; YouTube will publish a Short, TikTok will receive an inbox draft.
+  **First public release still requires Volodymyr's explicit OK.**
+- **Git cleanup (2026-11-30):** removed merged Hivewood branches `feat/T16-telegram-bot` and
+  `feat/T17-release`; pruned stale postpilot tracking refs. Both repositories now show only
+  `main` locally/remotely.
+- **Next:** create the first T17 release after the owner explicitly approves it; then T18.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

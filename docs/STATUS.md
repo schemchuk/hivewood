@@ -105,18 +105,22 @@ Handoff for the next session (updated 2026-11-30, session 8).
   targets about 5 words in the hook and the virality model records the audio-duration lesson.
   PR #27 passed `test`, `render` and `leak-guard`, then merged. The script was written
   manually for this preview; no model review was run.
+- **H4 done (2026-11-30):** Telegram bot token and owner ID are in local `.env` (not committed).
+  Telegram `getMe` succeeded; `/start` arrived from the configured owner ID; a private video
+  preview was delivered and its approve button changed `queue.yaml` to `approved` via the live
+  poller. Bot: `@hivewood_bot`.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **T16 (2026-11-30, local branch `feat/T16-telegram-bot`):** Telegram long polling and
+- **T16 (2026-11-30, PR #28, branch `feat/T16-telegram-bot`):** Telegram long polling and
   owner-only preview/approve/reject flow implemented (`src/hivewood/telegram.py`,
   `src/hivewood/bot.py`), with one serial worker, startup/15-minute recovery, local update
   offset and private rejection notes. Queue state is committed in `queue.yaml`; autopilot is
-  not exposed. Fake Telegram coverage: 10 tests passed; `ruff check` passed. This branch is
-  not merged. **Live acceptance is pending H4:** bot token and owner ID are not configured,
-  so no phone preview or real Telegram decision has been verified.
-- **Next:** finish H4 setup and T16 live acceptance after the T16 change is approved/merged.
+  not exposed. Fake Telegram coverage: 10 tests passed; `ruff check` passed. Live preview and
+  approval were verified on the owner's phone; rejection remains covered by the fake Telegram
+  tests. CI `test`, `render` and `leak-guard` passed. PR is not merged.
+- **Next:** review/merge T16 PR #28 after explicit OK; then T17.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

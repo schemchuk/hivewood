@@ -1,0 +1,308 @@
+"""Read-only YouTube Analytics and the daily Telegram report (T18, ADR 006, F17)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import httpx
+
+ANALYTICS_API = "https://youtubeanalytics.googleapis.com/v2"
+DATA_API = "https://www.googleapis.com/youtube/v3"
+TOKEN_API = "https://oauth2.googleapis.com/token"
+CHANNEL_ID = "UCN2eJhawT5VpakXUYizN_Kg"  # Плітківці, H1
+HANDLE = "@plitkivtsi"
+SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
+PACIFIC = ZoneInfo("America/Los_Angeles")
+REPORT_ZONE = ZoneInfo("Europe/Berlin")
+GOAL = 20_000_000
+
+
+class AnalyticsError(RuntimeError):
+    """Configuration or API error, with credentials and response bodies kept private."""
+
+
+def _env(root: Path) -> dict[str, str]:
+    values = dict(os.environ)
+    path = root / ".env"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                name, value = line.split("=", 1)
+                if not values.get(name.strip()):
+                    values[name.strip()] = value.strip().strip("\"'")
+    return values
+
+
+@dataclass
+class YouTubeAnalytics:
+    root: Path
+    client: httpx.Client = field(default_factory=lambda: httpx.Client(timeout=30))
+    env: dict[str, str] = field(init=False)
+    token: str = field(init=False, default="")
+
+    def __post_init__(self) -> None:
+        self.env = _env(self.root)
+
+    def _required(self, name: str) -> str:
+        value = self.env.get(name, "")
+        if not value:
+            raise AnalyticsError(f"{name} is not set in environment or .env")
+        return value
+
+    def _access_token(self) -> str:
+        if self.token:
+            return self.token
+        try:
+            response = self.client.post(
+                TOKEN_API,
+                data={
+                    "client_id": self._required("YOUTUBE_ANALYTICS_CLIENT_ID"),
+                    "client_secret": self._required("YOUTUBE_ANALYTICS_CLIENT_SECRET"),
+                    "refresh_token": self._required("YOUTUBE_ANALYTICS_REFRESH_TOKEN"),
+                    "grant_type": "refresh_token",
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise AnalyticsError(f"OAuth refresh failed ({type(exc).__name__})") from None
+        if response.status_code != 200:
+            raise AnalyticsError(f"OAuth refresh failed (HTTP {response.status_code})")
+        self.token = str(response.json().get("access_token", ""))
+        if not self.token:
+            raise AnalyticsError("OAuth refresh returned no access token")
+        return self.token
+
+    def query(
+        self,
+        start: dt.date,
+        end: dt.date,
+        metrics: str,
+        *,
+        dimensions: str = "",
+        filters: str = "",
+    ) -> list[dict[str, Any]]:
+        params = {
+            "ids": "channel==MINE",
+            "startDate": start.isoformat(),
+            "endDate": end.isoformat(),
+            "metrics": metrics,
+        }
+        if dimensions:
+            params["dimensions"] = dimensions
+        if filters:
+            params["filters"] = filters
+        try:
+            response = self.client.get(
+                f"{ANALYTICS_API}/reports",
+                params=params,
+                headers={"Authorization": f"Bearer {self._access_token()}"},
+            )
+        except httpx.HTTPError as exc:
+            raise AnalyticsError(
+                f"YouTube Analytics request failed ({type(exc).__name__})"
+            ) from None
+        if response.status_code != 200:
+            raise AnalyticsError(f"YouTube Analytics request failed (HTTP {response.status_code})")
+        body = response.json()
+        headers = [column["name"] for column in body.get("columnHeaders", [])]
+        return [dict(zip(headers, row, strict=False)) for row in body.get("rows", [])]
+
+    def recent_uploads(self, start: dt.date, end: dt.date) -> list[dict[str, str]]:
+        key = self._required("YOUTUBE_API_KEY")
+        try:
+            channel_response = self.client.get(
+                f"{DATA_API}/channels",
+                params={"part": "contentDetails", "id": CHANNEL_ID, "key": key},
+            )
+            if channel_response.status_code != 200:
+                raise AnalyticsError(
+                    f"YouTube Data API channel lookup failed (HTTP {channel_response.status_code})"
+                )
+            channels = channel_response.json().get("items", [])
+            if not channels:
+                raise AnalyticsError(f"YouTube channel {HANDLE} was not found")
+            uploads = channels[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+            videos_response = self.client.get(
+                f"{DATA_API}/playlistItems",
+                params={
+                    "part": "snippet,contentDetails",
+                    "playlistId": uploads,
+                    "maxResults": 50,
+                    "key": key,
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise AnalyticsError(
+                f"YouTube Data API request failed ({type(exc).__name__})"
+            ) from None
+        if videos_response.status_code != 200:
+            raise AnalyticsError(
+                f"YouTube Data API uploads lookup failed (HTTP {videos_response.status_code})"
+            )
+        found = []
+        for item in videos_response.json().get("items", []):
+            snippet = item.get("snippet", {})
+            published = snippet.get("publishedAt", "")
+            try:
+                day = (
+                    dt.datetime.fromisoformat(published.replace("Z", "+00:00"))
+                    .astimezone(REPORT_ZONE)
+                    .date()
+                )
+            except ValueError:
+                continue
+            video_id = item.get("contentDetails", {}).get("videoId")
+            if video_id and start <= day <= end:
+                found.append(
+                    {
+                        "id": video_id,
+                        "title": snippet.get("title") or video_id,
+                        "date": day.isoformat(),
+                    }
+                )
+        return found
+
+
+@dataclass(frozen=True)
+class DailyReport:
+    day: dt.date
+    episodes: list[dict[str, Any]]
+    week: list[dict[str, Any]]
+    shorts_engaged_90d: int | None
+    subscribers_gained: int | None
+
+
+def build_report(api: YouTubeAnalytics, now: dt.datetime | None = None) -> DailyReport:
+    """Build yesterday, weekly leaders, and 90-day Shorts progress for the Berlin calendar day.
+
+    YouTube interprets the requested Analytics dates as Pacific calendar days; the report names
+    that boundary so the date is not mistaken for a precise Berlin-time interval.
+    """
+    current = now or dt.datetime.now(PACIFIC)
+    day = current.astimezone(REPORT_ZONE).date() - dt.timedelta(days=1)
+    week_start = day - dt.timedelta(days=6)
+    goal_start = day - dt.timedelta(days=89)
+    recent = api.recent_uploads(week_start, day)
+    titles = {item["id"]: item["title"] for item in recent}
+    ids = list(titles)
+    yesterday_ids = [item["id"] for item in recent if item["date"] == day.isoformat()]
+    metrics = "views,engagedViews,averageViewPercentage,subscribersGained"
+    yesterday_rows = (
+        api.query(
+            day, day, metrics, dimensions="video", filters=f"video=={','.join(yesterday_ids)}"
+        )
+        if yesterday_ids
+        else []
+    )
+    week_rows = (
+        api.query(week_start, day, metrics, dimensions="video", filters=f"video=={','.join(ids)}")
+        if ids
+        else []
+    )
+    progress_rows = api.query(goal_start, day, "engagedViews", dimensions="creatorContentType")
+    shorts = next(
+        (
+            row.get("engagedViews")
+            for row in progress_rows
+            if row.get("creatorContentType") == "SHORTS"
+        ),
+        None,
+    )
+    subs_rows = api.query(day, day, "subscribersGained")
+    subscribers = subs_rows[0].get("subscribersGained") if subs_rows else None
+    yesterday_by_id = {str(row.get("video", "")): row for row in yesterday_rows}
+    week_by_id = {str(row.get("video", "")): row for row in week_rows}
+    episodes = [
+        {"id": vid, "title": titles[vid], **yesterday_by_id.get(vid, {})} for vid in yesterday_ids
+    ]
+    week = [
+        {"id": vid, "title": titles[vid], **week_by_id.get(vid, {})}
+        for vid in ids
+        if week_by_id.get(vid, {}).get("engagedViews") is not None
+    ]
+    return DailyReport(
+        day=day,
+        episodes=episodes,
+        week=sorted(week, key=lambda item: int(item.get("engagedViews") or 0), reverse=True),
+        shorts_engaged_90d=int(shorts) if shorts is not None else None,
+        subscribers_gained=int(subscribers) if subscribers is not None else None,
+    )
+
+
+def _number(value: Any) -> str:
+    return f"{int(float(value)):,}".replace(",", " ")
+
+
+def format_report(report: DailyReport) -> str:
+    lines = [
+        f"📊 Плітківці — звіт за {report.day:%d.%m.%Y} (дата Берлін; метрики YouTube — Pacific)"
+    ]
+    lines.append(
+        "Переглянули / гортнули: YouTube Analytics API не надає цю пару окремими метриками."
+    )
+    if report.episodes:
+        lines.append("\nУчорашні епізоди:")
+        for item in report.episodes[:5]:
+            lines.append(f"• {item['title']}")
+            for key, label, suffix in (
+                ("views", "перегляди", ""),
+                ("engagedViews", "зацікавлені перегляди", ""),
+                ("averageViewPercentage", "середній перегляд", "%"),
+                ("subscribersGained", "підписники з відео", ""),
+            ):
+                value = item.get(key)
+                if value is None:
+                    lines.append(f"  {label}: даних немає")
+                elif key == "averageViewPercentage":
+                    lines.append(f"  {label}: {float(value):.1f}%")
+                else:
+                    lines.append(f"  {label}: {_number(value)}{suffix}")
+    else:
+        lines.append("\nУчора нових епізодів не знайдено в каналі.")
+    if report.shorts_engaged_90d is None:
+        lines.append("\nЦіль 20 млн: даних за 90 днів немає.")
+    else:
+        pct = report.shorts_engaged_90d / GOAL * 100
+        lines.append(
+            f"\nЦіль 20 млн engaged Shorts views / 90 днів: "
+            f"{_number(report.shorts_engaged_90d)} / {_number(GOAL)} ({pct:.2f}%)."
+        )
+        lines.append(
+            "Це метрика engaged views; YouTube окремо визначає кваліфіковані перегляди для YPP."
+        )
+    if report.subscribers_gained is None:
+        lines.append("Підписники за вчора: даних немає.")
+    else:
+        lines.append(f"Підписники за вчора (канал): {_number(report.subscribers_gained)}.")
+    if report.week:
+        best, worst = report.week[0], report.week[-1]
+        lines.append("\nТиждень за engaged views:")
+        if len(report.week) == 1:
+            lines.append(
+                f"Єдине відео: {best['title']} — "
+                f"{_number(best.get('engagedViews', 0))} engaged views."
+            )
+        else:
+            lines.append(f"🏆 Найкращий: {best['title']} — {_number(best['engagedViews'])}.")
+            lines.append(
+                f"📉 Найменший результат: {worst['title']} — {_number(worst['engagedViews'])}."
+            )
+            retention = best.get("averageViewPercentage")
+            if retention is not None:
+                lines.append(f"У найкращого середній перегляд: {float(retention):.1f}%.")
+            lines.append("Порівняння за engaged views, не оцінка причини результату.")
+    else:
+        lines.append("\nЗа останні 7 днів немає відео для порівняння.")
+    lines.append(
+        "Дані YouTube Analytics можуть запізнюватися; відсутні значення не замінюються оцінками."
+    )
+    lines.append(
+        "Підписники у рядку відео — лише з його сторінки перегляду; "
+        "підсумок каналу охоплює всі джерела."
+    )
+    return "\n".join(lines)

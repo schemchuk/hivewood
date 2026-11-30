@@ -1,9 +1,13 @@
+import datetime as dt
 import subprocess
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
+from hivewood import stats
 from hivewood.bot import BotController, OffsetStore
+from hivewood.stats import DailyReport
 from hivewood.telegram import Update
 
 OWNER = 4242
@@ -147,3 +151,25 @@ def test_offset_is_local_and_atomic(tmp_path):
     assert store.load() is None
     store.save(91)
     assert store.load() == 91
+
+
+def test_daily_report_sends_once_after_eight_in_berlin(tmp_path, monkeypatch):
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+    monkeypatch.setattr(
+        stats,
+        "build_report",
+        lambda _api, now: DailyReport(
+            day=now.date(), episodes=[], week=[], shorts_engaged_90d=0, subscribers_gained=0
+        ),
+    )
+    zone = ZoneInfo("Europe/Berlin")
+
+    bot.tick(dt.datetime(2026, 11, 30, 7, 59, tzinfo=zone))
+    assert telegram.messages == []
+    bot.tick(dt.datetime(2026, 11, 30, 8, 0, tzinfo=zone))
+    bot.tick(dt.datetime(2026, 11, 30, 8, 15, tzinfo=zone))
+
+    assert len(telegram.messages) == 1
+    assert "Ціль 20 млн" in telegram.messages[0][1]
+    assert (tmp_path / "work/telegram/daily-report-date").read_text("utf-8") == "2026-11-30\n"

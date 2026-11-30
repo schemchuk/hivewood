@@ -1,0 +1,206 @@
+"""Prepare and publish an approved episode using postpilot's release contract (T17)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from hivewood.bot import QueueStore
+from hivewood.check import CheckError, Result
+from hivewood.check import run as check_episode
+from hivewood.episode import ID_RE, episode_file, validate_path
+
+REPOSITORY = "schemchuk/hivewood"
+VIDEO_LABEL = "\n\nKI-generiertes Video / AI-generated video"
+MAX_CAPTION_CHARS = 2200
+MAX_CAPTION_BYTES = 12_000
+MAX_VIDEO_BYTES = 100_000_000
+MAX_COVER_BYTES = 10_000_000
+TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+Runner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+class ReleaseError(RuntimeError):
+    """The episode cannot be released safely."""
+
+
+@dataclass(frozen=True)
+class ReleasePlan:
+    tag: str
+    title: str
+    manifest: bytes
+    video: Path
+    cover: Path
+    post: bytes
+
+
+def _release_time(value: str | None, now: dt.datetime) -> dt.datetime:
+    if value is None:
+        return (now + dt.timedelta(hours=1)).replace(microsecond=0)
+    if "T" not in value:
+        raise ReleaseError("release_at must use ISO 8601 with an uppercase T and UTC offset")
+    try:
+        parsed = dt.datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ReleaseError("release_at must be an ISO 8601 datetime with a UTC offset") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ReleaseError("release_at must include a UTC offset")
+    current = now.astimezone(dt.UTC)
+    release_at = parsed.astimezone(dt.UTC)
+    if release_at < current - dt.timedelta(hours=1):
+        raise ReleaseError("release_at cannot be more than one hour in the past")
+    if release_at > current + dt.timedelta(days=60):
+        raise ReleaseError("release_at cannot be more than 60 days ahead")
+    return parsed.replace(microsecond=0)
+
+
+def prepare(
+    episode_path: Path,
+    root: Path,
+    *,
+    release_at: str | None = None,
+    now: dt.datetime | None = None,
+    queue: QueueStore | None = None,
+    check: Callable[[Path, Path], Sequence[Result]] = check_episode,
+) -> ReleasePlan:
+    """Validate an approved episode and describe its exact GitHub release assets."""
+    root = root.resolve()
+    episode_path = episode_path if episode_path.is_absolute() else root / episode_path
+    episode_path = episode_path.resolve()
+    try:
+        episode_path.relative_to(root)
+    except ValueError as exc:
+        raise ReleaseError("episode must be inside the repository") from exc
+
+    errors = validate_path(episode_path, root)
+    if errors:
+        raise ReleaseError("episode is not valid: " + "; ".join(errors))
+    path = episode_file(episode_path)
+    episode = yaml.safe_load(path.read_text(encoding="utf-8"))
+    episode_id = episode.get("id")
+    if (
+        not isinstance(episode_id, str)
+        or not ID_RE.fullmatch(episode_id)
+        or not TAG_ID_RE.fullmatch(episode_id)
+        or len(episode_id) > 80
+    ):
+        raise ReleaseError("episode id is not valid for a postpilot release tag")
+    expected_path = root / "episodes" / episode_id / "episode.yaml"
+    if path != expected_path:
+        raise ReleaseError("episode folder name does not match its id")
+
+    store = queue or QueueStore(root)
+    try:
+        item = store.get(episode_id)
+    except (OSError, RuntimeError, ValueError, yaml.YAMLError) as exc:
+        raise ReleaseError("could not read queue approval state") from exc
+    if item is None or item.get("state") != "approved":
+        raise ReleaseError(f"{episode_id}: approve it in Telegram before release")
+
+    output = root / "out" / episode_id
+    video, cover = output / "video.mp4", output / "cover.png"
+    if not video.is_file():
+        raise ReleaseError(f"{video}: render the episode before release")
+    if video.stat().st_size > MAX_VIDEO_BYTES:
+        raise ReleaseError(f"{video}: exceeds the {MAX_VIDEO_BYTES:,}-byte limit")
+    try:
+        results = check(episode_path, root)
+    except (CheckError, OSError, ValueError) as exc:
+        raise ReleaseError(f"video check failed: {exc}") from exc
+    failures = [result for result in results if not result.ok]
+    if failures:
+        details = "; ".join(f"{result.name}: {result.detail}" for result in failures)
+        raise ReleaseError("video check failed: " + details)
+    if not cover.is_file() or cover.stat().st_size > MAX_COVER_BYTES:
+        raise ReleaseError(f"{cover}: missing or larger than {MAX_COVER_BYTES:,} bytes")
+
+    post = episode.get("post")
+    if not isinstance(post, str) or not post.strip() or "\0" in post:
+        raise ReleaseError("episode post must be non-empty UTF-8 text without NUL characters")
+    post_bytes = post.encode("utf-8")
+    if len(post_bytes) > MAX_CAPTION_BYTES:
+        raise ReleaseError(f"post_de.txt exceeds {MAX_CAPTION_BYTES:,} bytes")
+    if len(post + VIDEO_LABEL) > MAX_CAPTION_CHARS:
+        raise ReleaseError(f"post plus the AI video label exceeds {MAX_CAPTION_CHARS} characters")
+
+    now = now or dt.datetime.now(dt.UTC)
+    scheduled = _release_time(release_at, now)
+    manifest = {
+        "v": 2,
+        "kind": "reel",
+        "id": episode_id,
+        "release_at": scheduled.isoformat(timespec="seconds"),
+        "ai": True,
+    }
+    title = episode.get("title")
+    if not isinstance(title, str) or not title.strip() or "\0" in title:
+        title = episode_id
+    return ReleasePlan(
+        tag=f"reel/{episode_id}",
+        title=title,
+        manifest=json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+        video=video,
+        cover=cover,
+        post=post_bytes,
+    )
+
+
+def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
+    """Create one regular GitHub release; an existing tag is an idempotent refusal."""
+    try:
+        view = runner(
+            ["gh", "release", "view", plan.tag, "--repo", REPOSITORY],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        raise ReleaseError(f"GitHub CLI could not start ({type(exc).__name__})") from None
+    if view.returncode == 0:
+        raise ReleaseError(f"release {plan.tag} already exists; refusing to publish twice")
+
+    with tempfile.TemporaryDirectory(prefix="hivewood-release-") as temp_name:
+        assets = Path(temp_name)
+        (assets / "manifest.json").write_bytes(plan.manifest)
+        shutil.copyfile(plan.video, assets / "video.mp4")
+        shutil.copyfile(plan.cover, assets / "cover.png")
+        (assets / "post_de.txt").write_bytes(plan.post)
+        try:
+            create = runner(
+                [
+                    "gh",
+                    "release",
+                    "create",
+                    plan.tag,
+                    str(assets / "manifest.json"),
+                    str(assets / "video.mp4"),
+                    str(assets / "cover.png"),
+                    str(assets / "post_de.txt"),
+                    "--repo",
+                    REPOSITORY,
+                    "--title",
+                    plan.title,
+                    "--notes",
+                    f"Hivewood reel {plan.tag.partition('/')[2]}.",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError as exc:
+            raise ReleaseError(f"GitHub CLI could not start ({type(exc).__name__})") from None
+    if create.returncode != 0:
+        raise ReleaseError(
+            f"GitHub release creation failed (gh exit {create.returncode}); "
+            "check GitHub CLI authentication and repository access"
+        )
+    return plan.tag

@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-30, session 10).
+Handoff for the next session (updated 2026-11-30, session 11).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -124,18 +124,15 @@ Handoff for the next session (updated 2026-11-30, session 10).
 - **T17 (2026-11-30, PR #29 merged, commit `853df44`):** added `hivewood release` with
   Telegram approval check, contract-v2 manifest/assets, MP4/caption/time validation, explicit
   `--confirm`, and duplicate-tag refusal. Local suite: 172 passed, 1 skipped; PR CI passed.
-  Postpilot account routing is now merged (#83-#85); project `hivewood` and its own
-  `youtube-plitkivtsi`/`tiktok-plitkivtsi` accounts are configured in postpilot PR #87. The
-  project is `approval = "auto"`, `max_per_day = 1` (the earlier T17 brief said 2); keep the
-  live config unless Volodymyr asks to widen it. T32e notes both account tokens are in the DB
-  and `check-tokens` was clean. Issue #76 is closed; its requested account-routing work is
-  merged. No public release exists yet. T15 plan is ready as
-  `reel/001-svidok-na-rohy`; YouTube will publish a Short, TikTok will receive an inbox draft.
-  **First public release still requires Volodymyr's explicit OK.**
+  T17 is complete per Volodymyr's clarification. postpilot account routing is merged (#83-#85);
+  Hivewood project and `@plitkivtsi` accounts are merged (#87, #88). Issue #76 is closed (it
+  was an issue, not a PR). Live config is `approval = "auto"`, `max_per_day = 1`. The first
+  public release has not been created. postpilot PR #89, which adds Facebook and Instagram to
+  Hivewood, is a separate follow-up outside T17 and awaits `projects-ok` from Volodymyr.
 - **Git cleanup (2026-11-30):** removed merged Hivewood branches `feat/T16-telegram-bot` and
-  `feat/T17-release`; pruned stale postpilot tracking refs. Both repositories now show only
-  `main` locally/remotely.
-- **Next:** create the first T17 release after the owner explicitly approves it; then T18.
+  `feat/T17-release` and the unpublished UA-assets follow-up; pruned stale postpilot tracking
+  refs. Hivewood has only `main`; postpilot has `main` and the active PR #89 branch.
+- **Next:** H7/T18 — guide Volodymyr through the read-only YouTube Analytics OAuth setup.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

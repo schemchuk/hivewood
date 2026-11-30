@@ -26,3 +26,6 @@ ADR 006), keeps state in git (ADR 007) and hands reels to postpilot by GitHub re
 ## Consequences
 - Needs Volodymyr's OK for: the public repo, the postpilot project entry (a PR there), the
   channels (open question in `docs/02-architecture.md` section 6).
+- Queue decisions are committed to `queue.yaml`. Rejection text may contain Volodymyr's own
+  words, so it stays in the ignored local `work/queue-notes/`; the public queue stores only a
+  reference to that note, never its text.

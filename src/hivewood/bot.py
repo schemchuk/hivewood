@@ -1,0 +1,302 @@
+"""Telegram approval flow and single-worker runtime (T16, ADR 007)."""
+
+from __future__ import annotations
+
+import logging
+import os
+import queue
+import subprocess
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from hivewood.episode import episode_file, validate_path
+from hivewood.telegram import Telegram, TelegramError, Update
+
+log = logging.getLogger("hivewood.bot")
+QUEUE_FILE = Path("queue.yaml")
+OFFSET_FILE = Path("work/telegram/offset")
+NOTE_DIR = Path("work/queue-notes")
+APPROVALS = [[("✅ Погодити", "approve"), ("↩️ Відхилити", "reject")]]
+
+
+class BotError(RuntimeError):
+    """The bot could not safely process an episode or decision."""
+
+
+class QueueStore:
+    """Versioned episode decisions; free-form rejection notes stay local and ignored."""
+
+    def __init__(self, root: Path, *, commit: bool = True) -> None:
+        self.root = root
+        self.path = root / QUEUE_FILE
+        self.commit_changes = commit
+
+    def all(self) -> list[dict[str, Any]]:
+        data = yaml.safe_load(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        items = (data or {}).get("items", [])
+        if not isinstance(items, list):
+            raise BotError(f"{QUEUE_FILE}: items must be a list")
+        return items
+
+    def get(self, episode_id: str) -> dict[str, Any] | None:
+        return next((item for item in self.all() if item.get("episode") == episode_id), None)
+
+    def ensure_pending(self, episode_id: str) -> dict[str, Any]:
+        items = self.all()
+        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+        if item is None:
+            item = {"episode": episode_id, "state": "pending"}
+            items.append(item)
+            self._save(items, f"queue {episode_id}")
+        if item.get("state") != "pending":
+            raise BotError(f"{episode_id}: state is {item.get('state')}, not pending")
+        return item
+
+    def set_preview(self, episode_id: str, message_id: int) -> None:
+        self._change(episode_id, f"preview {episode_id}", message_id=message_id)
+
+    def await_note(self, episode_id: str) -> None:
+        self._change(episode_id, f"reject {episode_id}", state="awaiting_note", note_prompt_id=None)
+
+    def set_note_prompt(self, episode_id: str, message_id: int) -> None:
+        self._change(episode_id, f"note request {episode_id}", note_prompt_id=message_id)
+
+    def approve(self, episode_id: str) -> None:
+        self._change(episode_id, f"approve {episode_id}", state="approved")
+
+    def reject(self, episode_id: str, note_file: str) -> None:
+        self._change(episode_id, f"reject {episode_id}", state="rejected", note_file=note_file)
+
+    def _change(self, episode_id: str, message: str, **fields: Any) -> None:
+        items = self.all()
+        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+        if item is None:
+            raise BotError(f"{episode_id}: not found in the queue")
+        if {**item, **fields} == item:
+            return
+        item.update(fields)
+        self._save(items, message)
+
+    def _save(self, items: list[dict[str, Any]], message: str) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_suffix(".yaml.tmp")
+        temp.write_text(
+            yaml.safe_dump({"items": items}, allow_unicode=True, sort_keys=False), "utf-8"
+        )
+        temp.replace(self.path)
+        if not self.commit_changes:
+            return
+        relative = self.path.relative_to(self.root).as_posix()
+        try:
+            subprocess.run(
+                ["git", "add", "--", relative], cwd=self.root, check=True, capture_output=True
+            )
+            subprocess.run(
+                ["git", "commit", "--only", "-m", f"content: {message}", "--", relative],
+                cwd=self.root,
+                check=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            raise BotError("could not commit queue state; check local git configuration") from exc
+
+
+class OffsetStore:
+    """Telegram update offset is local runtime state, never part of the public repository."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def load(self) -> int | None:
+        try:
+            return int(self.path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return None
+
+    def save(self, offset: int) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_suffix(".tmp")
+        temp.write_text(f"{offset}\n", encoding="utf-8")
+        temp.replace(self.path)
+
+
+@dataclass
+class WorkItem:
+    update: Update | None = None
+    tick: bool = False
+    done: threading.Event = field(default_factory=threading.Event)
+    ok: bool = False
+
+
+class BotController:
+    def __init__(
+        self, root: Path, telegram: Telegram, owner_id: int, store: QueueStore | None = None
+    ):
+        self.root = root
+        self.telegram = telegram
+        self.owner_id = owner_id
+        self.store = store or QueueStore(root)
+
+    def preview(self, episode_path: Path) -> int:
+        if not episode_path.is_absolute():
+            episode_path = self.root / episode_path
+        errors = validate_path(episode_path, self.root)
+        if errors:
+            raise BotError("episode is not valid: " + "; ".join(errors))
+        path = episode_file(episode_path)
+        episode = yaml.safe_load(path.read_text(encoding="utf-8"))
+        episode_id = str(episode["id"])
+        item = self.store.ensure_pending(episode_id)
+        if item.get("message_id"):
+            return int(item["message_id"])
+        video = self.root / "out" / episode_id / "video.mp4"
+        caption = f"{episode['title']}\n\n{episode['post']}"
+        buttons = [[(label, f"{action}:{episode_id}") for label, action in APPROVALS[0]]]
+        message_id = self.telegram.send_video(self.owner_id, video, caption, buttons)
+        self.store.set_preview(episode_id, message_id)
+        return message_id
+
+    def handle(self, update: Update) -> None:
+        # Owner ID and private chat are both checked; strangers receive no response.
+        if update.user_id != self.owner_id or update.chat_id != self.owner_id:
+            return
+        if update.kind == "button":
+            self._button(update)
+        elif update.kind == "text":
+            self._text(update)
+
+    def recover(self) -> None:
+        """Retry previews or note prompts that were interrupted before their message id saved."""
+        for item in self.store.all():
+            if item.get("state") == "pending" and not item.get("message_id"):
+                self.preview(self.root / "episodes" / item["episode"])
+            elif item.get("state") == "awaiting_note" and not item.get("note_prompt_id"):
+                self._ask_for_note(item["episode"])
+
+    def _button(self, update: Update) -> None:
+        action, separator, episode_id = update.data.partition(":")
+        item = self.store.get(episode_id) if separator else None
+        if (
+            item is None
+            or item.get("state") != "pending"
+            or item.get("message_id") != update.message_id
+            or action not in {"approve", "reject"}
+        ):
+            self.telegram.answer_callback(update.callback_id, "Ця кнопка вже не активна.")
+            return
+        if action == "approve":
+            self.store.approve(episode_id)
+            self.telegram.answer_callback(update.callback_id, "Епізод погоджено.")
+            self.telegram.remove_buttons(self.owner_id, int(update.message_id))
+            self.telegram.send_message(self.owner_id, f"✅ {episode_id}: погоджено.")
+            return
+        self.store.await_note(episode_id)
+        self.telegram.answer_callback(update.callback_id, "Напиши коротку нотатку.")
+        self.telegram.remove_buttons(self.owner_id, int(update.message_id))
+        self._ask_for_note(episode_id)
+
+    def _ask_for_note(self, episode_id: str) -> None:
+        message_id = self.telegram.send_message(
+            self.owner_id,
+            f"Чому відхиляєш {episode_id}? Відповідай на це повідомлення з нотаткою.",
+            force_reply=True,
+        )
+        self.store.set_note_prompt(episode_id, message_id)
+
+    def _text(self, update: Update) -> None:
+        item = next(
+            (
+                entry
+                for entry in self.store.all()
+                if entry.get("state") == "awaiting_note"
+                and entry.get("note_prompt_id") == update.reply_to
+            ),
+            None,
+        )
+        note = update.text.strip()
+        if item is None or not note:
+            return
+        episode_id = item["episode"]
+        path = self.root / NOTE_DIR / f"{episode_id}.txt"
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(path.parent, 0o700)
+        path.write_text(note + "\n", encoding="utf-8")
+        os.chmod(path, 0o600)
+        note_ref = path.relative_to(self.root).as_posix()
+        self.store.reject(episode_id, note_ref)
+        self.telegram.send_message(
+            self.owner_id, f"↩️ {episode_id}: відхилено, нотатку збережено локально."
+        )
+
+
+def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
+    """Long poller, 15-minute clock and one serial worker in a single systemd service."""
+    controller = BotController(root, telegram, owner_id)
+    offsets = OffsetStore(root / OFFSET_FILE)
+    jobs: queue.Queue[WorkItem] = queue.Queue()
+    stop = threading.Event()
+
+    def worker() -> None:
+        while not stop.is_set():
+            job = jobs.get()
+            try:
+                if job.tick:
+                    controller.recover()
+                elif job.update is not None:
+                    controller.handle(job.update)
+                    offsets.save(job.update.update_id + 1)
+                job.ok = True
+            except (BotError, TelegramError, OSError) as exc:
+                log.warning("bot work failed: %s", exc)
+            except Exception as exc:
+                # Keep the single worker alive without logging potentially private payloads.
+                log.error("bot work failed (%s)", type(exc).__name__)
+            finally:
+                job.done.set()
+                jobs.task_done()
+
+    def poller() -> None:
+        offset = offsets.load()
+        while not stop.is_set():
+            try:
+                updates, next_offset = telegram.get_updates(offset)
+                for update in updates:
+                    job = WorkItem(update=update)
+                    jobs.put(job)
+                    job.done.wait()
+                    if not job.ok:
+                        break
+                    offset = update.update_id + 1
+                else:
+                    # Skip unsupported update kinds only after all recognized events completed.
+                    if next_offset is not None and (offset is None or next_offset > offset):
+                        offset = next_offset
+                        offsets.save(offset)
+                    continue
+            except (TelegramError, OSError) as exc:
+                log.warning("Telegram polling failed: %s", exc)
+            stop.wait(5)
+
+    worker_thread = threading.Thread(target=worker, name="hivewood-worker", daemon=True)
+    poll_thread = threading.Thread(target=poller, name="hivewood-poller", daemon=True)
+    worker_thread.start()
+    poll_thread.start()
+    jobs.put(WorkItem(tick=True))  # catch up once at startup or after sleep
+    next_tick = time.time() + 900
+    try:
+        while not stop.wait(1):
+            now = time.time()
+            if now >= next_tick:
+                jobs.put(WorkItem(tick=True))
+                next_tick = now + 900
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop.set()
+        worker_thread.join(timeout=2)
+        poll_thread.join(timeout=2)

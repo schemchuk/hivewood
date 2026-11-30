@@ -25,7 +25,7 @@ Secrets go into `.env` only, by Volodymyr.
 | H1 | YouTube channel **Плітківці** (handle `@plitkivtsi` if free) as a brand channel under the same Google login as `shemchuk` (decided 2026-11-28: no new account; separate channel and stats). | T00, T17 |
 | H2 | TikTok account **Плітківці**. | T00 |
 | H3 | Google Cloud project with "YouTube Data API v3" enabled; API key into `.env` as `YOUTUBE_API_KEY`. | T05 |
-| H4 | New Telegram bot via BotFather; `TELEGRAM_BOT_TOKEN` and his `TELEGRAM_OWNER_ID` into `.env`. | T15 |
+| H4 | New Telegram bot via BotFather; `TELEGRAM_BOT_TOKEN` and his `TELEGRAM_OWNER_ID` into `.env`. | T16 |
 | H5 | His wife's recording: 1-2 minutes of clean speech, in a quiet room, into a local folder (path given by Claude Code). His own recording exists in the factory. | T08 |
 | H6 | Reference pictures for the чорт and Гнідко. Done 2026-11-29 as a description: чорт like Putin, Гнідко like Lavrov in massive glasses (spec 3.2). | T12 |
 | H7 | Read-only YouTube Analytics OAuth token for the Плітківці channel (Claude Code guides when T18 is ready). | T18 |

@@ -1,0 +1,149 @@
+import subprocess
+from pathlib import Path
+
+import yaml
+
+from hivewood.bot import BotController, OffsetStore
+from hivewood.telegram import Update
+
+OWNER = 4242
+EPISODE = "001-test"
+
+
+class FakeTelegram:
+    def __init__(self):
+        self.videos = []
+        self.messages = []
+        self.answered = []
+        self.removed = []
+
+    def send_video(self, chat_id, path, caption, buttons):
+        self.videos.append((chat_id, path, caption, buttons))
+        return 41
+
+    def send_message(self, chat_id, text, *, buttons=None, force_reply=False):
+        self.messages.append((chat_id, text, buttons, force_reply))
+        return 51
+
+    def answer_callback(self, callback_id, text):
+        self.answered.append((callback_id, text))
+
+    def remove_buttons(self, chat_id, message_id):
+        self.removed.append((chat_id, message_id))
+
+
+def init_repo(root: Path) -> None:
+    (root / "characters").mkdir()
+    (root / "scenes").mkdir()
+    (root / "episodes" / EPISODE).mkdir(parents=True)
+    (root / "out" / EPISODE).mkdir(parents=True)
+    (root / "characters" / "cast.yaml").write_text(
+        "poses: [idle, talking, point, shrug, laugh]\nheroes:\n  opanas:\n    name: Опанас\n",
+        encoding="utf-8",
+    )
+    (root / "scenes" / "scenes.yaml").write_text("scenes:\n  fence: тин\n", encoding="utf-8")
+    (root / "episodes" / EPISODE / "episode.yaml").write_text(
+        """id: 001-test
+title: Тестовий епізод
+date: 2026-11-30
+source: fixture
+scene: fence
+political: false
+hook: Опанас стукає у тин.
+loop: Він знову стукає.
+post: Прев’ю.
+lines:
+  - who: opanas
+    ua: Стукаю, куме.
+""",
+        encoding="utf-8",
+    )
+    (root / "out" / EPISODE / "video.mp4").write_bytes(b"mp4")
+    (root / "queue.yaml").write_text("items: []\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=root, check=True)
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True)
+
+
+def get_state(root: Path) -> dict:
+    return yaml.safe_load((root / "queue.yaml").read_text(encoding="utf-8"))["items"][0]
+
+
+def callback(data: str, *, user=OWNER, chat=OWNER) -> Update:
+    return Update(10, "button", user, chat, 41, callback_id="cb", data=data)
+
+
+def test_preview_and_approve_commit_state(tmp_path):
+    init_repo(tmp_path)
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+
+    assert bot.preview(Path("episodes") / EPISODE) == 41
+    assert telegram.videos[0][0:3] == (
+        OWNER,
+        tmp_path / "out" / EPISODE / "video.mp4",
+        "Тестовий епізод\n\nПрев’ю.",
+    )
+    labels = [button[0] for row in telegram.videos[0][3] for button in row]
+    assert labels == ["✅ Погодити", "↩️ Відхилити"]
+    assert "autopilot" not in str(telegram.videos[0][3]).lower()
+
+    bot.handle(callback(f"approve:{EPISODE}"))
+    assert get_state(tmp_path)["state"] == "approved"
+    assert telegram.removed == [(OWNER, 41)]
+    latest = subprocess.run(
+        ["git", "log", "-1", "--pretty=%s"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    assert latest == f"content: approve {EPISODE}"
+
+
+def test_reject_requests_reply_and_keeps_note_out_of_git(tmp_path):
+    init_repo(tmp_path)
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+    bot.preview(Path("episodes") / EPISODE)
+    bot.handle(callback(f"reject:{EPISODE}"))
+
+    assert get_state(tmp_path)["state"] == "awaiting_note"
+    assert telegram.messages[-1][3] is True
+    prompt_id = get_state(tmp_path)["note_prompt_id"]
+    bot.handle(
+        Update(11, "text", OWNER, OWNER, 52, text="Зроби фінал коротшим", reply_to=prompt_id)
+    )
+
+    state = get_state(tmp_path)
+    assert state["state"] == "rejected"
+    note = tmp_path / state["note_file"]
+    assert note.read_text(encoding="utf-8").strip() == "Зроби фінал коротшим"
+    assert note.stat().st_mode & 0o777 == 0o600
+    committed = subprocess.run(
+        ["git", "show", "HEAD:queue.yaml"], cwd=tmp_path, check=True, capture_output=True, text=True
+    ).stdout
+    assert "Зроби фінал коротшим" not in committed
+    assert state["note_file"].startswith("work/queue-notes/")
+
+
+def test_stranger_is_ignored(tmp_path):
+    init_repo(tmp_path)
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+    bot.preview(Path("episodes") / EPISODE)
+
+    bot.handle(callback(f"approve:{EPISODE}", user=99, chat=99))
+
+    assert get_state(tmp_path)["state"] == "pending"
+    assert telegram.answered == []
+    assert telegram.messages == []
+
+
+def test_offset_is_local_and_atomic(tmp_path):
+    store = OffsetStore(tmp_path / "work" / "telegram" / "offset")
+    assert store.load() is None
+    store.save(91)
+    assert store.load() == 91

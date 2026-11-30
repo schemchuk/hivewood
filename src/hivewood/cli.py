@@ -24,6 +24,7 @@ STEPS: dict[str, str] = {
     "timing": "lay out lines from real audio durations (T09)",
     "render": "render the episode to MP4 with Remotion (T10)",
     "check": "check the MP4 against the output contract (T14)",
+    "bot": "send private previews and handle approval buttons (T16)",
     "release": "hand the episode to postpilot as a GitHub release (T17)",
 }
 
@@ -39,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
         step = sub.add_parser(name, help=help_text)
         if name == "validate":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
+        if name == "bot":
+            bot_actions = step.add_subparsers(dest="bot_action", required=True)
+            bot_actions.add_parser("run", help="poll Telegram and process decisions")
+            preview = bot_actions.add_parser("preview", help="send one episode to the owner")
+            preview.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "ideas":
             step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
         if name == "script":
@@ -167,6 +173,27 @@ def run_monitor(root: Path) -> int:
     return 0
 
 
+def run_bot(args: argparse.Namespace) -> int:
+    from hivewood.bot import BotController, BotError, run_service
+    from hivewood.telegram import Telegram, TelegramError, load_config
+
+    try:
+        config = load_config(args.root / ".env")
+        with Telegram(config) as telegram:
+            if args.bot_action == "preview":
+                message_id = BotController(args.root, telegram, config.owner_id).preview(
+                    args.episode
+                )
+                print(f"preview sent to owner (message {message_id})")
+            else:
+                print("Telegram bot running; autopilot is hidden.")
+                run_service(args.root, telegram, config.owner_id)
+    except (BotError, TelegramError) as exc:
+        print(f"hivewood bot: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def run_validate(episode: Path, root: Path) -> int:
     errors = validate_path(episode, root)
     if errors:
@@ -187,6 +214,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.episode, args.root)
     if args.command == "monitor":
         return run_monitor(args.root)
+    if args.command == "bot":
+        return run_bot(args)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "timing":

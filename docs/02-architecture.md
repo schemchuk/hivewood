@@ -36,8 +36,8 @@ cadence and the virality checks. No code is shared by copy without a reason writ
 | Voices | HolosTTS (UA). Опанас from Volodymyr's recording, Одарка from his wife's; Степан, Гриць Якович, чорт and Гнідко from mixes of preset voices plus light fx (ADR 004, amended at T08), so no third person's voice is reproduced. Consent of both recorded in the repo. | ADR 004 |
 | Picture | Remotion renders 1080x1920, 30 fps: heroes as SVG part sets (idle, talk, a few poses), a scene library for Плітківці, burned-in UA captions. Simple flat style. | ADR 005 |
 | Monitoring and stats | YouTube Data API v3 with a free API key for the market scan (region UA, language uk, recent, sorted by views); YouTube Analytics API (read-only, own channel) for the daily report. | ADR 006 |
-| Bot and runtime | One systemd user service on the laptop: Telegram bot (own bot token), internal clock, one worker. Buttons: approve, reject with note, autopilot on/off; the daily report arrives here. | ADR 007 |
-| State | Ideas, queue, episodes, research snapshots in git (`content:` commits by the service); caches and the Telegram offset stay local. | ADR 007 |
+| Bot and runtime | One systemd user service on the laptop: Telegram long poller, 15-minute clock (including startup/wake catch-up), one serial worker. Owner-only buttons: approve or reject with a note; autopilot stays hidden. | ADR 007 |
+| State | Queue decisions commit to `queue.yaml`; episode files and research snapshots stay in git. Free-text rejection notes, caches and the Telegram offset stay local. | ADR 007 |
 | Publishing | GitHub release `reel/<id>` with `manifest.json` (contract v2) in Hivewood's own public repo; postpilot project `hivewood`, approval `auto` (approval happens in Hivewood's bot), `max_per_day = 2`. | ADR 007 |
 
 ## 3. Daily cycle (one episode per day)

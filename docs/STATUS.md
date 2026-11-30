@@ -128,8 +128,8 @@ Handoff for the next session (updated 2026-11-30, session 10).
   `youtube-plitkivtsi`/`tiktok-plitkivtsi` accounts are configured in postpilot PR #87. The
   project is `approval = "auto"`, `max_per_day = 1` (the earlier T17 brief said 2); keep the
   live config unless Volodymyr asks to widen it. T32e notes both account tokens are in the DB
-  and `check-tokens` was clean. Issue #76 remains open administratively, but its requested
-  account-routing work is merged. No public release exists yet. T15 plan is ready as
+  and `check-tokens` was clean. Issue #76 is closed; its requested account-routing work is
+  merged. No public release exists yet. T15 plan is ready as
   `reel/001-svidok-na-rohy`; YouTube will publish a Short, TikTok will receive an inbox draft.
   **First public release still requires Volodymyr's explicit OK.**
 - **Git cleanup (2026-11-30):** removed merged Hivewood branches `feat/T16-telegram-bot` and

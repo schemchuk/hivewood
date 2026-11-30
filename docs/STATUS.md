@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-30, session 8).
+Handoff for the next session (updated 2026-11-30, session 9).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -121,7 +121,15 @@ Handoff for the next session (updated 2026-11-30, session 8).
   approval were verified on the owner's phone; rejection remains covered by the fake Telegram
   tests. CI `test`, `render` and `leak-guard` passed. PR #28 merged 2026-11-30
   (merge commit `6071079`).
-- **Next:** T17.
+- **T17 (2026-11-30, PR #29 merged, commit `853df44`):** added `hivewood release` with
+  Telegram approval check, contract-v2 manifest/assets, MP4/caption/time validation, explicit
+  `--confirm`, and duplicate-tag refusal. Local suite: 172 passed, 1 skipped; PR CI passed.
+  **T17 is not complete:** postpilot issue #76 remains OPEN, so the Hivewood-specific YouTube
+  and TikTok accounts cannot yet be routed safely. No release was created. After T00, request
+  approval for the postpilot `hivewood` project entry (`approval = "auto"`, `max_per_day = 2`)
+  and for the first public release.
+- **Next:** finish T17 after postpilot #76 closes and the owner approves the project entry and
+  first release.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

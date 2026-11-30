@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" id="hnidko">
+<title>кінь Гнідко</title>
+<!-- Chestnut village horse with a long muzzle, upright ears, dark mane and Lavrov-like heavy
+     spectacles: dignified at first glance, quietly dubious at second. -->
+<ellipse cx="150" cy="388" rx="76" ry="8" fill="#000" opacity=".3"/>
+<g id="legs" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M112 267 L106 372 L135 372 L146 274 Z" fill="#87502f"/>
+  <path d="M158 274 L168 372 L196 372 L184 267 Z" fill="#87502f"/>
+  <path d="M101 379 Q112 368 135 371 L139 388 L98 388 Z" fill="#30251f"/>
+  <path d="M163 371 Q187 368 200 379 L204 388 L164 388 Z" fill="#30251f"/>
+</g>
+<g id="arm-back">
+  <path d="M112 191 L93 276" stroke="#2a1a12" stroke-width="26" stroke-linecap="round"/>
+  <path d="M112 191 L93 276" stroke="#9b6038" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="92" cy="284" r="11" fill="#9b6038" stroke="#2a1a12" stroke-width="3"/>
+</g>
+<g id="body" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <path d="M108 186 Q150 171 192 186 L202 288 Q150 301 98 288 Z" fill="#9b6038"/>
+  <path d="M144 181 L157 181 L161 281 L150 296 L139 281 Z" fill="#eed9bb"/>
+  <path d="M128 193 Q150 201 172 193 L178 275 Q150 285 122 275 Z" fill="#805035"/>
+  <path d="M125 205 Q150 213 175 205 M123 224 Q150 232 177 224" fill="none" stroke="#d8b17e" stroke-width="3"/>
+  <path d="M102 278 L198 278 L194 292 Q150 302 106 292 Z" fill="#5c3829"/>
+</g>
+<path d="M140 152 L160 152 L160 177 L140 177 Z" fill="#87502f" stroke="#2a1a12" stroke-width="3"/>
+<g id="head" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round">
+  <!-- long alert ears and dark forelock -->
+  <path d="M122 91 Q103 71 108 43 Q130 56 139 83 Z" fill="#9b6038"/>
+  <path d="M178 91 Q197 71 192 43 Q170 56 161 83 Z" fill="#9b6038"/>
+  <path d="M118 77 Q119 61 114 53 M182 77 Q181 61 186 53" fill="none" stroke="#d49369" stroke-width="5"/>
+  <ellipse cx="150" cy="112" rx="40" ry="45" fill="#a96840"/>
+  <path d="M125 84 Q146 62 168 80 Q179 87 181 104 Q167 92 156 96 Q142 89 128 105 Z" fill="#392923"/>
+  <!-- equine cheeks and long, soft muzzle -->
+  <path d="M126 124 Q112 133 119 151 Q127 164 150 165 Q173 164 181 151 Q188 133 174 124 Q164 135 150 134 Q136 135 126 124 Z" fill="#ca936b"/>
+  <g id="eyes-open">
+    <ellipse cx="134" cy="111" rx="8" ry="6" fill="#f7eadb"/>
+    <ellipse cx="166" cy="111" rx="8" ry="6" fill="#f7eadb"/>
+    <circle cx="137" cy="111" r="3" fill="#211c1a" stroke="none"/>
+    <circle cx="163" cy="111" r="3" fill="#211c1a" stroke="none"/>
+  </g>
+  <g id="eyes-closed" style="display:none" fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M126 112 Q134 105 142 112 M158 112 Q166 105 174 112"/>
+  </g>
+  <path d="M123 104 Q134 98 145 104 M155 104 Q166 98 177 104" fill="none" stroke-width="4" stroke-linecap="round"/>
+  <!-- Massive spectacles are the defining feature; bridge and arms stay readable at phone size. -->
+  <g fill="none" stroke="#242329" stroke-width="7">
+    <rect x="117" y="99" width="31" height="25" rx="8"/>
+    <rect x="152" y="99" width="31" height="25" rx="8"/>
+    <path d="M148 108 Q150 105 152 108 M117 107 L109 103 M183 107 L191 103"/>
+  </g>
+  <g id="mouth-closed"><path d="M139 153 Q150 157 161 153" fill="none" stroke-width="3.5" stroke-linecap="round"/></g>
+  <g id="mouth-open" style="display:none"><ellipse cx="150" cy="155" rx="8" ry="5" fill="#63372d"/></g>
+  <g id="mouth-wide" style="display:none"><path d="M138 151 Q150 154 162 151 Q160 166 150 166 Q140 166 138 151 Z" fill="#63372d"/><path d="M144 162 Q150 159 156 162 Q153 166 150 166 Q147 166 144 162" fill="#d88c7a" stroke="none"/></g>
+  <path d="M144 140 Q150 142 156 140" fill="none" stroke="#7f4935" stroke-width="2.5"/>
+  <ellipse cx="137" cy="151" rx="3" ry="2" fill="#674337" stroke="none"/>
+  <ellipse cx="163" cy="151" rx="3" ry="2" fill="#674337" stroke="none"/>
+  <g id="hat"><!-- no hat: the ears and mane form the silhouette --></g>
+</g>
+<g id="arm-front">
+  <path d="M188 191 L210 274" stroke="#2a1a12" stroke-width="26" stroke-linecap="round"/>
+  <path d="M188 191 L210 274" stroke="#9b6038" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="212" cy="282" r="11" fill="#9b6038" stroke="#2a1a12" stroke-width="3"/>
+</g>
+</svg>

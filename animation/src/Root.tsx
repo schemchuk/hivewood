@@ -26,6 +26,8 @@ const HEROES: SheetProps = {
     { who: "stepan", name: "кум Степан" },
     { who: "odarka", name: "Одарка" },
     { who: "hryts", name: "дід Гриць Якович" },
+    { who: "chort", name: "чорт" },
+    { who: "hnidko", name: "кінь Гнідко" },
   ],
 };
 

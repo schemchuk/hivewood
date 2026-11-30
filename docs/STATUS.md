@@ -93,16 +93,16 @@ Handoff for the next session (updated 2026-11-29, session 6).
   (`garage`). Flat SVG, `Scene.tsx` picks by key; Still `SceneSheet` renders
   `docs/scenes/t13-sheet.png`; `tests/test_scenes.py` keeps the yaml and drawings in step.
   Sample re-rendered on the new тин, `check` passes. His "так", PR #25 merged.
-- **T12 (2026-11-30):** чорт and кінь Гнідко now have reusable animated SVG rigs
+- **T12 (2026-11-30):** чорт and кінь Гнідко have reusable animated SVG rigs
   (`animation/src/heroes/chort.svg`, `hnidko.svg`), and both are on the six-hero review sheet
   `docs/heroes/t12-sheet.png`. The чорт has the described facial likeness, horns and a dark
   dealmaker's suit; Гнідко has an equine muzzle, mane, upright ears and oversized glasses.
-  Awaiting Volodymyr's "так" before merge (task is marked **OK**).
+  Volodymyr's "так" 2026-11-30; PR #26 passed `test`, `render` and `leak-guard`, then merged.
 - **Order from now (his demand, 2026-11-29):** strictly T11, T13, T12, T15, then H4/T16, T17,
   H7/T18, T19, T20, T21. No task is inserted without his "так".
 - **Process slip (2026-11-29):** T10b and T14 were taken in T10's window without his word.
   One task = one window: after merge + STATUS, stop and tell him to open a new window.
-- **Next:** after T12 approval and merge, T15 pilot in a new window.
+- **Next:** T15 pilot in a new window.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

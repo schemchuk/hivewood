@@ -18,7 +18,9 @@ ADR 006), keeps state in git (ADR 007) and hands reels to postpilot by GitHub re
    messages. Telegram offset and caches stay local.
 4. Handoff: release `reel/<id>` on `schemchuk/hivewood` (public) with `manifest.json`
    (`v: 2, kind: reel, id, release_at, ai: true`), `video.mp4`, `cover.png`, `post_de.txt`
-   (the contract's file name; the text is Ukrainian). Checks before release as in factory
+   (the contract's file name; the text is Ukrainian), plus `video_ua.mp4` and `post_ua.txt`
+   (the same video and text, for Facebook and Instagram; postpilot ADR 028, amended
+   2026-12-01 at T17b). Checks before release as in factory
    ADR 011. Postpilot project `hivewood`: `approval = "auto"` (approval is done in our bot),
    `max_per_day = 2`.
 5. The release id is the episode folder name; a second release of the same id is never made.

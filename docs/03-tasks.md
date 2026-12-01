@@ -170,6 +170,14 @@ Secrets go into `.env` only, by Volodymyr.
 - Accept: the first real release goes out only after his OK; postpilot accepts it.
 - Tests: manifest and dedup tests.
 
+### T17b — Ukrainian pair for Facebook and Instagram (hivewood #30) · **OK**
+- Depends on: T17; postpilot ADR 028 and the ADR 027 amendment (FB/IG for hivewood).
+- Change: every `reel/<id>` release also carries `video_ua.mp4` (same file as `video.mp4`)
+  and `post_ua.txt` (same text as `post_de.txt`); the post must fit 8,800 bytes and 2,200
+  characters with the label `Відео створено за допомогою ШІ / AI-generated video`.
+- Accept: his "так" 2026-12-01; postpilot takes the pair on the next release.
+- Tests: asset list and the Ukrainian caption limit.
+
 ### T18 — Own stats and daily report (ADR 006, F17)
 - Depends on: H7, T16.
 - Change: YouTube Analytics read-only; the 08:00 report in Telegram: yesterday's episodes,

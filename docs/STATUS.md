@@ -161,6 +161,10 @@ Handoff for the next session (updated 2026-12-01).
   worktree while the service runs. The empty-channel HTTP 404 in the daily report is fixed
   (PR #34; its squash title wrongly reads "content: approve 002-20261201" because the cycle's
   approval commit landed on the branch). 002 approved by Volodymyr 2026-12-01.
+- **T17b (2026-12-01, hivewood #30):** every release also carries `video_ua.mp4` and
+  `post_ua.txt` (same video, same text) for postpilot's Facebook and Instagram (its ADR 028);
+  the post is checked against 8,800 bytes and 2,200 characters with the Ukrainian AI label.
+  Taken with his "так" as its own window. PR feat/T17b-ua-assets.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
@@ -170,7 +174,8 @@ Handoff for the next session (updated 2026-12-01).
   (Claude gives a direct link, Volodymyr sends a screenshot, Claude says what to click).
 - **Heroes (2026-11-28, interview round 5, spec v1.1):** дід renamed to Гриць Якович; new
   кум Степан; Одарка is Опанас's wife; roles, endings and voices in spec 3.2 and ADR 004.
-- **Channels:** YouTube Shorts and TikTok only (Facebook/Instagram Reels dropped 2026-11-27).
+- **Channels:** YouTube Shorts and TikTok; Facebook and Instagram Reels again through
+  postpilot (its ADR 027 amendment, PR schemchuk/postpilot#89), which take the Ukrainian pair (T17b).
   Name everywhere: **Плітківці**. Existing Meta accounts are the beekeeper's.
 - **Facebook leftovers:** page Luna.lumara was reactivated by mistake on 2026-11-27; it no
   longer deletes itself. Volodymyr may want it deleted later

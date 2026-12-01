@@ -108,6 +108,17 @@ def test_release_at_requires_an_offset_and_contract_window(tmp_path):
         )
 
 
+def test_prepare_checks_the_ukrainian_caption_limit(tmp_path):
+    episode = release_repo(tmp_path)
+    path = episode / "episode.yaml"
+    # Fits with the German label but not with the longer Ukrainian one.
+    post = "а" * (release.MAX_CAPTION_CHARS - len(release.VIDEO_LABEL))
+    text = path.read_text("utf-8").replace("post: Короткий підпис.", f"post: {post}")
+    path.write_text(text, "utf-8")
+    with pytest.raises(ReleaseError, match="Ukrainian AI video label"):
+        prepare(episode, tmp_path, queue=ApprovedQueue(), check=pass_check)
+
+
 def test_publish_uploads_only_contract_assets(tmp_path):
     video = tmp_path / "video.mp4"
     cover = tmp_path / "cover.png"
@@ -126,9 +137,13 @@ def test_publish_uploads_only_contract_assets(tmp_path):
             "video.mp4",
             "cover.png",
             "post_de.txt",
+            "video_ua.mp4",
+            "post_ua.txt",
         }
-        post_file = next(Path(part) for part in command if part.endswith("post_de.txt"))
-        assert post_file.read_bytes() == b"Caption"
+        by_name = {asset.name: asset for asset in assets}
+        assert by_name["post_de.txt"].read_bytes() == b"Caption"
+        assert by_name["post_ua.txt"].read_bytes() == b"Caption"
+        assert by_name["video_ua.mp4"].read_bytes() == b"video"
         return subprocess.CompletedProcess(command, 0, "", "")
 
     assert publish(plan, runner=runner) == "reel/001-test"

@@ -153,6 +153,12 @@ Handoff for the next session (updated 2026-12-01).
   topics, lengths or model changes when the available sample supports them; model changes remain
   a separate PR suggestion. Ruff and format checks passed locally; tests were not run locally.
   PR CI `test`, `render` and `leak-guard` all passed.
+- **Service live (2026-12-01):** `deploy/hivewood.service` symlinked into
+  `~/.config/systemd/user/`, enabled and started (T19 had shipped it uninstalled). First cycle:
+  research, ideas, episode `002-20261201` «Пенальті на педалях» (review pass), preview sent at
+  15:40; release at 18:00 Berlin only if approved. The cycle commits to local `main` but does
+  not push. Known nit: the daily report fails with HTTP 404 (uploads playlist) while the
+  channel has no videos; it only logs a warning and retries.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

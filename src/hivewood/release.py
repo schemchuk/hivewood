@@ -1,4 +1,4 @@
-"""Prepare and publish an approved episode using postpilot's release contract (T17)."""
+"""Prepare and publish an approved episode using postpilot's release contract (T17, T17b)."""
 
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ from hivewood.episode import ID_RE, episode_file, validate_path
 
 REPOSITORY = "schemchuk/hivewood"
 VIDEO_LABEL = "\n\nKI-generiertes Video / AI-generated video"
+UA_VIDEO_LABEL = "\n\nВідео створено за допомогою ШІ / AI-generated video"
 MAX_CAPTION_CHARS = 2200
 MAX_CAPTION_BYTES = 12_000
+MAX_UA_CAPTION_BYTES = 8_800
 MAX_VIDEO_BYTES = 100_000_000
 MAX_COVER_BYTES = 10_000_000
 TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -131,6 +133,13 @@ def prepare(
         raise ReleaseError(f"post_de.txt exceeds {MAX_CAPTION_BYTES:,} bytes")
     if len(post + VIDEO_LABEL) > MAX_CAPTION_CHARS:
         raise ReleaseError(f"post plus the AI video label exceeds {MAX_CAPTION_CHARS} characters")
+    # Facebook and Instagram take the same Ukrainian text as post_ua.txt (postpilot ADR 028).
+    if len(post_bytes) > MAX_UA_CAPTION_BYTES:
+        raise ReleaseError(f"post_ua.txt exceeds {MAX_UA_CAPTION_BYTES:,} bytes")
+    if len(post + UA_VIDEO_LABEL) > MAX_CAPTION_CHARS:
+        raise ReleaseError(
+            f"post plus the Ukrainian AI video label exceeds {MAX_CAPTION_CHARS} characters"
+        )
 
     now = now or dt.datetime.now(dt.UTC)
     scheduled = _release_time(release_at, now)
@@ -174,6 +183,9 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
         shutil.copyfile(plan.video, assets / "video.mp4")
         shutil.copyfile(plan.cover, assets / "cover.png")
         (assets / "post_de.txt").write_bytes(plan.post)
+        # The Ukrainian pair for Facebook and Instagram: same video, same text (ADR 028).
+        shutil.copyfile(plan.video, assets / "video_ua.mp4")
+        (assets / "post_ua.txt").write_bytes(plan.post)
         try:
             create = runner(
                 [
@@ -185,6 +197,8 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
                     str(assets / "video.mp4"),
                     str(assets / "cover.png"),
                     str(assets / "post_de.txt"),
+                    str(assets / "video_ua.mp4"),
+                    str(assets / "post_ua.txt"),
                     "--repo",
                     REPOSITORY,
                     "--title",

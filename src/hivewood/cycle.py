@@ -306,8 +306,6 @@ class DailyCycle:
         marker = self.root / "work/telegram" / f"cycle-error-{day.isoformat()}"
         if marker.is_file() and marker.read_text(encoding="utf-8") == message:
             return
-        self.bot.telegram.send_message(
-            self.bot.owner_id, f"⚠️ Щоденний цикл зупинився: {message}"
-        )
+        self.bot.telegram.send_message(self.bot.owner_id, f"⚠️ Щоденний цикл зупинився: {message}")
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(message, encoding="utf-8")

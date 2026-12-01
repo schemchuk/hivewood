@@ -25,6 +25,7 @@ QUEUE_FILE = Path("queue.yaml")
 OFFSET_FILE = Path("work/telegram/offset")
 NOTE_DIR = Path("work/queue-notes")
 REPORT_DATE = Path("work/telegram/daily-report-date")
+WEEKLY_NOTE_WEEK = Path("work/telegram/weekly-note-week")
 REPORT_TIMEZONE = ZoneInfo("Europe/Berlin")
 APPROVALS = [[("✅ Погодити", "approve"), ("↩️ Відхилити", "reject")]]
 
@@ -238,11 +239,36 @@ class BotController:
                     temp.write_text(day + "\n", encoding="utf-8")
                     temp.replace(marker)
 
+        if current.weekday() == 6 and current.hour >= 8:
+            self._weekly_note(current)
+
         from hivewood.cycle import DailyCycle
 
         if not (self.root / "research/queries.yaml").is_file():
             return
         DailyCycle(self).tick(current)
+
+    def _weekly_note(self, current: datetime) -> None:
+        marker = self.root / WEEKLY_NOTE_WEEK
+        week = current.strftime("%G-W%V")
+        if marker.is_file() and marker.read_text(encoding="utf-8").strip() == week:
+            return
+        from hivewood.stats import YouTubeAnalytics
+        from hivewood.weekly import build_note
+
+        api = YouTubeAnalytics(self.root)
+        try:
+            note = build_note(api, self.root, current)
+            self.telegram.send_message(self.owner_id, note)
+        except AnalyticsError as exc:
+            log.warning("weekly note failed: %s", exc)
+            return
+        finally:
+            api.client.close()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        temp = marker.with_suffix(".tmp")
+        temp.write_text(week + "\n", encoding="utf-8")
+        temp.replace(marker)
 
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")

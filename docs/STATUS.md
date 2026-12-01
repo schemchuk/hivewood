@@ -141,7 +141,13 @@ Handoff for the next session (updated 2026-11-30, session 11).
   It names unavailable viewed/swiped metrics and YouTube's Pacific reporting-day boundary. The
   report uses H7's read-only OAuth credentials and the existing Data API key; no secrets or tokens
   are committed. Local suite: 175 passed, 1 skipped; PR `test`, `render` and `leak-guard` passed.
-- **Next:** T19 — automate the daily cycle.
+- **T19 done (2026-12-01, PR #32 merged, commit `8ec181a`):** automated the daily production
+  cycle in `src/hivewood/cycle.py`: Berlin-time monitor and episode preparation, daily Telegram
+  report and preview, one rework after rejection, and release at 18:00 only after approval.
+  Queue transitions are persisted and recover after restarts; report errors do not stop the cycle.
+  Ruff and local suite passed (175 passed, 1 skipped). PR CI initially caught a formatting issue;
+  it was fixed in commit `09b750e` before merge.
+- **Next:** T20.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

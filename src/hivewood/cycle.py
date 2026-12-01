@@ -1,0 +1,313 @@
+"""Scheduled daily production and approval cycle (T19, architecture section 3)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import subprocess
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+
+from hivewood.bot import BotController
+from hivewood.episode import EPISODE_FILE
+
+BERLIN = ZoneInfo("Europe/Berlin")
+IDEAS_DIR = Path("ideas")
+EPISODES_DIR = Path("episodes")
+RESEARCH_DIR = Path("research")
+
+
+class CycleError(RuntimeError):
+    """A daily stage failed; messages avoid model output, notes, and secrets."""
+
+
+class DailyCycle:
+    def __init__(self, bot: BotController):
+        self.bot = bot
+        self.root = bot.root.resolve()
+
+    def tick(self, now: dt.datetime) -> None:
+        current = now.astimezone(BERLIN)
+        try:
+            self._rejections(current)
+            if current.time() >= dt.time(6):
+                self._monitor(current)
+            if current.time() >= dt.time(6, 30):
+                episode = self._write_episode(current)
+            else:
+                episode = self._episode_for(current.date())
+            if episode is not None and current.time() >= dt.time(7):
+                queued = self.bot.store.get(episode.parent.name)
+                if queued is None or queued.get("state") not in {"dropped", "released"}:
+                    self._build(episode)
+                    if current.time() >= dt.time(8):
+                        self._preview(episode)
+            if current.time() >= dt.time(18):
+                self._release(current)
+        except CycleError as exc:
+            self._alert_once(current.date(), str(exc))
+
+    def _monitor(self, now: dt.datetime) -> Path:
+        path = self.root / RESEARCH_DIR / f"{now.date().isoformat()}.yaml"
+        if not path.is_file():
+            from hivewood.monitor import run
+
+            try:
+                run(self.root, now=now)
+            except Exception as exc:
+                raise CycleError(f"monitor failed ({type(exc).__name__})") from None
+        self._commit([path], f"research {now.date().isoformat()}")
+        return path
+
+    def _write_episode(self, now: dt.datetime) -> Path | None:
+        from hivewood import writers
+        from hivewood.brain import Brain
+
+        day = now.date()
+        path = self._episode_for(day)
+        if path is not None:
+            queued = self.bot.store.get(path.parent.name)
+            if queued and queued.get("state") == "dropped":
+                return None
+            return self._assess_episode(path)
+        snapshot = self.root / RESEARCH_DIR / f"{day.isoformat()}.yaml"
+        if not snapshot.is_file():
+            raise CycleError("today's research snapshot is missing")
+        ideas_path = self.root / IDEAS_DIR / f"{day.isoformat()}.yaml"
+        if ideas_path.is_file():
+            ideas = yaml.safe_load(ideas_path.read_text(encoding="utf-8")) or []
+        else:
+            try:
+                ideas = writers.ideas(Brain(self.root), snapshot)
+            except Exception as exc:
+                raise CycleError(f"ideas failed ({type(exc).__name__})") from None
+            ideas_path.parent.mkdir(parents=True, exist_ok=True)
+            ideas_path.write_text(
+                yaml.safe_dump(ideas, allow_unicode=True, sort_keys=False), encoding="utf-8"
+            )
+        if not isinstance(ideas, list) or not ideas:
+            raise CycleError("ideas file has no usable ideas")
+
+        episode_id = self._next_id(day)
+        brain = Brain(self.root)
+        try:
+            episode_path = writers.script(brain, ideas[0], episode_id, day)
+        except Exception as exc:
+            raise CycleError(f"script failed ({type(exc).__name__})") from None
+        return self._assess_episode(episode_path, ideas_path)
+
+    def _assess_episode(self, episode_path: Path, ideas_path: Path | None = None) -> Path | None:
+        from hivewood import writers
+        from hivewood.brain import Brain
+
+        brain = Brain(self.root)
+        review_path = episode_path.parent / "review.yaml"
+        try:
+            verdict = (
+                yaml.safe_load(review_path.read_text(encoding="utf-8"))
+                if review_path.is_file()
+                else writers.review(brain, episode_path)
+            )
+            if not isinstance(verdict, dict):
+                raise ValueError("review must be a mapping")
+        except Exception as exc:
+            raise CycleError(f"script review failed ({type(exc).__name__})") from None
+        paths = [episode_path, review_path]
+        if ideas_path is not None:
+            paths.insert(0, ideas_path)
+        if not verdict.get("pass"):
+            episode_id = episode_path.parent.name
+            self._commit(paths, f"episode {episode_id}")
+            self.bot.store.record_dropped(episode_id)
+            self.bot.telegram.send_message(
+                self.bot.owner_id,
+                f"⛔ {episode_id}: перевірка сценарію не пройдена; слот порожній.",
+            )
+            return None
+        self._commit(paths, f"episode {episode_path.parent.name}")
+        return episode_path
+
+    def _preview(self, episode_path: Path) -> None:
+        item = self.bot.store.get(episode_path.parent.name)
+        if item is None or (item.get("state") == "pending" and not item.get("message_id")):
+            try:
+                self.bot.preview(episode_path)
+            except Exception as exc:
+                raise CycleError(f"Telegram preview failed ({type(exc).__name__})") from None
+
+    def _build(self, episode_path: Path) -> None:
+        from hivewood.check import run as check
+        from hivewood.render import run as render
+        from hivewood.timing import run as timing
+        from hivewood.voices import run as voices
+
+        try:
+            voices(episode_path, self.root)
+            timing(episode_path, self.root)
+            render(episode_path, self.root)
+            failures = [item.name for item in check(episode_path, self.root) if not item.ok]
+        except Exception as exc:
+            raise CycleError(f"build failed ({type(exc).__name__})") from None
+        if failures:
+            raise CycleError("output checks failed: " + ", ".join(failures))
+
+    def _rejections(self, now: dt.datetime) -> None:
+        for item in self.bot.store.all():
+            state = item.get("state")
+            if state == "reworking":
+                episode_id = str(item.get("episode", ""))
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⛔ {episode_id}: переробка перервалася; денний слот закрито.",
+                )
+                continue
+            if state != "rejected":
+                continue
+            episode_id = str(item.get("episode", ""))
+            episode_path = self.root / EPISODES_DIR / episode_id / EPISODE_FILE
+            try:
+                episode = yaml.safe_load(episode_path.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                episode = {}
+            if episode.get("date") != now.date():
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⏭️ {episode_id}: день завершився, переробку не запускаю.",
+                )
+                continue
+            if int(item.get("rework_count", 0)) >= 1:
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⏭️ {episode_id}: друге відхилення, денний слот закрито.",
+                )
+                continue
+            note_path = self.root / str(item.get("note_file", ""))
+            if not note_path.is_file() or not episode_path.is_file():
+                self.bot.store.drop(episode_id)
+                raise CycleError(f"rework inputs missing for {episode_id}")
+            from hivewood import writers
+            from hivewood.brain import Brain
+
+            self.bot.store.begin_rework(episode_id)
+            try:
+                writers.rework(Brain(self.root), episode_path, note_path.read_text("utf-8"))
+                verdict = writers.review(Brain(self.root), episode_path)
+                if verdict.get("pass"):
+                    self._build(episode_path)
+                    self._commit(
+                        [episode_path, episode_path.parent / "review.yaml"], f"rework {episode_id}"
+                    )
+                    self.bot.store.reopen_for_rework(episode_id)
+                    self.bot.preview(episode_path)
+                else:
+                    self.bot.store.drop(episode_id)
+                    self.bot.telegram.send_message(
+                        self.bot.owner_id,
+                        f"⛔ {episode_id}: переробка не пройшла перевірку; слот порожній.",
+                    )
+                    continue
+            except CycleError:
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⛔ {episode_id}: переробка не завершилась; денний слот закрито.",
+                )
+                continue
+            except Exception as exc:
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⛔ {episode_id}: переробка не завершилась ({type(exc).__name__}); "
+                    "слот закрито.",
+                )
+                continue
+            self.bot.telegram.send_message(
+                self.bot.owner_id, f"🔁 {episode_id}: перероблений епізод надіслано на перегляд."
+            )
+
+    def _release(self, now: dt.datetime) -> None:
+        from hivewood.release import ReleaseError, prepare, publish
+
+        for item in self.bot.store.all():
+            if item.get("state") != "approved":
+                continue
+            episode_id = str(item.get("episode", ""))
+            path = self.root / EPISODES_DIR / episode_id / EPISODE_FILE
+            try:
+                episode = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            if episode.get("date") != now.date():
+                continue
+            release_at = dt.datetime.combine(now.date(), dt.time(18), BERLIN).isoformat()
+            try:
+                plan = prepare(
+                    path, self.root, release_at=release_at, now=now, queue=self.bot.store
+                )
+                tag = publish(plan)
+            except ReleaseError as exc:
+                if "already exists" not in str(exc):
+                    raise CycleError(f"release failed ({type(exc).__name__})") from None
+                tag = f"reel/{episode_id}"
+            self.bot.store.released(episode_id, tag)
+            self.bot.telegram.send_message(
+                self.bot.owner_id, f"🚀 {episode_id}: передано у postpilot."
+            )
+
+    def _episode_for(self, day: dt.date) -> Path | None:
+        for path in sorted((self.root / EPISODES_DIR).glob(f"*/{EPISODE_FILE}")):
+            try:
+                data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            if data.get("date") == day:
+                return path
+        return None
+
+    def _next_id(self, day: dt.date) -> str:
+        numbers = []
+        for path in (self.root / EPISODES_DIR).iterdir():
+            match = re.match(r"^(\d+)-", path.name)
+            if match:
+                numbers.append(int(match.group(1)))
+        sequence = max(numbers, default=0) + 1
+        return f"{sequence:03d}-{day:%Y%m%d}"
+
+    def _commit(self, paths: list[Path], message: str) -> None:
+        relative = [path.relative_to(self.root).as_posix() for path in paths]
+        try:
+            status = subprocess.run(
+                ["git", "status", "--porcelain", "--", *relative],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            if not status.stdout.strip():
+                return
+            subprocess.run(
+                ["git", "add", "--", *relative], cwd=self.root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "--only", "-m", f"content: {message}", "--", *relative],
+                cwd=self.root,
+                capture_output=True,
+                check=True,
+            )
+        except (OSError, subprocess.CalledProcessError):
+            raise CycleError("could not commit generated content") from None
+
+    def _alert_once(self, day: dt.date, message: str) -> None:
+        marker = self.root / "work/telegram" / f"cycle-error-{day.isoformat()}"
+        if marker.is_file() and marker.read_text(encoding="utf-8") == message:
+            return
+        self.bot.telegram.send_message(
+            self.bot.owner_id, f"⚠️ Щоденний цикл зупинився: {message}"
+        )
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(message, encoding="utf-8")

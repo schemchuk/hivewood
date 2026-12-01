@@ -5,6 +5,8 @@ Ukrainian viewers watch now. Do not read files.
 
 Propose exactly 3 episode ideas.
 
+Order them from strongest to weakest; the first idea is the one to script.
+
 - Each idea grows from one snapshot item: `source` is that item's `id`. Take the item's
   demand (topic, situation, why it works), never its joke: our heroes, our world, our
   wording (C4). Use three different items where the snapshot allows.

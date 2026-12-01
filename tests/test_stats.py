@@ -78,6 +78,22 @@ def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
     assert "Найкращий: Епізод тижня" in text
 
 
+def test_empty_channel_without_uploads_playlist_still_reports(api):
+    client, recorded = api
+    original = recorded.__call__
+
+    def no_playlist(request):
+        if request.url.path.endswith("/playlistItems"):
+            return httpx.Response(404, json={"error": {"reason": "playlistNotFound"}})
+        return original(request)
+
+    client.client = httpx.Client(transport=httpx.MockTransport(no_playlist))
+    report = build_report(client, NOW)
+
+    assert report.episodes == []
+    assert format_report(report)
+
+
 def test_api_error_does_not_echo_credentials(tmp_path, monkeypatch):
     monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_ID", "secret-id")
     monkeypatch.setenv("YOUTUBE_ANALYTICS_CLIENT_SECRET", "secret-value")

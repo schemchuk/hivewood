@@ -2,3 +2,5 @@ items:
 - episode: 001-svidok-na-rohy
   state: approved
   message_id: 2
+- episode: 002-20261201
+  state: pending

@@ -165,6 +165,14 @@ Handoff for the next session (updated 2026-12-01).
   `post_ua.txt` (same video, same text) for postpilot's Facebook and Instagram (its ADR 028);
   the post is checked against 8,800 bytes and 2,200 characters with the Ukrainian AI label.
   Taken with his "так" as its own window. PR feat/T17b-ua-assets.
+- **Direction (2026-12-01):** 002 felt bland to him: 17.5 s is fine, but it is all dialogue
+  in one fixed frame, and the silent payoff is not shown (no shots, no silent beats). He wants
+  a lively, dynamic direction and a later move to 3D, all within the subscription. Decided:
+  the director becomes its own shared project, `~/VS_Code_projects/studio/director`
+  (interview round 1 waiting). Hivewood's T22 «Режисура» (direction step, silent beats and
+  shots in timing/render, review check) waits for its `shotplan` contract v1. After the 002
+  release, move hivewood, beekeeper-ai-integrator, postpilot and the brain into `studio/`
+  (services, `.venv`, brain `projects.toml`, memory paths).
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

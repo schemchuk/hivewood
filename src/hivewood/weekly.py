@@ -29,7 +29,7 @@ def build_note(api: YouTubeAnalytics, root: Path, now: dt.datetime) -> str:
         "Пропозиції — для тесту; кореляція не доводить причину результату.",
     ]
     facts: dict[str, str] = {}
-    market_items = [item for snap in snapshots for item in snap.get("items", [])]
+    market_items = _latest_market_items(snapshots)
     if snapshots:
         facts["M0"] = (
             f"Ринковий зріз: {len(snapshots)} сканів за {start:%d.%m}–{end:%d.%m}; "
@@ -59,6 +59,7 @@ def build_note(api: YouTubeAnalytics, root: Path, now: dt.datetime) -> str:
         f"Власних відео з метриками YouTube Analytics за тиждень: {len(views)}; "
         f"разом engaged views: {total_engaged:,}."
     )
+    facts["Y5"] = f"Відео зіставлені з локальними сценаріями: {len(matched)}."
     if views:
         averages = [
             float(v["averageViewPercentage"])
@@ -118,7 +119,7 @@ def build_note(api: YouTubeAnalytics, root: Path, now: dt.datetime) -> str:
     else:
         lines.append(
             f"• Герої: зберегти поточний баланс — лише {len(matched)} відео "
-            "можна зіставити зі сценаріями [Y0]."
+            "можна зіставити зі сценаріями [Y5]."
         )
 
     own_topics = [
@@ -135,7 +136,7 @@ def build_note(api: YouTubeAnalytics, root: Path, now: dt.datetime) -> str:
     elif "M1" not in facts:
         lines.append(
             f"• Теми каналу: поки лише {len(matched)} зіставлених відео; "
-            "порівняння передчасне [Y0]."
+            "порівняння передчасне [Y5]."
         )
 
     model_candidate = _model_candidate(matched)
@@ -152,7 +153,7 @@ def build_note(api: YouTubeAnalytics, root: Path, now: dt.datetime) -> str:
     else:
         lines.append(
             f"• Virality model: поки не міняти ваги; {len(matched)} зіставлених "
-            "епізодів недостатньо для порівняння [Y0]. Зміну вносити окремим PR."
+            "епізодів недостатньо для порівняння [Y5]. Зміну вносити окремим PR."
         )
     lines.append("\nЧисла, на які спираються пропозиції:")
     lines.extend(f"[{key}] {value}" for key, value in facts.items())
@@ -187,6 +188,22 @@ def _query_stats(snapshots: list[dict[str, Any]]) -> list[tuple[str, int, float]
         key=lambda row: row[2],
         reverse=True,
     )
+
+
+def _latest_market_items(snapshots: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Use each external video once, with its latest observation in the week."""
+    latest: dict[str, dict[str, Any]] = {}
+    anonymous = []
+    for snap in snapshots:
+        for item in snap.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            video_id = str(item.get("id", ""))
+            if video_id:
+                latest[video_id] = item
+            else:
+                anonymous.append(item)
+    return [*latest.values(), *anonymous]
 
 
 def _length_band(seconds: float) -> str:

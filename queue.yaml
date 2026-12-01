@@ -3,5 +3,5 @@ items:
   state: approved
   message_id: 2
 - episode: 002-20261201
-  state: pending
+  state: approved
   message_id: 4

@@ -140,6 +140,9 @@ class YouTubeAnalytics:
             raise AnalyticsError(
                 f"YouTube Data API request failed ({type(exc).__name__})"
             ) from None
+        if videos_response.status_code == 404:
+            # A channel with no videos yet has no uploads playlist: nothing was uploaded.
+            return []
         if videos_response.status_code != 200:
             raise AnalyticsError(
                 f"YouTube Data API uploads lookup failed (HTTP {videos_response.status_code})"

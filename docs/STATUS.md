@@ -157,8 +157,10 @@ Handoff for the next session (updated 2026-12-01).
   `~/.config/systemd/user/`, enabled and started (T19 had shipped it uninstalled). First cycle:
   research, ideas, episode `002-20261201` «Пенальті на педалях» (review pass), preview sent at
   15:40; release at 18:00 Berlin only if approved. The cycle commits to local `main` but does
-  not push. Known nit: the daily report fails with HTTP 404 (uploads playlist) while the
-  channel has no videos; it only logs a warning and retries.
+  not push, and it commits on whatever branch is checked out: do branch work in a git
+  worktree while the service runs. The empty-channel HTTP 404 in the daily report is fixed
+  (PR #34; its squash title wrongly reads "content: approve 002-20261201" because the cycle's
+  approval commit landed on the branch). 002 approved by Volodymyr 2026-12-01.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

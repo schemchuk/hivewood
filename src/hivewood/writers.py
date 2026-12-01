@@ -116,7 +116,8 @@ def _task(*parts: str) -> str:
 
 def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
     """Three ideas from one research snapshot, each naming its item and its heroes."""
-    root = brain.root
+    root = brain.root.resolve()
+    snapshot = (snapshot if snapshot.is_absolute() else root / snapshot).resolve()
     snap = yaml.safe_load(snapshot.read_text(encoding="utf-8")) or {}
     items = {str(i.get("id")) for i in snap.get("items") or () if isinstance(i, dict)}
     heroes = World.load(root).heroes
@@ -140,7 +141,7 @@ def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
     )
     found = brain.ask_valid(IDEAS, task, check)["ideas"]
-    return [idea | {"snapshot": snapshot.as_posix()} for idea in found]
+    return [idea | {"snapshot": snapshot.relative_to(root).as_posix()} for idea in found]
 
 
 # --- script and rework ------------------------------------------------------------------

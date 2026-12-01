@@ -77,6 +77,34 @@ class QueueStore:
     def reject(self, episode_id: str, note_file: str) -> None:
         self._change(episode_id, f"reject {episode_id}", state="rejected", note_file=note_file)
 
+    def reopen_for_rework(self, episode_id: str) -> None:
+        self._change(
+            episode_id,
+            f"rework {episode_id}",
+            state="pending",
+            message_id=None,
+            note_prompt_id=None,
+            rework_count=1,
+        )
+
+    def begin_rework(self, episode_id: str) -> None:
+        self._change(episode_id, f"begin rework {episode_id}", state="reworking")
+
+    def drop(self, episode_id: str) -> None:
+        self._change(episode_id, f"drop {episode_id}", state="dropped")
+
+    def released(self, episode_id: str, tag: str) -> None:
+        self._change(episode_id, f"release {episode_id}", state="released", release_tag=tag)
+
+    def record_dropped(self, episode_id: str) -> None:
+        items = self.all()
+        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+        if item is None:
+            items.append({"episode": episode_id, "state": "dropped"})
+        else:
+            item["state"] = "dropped"
+        self._save(items, f"drop {episode_id}")
+
     def _change(self, episode_id: str, message: str, **fields: Any) -> None:
         items = self.all()
         item = next((entry for entry in items if entry.get("episode") == episode_id), None)
@@ -184,29 +212,37 @@ class BotController:
                 self._ask_for_note(item["episode"])
 
     def tick(self, now: datetime | None = None) -> None:
-        """Recover interrupted approvals and send one daily report at/after 08:00 Berlin time."""
+        """Recover approvals, send the report, and advance the daily cycle."""
         self.recover()
         current = now or datetime.now(REPORT_TIMEZONE)
         current = current.astimezone(REPORT_TIMEZONE)
-        if current.hour < 8:
-            return
-        marker = self.root / REPORT_DATE
-        day = current.date().isoformat()
-        if marker.is_file() and marker.read_text(encoding="utf-8").strip() == day:
-            return
+        if current.hour >= 8:
+            marker = self.root / REPORT_DATE
+            day = current.date().isoformat()
+            if not marker.is_file() or marker.read_text(encoding="utf-8").strip() != day:
+                from hivewood.stats import YouTubeAnalytics, build_report, format_report
 
-        from hivewood.stats import YouTubeAnalytics, build_report, format_report
+                api = YouTubeAnalytics(self.root)
+                try:
+                    try:
+                        report = build_report(api, now=current)
+                        self.telegram.send_message(self.owner_id, format_report(report))
+                    except AnalyticsError as exc:
+                        log.warning("daily report failed: %s", exc)
+                        report = None
+                finally:
+                    api.client.close()
+                if report is not None:
+                    marker.parent.mkdir(parents=True, exist_ok=True)
+                    temp = marker.with_suffix(".tmp")
+                    temp.write_text(day + "\n", encoding="utf-8")
+                    temp.replace(marker)
 
-        api = YouTubeAnalytics(self.root)
-        try:
-            report = build_report(api, now=current)
-            self.telegram.send_message(self.owner_id, format_report(report))
-        finally:
-            api.client.close()
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        temp = marker.with_suffix(".tmp")
-        temp.write_text(day + "\n", encoding="utf-8")
-        temp.replace(marker)
+        from hivewood.cycle import DailyCycle
+
+        if not (self.root / "research/queries.yaml").is_file():
+            return
+        DailyCycle(self).tick(current)
 
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")

@@ -172,7 +172,7 @@ Handoff for the next session (updated 2026-12-01).
   (interview round 1 waiting). Hivewood's T22 «Режисура» (direction step, silent beats and
   shots in timing/render, review check) waits for its `shotplan` contract v1. After the 002
   release, move hivewood, beekeeper-ai-integrator, postpilot and the brain into `studio/`
-  (services, `.venv`, brain `projects.toml`, memory paths).
+  (services, `.venv`, brain `projects.toml`, memory paths), only after Hivewood reel 002 is confirmed published on every postpilot channel (YouTube and TikTok @plitkivtsi, Facebook, Instagram). A GitHub release alone is not enough; held by Volodymyr 2026-12-01 after publish-projects failed on 002.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -3,5 +3,6 @@ items:
   state: approved
   message_id: 2
 - episode: 002-20261201
-  state: approved
+  state: released
   message_id: 4
+  release_tag: reel/002-20261201

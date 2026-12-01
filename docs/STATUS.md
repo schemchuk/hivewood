@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-11-30, session 11).
+Handoff for the next session (updated 2026-12-01).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -147,7 +147,14 @@ Handoff for the next session (updated 2026-11-30, session 11).
   Queue transitions are persisted and recover after restarts; report errors do not stop the cycle.
   Ruff and local suite passed (175 passed, 1 skipped). PR CI initially caught a formatting issue;
   it was fixed in commit `09b750e` before merge.
-- **Next:** T20.
+- **T20 done (2026-12-01, PR #33 merged, commit `d5ebf7e`):** added the Sunday Telegram
+  recommendations note from the prior seven days of market and YouTube Analytics data. It cites
+  numeric evidence, deduplicates market videos across snapshots, and only recommends heroes,
+  topics, lengths or model changes when the available sample supports them; model changes remain
+  a separate PR suggestion. Ruff and format checks passed locally; tests were not run locally.
+  PR CI `test`, `render` and `leak-guard` all passed.
+- **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+  has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.
 - **Initiative:** do not raise open manual items (e.g. TikTok backup email) unless he asks.

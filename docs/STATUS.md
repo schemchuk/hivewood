@@ -170,9 +170,9 @@ Handoff for the next session (updated 2026-12-01).
   a lively, dynamic direction and a later move to 3D, all within the subscription. Decided:
   the director becomes its own shared project, `~/VS_Code_projects/studio/director`
   (interview round 1 waiting). Hivewood's T22 «Режисура» (direction step, silent beats and
-  shots in timing/render, review check) waits for its `shotplan` contract v1. After the 002
-  release, move hivewood, beekeeper-ai-integrator, postpilot and the brain into `studio/`
-  (services, `.venv`, brain `projects.toml`, memory paths), only after Hivewood reel 002 is confirmed published on every postpilot channel (YouTube and TikTok @plitkivtsi, Facebook, Instagram). A GitHub release alone is not enough; held by Volodymyr 2026-12-01 after publish-projects failed on 002.
+  shots in timing/render, review check) waits for its `shotplan` contract v1. The move of
+  hivewood, beekeeper-ai-integrator, postpilot and the brain into `studio/` was cancelled by
+  Volodymyr on 2026-12-01; the projects stay where they are, he will set a different task.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

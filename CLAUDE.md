@@ -12,8 +12,9 @@ Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`), 
 early beekeeper factory. Task branches: `feat/<task-id>-<slug>`.
 
 ## His words
-His phrases, sayings and stories go to his private brain (skill `brain:save-words`), never
-into this public repo. To write in his voice, search the brain (MCP tool `search`).
+His phrases, sayings and stories are saved to his brain (skill `brain:save-words`); scripts
+may use them freely, verbatim too (his choice 2026-12-02, no leak guard). Never his personal
+data, passwords or secrets. To write in his voice, search the brain (MCP tool `search`).
 
 ## Neighbours
 - `../beekeeper-ai-integrator`: the beekeeper cartoon factory (Remotion, Claude via

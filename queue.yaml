@@ -7,5 +7,5 @@ items:
   message_id: 4
   release_tag: reel/002-20261201
 - episode: 003-20261202
-  state: pending
+  state: approved
   message_id: 10

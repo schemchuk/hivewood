@@ -14,3 +14,5 @@ work/
 recordings/
 cache/
 *.wav
+# stats/v1 export (T23): channel analytics stay on this machine
+/stats/

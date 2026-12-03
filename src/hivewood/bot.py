@@ -231,6 +231,8 @@ class BotController:
                     except AnalyticsError as exc:
                         log.warning("daily report failed: %s", exc)
                         report = None
+                    if report is not None:
+                        self._export_stats(api, current)
                 finally:
                     api.client.close()
                 if report is not None:
@@ -247,6 +249,15 @@ class BotController:
         if not (self.root / "research/queries.yaml").is_file():
             return
         DailyCycle(self).tick(current)
+
+    def _export_stats(self, api: Any, current: datetime) -> None:
+        """Numbers for the producer and the director (T23); a failure never stops the day."""
+        from hivewood.export import export
+
+        try:
+            export(api, self.root, current)
+        except (AnalyticsError, OSError, ValueError, KeyError) as exc:
+            log.warning("stats export failed: %s", type(exc).__name__)
 
     def _weekly_note(self, current: datetime) -> None:
         marker = self.root / WEEKLY_NOTE_WEEK

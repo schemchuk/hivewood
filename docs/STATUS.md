@@ -173,6 +173,10 @@ Handoff for the next session (updated 2026-12-01).
   shots in timing/render, review check) waits for its `shotplan` contract v1. The move of
   hivewood, beekeeper-ai-integrator, postpilot and the brain into `studio/` was cancelled by
   Volodymyr on 2026-12-01; the projects stay where they are, he will set a different task.
+- **T23 (2026-12-03, his "так"):** `hivewood stats` and the daily export after the 08:00
+  report write `stats/<video_id>.json` (producer contract `stats/v1`, copy in
+  `tests/fixtures/stats/`) for the producer and the director. Live: 002 and 003 written,
+  both "not enough data" yet. PR feat/T23-stats-export, done from the producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -1,7 +1,7 @@
 """The brain: one `claude -p` run per job (ADR 003, task T04).
 
 The runner itself is shared: `brain.claude` from Volodymyr's brain project
-(`../my_vision_of-_the_world`, installed as the package `brain`). Hivewood adds only what
+(repo `schemchuk/brain`, installed as the package `brain`). Hivewood adds only what
 it needs on top:
 
 - write scoping: a job reads anywhere in the repo and writes only to its own folders

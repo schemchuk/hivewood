@@ -40,7 +40,7 @@ wheels = [
 [[package]]
 name = "brain"
 version = "0.1.0"
-source = { git = "https://github.com/schemchuk/my_vision_of-_the_world?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237#ac54e4b2b38ccff8e816dc2a454d497de05e5237" }
+source = { git = "https://github.com/schemchuk/brain?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237#ac54e4b2b38ccff8e816dc2a454d497de05e5237" }
 dependencies = [
     { name = "httpx" },
     { name = "jsonschema" },
@@ -250,7 +250,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "brain", git = "https://github.com/schemchuk/my_vision_of-_the_world?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237" },
+    { name = "brain", git = "https://github.com/schemchuk/brain?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "pyyaml", specifier = ">=6" },

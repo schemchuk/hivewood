@@ -10,3 +10,5 @@ items:
   state: released
   message_id: 10
   release_tag: reel/003-20261202
+- episode: 004-20261203
+  state: pending

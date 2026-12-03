@@ -19,7 +19,7 @@ The factory uses `claude -p` with versioned prompts and limited tools (factory A
    scoring.
 5. Buttons and commands skip the brain, so they cost nothing.
 6. The runner is shared, not ported (amended 2026-11-29, his choice "варіант 2"): Hivewood
-   depends on the package `brain` from the private repo `my_vision_of-_the_world`, pinned to
+   depends on the package `brain` from the private repo `brain`, pinned to
    a commit, and uses its `brain.claude.Claude`. `src/hivewood/brain.py` adds only write
    scoping, his words and the validation loop of decision 3. Python 3.12 (the brain needs
    it). CI installs the package with the read-only `BRAIN_READ_TOKEN`.

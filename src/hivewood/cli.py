@@ -26,6 +26,7 @@ STEPS: dict[str, str] = {
     "check": "check the MP4 against the output contract (T14)",
     "bot": "send private previews and handle approval buttons (T16)",
     "release": "hand the episode to postpilot as a GitHub release (T17)",
+    "stats": "write stats/<video>.json for the producer and the director (T23)",
 }
 
 
@@ -232,6 +233,24 @@ def run_validate(episode: Path, root: Path) -> int:
     return 0
 
 
+def run_stats(root: Path) -> int:
+    from hivewood.export import export
+    from hivewood.stats import AnalyticsError, YouTubeAnalytics
+
+    api = YouTubeAnalytics(root)
+    try:
+        result = export(api, root)
+    except AnalyticsError as e:
+        print(f"hivewood stats: {e}", file=sys.stderr)
+        return 1
+    finally:
+        api.client.close()
+    for episode, reason in result.skipped.items():
+        print(f"skipped {episode}: {reason}", file=sys.stderr)
+    print(f"{len(result.written)} files -> {root / 'stats'}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -244,6 +263,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_monitor(args.root)
     if args.command == "bot":
         return run_bot(args)
+    if args.command == "stats":
+        return run_stats(args.root)
     if args.command == "release":
         return run_release(args)
     if args.command == "voices":

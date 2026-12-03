@@ -166,6 +166,7 @@ class YouTubeAnalytics:
                         "id": video_id,
                         "title": snippet.get("title") or video_id,
                         "date": day.isoformat(),
+                        "published_at": published,
                     }
                 )
         return found

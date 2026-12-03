@@ -203,6 +203,16 @@ Secrets go into `.env` only, by Volodymyr.
   stops that episode and tells him.
 - Accept: Volodymyr switches it on himself.
 
+### T23 — Numbers for the producer and the director (producer ADR 011) · **OK**
+- Depends on: H7, T18. His "так" 2026-12-03 (the producer's training ground, its spec F9).
+- Change: after the 08:00 report, `stats/<video_id>.json` for every released episode in the
+  producer's contract `stats/v1`: ids, totals, the retention curve and the timeline of lines
+  by id (`l<index>`), never their text. `hivewood stats` runs it by hand. Read-only, same
+  token; `stats/` stays local (gitignored). No change to scripts, heroes, schedule or titles.
+- Accept: the files of the released episodes pass the producer's `stats/v1` check.
+- Tests: a recorded Analytics answer becomes a valid file; a video without enough views is
+  written as "not enough data", not as zeros; no line text, no token in a file.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

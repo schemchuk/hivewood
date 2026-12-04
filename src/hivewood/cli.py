@@ -29,6 +29,7 @@ STEPS: dict[str, str] = {
     "stats": "write stats/<video>.json for the producer and the director (T23)",
     "repack": "ask for a new YouTube title and description of a released episode (T27)",
     "reply": "ask for his reply to a viewer's comment under a released episode (T28)",
+    "beats": "write the episode as the director's script/v1 into out/<id>/ (T29)",
 }
 
 
@@ -66,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-        if name in ("review", "rework", "voices", "timing", "check"):
+        if name in ("review", "rework", "voices", "timing", "check", "beats"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -122,6 +123,28 @@ def run_brain(args: argparse.Namespace) -> int:
         print(f"hivewood {args.command}: {e}", file=sys.stderr)
         return 1
     return 0
+
+
+def run_beats(episode: Path, root: Path) -> int:
+    """T29: the episode as `script/v1`, checked by the director's live clone when here."""
+    from hivewood import beats
+    from hivewood.brain import Brain, BrainError
+    from hivewood.episode import episode_file
+
+    try:
+        path = beats.write(Brain(root=root), episode_file(episode))
+    except (BrainError, ValueError) as e:
+        print(f"hivewood beats: {e}", file=sys.stderr)
+        return 1
+    print(path)
+    checked = beats.director_validate(path)
+    if checked is None:
+        print("hivewood beats: no director live clone here, not checked by it", file=sys.stderr)
+        return 0
+    ok, said = checked
+    if said:
+        print(said, file=sys.stderr if not ok else sys.stdout)
+    return 0 if ok else 1
 
 
 def run_voices(episode: Path, root: Path) -> int:
@@ -332,6 +355,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_repack(args)
     if args.command == "reply":
         return run_reply(args)
+    if args.command == "beats":
+        return run_beats(args.episode, args.root)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "timing":

@@ -220,6 +220,9 @@ Handoff for the next session (updated 2026-12-04).
   (heroes at 470 px, no overlap); only the name labels «кінь Гнідко» and «дід Гриць Якович»
   almost touch. Venv: bare `uv sync` strips the extras; reinstall with CPU torch, then
   `uv pip install -e ".[dev,voices]"`.
+  The daily cycle runs inside the bot (`hivewood.service`): after pulling new code, restart it
+  (`systemctl --user restart hivewood.service`), or its old code rejects the new growth.yaml
+  (it did at 21:20, "growth.yaml is not valid"; restarted 21:26).
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

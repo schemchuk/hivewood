@@ -3,7 +3,8 @@ Everything you need is below: his words, the show and the content rules C1-C6, t
 scenes, the folk library and the idea. Do not read files.
 
 The episode:
-- One scene (a `scene` key), 2-3 heroes (`who` keys), 3-6 lines, 10-20 seconds spoken
+- One scene (a `scene` key), the idea's heroes (`who` keys, each with at least one line, no
+  others), 3-6 lines, 10-20 seconds spoken
   (about 2.5 words per second plus pauses; 30 s is the hard limit). `estimate_s` is your
   estimate in seconds.
 - `hook`: the first 1-2 seconds, what we see. The first line stops the swipe: a hero

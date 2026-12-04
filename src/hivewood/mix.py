@@ -5,8 +5,10 @@ of every 4 episodes at least one of them appears, and in what share of those bot
 together; `regulars` says in how many of every N episodes a hero appears (Гриць Якович in 4
 of 6). The code, not the model, counts the episodes already made and says what the next one
 needs: its kind, `plain` (neither), `one` (exactly one of them) or `both`, and which regulars
-must or must not be in it. The ideas job is told; every idea must fit. A script keeps its
-idea's cast of these heroes, a rework its episode's.
+must or must not be in it. `cast` keeps some heroes in every episode (Одарка) and lets the
+core heroes (Опанас, Степан, Гриць Якович) leave the frame: never all of them, two at once
+only in a set number of every 4 episodes. The ideas job is told; every idea must fit. A
+script keeps its idea's cast of these heroes, a rework its episode's.
 """
 
 from __future__ import annotations
@@ -57,6 +59,16 @@ def next_kind(kinds: list[str], of_4: int, together: float) -> str:
     return "both" if political.count("both") < want else "one"
 
 
+def next_core_min(casts: list[set[str]], core: Iterable[str], two_out_of_4: int) -> int:
+    """How many of the `core` heroes the next episode needs at least: 1, or 2 when `two_out_of_4`
+    of the last 3 episodes already had two or more of them out."""
+    core = set(core)
+    if not core:
+        return 0
+    out = sum(len(core - c) >= 2 for c in casts[-3:])
+    return min(len(core), 1 if out < two_out_of_4 else 2)
+
+
 def next_regular(casts: list[set[str]], hero: str, times: int, of: int) -> bool:
     """Whether `hero` is in the next episode: yes while he is in fewer than `times` of the
     last `of - 1`, so every `of` in a row hold him `times` times."""
@@ -65,17 +77,30 @@ def next_regular(casts: list[set[str]], hero: str, times: int, of: int) -> bool:
 
 @dataclass(frozen=True)
 class Need:
-    """What the next episode must be: its kind and the regulars in and out of it."""
+    """What the next episode must be: its kind, the heroes in and out of it, and how many of
+    the core heroes it holds at least."""
 
     kind: str
     has: frozenset[str] = field(default_factory=frozenset)
     lacks: frozenset[str] = field(default_factory=frozenset)
+    core: frozenset[str] = field(default_factory=frozenset)
+    core_min: int = 0
 
     @classmethod
-    def of(cls, heroes: Iterable[str], regulars: Iterable[str] = ()) -> Need:
+    def of(
+        cls, heroes: Iterable[str], regulars: Iterable[str] = (), cast: Cast | None = None
+    ) -> Need:
         """The need an existing cast already meets (a script keeps its idea's)."""
-        cast, regs = set(heroes), set(regulars)
-        return cls(kind(cast), frozenset(regs & cast), frozenset(regs - cast))
+        got, regs = set(heroes), set(regulars)
+        rules = cast or Cast()
+        keep = regs | rules.always
+        return cls(
+            kind(got),
+            frozenset(keep & got),
+            frozenset(regs - got),
+            rules.core,
+            len(rules.core & got),
+        )
 
     def problems(self, heroes: Iterable[str], where: str) -> list[str]:
         cast = set(heroes)
@@ -87,6 +112,9 @@ class Need:
             out.append(f"{where}: must have {want} (the mix), has {got}")
         out += [f"{where}: must have {h} (the mix)" for h in sorted(self.has - cast)]
         out += [f"{where}: must not have {h} (the mix)" for h in sorted(self.lacks & cast)]
+        if len(self.core & cast) < self.core_min:
+            names = ", ".join(sorted(self.core))
+            out.append(f"{where}: must have at least {self.core_min} of {names} (the mix)")
         return out
 
     def note(self, of_4: int, together: float, regulars: dict[str, tuple[int, int]]) -> str:
@@ -103,6 +131,13 @@ class Need:
         rows = [f"The next episode is {what}"]
         rows += [f"Every idea has `{h}`." for h in sorted(self.has)]
         rows += [f"No idea has `{h}`." for h in sorted(self.lacks)]
+        if self.core_min:
+            names = ", ".join(f"`{h}`" for h in sorted(self.core))
+            rows.append(
+                f"Of {names}, every idea has at least {self.core_min}; usually one of them is "
+                "out of the frame, two only rarely. Bring in only the heroes the joke needs, "
+                "each with at least one line."
+            )
         why = [
             f"the чорт and/or Гнідко in {of_4} of every 4 episodes, both in {together:.0%} of those"
         ]
@@ -110,13 +145,29 @@ class Need:
         return " ".join(rows) + f" (the show's mix, counted in code: {'; '.join(why)})"
 
 
+@dataclass(frozen=True)
+class Cast:
+    """`growth.yaml` `cast`: heroes in every episode, and the core heroes who may be out."""
+
+    always: frozenset[str] = field(default_factory=frozenset)
+    core: frozenset[str] = field(default_factory=frozenset)
+    two_out_of_4: int = 1
+
+
 def next_need(
-    casts: list[set[str]], of_4: int, together: float, regulars: dict[str, tuple[int, int]]
+    casts: list[set[str]],
+    of_4: int,
+    together: float,
+    regulars: dict[str, tuple[int, int]],
+    cast: Cast | None = None,
 ) -> Need:
     """What the episode after `casts` must be."""
+    rules = cast or Cast()
     want = {h: next_regular(casts, h, t, o) for h, (t, o) in regulars.items()}
     return Need(
         next_kind([kind(c) for c in casts], of_4, together),
-        frozenset(h for h, yes in want.items() if yes),
-        frozenset(h for h, yes in want.items() if not yes),
+        frozenset(h for h, yes in want.items() if yes) | rules.always,
+        frozenset(h for h, yes in want.items() if not yes) - rules.always,
+        rules.core,
+        next_core_min(casts, rules.core, rules.two_out_of_4),
     )

@@ -283,6 +283,26 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: recorded job answers, a bad answer goes back to the job, мат never passes, nothing
   is released unapproved or without the job's text, the manifest matches postpilot's contract.
 
+### T29 — Script for the director (`script/v1`)
+- Depends on: T06; the director's contract `script/v1` (`schemchuk/director`,
+  `schema/script.v1.json`). Reel 002 felt bland: one fixed frame, the silent payoff never
+  shown. The director (its T15) plans the shots, so it needs the episode as `script/v1`.
+- Change: `hivewood beats <episode>` writes `out/<id>/script.v1.json`. The brain job `beats`
+  reads `hook`, `situation`, `loop` and the lines and answers only the shape: beats in
+  order (`role` hook ... payoff), each with line indexes and silent actions (who, what is
+  seen; the payoff action marked `payoff: true`). Code builds the file: line text is copied
+  from `episode.yaml` verbatim (`l<index>`, the same ids as `stats/v1`), never from the
+  model; every line used once and in order; cast ids with their names from
+  `characters/cast.yaml`; `target.length_s` from `estimate_s`, format 9:16, `language` uk.
+  The words of the world stay Hivewood's: the director keeps nothing. The file is checked
+  against a copy of the contract schema (pinned, the director commit named), and by
+  `director validate script` from the live clone when it is there.
+- Accept: reel 002 gives a valid `script/v1` whose payoff action is the wife pedalling and
+  the men switching to football, and every line is word for word the episode's.
+- Tests: a recorded job answer becomes a valid file; a missing, repeated or reordered line,
+  an unknown hero or no payoff action sends the answer back to the job (at most 2 rewrites);
+  line text never comes from the answer.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

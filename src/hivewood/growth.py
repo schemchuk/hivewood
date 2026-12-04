@@ -2,9 +2,10 @@
 
 The values that move promotion live in one plain file at the repo root, so the producer can
 change one of them by a small PR and undo it by a revert: the release time, the episode
-length, the virality weights and bar, the ideas' lean on heroes, the hashtag count, and short
-briefs to the writer jobs. A brief says what to aim at; the lines, titles and posts stay the
-jobs' own. `problems` checks every range; `hivewood validate` reports them.
+length, the virality weights and bar, the ideas' lean on heroes, the mix of political
+episodes and how often regular heroes appear (T30), the hashtag count, and short briefs to
+the writer jobs. A brief says what to aim at; the lines, titles and posts stay the jobs' own.
+`problems` checks every range; `hivewood validate` reports them.
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ LENGTH = (8.0, 60.0)
 WEIGHT = (0, 40)
 BAR = (60, 85)
 HERO_WEIGHT = (0, 10)
+OF_4 = (0, 4)
+REGULAR_OF = (2, 10)
 HASHTAGS = (0, 5)
 HASHTAG = re.compile(r"(?<!\w)#\w+")
 TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
@@ -54,6 +57,9 @@ class Growth:
     weights: dict[str, int]
     bar: int
     heroes: dict[str, int] = field(default_factory=dict)
+    political_of_4: int = 3
+    together: float = 0.5
+    regulars: dict[str, tuple[int, int]] = field(default_factory=dict)
     hashtags: int = 0
     briefs: dict[str, str] = field(default_factory=dict)
 
@@ -112,7 +118,8 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
     if not isinstance(data, dict):
         return ["growth.yaml must be a mapping"]
     out: list[str] = []
-    known = {"release", "length", "virality", "heroes", "hashtags", "briefs"}
+    known = {"release", "length", "virality", "heroes", "political", "regulars", "hashtags"}
+    known.add("briefs")
     out += [f"unknown key {k!r}" for k in sorted(set(data) - known, key=str)]
 
     time = _map(data.get("release")).get("time")
@@ -156,6 +163,27 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
                 out.append(f"heroes.{key} must be a whole number in 0-10")
         if lean and not any(_int(w) and w > 0 for w in lean.values()):
             out.append("heroes: at least one weight above 0, or leave it empty")
+
+    political = _map(data.get("political"))
+    of_4, together = political.get("of_4"), political.get("together")
+    if not _int(of_4) or not OF_4[0] <= of_4 <= OF_4[1]:
+        out.append("political.of_4 must be a whole number in 0-4")
+    if not _number(together) or not 0 <= together <= 1:
+        out.append("political.together must be a share in 0-1")
+
+    regulars = data.get("regulars", {})
+    if not isinstance(regulars, dict):
+        out.append("regulars must be a mapping of cast key -> {in, of}")
+    else:
+        for key, rate in regulars.items():
+            if heroes is not None and key not in heroes:
+                out.append(f"regulars.{key}: not in the cast")
+            rate = _map(rate)
+            times, of = rate.get("in"), rate.get("of")
+            if not _int(of) or not REGULAR_OF[0] <= of <= REGULAR_OF[1]:
+                out.append(f"regulars.{key}.of must be a whole number in 2-10")
+            elif not _int(times) or not 0 <= times <= of:
+                out.append(f"regulars.{key}.in must be a whole number in 0-{of}")
 
     tags = data.get("hashtags")
     if not _int(tags) or not HASHTAGS[0] <= tags <= HASHTAGS[1]:
@@ -213,6 +241,9 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
         weights=dict(data["virality"]["weights"]),
         bar=int(data["virality"]["bar"]),
         heroes=dict(data.get("heroes") or {}),
+        political_of_4=int(data["political"]["of_4"]),
+        together=float(data["political"]["together"]),
+        regulars={k: (int(v["in"]), int(v["of"])) for k, v in (data.get("regulars") or {}).items()},
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},
     )

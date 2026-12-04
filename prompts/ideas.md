@@ -12,9 +12,9 @@ Order them from strongest to weakest; the first idea is the one to script.
   wording (C4). Use three different items where the snapshot allows.
 - `heroes`: the 2-3 cast keys who carry it (`who` keys, e.g. `opanas`). The laugh comes from
   who they are (V6), not from a retold anecdote.
-- Mostly plain village life by the engine of plain episodes; at most one of the three is
-  political (чорт and/or Гнідко), and then the satire targets the figures and their deeds,
-  never a people (C3).
+- Plain or political (чорт and/or Гнідко) as the note on the next episode below says, the
+  same for all three ideas. Plain ideas follow the engine of plain episodes; in political
+  ones the satire targets the figures and their deeds, never a people (C3).
 - Do not repeat the situations of the episodes already made (C5).
 - `hook`: what the first 1-2 seconds show and say (V1). `ending`: the payoff and, where the
   story allows, how it loops back into the first frame (V3, V4). Follow the endings rule.

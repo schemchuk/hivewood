@@ -312,6 +312,18 @@ Secrets go into `.env` only, by Volodymyr.
 - Accept: reel 002 directed again gives line shots at least as long as its voiced lines.
 - Tests: the recorded 002 timeline gives the six lengths and 17.5 s; a stale one is ignored.
 
+### T30 — How often the чорт, Гнідко and Гриць Якович appear (his word 2026-12-04) · **OK**
+- His words: "появи чорта і коня ще не було в відео. нехай ці герої появляються в трьх із
+  чотирьх серій. також появляються в половині дозволених разом"; "також Гриць якович має
+  бути в чотирьох з шести серій". Spec 3.4 changed with them (was: political about 1 in 3-4).
+- Change: `growth.yaml` levers `political` (`of_4: 3`, `together: 0.5`) and `regulars`
+  (`hryts: {in: 4, of: 6}`); `hivewood.mix` counts the episodes made (the sample left out)
+  and says what the next one needs: plain, one of the чорт and Гнідко, or both, and which
+  regulars are in or out. The ideas job is told; ideas that differ go back. A script keeps
+  its idea's cast of these heroes, a rework its episode's.
+- Tests: every 4 in a row hold 3 political, half of those together; every 6 hold Гриць 4
+  times; wrong ideas and scripts go back with the reason.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

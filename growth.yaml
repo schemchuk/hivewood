@@ -26,6 +26,20 @@ virality:
 # Never a new or changed hero.
 heroes: {}
 
+# The чорт and Гнідко (political episodes, spec 3.4, his word 2026-12-04): in how many of
+# every 4 episodes at least one of them appears (0-4), and the share of those where both
+# appear together (0-1). The code counts the episodes made and tells the ideas job which kind
+# comes next; ideas, scripts and reworks of another kind go back.
+political:
+  of_4: 3
+  together: 0.5
+
+# Heroes who appear a set number of times: cast key -> in how many (`in`) of every `of`
+# episodes in a row (his word 2026-12-04: Гриць Якович in 4 of 6). The ideas job is told
+# whether the next episode has them; ideas, scripts and reworks that differ go back.
+regulars:
+  hryts: {in: 4, of: 6}
+
 # Hashtags the script job may put in `post` (0-5); counted when a script is checked.
 hashtags: 0
 

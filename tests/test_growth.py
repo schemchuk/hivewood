@@ -20,6 +20,8 @@ TODAY = {
         "bar": 70,
     },
     "heroes": {},
+    "political": {"of_4": 3, "together": 0.5},  # his word 2026-12-04 (T30)
+    "regulars": {"hryts": {"in": 4, "of": 6}},  # his word 2026-12-04 (T30)
     "hashtags": 0,
     "briefs": dict.fromkeys(growth.BRIEFS, ""),
 }
@@ -90,6 +92,12 @@ def test_today_values_show_the_model_as_written(root):
         ({"heroes": {"pylyp": 2}}, "not in the cast"),
         ({"heroes": {"opanas": 11}}, "0-10"),
         ({"heroes": {"opanas": 0}}, "at least one weight"),
+        ({"political": {"of_4": 5, "together": 0.5}}, "political.of_4"),
+        ({"political": {"of_4": 3, "together": 2}}, "political.together"),
+        ({"political": None}, "political.of_4"),
+        ({"regulars": {"pylyp": {"in": 1, "of": 2}}}, "not in the cast"),
+        ({"regulars": {"hryts": {"in": 7, "of": 6}}}, "regulars.hryts.in"),
+        ({"regulars": {"hryts": {"in": 1, "of": 1}}}, "regulars.hryts.of"),
         ({"hashtags": 6}, "hashtags must be"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"hook": "x" * 301}}, "at most 300"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"jokes": "смішніше"}}, "unknown brief"),

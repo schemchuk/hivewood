@@ -90,7 +90,12 @@ smartphones, prices, queues, bureaucracy.
 ### 3.4 Cadence and mix
 
 - 1 episode per day at the start; 2 per day if the format takes off (decided on data).
-- Political episodes (чорт and/or the horse): about 1 in 3-4. The rest is plain village life.
+- Political episodes (чорт and/or the horse): 3 of every 4, and in half of those both appear
+  together (his word 2026-12-04: "нехай ці герої появляються в трьх із чотирьх серій.
+  також появляються в половині дозволених разом"). The rest is plain village life. The
+  numbers live in `growth.yaml` `political`; the code says which kind comes next (T30).
+- Дід Гриць Якович: 4 of every 6 episodes (his word 2026-12-04: "також Гриць якович має
+  бути в чотирьох з шести серій"); `growth.yaml` `regulars`.
 
 ## 4. Core flow
 

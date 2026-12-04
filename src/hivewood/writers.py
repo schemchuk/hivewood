@@ -9,8 +9,12 @@ answer:
 - `script` and `rework`: an episode that passes `hivewood validate` and the flavour rules
   (his words and the folk library, never мат, no strong word in the first seconds);
 - `review`: one verdict per content rule C1-C6 and per virality item V1-V7. The total and
-  pass or fail are counted here from the weights in `docs/virality-model.md`, and the local
+  pass or fail are counted here from the weights and the bar in `growth.yaml`, and the local
   word checks overrule the model on C2.
+
+The levers in `growth.yaml` (T26) reach the jobs too: the virality model is shown with its
+weights and bar filled in from there, and the producer's briefs, hero lean, length and
+hashtag count go into the ideas, script and rework tasks only when set.
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
+from hivewood import growth
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, World, validate
 
@@ -75,18 +80,24 @@ def show(root: Path) -> str:
     )
 
 
+ROW = re.compile(r"^(\| (V\d) \| [^|]+\| )(\d+)( \|)", re.M)
+BAR = re.compile(r"(scores \*\*)(\d+)( or more\*\*)")
+
+
 def model(root: Path) -> str:
-    return section((root / MODEL).read_text(encoding="utf-8"), "## 1.", "## 4.")
+    """Sections 1-3 of the virality model, its weights and bar as `growth.yaml` sets them."""
+    text = section((root / MODEL).read_text(encoding="utf-8"), "## 1.", "## 4.")
+    weight, bar = weights(root)
+    if len(ROW.findall(text)) != len(weight) or BAR.search(text) is None:
+        raise ValueError(f"{MODEL}: no weights table or no bar")
+    text = ROW.sub(lambda m: f"{m[1]}{weight[m[2]]}{m[4]}", text)
+    return BAR.sub(lambda m: f"{m[1]}{bar}{m[3]}", text)
 
 
 def weights(root: Path) -> tuple[dict[str, int], int]:
-    """(weight of each item V1..V7, the bar) from `docs/virality-model.md`."""
-    text = (root / MODEL).read_text(encoding="utf-8")
-    found = {m[1]: int(m[2]) for m in re.finditer(r"^\| (V\d) \| [^|]+\| (\d+) \|", text, re.M)}
-    bar = re.search(r"scores \*\*(\d+) or more\*\*", text)
-    if not found or bar is None:
-        raise ValueError(f"{MODEL}: no weights table or no bar")
-    return found, int(bar[1])
+    """(weight of each item V1..V7, the bar) from `growth.yaml` (T26)."""
+    levers = growth.load(root)
+    return dict(levers.weights), levers.bar
 
 
 def world_block(root: Path) -> str:
@@ -138,6 +149,7 @@ def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
         model(root),
         world_block(root),
         f"Episodes already made (do not repeat their situations):\n{recent}",
+        growth.load(root, set(heroes)).ideas_note(),
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
     )
     found = brain.ask_valid(IDEAS, task, check)["ideas"]
@@ -209,13 +221,19 @@ def _write_job(
     items = flavour.load(brain.data)  # every answer is checked against the whole library
     sent = flavour.pick(items or {}, task, ep_id, keep, PICK)
     numbers = rules(root)
+    levers = growth.load(root, set(world.heroes))
 
     def check(answer: dict[str, Any]) -> list[str]:
         episode = _episode(answer, ep_id, date, source)
-        return validate(episode, world) + flavour_problems(episode, items, numbers)
+        return (
+            validate(episode, world)
+            + flavour_problems(episode, items, numbers)
+            + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
+        )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
-    answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task), check)
+    aims = levers.script_note()
+    answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task, aims), check)
     return _write(root, _episode(answer, ep_id, date, source))
 
 

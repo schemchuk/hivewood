@@ -48,6 +48,7 @@ class FakeEngine:
 def root(tmp_path, monkeypatch):
     for sub in ("characters", "scenes", "sounds", EP):
         shutil.copytree(REPO / sub, tmp_path / sub)
+    shutil.copy(REPO / "growth.yaml", tmp_path / "growth.yaml")
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav", 0.5)
     write_wav(tmp_path / "recordings/wife.wav", 0.5)
@@ -158,3 +159,11 @@ def test_silent_clip_keeps_the_mouth_shut(tmp_path):
     wav = tmp_path / "quiet.wav"
     write_wav(wav, 1.0, loud=False)
     assert timing.mouth_levels(wav, 35) == "0" * 35
+
+
+def test_length_comes_from_growth(root, capsys):
+    voice(root, 8.0)  # 33.2 s: too long for today's 30 s, fine under a 40 s lever
+    growth = yaml.safe_load((root / "growth.yaml").read_text("utf-8"))
+    growth["length"]["max_s"] = 40
+    (root / "growth.yaml").write_text(yaml.safe_dump(growth), "utf-8")
+    assert main(["timing", str(root / EP), "--root", str(root)]) == 0

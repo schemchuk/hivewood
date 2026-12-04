@@ -31,6 +31,7 @@ class DailyCycle:
     def tick(self, now: dt.datetime) -> None:
         current = now.astimezone(BERLIN)
         try:
+            release = self._release_time()
             self._rejections(current)
             if current.time() >= dt.time(6):
                 self._monitor(current)
@@ -44,10 +45,19 @@ class DailyCycle:
                     self._build(episode)
                     if current.time() >= dt.time(8):
                         self._preview(episode)
-            if current.time() >= dt.time(18):
-                self._release(current)
+            if current.time() >= release:
+                self._release(current, release)
         except CycleError as exc:
             self._alert_once(current.date(), str(exc))
+
+    def _release_time(self) -> dt.time:
+        """The daily release time, Berlin, from growth.yaml (T26)."""
+        from hivewood import growth
+
+        try:
+            return growth.load(self.root).release
+        except growth.GrowthError:
+            raise CycleError("growth.yaml is not valid, run `hivewood validate`") from None
 
     def _monitor(self, now: dt.datetime) -> Path:
         path = self.root / RESEARCH_DIR / f"{now.date().isoformat()}.yaml"
@@ -230,7 +240,7 @@ class DailyCycle:
                 self.bot.owner_id, f"🔁 {episode_id}: перероблений епізод надіслано на перегляд."
             )
 
-    def _release(self, now: dt.datetime) -> None:
+    def _release(self, now: dt.datetime, at: dt.time) -> None:
         from hivewood.release import ReleaseError, prepare, publish
 
         for item in self.bot.store.all():
@@ -244,7 +254,7 @@ class DailyCycle:
                 continue
             if episode.get("date") != now.date():
                 continue
-            release_at = dt.datetime.combine(now.date(), dt.time(18), BERLIN).isoformat()
+            release_at = dt.datetime.combine(now.date(), at, BERLIN).isoformat()
             try:
                 plan = prepare(
                     path, self.root, release_at=release_at, now=now, queue=self.bot.store

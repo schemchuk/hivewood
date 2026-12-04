@@ -7,7 +7,7 @@ import pytest
 import yaml
 from brain import flavour
 
-from hivewood import writers
+from hivewood import mix, writers
 from hivewood.brain import Brain, BrainError, Run
 from hivewood.cli import build_parser
 from hivewood.episode import validate_path
@@ -164,7 +164,24 @@ def test_folk_block_drops_mat_and_marks_quoted_as_manner(data):
 # --- ideas ------------------------------------------------------------------------------
 
 
+def made(root, *casts):
+    """Episodes 001.. with these heroes, one line each."""
+    for n, who in enumerate(casts, start=1):
+        lines = [{"who": w, "ua": "Ну."} for w in who]
+        path = root / "episodes" / f"{n:03}-x" / "episode.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump({"id": f"{n:03}-x", "lines": lines}), "utf-8")
+
+
+PLAIN, CHORT, BOTH = ["opanas", "stepan"], ["opanas", "chort"], ["chort", "hnidko"]
+H = ["hryts"]
+# Three political in a row and Гриць in 4 of the last 5: next is plain, without Гриць.
+PLAIN_NEXT = (PLAIN + H, CHORT + H, BOTH + H, CHORT + H, CHORT)
+TOGETHER = IDEA | {"heroes": ["hryts", "chort", "hnidko"], "political": True}
+
+
 def test_three_ideas_name_their_source_and_heroes(root, data):
+    made(root, *PLAIN_NEXT)
     ideas = [IDEA, IDEA | {"source": "mother-in-law"}, IDEA | {"source": "did-i-baba"}]
     b, fake = brain(root, data, {"ideas": ideas})
     found = writers.ideas(b, root / "research" / SNAPSHOT.name)
@@ -175,11 +192,106 @@ def test_three_ideas_name_their_source_and_heroes(root, data):
 
 
 def test_idea_with_an_unknown_source_or_hero_goes_back(root, data):
+    made(root, *PLAIN_NEXT)
     bad = [IDEA | {"source": "made-up"}, IDEA | {"heroes": ["pylyp"]}, IDEA]
     b, fake = brain(root, data, {"ideas": bad}, {"ideas": [IDEA] * 3})
     writers.ideas(b, root / "research" / SNAPSHOT.name)
     assert "source 'made-up' is not a snapshot item id" in fake.stdins[1]
     assert "unknown hero 'pylyp'" in fake.stdins[1]
+
+
+def test_ideas_of_another_kind_than_the_mix_asks_go_back(root, data):
+    made(root, PLAIN, PLAIN, PLAIN)  # no political one lately, none together, no Гриць
+    one = IDEA | {"heroes": CHORT}
+    b, fake = brain(root, data, {"ideas": [IDEA, one, TOGETHER]}, {"ideas": [TOGETHER] * 3})
+    found = writers.ideas(b, root / "research" / SNAPSHOT.name)
+    assert all(set(i["heroes"]) >= {"chort", "hnidko"} for i in found)
+    assert "every idea has the чорт (`chort`) and Гнідко (`hnidko`) together" in fake.stdins[0]
+    assert "Every idea has `hryts`." in fake.stdins[0]
+    assert "`hryts` in 4 of every 6" in fake.stdins[0]
+    assert "idea 1: must have both chort and hnidko (the mix), has plain" in fake.stdins[1]
+    assert "idea 1: must have hryts (the mix)" in fake.stdins[1]
+    assert "idea 2: must have both chort and hnidko (the mix), has one" in fake.stdins[1]
+    assert "idea 3:" not in fake.stdins[1]
+
+
+@pytest.mark.parametrize(
+    ("kinds", "want"),
+    [
+        ([], "both"),
+        (["plain", "plain", "plain"], "both"),
+        (["one", "plain", "plain", "plain", "plain"], "both"),  # the repo on 2026-12-04
+        (["both"], "one"),
+        (["both", "one"], "both"),
+        (["both", "one", "both"], "plain"),
+        (["one", "both", "plain"], "both"),  # 1 of 2 together, the next makes it 2 of 4
+        (["both", "one", "plain"], "both"),
+    ],
+)
+def test_next_kind_keeps_three_of_four_and_half_together(kinds, want):
+    assert mix.next_kind(kinds, 3, 0.5) == want
+
+
+def test_long_run_holds_the_mix():
+    kinds: list[str] = []
+    for _ in range(40):
+        kinds.append(mix.next_kind(kinds, 3, 0.5))
+    for at in range(len(kinds) - 3):
+        assert sum(k != "plain" for k in kinds[at : at + 4]) == 3
+    political = [k for k in kinds if k != "plain"]
+    assert political.count("both") == len(political) // 2
+
+
+def test_other_levers_of_the_mix():
+    assert mix.next_kind(["both"] * 5, 4, 0.5) == "one"
+    assert mix.next_kind([], 0, 0.5) == "plain"
+    assert mix.next_kind(["plain"] * 3, 1, 0) == "one"
+    assert mix.next_kind(["plain"] * 3, 1, 1) == "both"
+
+
+def test_regular_in_four_of_six():
+    casts: list[set[str]] = []
+    for _ in range(30):
+        casts.append({"hryts"} if mix.next_regular(casts, "hryts", 4, 6) else set())
+    for at in range(len(casts) - 5):
+        assert sum("hryts" in c for c in casts[at : at + 6]) == 4
+    assert mix.next_regular([{"hryts"}] * 4 + [set()], "hryts", 4, 6) is False
+    assert mix.next_regular([set()] * 5, "hryts", 4, 6) is True
+
+
+def test_need_of_a_cast_keeps_its_regulars():
+    need = mix.Need.of(["opanas", "hryts"], ["hryts"])
+    assert need.problems(["opanas", "hryts", "stepan"], "lines") == []
+    assert need.problems(["opanas", "stepan"], "lines") == ["lines: must have hryts (the mix)"]
+    bare = mix.Need.of(["opanas"], ["hryts"])
+    assert bare.problems(["hryts"], "lines") == ["lines: must not have hryts (the mix)"]
+
+
+def test_made_counts_lines_and_skips_the_sample(root):
+    made(root, PLAIN, BOTH)
+    sample = root / "episodes" / "000-sample" / "episode.yaml"
+    sample.parent.mkdir()
+    sample.write_text(yaml.safe_dump({"lines": [{"who": "chort"}]}), "utf-8")
+    assert mix.made(root) == [set(PLAIN), set(BOTH)]
+
+
+def test_script_keeps_the_ideas_political_heroes(root, data):
+    b, fake = brain(
+        root,
+        data,
+        script_answer(),
+        script_answer(
+            political=True,
+            lines=[
+                {"who": "chort", "ua": "Маю вигідну пропозицію, куме.", "flavour": "his"},
+                {"who": "hnidko", "ua": "Іго-го.", "flavour": f"folk:{S1}"},
+                {"who": "hryts", "ua": "Ой, не кажи гоп, чорте!"},
+            ],
+        ),
+    )
+    path = writers.script(b, TOGETHER, "001-vudka", DATE)
+    assert "lines: must have both chort and hnidko (the mix), has plain" in fake.stdins[1]
+    assert mix.made(root) == [set(TOGETHER["heroes"])] and path.is_file()
 
 
 # --- script and rework ------------------------------------------------------------------

@@ -206,6 +206,9 @@ Handoff for the next session (updated 2026-12-04).
 - **T29b (2026-12-04, director T15b):** a voiced episode (fresh `timeline.json`) gives
   `script/v1.1` with each line's `length_s` and the reel's real seconds, so the director's
   rule `line-fits` keeps every line's shots as long as the line.
+- **T30 (2026-12-04, his word):** the чорт and/or Гнідко in 3 of every 4 episodes, both
+  together in half of those; Гриць Якович in 4 of every 6 (`growth.yaml` `political`,
+  `regulars`; `hivewood.mix`). The ideas job is told what the next episode needs.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

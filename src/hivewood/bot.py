@@ -246,11 +246,22 @@ class BotController:
         if current.weekday() == 6 and current.hour >= 8:
             self._weekly_note(current)
 
+        self._edits(current)
+
         from hivewood.cycle import DailyCycle
 
         if not (self.root / "research/queries.yaml").is_file():
             return
         DailyCycle(self).tick(current)
+
+    def _edits(self, current: datetime) -> None:
+        """The producer's title and description edits (T27); never stops the day."""
+        from hivewood import repack
+
+        try:
+            repack.tick(self, current)
+        except (OSError, ValueError, TelegramError, yaml.YAMLError) as exc:
+            log.warning("edits failed: %s", type(exc).__name__)
 
     def _export_stats(self, api: Any, current: datetime) -> None:
         """Numbers for the producer and the director (T23); a failure never stops the day."""
@@ -286,6 +297,12 @@ class BotController:
 
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")
+        from hivewood import repack
+
+        said = repack.button(self, action, episode_id, update.message_id) if separator else None
+        if said is not None:
+            self.telegram.answer_callback(update.callback_id, said)
+            return
         item = self.store.get(episode_id) if separator else None
         if (
             item is None

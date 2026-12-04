@@ -27,6 +27,7 @@ STEPS: dict[str, str] = {
     "bot": "send private previews and handle approval buttons (T16)",
     "release": "hand the episode to postpilot as a GitHub release (T17)",
     "stats": "write stats/<video>.json for the producer and the director (T23)",
+    "repack": "ask for a new YouTube title and description of a released episode (T27)",
 }
 
 
@@ -68,6 +69,12 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
+        if name == "repack":
+            step.add_argument("episode", help="released episode id, e.g. 004-20261203")
+            what = step.add_mutually_exclusive_group(required=True)
+            what.add_argument("--brief", help="what the new title and post aim at (<= 300 chars)")
+            what.add_argument("--undo", type=int, metavar="N", help="put back what edit N replaced")
+            step.add_argument("--reason", required=True, help="the numbers the change rests on")
         if name == "render":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
             step.add_argument("--force", action="store_true", help="render even if cached")
@@ -206,6 +213,22 @@ def run_bot(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_repack(args: argparse.Namespace) -> int:
+    """Only the request; the service's worker writes, asks him and releases (T27)."""
+    from hivewood import repack
+
+    try:
+        if args.undo:
+            edit = repack.undo(args.root, args.episode, args.undo, reason=args.reason)
+        else:
+            edit = repack.ask(args.root, args.episode, brief=args.brief, reason=args.reason)
+    except repack.RepackError as exc:
+        print(f"hivewood repack: {exc}", file=sys.stderr)
+        return 1
+    print(edit.release_tag)
+    return 0
+
+
 def run_release(args: argparse.Namespace) -> int:
     from hivewood.release import ReleaseError, prepare, publish
 
@@ -277,6 +300,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_stats(args.root)
     if args.command == "release":
         return run_release(args)
+    if args.command == "repack":
+        return run_repack(args)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "timing":

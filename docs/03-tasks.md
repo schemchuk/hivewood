@@ -248,6 +248,24 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: a changed value changes the cycle's behaviour; an out-of-range value fails
   `hivewood validate`; today's episodes validate as before.
 
+### T27 — New title and description of a released episode (producer T25, ADR 014) · **OK**
+- Depends on: T17, T26; postpilot's `edit` releases (its ADR 029, T35a-b, `edit` in
+  Hivewood's kinds). His "так" 2026-12-04 to the producer's track D (its T25: "orders the
+  new packaging from the project's writer job (a brief, never text) and publishes the edit
+  release").
+- Change: `hivewood repack <episode> --brief ... --reason ...` only writes a request to
+  `work/edits/`. The service's worker runs the `repack` brain job (his words go with it):
+  a new title and post, checked in code (one-line title <= 100 characters, description
+  <= 5,000 bytes with the AI label, мат and quoted folk, hashtags from `growth.yaml`, the
+  episode still valid). He sees old and new in the bot and approves or rejects, like every
+  episode. On approval the worker publishes `edit/<episode>-<n>` (`title.txt`,
+  `description.txt`, target `reel/<episode>`). `--undo N` (the producer's undo) releases
+  what edit N replaced, without a new job and without a tap. The cover stays: it is the
+  video's first frame (ADR 005).
+- Accept: a request becomes a preview in the bot; approve -> release, reject -> nothing.
+- Tests: recorded job answers, a bad answer goes back to the job, мат never passes, the
+  manifest and assets match postpilot's contract, undo puts back the old values.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

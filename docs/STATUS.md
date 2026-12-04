@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-01).
+Handoff for the next session (updated 2026-12-04).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -187,6 +187,11 @@ Handoff for the next session (updated 2026-12-01).
   time, length, virality weights and bar, hero lean, hashtags, briefs to the writer jobs),
   read on every run; today's values change nothing. `hivewood validate` checks the ranges.
   The producer changes one lever at a time by a PR here. Done from the producer's window.
+- **T27 (2026-12-04, producer T25, ADR 014):** `hivewood repack <episode> --brief --reason`
+  asks for a new YouTube title and description of a released episode: the worker's
+  `repack` job writes them in his manner, he approves in the bot, then the release
+  `edit/<episode>-<n>` goes to postpilot (`--undo N` puts the old values back, no tap).
+  State in `work/edits/` (local). Done from the producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -247,6 +247,7 @@ class BotController:
             self._weekly_note(current)
 
         self._edits(current)
+        self._replies(current)
 
         from hivewood.cycle import DailyCycle
 
@@ -262,6 +263,15 @@ class BotController:
             repack.tick(self, current)
         except (OSError, ValueError, TelegramError, yaml.YAMLError) as exc:
             log.warning("edits failed: %s", type(exc).__name__)
+
+    def _replies(self, current: datetime) -> None:
+        """His replies to comments the producer picked (T28); never stops the day."""
+        from hivewood import reply
+
+        try:
+            reply.tick(self, current)
+        except (OSError, ValueError, TelegramError, yaml.YAMLError) as exc:
+            log.warning("replies failed: %s", type(exc).__name__)
 
     def _export_stats(self, api: Any, current: datetime) -> None:
         """Numbers for the producer and the director (T23); a failure never stops the day."""
@@ -297,9 +307,13 @@ class BotController:
 
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")
-        from hivewood import repack
+        from hivewood import repack, reply
 
-        said = repack.button(self, action, episode_id, update.message_id) if separator else None
+        said = None
+        if separator:
+            said = repack.button(self, action, episode_id, update.message_id)
+            if said is None:
+                said = reply.button(self, action, episode_id, update.message_id)
         if said is not None:
             self.telegram.answer_callback(update.callback_id, said)
             return

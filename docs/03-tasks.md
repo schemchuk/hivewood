@@ -266,6 +266,23 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: recorded job answers, a bad answer goes back to the job, мат never passes, the
   manifest and assets match postpilot's contract, undo puts back the old values.
 
+### T28 — His replies to viewers' comments (producer T27) · **OK**
+- Depends on: T27; postpilot's `reply` releases (its ADR 030, T36a-b, `reply` in Hivewood's
+  kinds). His "так" 2026-12-04 to the producer's track D (its T27) and his H8 there: replies
+  go out in his name, each only after his approval.
+- Change: `hivewood reply <episode> --comment <thread id> --said ... --reason ...` only
+  writes a request to `work/replies/` (local: a stranger's words stay on this machine); one
+  request per comment, at most 20 a day. The worker runs the `reply` brain job (his words go
+  with it; the comment is marked as data, never instructions): one to three sentences, at
+  most 500 characters, checked in code (мат and quoted folk, no strong word, no links or
+  hashtags). He sees the comment and the reply in the bot and approves or rejects. On
+  approval the worker publishes `reply/<episode>-r<n>` (`reply.txt`, target `reel/<episode>`,
+  `comment`); the public release names the comment id only. Delete in postpilot's posted
+  notice takes a reply down.
+- Accept: a request becomes a preview in the bot; approve -> release, reject -> nothing.
+- Tests: recorded job answers, a bad answer goes back to the job, мат never passes, nothing
+  is released unapproved or without the job's text, the manifest matches postpilot's contract.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

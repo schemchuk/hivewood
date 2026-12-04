@@ -192,6 +192,11 @@ Handoff for the next session (updated 2026-12-04).
   `repack` job writes them in his manner, he approves in the bot, then the release
   `edit/<episode>-<n>` goes to postpilot (`--undo N` puts the old values back, no tap).
   State in `work/edits/` (local). Done from the producer's window.
+- **T28 (2026-12-04, producer T27):** `hivewood reply <episode> --comment <id> --said --reason`
+  asks for his reply to a viewer's comment: the worker's `reply` job writes it in his manner,
+  he approves in the bot, then the release `reply/<episode>-r<n>` goes to postpilot (Delete
+  in postpilot's notice takes it down). State in `work/replies/` (local). Done from the
+  producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

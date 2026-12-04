@@ -1,9 +1,10 @@
-"""Daily `stats/v1` export of released episodes for the producer and the director (T23).
+"""Daily `stats/v1.1` export of released episodes for the producer and the director (T23, T24).
 
 One file per published video, `stats/<video_id>.json`, in the producer's contract
-`stats/v1` (schemchuk/producer, ADR 011): ids, totals, the retention curve and the
-timeline of lines by id. Never the text of a line, never a token. Read-only: the same
-YouTube Analytics token as the daily report (H7, T18).
+`stats/v1.1` (schemchuk/producer, ADR 011, its T20): ids, totals with likes, comments,
+shares and subscribers gained, views by traffic source, the retention curve and the
+timeline of lines by id. Never the text of a line or a title, never a token. Read-only:
+the same YouTube Analytics token as the daily report (H7, T18).
 """
 
 from __future__ import annotations
@@ -21,10 +22,20 @@ import yaml
 
 from hivewood.stats import DATA_API, PACIFIC, REPORT_ZONE, AnalyticsError, YouTubeAnalytics
 
-CONTRACT = "stats/v1"
+CONTRACT = "stats/v1.1"
 PROJECT = "hivewood"
 STATS_DIR = Path("stats")
-TOTALS = "views,engagedViews,averageViewPercentage,averageViewDuration"
+TOTALS = (
+    "views,engagedViews,averageViewPercentage,averageViewDuration,"
+    "likes,comments,shares,subscribersGained"
+)
+# Counts of stats/v1.1 `totals`, by YouTube Analytics metric; left out when YouTube gives none.
+COUNTS = {
+    "likes": "likes",
+    "comments": "comments",
+    "shares": "shares",
+    "subscribers_gained": "subscribersGained",
+}
 RETENTION = "audienceWatchRatio,relativeRetentionPerformance"
 _DURATION = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$")
 
@@ -118,7 +129,7 @@ def build_stats(
     timeline: list[dict[str, Any]],
     now: dt.datetime,
 ) -> dict[str, Any]:
-    """One `stats/v1` document. No rows from YouTube means not enough data, never zeros."""
+    """One `stats/v1.1` document. No rows from YouTube means not enough data, never zeros."""
     video = upload["id"]
     published = dt.datetime.fromisoformat(upload["published_at"].replace("Z", "+00:00"))
     start = published.astimezone(PACIFIC).date()
@@ -139,7 +150,18 @@ def build_stats(
         ),
         key=lambda point: point["elapsedVideoTimeRatio"],
     )
-    return {
+    sources = api.query(
+        start, end, "views", dimensions="insightTrafficSourceType", filters=f"video=={video}"
+    )
+    traffic = {
+        str(row["insightTrafficSourceType"]): int(_number(row, "views") or 0) for row in sources
+    }
+    counts = {
+        field: int(value)
+        for field, metric in COUNTS.items()
+        if (value := _number(totals, metric)) is not None
+    }
+    doc: dict[str, Any] = {
         "contract": CONTRACT,
         "made_at": now.astimezone(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "project": PROJECT,
@@ -156,12 +178,16 @@ def build_stats(
             "engaged_views": int(_number(totals, "engagedViews") or 0),
             "average_view_percentage": _number(totals, "averageViewPercentage"),
             "average_view_duration_s": _number(totals, "averageViewDuration"),
+            **counts,
         },
         "retention": (
             {"status": "ok", "points": points} if points else {"status": "not_enough_data"}
         ),
         "timeline": timeline,
     }
+    if traffic:
+        doc["traffic"] = traffic
+    return doc
 
 
 def export(api: YouTubeAnalytics, root: Path, now: dt.datetime | None = None) -> ExportResult:

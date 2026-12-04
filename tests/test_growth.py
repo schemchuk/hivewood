@@ -22,7 +22,12 @@ TODAY = {
     "heroes": {},
     "political": {"of_4": 3, "together": 0.5},  # his word 2026-12-04 (T30)
     "regulars": {"hryts": {"in": 4, "of": 6}},  # his word 2026-12-04 (T30)
-    "cast": {"always": ["odarka"], "core": ["opanas", "stepan", "hryts"], "two_out_of_4": 1},
+    "cast": {
+        "always": ["odarka"],
+        "core": ["opanas", "stepan", "hryts"],
+        "two_out_of_4": 1,
+        "max_on_stage": 4,
+    },
     "hashtags": 0,
     "briefs": dict.fromkeys(growth.BRIEFS, ""),
 }
@@ -102,6 +107,8 @@ def test_today_values_show_the_model_as_written(root):
         ({"cast": {"always": ["pylyp"], "core": []}}, "cast.always.pylyp: not in the cast"),
         ({"cast": {"always": ["odarka"], "core": ["odarka"]}}, "both always and core"),
         ({"cast": {"always": [], "core": [], "two_out_of_4": 9}}, "cast.two_out_of_4"),
+        ({"cast": {"always": [], "core": [], "max_on_stage": 9}}, "cast.max_on_stage"),
+        ({"cast": {"always": ["odarka", "opanas"], "core": [], "max_on_stage": 4}}, "no room"),
         ({"hashtags": 6}, "hashtags must be"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"hook": "x" * 301}}, "at most 300"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"jokes": "смішніше"}}, "unknown brief"),

@@ -35,6 +35,7 @@ BAR = (60, 85)
 HERO_WEIGHT = (0, 10)
 OF_4 = (0, 4)
 REGULAR_OF = (2, 10)
+STAGE = (3, 6)
 HASHTAGS = (0, 5)
 HASHTAG = re.compile(r"(?<!\w)#\w+")
 TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
@@ -206,6 +207,11 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
         two = cast.get("two_out_of_4", 1)
         if not _int(two) or not OF_4[0] <= two <= OF_4[1]:
             out.append("cast.two_out_of_4 must be a whole number in 0-4")
+        stage = cast.get("max_on_stage", 4)
+        if not _int(stage) or not STAGE[0] <= stage <= STAGE[1]:
+            out.append("cast.max_on_stage must be a whole number in 3-6")
+        elif _int(stage) and len(set(cast.get("always") or [])) + 3 > stage:
+            out.append("cast.max_on_stage leaves no room for one core hero beside both")
 
     tags = data.get("hashtags")
     if not _int(tags) or not HASHTAGS[0] <= tags <= HASHTAGS[1]:
@@ -270,6 +276,7 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
             frozenset((data.get("cast") or {}).get("always") or []),
             frozenset((data.get("cast") or {}).get("core") or []),
             int((data.get("cast") or {}).get("two_out_of_4", 1)),
+            int((data.get("cast") or {}).get("max_on_stage", 4)),
         ),
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},

@@ -330,8 +330,15 @@ Secrets go into `.env` only, by Volodymyr.
 - Change: `growth.yaml` `cast` (`always: [odarka]`, `core: [opanas, stepan, hryts]`,
   `two_out_of_4: 1`): Одарка in every episode; at least one core hero, two of them out at
   once in at most 1 of every 4. The fixed 2-3 heroes are gone from the ideas and script
-  prompts (ideas may name up to 6); the mix decides the cast.
+  prompts (ideas may name up to 4); the mix decides the cast.
 - Tests: Одарка missing or too few core heroes go back; 60 episodes in a row meet every lever.
+
+### T30c — Never a crowded stage (his word 2026-12-04) · **OK**
+- His words: "так число героїв на сцені повинно варюватися так, щоб не було тісно".
+- Change: `growth.yaml` `cast.max_on_stage: 4` (the one-frame 2D stage fits 4); ideas with
+  more go back; the ideas job is asked to vary the number. With the чорт, Гнідко and Одарка
+  only one core hero fits, so such episodes do not count against `two_out_of_4`.
+- Tests: 60 episodes in a row meet every lever with at most 4 heroes and varying numbers.
 
 ## Order of work
 

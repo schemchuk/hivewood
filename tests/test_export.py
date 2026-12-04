@@ -1,4 +1,4 @@
-"""stats/v1 export (T23) from recorded API answers; no live tokens or network."""
+"""stats/v1.1 export (T23, T24) from recorded API answers; no live tokens or network."""
 
 import datetime as dt
 import json
@@ -13,8 +13,9 @@ from hivewood.stats import AnalyticsError, YouTubeAnalytics
 
 FIXTURES = Path(__file__).parent / "fixtures/stats"
 ANSWERS = json.loads((FIXTURES / "answers.json").read_text("utf-8"))
-# Copy of the producer's contract (schemchuk/producer schema/stats.v1.json, see README there).
-SCHEMA = json.loads((FIXTURES / "stats.v1.json").read_text("utf-8"))
+# Copy of the producer's contract (schemchuk/producer schema/stats.v1.1.json at 9b2c329,
+# see README there).
+SCHEMA = json.loads((FIXTURES / "stats.v1.1.json").read_text("utf-8"))
 NOW = dt.datetime(2026, 12, 4, 7, 0, tzinfo=dt.UTC)
 
 
@@ -37,7 +38,10 @@ class Recorded:
                 return httpx.Response(500)
             return httpx.Response(200, json=ANSWERS["videos"])
         video = params["filters"].removeprefix("video==")
-        kind = "retention" if params["dimensions"] == "elapsedVideoTimeRatio" else "totals"
+        kind = {
+            "elapsedVideoTimeRatio": "retention",
+            "insightTrafficSourceType": "traffic",
+        }.get(params["dimensions"], "totals")
         return httpx.Response(200, json=ANSWERS[kind][video])
 
 
@@ -102,7 +106,13 @@ def test_recorded_answer_becomes_a_valid_file(root):
         "engaged_views": 287,
         "average_view_percentage": 81.4,
         "average_view_duration_s": 14.0,
+        "likes": 31,
+        "comments": 4,
+        "shares": 6,
+        "subscribers_gained": 2,
     }
+    assert doc["contract"] == "stats/v1.1"
+    assert doc["traffic"] == {"SHORTS": 380, "YT_CHANNEL": 21, "YT_SEARCH": 11}
     ratios = [p["elapsedVideoTimeRatio"] for p in doc["retention"]["points"]]
     assert doc["retention"]["status"] == "ok" and ratios == [0.01, 0.5, 1.0]
     assert doc["timeline"] == [
@@ -124,6 +134,8 @@ def test_video_without_enough_views_is_not_enough_data_not_zeros(root):
     assert doc["retention"] == {"status": "not_enough_data"}
     assert doc["totals"]["average_view_percentage"] is None
     assert doc["totals"]["average_view_duration_s"] is None
+    # No counts and no traffic from YouTube: left out, never written as zeros.
+    assert "likes" not in doc["totals"] and "traffic" not in doc
     # No timeline on this machine: the length comes from the Data API, lines stay empty.
     assert doc["duration_s"] == 17.0 and doc["timeline"] == []
 

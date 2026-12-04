@@ -213,6 +213,17 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: a recorded Analytics answer becomes a valid file; a video without enough views is
   written as "not enough data", not as zeros; no line text, no token in a file.
 
+### T24 — Growth numbers in `stats/v1.1` (producer T20, ADR 013) · **OK**
+- Depends on: T23. His "так" 2026-12-04 to the producer's track D (its T20: "exports in
+  Hivewood and the factory add them, each as a small task there").
+- Change: the export writes the producer's `stats/v1.1`: likes, comments, shares,
+  subscribers gained in `totals`, views by traffic source (`insightTrafficSourceType`) in
+  `traffic`. Same read-only token, one more Analytics query per video. No `packaging` yet:
+  Hivewood keeps no title or cover version ids until its growth levers task.
+- Accept: live files pass the producer's `stats/v1.1` check.
+- Tests: a recorded answer becomes a valid v1.1 file; no counts or traffic from YouTube are
+  left out, never written as zeros.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

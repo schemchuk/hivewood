@@ -177,6 +177,9 @@ Handoff for the next session (updated 2026-12-01).
   report write `stats/<video_id>.json` (producer contract `stats/v1`, copy in
   `tests/fixtures/stats/`) for the producer and the director. Live: 002 and 003 written,
   both "not enough data" yet. PR feat/T23-stats-export, done from the producer's window.
+- **T24 (2026-12-04, producer track D):** the export writes `stats/v1.1` (likes, comments,
+  shares, subscribers gained, views by traffic source). Live run passed; numbers still empty
+  while Analytics catches up. Done from the producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

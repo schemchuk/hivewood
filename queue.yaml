@@ -15,5 +15,5 @@ items:
   message_id: 15
   release_tag: reel/004-20261203
 - episode: 005-20261204
-  state: pending
+  state: approved
   message_id: 19

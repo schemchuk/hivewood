@@ -224,6 +224,15 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: a recorded answer becomes a valid v1.1 file; no counts or traffic from YouTube are
   left out, never written as zeros.
 
+### T25 — Weekly note kept for the producer (producer T21, ADR 013) · **OK**
+- Depends on: T20. His "так" 2026-12-04 (the producer's plan reads this note; it was only
+  sent to Telegram, so the plan got none).
+- Change: the Sunday note that goes to Telegram is also written to
+  `stats/notes/<YYYY-Www>.md` (atomic write, same text). `stats/` stays local (gitignored).
+  No change to the note's content, heroes, scripts or schedule.
+- Accept: after a Sunday note, the producer's `his plan` shows it in Hivewood's reason input.
+- Tests: one note per week is sent once and kept in its week's file; no temp file left.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

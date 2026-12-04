@@ -26,6 +26,8 @@ OFFSET_FILE = Path("work/telegram/offset")
 NOTE_DIR = Path("work/queue-notes")
 REPORT_DATE = Path("work/telegram/daily-report-date")
 WEEKLY_NOTE_WEEK = Path("work/telegram/weekly-note-week")
+# The note is also kept for the producer's weekly plan (T25); stats/ stays local.
+WEEKLY_NOTES = Path("stats/notes")
 REPORT_TIMEZONE = ZoneInfo("Europe/Berlin")
 APPROVALS = [[("✅ Погодити", "approve"), ("↩️ Відхилити", "reject")]]
 
@@ -271,6 +273,7 @@ class BotController:
         try:
             note = build_note(api, self.root, current)
             self.telegram.send_message(self.owner_id, note)
+            _keep_note(self.root / WEEKLY_NOTES / f"{week}.md", note)
         except AnalyticsError as exc:
             log.warning("weekly note failed: %s", exc)
             return
@@ -403,3 +406,11 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
         stop.set()
         worker_thread.join(timeout=2)
         poll_thread.join(timeout=2)
+
+
+def _keep_note(path: Path, note: str) -> None:
+    """Write the weekly note atomically, so a reader never sees half of it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(note.rstrip("\n") + "\n", encoding="utf-8")
+    temp.replace(path)

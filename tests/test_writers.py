@@ -280,27 +280,44 @@ def test_odarka_always_and_two_core_out_only_once_in_four():
     assert need.problems({"odarka", "chort", "hnidko"}, "idea 1") == [
         "idea 1: must have at least 1 of hryts, opanas, stepan (the mix)"
     ]
-    after = mix.next_need([two_out, set(), set()], 3, 0.5, {}, CAST)
-    assert after.core_min == 2
-    assert after.problems({"odarka", "opanas", "chort", "hnidko"}, "x") == [
+    full = {"odarka", "opanas", "stepan"}
+    forced = {"odarka", "chort", "hnidko", "opanas"}  # not counted: no room for two
+    after = mix.next_need([forced, two_out, full], 3, 0.5, {}, CAST)
+    assert (after.kind, after.core_min) == ("one", 2)
+    assert after.problems({"odarka", "opanas", "chort"}, "x") == [
         "x: must have at least 2 of hryts, opanas, stepan (the mix)"
     ]
     assert mix.next_need([two_out] + [{"opanas", "stepan"}] * 3, 3, 0.5, {}, CAST).core_min == 1
 
 
 def test_repo_mix_is_always_possible():
-    """His levers together: Одарка, at least one core hero, the political kind, Гриць."""
+    """His levers together: Одарка, at least one core hero, the political kind, Гриць, and
+    never more than 4 on stage; the number of heroes varies."""
     casts: list[set[str]] = []
-    for _ in range(60):
+    for n in range(60):
         need = mix.next_need(casts, 3, 0.5, {"hryts": (4, 6)}, CAST)
         pick = set(need.has)
         pick |= {"both": {"chort", "hnidko"}, "one": {"chort"}, "plain": set()}[need.kind]
+        want = need.core_min + (n % 2)  # one more core hero every other time, if room
         for hero in ("opanas", "stepan"):
-            if len(CAST.core & pick) < max(need.core_min, 2):
+            if len(CAST.core & pick) < want and len(pick) < 4:
                 pick.add(hero)
-        assert need.problems(pick, "e") == []
+        assert need.problems(pick, "e") == [], (n, need, pick)
         casts.append(pick)
-    assert all("odarka" in c for c in casts)
+    assert all("odarka" in c and len(c) <= 4 for c in casts)
+    assert len({len(c) for c in casts}) >= 2
+
+
+def test_stage_cap_and_forced_two_out():
+    both = {"odarka", "chort", "hnidko", "opanas"}  # only one core hero fits
+    need = mix.next_need([both, both, both], 4, 1, {}, CAST)
+    assert need.kind == "both" and need.core_min == 1  # forced two-out is not counted
+    assert need.problems({"odarka", "chort", "hnidko", "opanas", "stepan"}, "x") == [
+        "x: 5 heroes, at most 4 on stage (the mix)"
+    ]
+    chosen = {"odarka", "opanas"}  # two out with room for more
+    assert mix.next_need([chosen], 3, 0.5, {}, CAST).core_min == 1  # kind both: room 1
+    assert mix.next_need([chosen, set(), set()], 0, 0.5, {}, CAST).core_min == 2
 
 
 def test_made_counts_lines_and_skips_the_sample(root):

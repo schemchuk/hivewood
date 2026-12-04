@@ -7,8 +7,9 @@ of 6). The code, not the model, counts the episodes already made and says what t
 needs: its kind, `plain` (neither), `one` (exactly one of them) or `both`, and which regulars
 must or must not be in it. `cast` keeps some heroes in every episode (Одарка) and lets the
 core heroes (Опанас, Степан, Гриць Якович) leave the frame: never all of them, two at once
-only in a set number of every 4 episodes. The ideas job is told; every idea must fit. A
-script keeps its idea's cast of these heroes, a rework its episode's.
+only in a set number of every 4 episodes, and holds at most `max_on_stage` heroes. The
+ideas job is told; every idea must fit. A script keeps its idea's cast of these heroes, a
+rework its episode's.
 """
 
 from __future__ import annotations
@@ -59,14 +60,30 @@ def next_kind(kinds: list[str], of_4: int, together: float) -> str:
     return "both" if political.count("both") < want else "one"
 
 
-def next_core_min(casts: list[set[str]], core: Iterable[str], two_out_of_4: int) -> int:
-    """How many of the `core` heroes the next episode needs at least: 1, or 2 when `two_out_of_4`
-    of the last 3 episodes already had two or more of them out."""
-    core = set(core)
+PLACES = {"plain": 0, "one": 1, "both": 2}  # stage places the чорт and Гнідко take
+
+
+def room(rules: Cast, political: int) -> int:
+    """Stage places left for the core heroes after the `always` ones and `political` of the
+    чорт and Гнідко (no cap: as many as there are core heroes)."""
+    if not rules.max_on_stage:
+        return len(rules.core)
+    return max(0, rules.max_on_stage - len(rules.always) - political)
+
+
+def next_core_min(casts: list[set[str]], rules: Cast, next_kind: str) -> int:
+    """How many of the core heroes the next episode needs at least: 1, or 2 when
+    `two_out_of_4` of the last 3 episodes already had two of them out by choice. An episode
+    with room for only one core hero (the чорт and Гнідко together) is not counted: there
+    the stage leaves no choice. Never more than the stage has room for."""
+    core = set(rules.core)
     if not core:
         return 0
-    out = sum(len(core - c) >= 2 for c in casts[-3:])
-    return min(len(core), 1 if out < two_out_of_4 else 2)
+    chosen = sum(
+        len(core - c) >= 2 and room(rules, len(set(POLITICAL) & c)) >= 2 for c in casts[-3:]
+    )
+    want = 1 if chosen < rules.two_out_of_4 else 2
+    return min(len(core), want, room(rules, PLACES[next_kind]))
 
 
 def next_regular(casts: list[set[str]], hero: str, times: int, of: int) -> bool:
@@ -85,6 +102,7 @@ class Need:
     lacks: frozenset[str] = field(default_factory=frozenset)
     core: frozenset[str] = field(default_factory=frozenset)
     core_min: int = 0
+    max_on_stage: int = 0  # 0: no cap
 
     @classmethod
     def of(
@@ -100,6 +118,7 @@ class Need:
             frozenset(regs - got),
             rules.core,
             len(rules.core & got),
+            rules.max_on_stage,
         )
 
     def problems(self, heroes: Iterable[str], where: str) -> list[str]:
@@ -115,6 +134,10 @@ class Need:
         if len(self.core & cast) < self.core_min:
             names = ", ".join(sorted(self.core))
             out.append(f"{where}: must have at least {self.core_min} of {names} (the mix)")
+        if self.max_on_stage and len(cast) > self.max_on_stage:
+            out.append(
+                f"{where}: {len(cast)} heroes, at most {self.max_on_stage} on stage (the mix)"
+            )
         return out
 
     def note(self, of_4: int, together: float, regulars: dict[str, tuple[int, int]]) -> str:
@@ -138,6 +161,11 @@ class Need:
                 "out of the frame, two only rarely. Bring in only the heroes the joke needs, "
                 "each with at least one line."
             )
+        if self.max_on_stage:
+            rows.append(
+                f"At most {self.max_on_stage} heroes in an episode, so the stage is never "
+                "crowded; vary their number from episode to episode, fewer is welcome."
+            )
         why = [
             f"the чорт and/or Гнідко in {of_4} of every 4 episodes, both in {together:.0%} of those"
         ]
@@ -152,6 +180,7 @@ class Cast:
     always: frozenset[str] = field(default_factory=frozenset)
     core: frozenset[str] = field(default_factory=frozenset)
     two_out_of_4: int = 1
+    max_on_stage: int = 4  # the one-frame 2D stage fits 4 (animation/src/Episode.tsx)
 
 
 def next_need(
@@ -164,10 +193,12 @@ def next_need(
     """What the episode after `casts` must be."""
     rules = cast or Cast()
     want = {h: next_regular(casts, h, t, o) for h, (t, o) in regulars.items()}
+    upcoming = next_kind([kind(c) for c in casts], of_4, together)
     return Need(
-        next_kind([kind(c) for c in casts], of_4, together),
+        upcoming,
         frozenset(h for h, yes in want.items() if yes) | rules.always,
         frozenset(h for h, yes in want.items() if not yes) - rules.always,
         rules.core,
-        next_core_min(casts, rules.core, rules.two_out_of_4),
+        next_core_min(casts, rules, upcoming),
+        rules.max_on_stage,
     )

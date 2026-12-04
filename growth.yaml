@@ -43,10 +43,14 @@ regulars:
 # Who stays in every episode and who may leave the frame (his word 2026-12-04): `always` in
 # every episode (Одарка, the чорт's best friend); of the `core` heroes usually one is out,
 # never all, two at once in at most `two_out_of_4` of every 4 episodes in a row.
+# `max_on_stage`: at most this many heroes in an episode, so the stage is never crowded (his
+# word 2026-12-04; the one-frame 2D stage fits 4). With the чорт and Гнідко together and
+# Одарка only one core hero fits: such episodes do not count against `two_out_of_4`.
 cast:
   always: [odarka]
   core: [opanas, stepan, hryts]
   two_out_of_4: 1
+  max_on_stage: 4
 
 # Hashtags the script job may put in `post` (0-5); counted when a script is checked.
 hashtags: 0

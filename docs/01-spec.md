@@ -100,6 +100,9 @@ smartphones, prices, queues, bureaucracy.
   frame, two at once rarely (at most 1 of every 4), never all three (his word 2026-12-04: "з
   кадру можуть зникати будь які з трох основних героїв, рідше два. мікс повинен бути
   завжди. лише Одарка незмінна, бо вона найбільше дружить з чортом"); `growth.yaml` `cast`.
+- At most 4 heroes in an episode and their number varies, so the stage is never crowded (his
+  word 2026-12-04: "так число героїв на сцені повинно варюватися так, щоб не було тісно").
+  With the чорт, Гнідко and Одарка only one of the three core heroes fits.
 
 ## 4. Core flow
 

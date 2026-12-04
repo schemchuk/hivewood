@@ -96,6 +96,10 @@ smartphones, prices, queues, bureaucracy.
   numbers live in `growth.yaml` `political`; the code says which kind comes next (T30).
 - Дід Гриць Якович: 4 of every 6 episodes (his word 2026-12-04: "також Гриць якович має
   бути в чотирьох з шести серій"); `growth.yaml` `regulars`.
+- Одарка is in every episode; of Опанас, Степан and Гриць Якович usually one is out of the
+  frame, two at once rarely (at most 1 of every 4), never all three (his word 2026-12-04: "з
+  кадру можуть зникати будь які з трох основних героїв, рідше два. мікс повинен бути
+  завжди. лише Одарка незмінна, бо вона найбільше дружить з чортом"); `growth.yaml` `cast`.
 
 ## 4. Core flow
 

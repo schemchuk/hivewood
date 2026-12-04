@@ -3,8 +3,9 @@
 The values that move promotion live in one plain file at the repo root, so the producer can
 change one of them by a small PR and undo it by a revert: the release time, the episode
 length, the virality weights and bar, the ideas' lean on heroes, the mix of political
-episodes and how often regular heroes appear (T30), the hashtag count, and short briefs to
-the writer jobs. A brief says what to aim at; the lines, titles and posts stay the jobs' own.
+episodes and how often regular heroes appear (T30), who stays in every episode (T30b), the
+hashtag count, and short briefs to the writer jobs. A brief says what to aim at; the lines,
+titles and posts stay the jobs' own.
 `problems` checks every range; `hivewood validate` reports them.
 """
 
@@ -17,6 +18,8 @@ from pathlib import Path
 from typing import Any, TypeGuard
 
 import yaml
+
+from hivewood.mix import Cast
 
 FILE = Path("growth.yaml")
 ITEMS = tuple(f"V{n}" for n in range(1, 8))
@@ -60,6 +63,7 @@ class Growth:
     political_of_4: int = 3
     together: float = 0.5
     regulars: dict[str, tuple[int, int]] = field(default_factory=dict)
+    cast: Cast = field(default_factory=Cast)
     hashtags: int = 0
     briefs: dict[str, str] = field(default_factory=dict)
 
@@ -118,7 +122,8 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
     if not isinstance(data, dict):
         return ["growth.yaml must be a mapping"]
     out: list[str] = []
-    known = {"release", "length", "virality", "heroes", "political", "regulars", "hashtags"}
+    known = {"release", "length", "virality", "heroes", "political", "regulars", "cast"}
+    known.add("hashtags")
     known.add("briefs")
     out += [f"unknown key {k!r}" for k in sorted(set(data) - known, key=str)]
 
@@ -185,6 +190,23 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
             elif not _int(times) or not 0 <= times <= of:
                 out.append(f"regulars.{key}.in must be a whole number in 0-{of}")
 
+    cast = data.get("cast", {})
+    if not isinstance(cast, dict):
+        out.append("cast must be a mapping with always, core, two_out_of_4")
+    else:
+        for part in ("always", "core"):
+            keys = cast.get(part, [])
+            if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
+                out.append(f"cast.{part} must be a list of cast keys")
+                continue
+            if heroes is not None:
+                out += [f"cast.{part}.{k}: not in the cast" for k in keys if k not in heroes]
+        both = set(cast.get("always") or []) & set(cast.get("core") or [])
+        out += [f"cast.{k}: both always and core" for k in sorted(both)]
+        two = cast.get("two_out_of_4", 1)
+        if not _int(two) or not OF_4[0] <= two <= OF_4[1]:
+            out.append("cast.two_out_of_4 must be a whole number in 0-4")
+
     tags = data.get("hashtags")
     if not _int(tags) or not HASHTAGS[0] <= tags <= HASHTAGS[1]:
         out.append("hashtags must be a whole number in 0-5")
@@ -244,6 +266,11 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
         political_of_4=int(data["political"]["of_4"]),
         together=float(data["political"]["together"]),
         regulars={k: (int(v["in"]), int(v["of"])) for k, v in (data.get("regulars") or {}).items()},
+        cast=Cast(
+            frozenset((data.get("cast") or {}).get("always") or []),
+            frozenset((data.get("cast") or {}).get("core") or []),
+            int((data.get("cast") or {}).get("two_out_of_4", 1)),
+        ),
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},
     )

@@ -137,7 +137,9 @@ def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
     heroes = World.load(root).heroes
     recent = "\n".join(recent_titles(root)) or "(none yet)"
     levers = growth.load(root, set(heroes))
-    need = mix.next_need(mix.made(root), levers.political_of_4, levers.together, levers.regulars)
+    need = mix.next_need(
+        mix.made(root), levers.political_of_4, levers.together, levers.regulars, levers.cast
+    )
 
     def check(answer: dict[str, Any]) -> list[str]:
         problems = []
@@ -255,7 +257,8 @@ def script(brain: Brain, idea: dict[str, Any], ep_id: str, date: dt.date) -> Pat
     чорт and Гнідко stay as the idea has them (the mix, T30)."""
     source = f"{idea.get('snapshot', 'research')}#{idea['source']}"
     task = f"The idea to write:\n{json.dumps(idea, ensure_ascii=False, indent=2)}"
-    need = mix.Need.of(idea.get("heroes") or (), growth.load(brain.root).regulars)
+    levers = growth.load(brain.root)
+    need = mix.Need.of(idea.get("heroes") or (), levers.regulars, levers.cast)
     return _write_job(brain, SCRIPT, task, ep_id, date, source, need)
 
 
@@ -272,7 +275,8 @@ def rework(brain: Brain, episode_path: Path, note: str) -> Path:
         for line in old.get("lines") or ()
         if str(line.get("flavour", "")).startswith(FOLK)
     )
-    need = mix.Need.of(_who(old), growth.load(brain.root).regulars)
+    levers = growth.load(brain.root)
+    need = mix.Need.of(_who(old), levers.regulars, levers.cast)
     return _write_job(brain, REWORK, task, old["id"], date, str(old["source"]), need, used)
 
 

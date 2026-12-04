@@ -324,6 +324,15 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: every 4 in a row hold 3 political, half of those together; every 6 hold Гриць 4
   times; wrong ideas and scripts go back with the reason.
 
+### T30b — Одарка in every episode, the core heroes may leave (his word 2026-12-04) · **OK**
+- His words: "з кадру можуть зникати будь які з трох основних героїв, рідше два. мікс
+  повинен бути завжди. лише Одарка незмінна, бо вона найбільше дружить з чортом".
+- Change: `growth.yaml` `cast` (`always: [odarka]`, `core: [opanas, stepan, hryts]`,
+  `two_out_of_4: 1`): Одарка in every episode; at least one core hero, two of them out at
+  once in at most 1 of every 4. The fixed 2-3 heroes are gone from the ideas and script
+  prompts (ideas may name up to 6); the mix decides the cast.
+- Tests: Одарка missing or too few core heroes go back; 60 episodes in a row meet every lever.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

@@ -96,7 +96,7 @@ def brain(root, data, *answers):
 IDEA = {
     "title": "Вудка з будильником",
     "source": "cat-logic",
-    "heroes": ["opanas", "stepan"],
+    "heroes": ["opanas", "stepan", "odarka"],
     "situation": "Опанас придумав рибалку, на якій можна спати.",
     "hook": "Опанас тягне вудку з будильником.",
     "ending": "Будильник дзвонить знову.",
@@ -177,7 +177,7 @@ PLAIN, CHORT, BOTH = ["opanas", "stepan"], ["opanas", "chort"], ["chort", "hnidk
 H = ["hryts"]
 # Three political in a row and Гриць in 4 of the last 5: next is plain, without Гриць.
 PLAIN_NEXT = (PLAIN + H, CHORT + H, BOTH + H, CHORT + H, CHORT)
-TOGETHER = IDEA | {"heroes": ["hryts", "chort", "hnidko"], "political": True}
+TOGETHER = IDEA | {"heroes": ["odarka", "hryts", "chort", "hnidko"], "political": True}
 
 
 def test_three_ideas_name_their_source_and_heroes(root, data):
@@ -267,6 +267,42 @@ def test_need_of_a_cast_keeps_its_regulars():
     assert bare.problems(["hryts"], "lines") == ["lines: must not have hryts (the mix)"]
 
 
+CAST = mix.Cast(frozenset({"odarka"}), frozenset({"opanas", "stepan", "hryts"}), 1)
+
+
+def test_odarka_always_and_two_core_out_only_once_in_four():
+    two_out = {"odarka", "opanas"}
+    need = mix.next_need([{"odarka", "opanas", "stepan"}] * 3, 3, 0.5, {}, CAST)
+    assert "odarka" in need.has and need.core_min == 1
+    assert need.problems({"opanas", "chort", "hnidko"}, "idea 1") == [
+        "idea 1: must have odarka (the mix)"
+    ]
+    assert need.problems({"odarka", "chort", "hnidko"}, "idea 1") == [
+        "idea 1: must have at least 1 of hryts, opanas, stepan (the mix)"
+    ]
+    after = mix.next_need([two_out, set(), set()], 3, 0.5, {}, CAST)
+    assert after.core_min == 2
+    assert after.problems({"odarka", "opanas", "chort", "hnidko"}, "x") == [
+        "x: must have at least 2 of hryts, opanas, stepan (the mix)"
+    ]
+    assert mix.next_need([two_out] + [{"opanas", "stepan"}] * 3, 3, 0.5, {}, CAST).core_min == 1
+
+
+def test_repo_mix_is_always_possible():
+    """His levers together: Одарка, at least one core hero, the political kind, Гриць."""
+    casts: list[set[str]] = []
+    for _ in range(60):
+        need = mix.next_need(casts, 3, 0.5, {"hryts": (4, 6)}, CAST)
+        pick = set(need.has)
+        pick |= {"both": {"chort", "hnidko"}, "one": {"chort"}, "plain": set()}[need.kind]
+        for hero in ("opanas", "stepan"):
+            if len(CAST.core & pick) < max(need.core_min, 2):
+                pick.add(hero)
+        assert need.problems(pick, "e") == []
+        casts.append(pick)
+    assert all("odarka" in c for c in casts)
+
+
 def test_made_counts_lines_and_skips_the_sample(root):
     made(root, PLAIN, BOTH)
     sample = root / "episodes" / "000-sample" / "episode.yaml"
@@ -286,6 +322,7 @@ def test_script_keeps_the_ideas_political_heroes(root, data):
                 {"who": "chort", "ua": "Маю вигідну пропозицію, куме.", "flavour": "his"},
                 {"who": "hnidko", "ua": "Іго-го.", "flavour": f"folk:{S1}"},
                 {"who": "hryts", "ua": "Ой, не кажи гоп, чорте!"},
+                {"who": "odarka", "ua": "А я чорту вірю."},
             ],
         ),
     )

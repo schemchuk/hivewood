@@ -10,7 +10,8 @@ Order them from strongest to weakest; the first idea is the one to script.
 - Each idea grows from one snapshot item: `source` is that item's `id`. Take the item's
   demand (topic, situation, why it works), never its joke: our heroes, our world, our
   wording (C4). Use three different items where the snapshot allows.
-- `heroes`: the 2-3 cast keys who carry it (`who` keys, e.g. `opanas`). The laugh comes from
+- `heroes`: the cast keys who carry it (`who` keys, e.g. `opanas`), as the note on the next
+  episode below asks. The laugh comes from
   who they are (V6), not from a retold anecdote.
 - Plain or political (чорт and/or Гнідко) as the note on the next episode below says, the
   same for all three ideas. Plain ideas follow the engine of plain episodes; in political

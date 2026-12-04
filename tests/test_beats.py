@@ -14,7 +14,7 @@ from hivewood.cli import main
 
 REPO = Path(__file__).resolve().parent.parent
 EPISODE = REPO / "episodes" / "002-20261201" / "episode.yaml"
-# Copy of the director's contract (schemchuk/director schema/script.v1.json at 5d90512).
+# Copy of the director's contract (schemchuk/director schema/script.v1.json at 8791f28).
 SCHEMA = json.loads((REPO / "tests/fixtures/director/script.v1.json").read_text("utf-8"))
 # A recorded answer of the `beats` job for reel 002.
 RECORDED = json.loads((REPO / "tests/fixtures/beats/002-20261201.json").read_text("utf-8"))
@@ -183,3 +183,34 @@ def test_cli_writes_the_file(root, monkeypatch, capsys):
     assert "script.v1.json" in out.out
     assert "bad script" in out.err
     assert (root / "out/002-20261201/script.v1.json").exists()
+
+
+# --- T29b: voiced line lengths from the timeline -----------------------------------------
+
+TIMELINE = REPO / "tests/fixtures/beats/002-20261201.timeline.json"
+
+
+def test_a_fresh_timeline_gives_line_lengths(root):
+    out = root / "out/002-20261201"
+    out.mkdir(parents=True)
+    shutil.copy(TIMELINE, out / "timeline.json")
+    path, _ = run(root, RECORDED)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    jsonschema.validate(doc, SCHEMA)
+    assert doc["contract"] == "script/v1.1"
+    assert doc["target"]["length_s"] == 17.5
+    lengths = {ln["id"]: ln["length_s"] for ln in all_lines(doc)}
+    assert lengths == {"l0": 2.1, "l1": 2.87, "l2": 1.8, "l3": 3.03, "l4": 2.63, "l5": 2.23}
+
+
+def test_a_stale_timeline_is_ignored(root):
+    stale = json.loads(TIMELINE.read_text(encoding="utf-8"))
+    stale["lines"][0]["text"] = "Інші слова"
+    out = root / "out/002-20261201"
+    out.mkdir(parents=True)
+    (out / "timeline.json").write_text(json.dumps(stale, ensure_ascii=False), "utf-8")
+    path, _ = run(root, RECORDED)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["contract"] == "script/v1"
+    assert doc["target"]["length_s"] == 14.0
+    assert all("length_s" not in ln for ln in all_lines(doc))

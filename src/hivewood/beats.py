@@ -30,6 +30,8 @@ from hivewood.brain import Brain, Job
 from hivewood.episode import World, validate
 
 CONTRACT = "script/v1"
+CONTRACT_TIMED = "script/v1.1"  # lines carry `length_s` (director T15b)
+TIMELINE = "timeline.json"
 FILE = "script.v1.json"
 OUT = Path("out")
 CAST = Path("characters/cast.yaml")
@@ -125,12 +127,34 @@ def problems(answer: dict[str, Any], episode: dict[str, Any], heroes: set[str]) 
     return found
 
 
+def timed(
+    episode: dict[str, Any], timeline: dict[str, Any] | None
+) -> tuple[dict[int, float], float] | None:
+    """(seconds of each voiced line by index, the reel's seconds) from `timeline.json`, or
+    None when there is none or it is stale (another number of lines or other words)."""
+    if not timeline:
+        return None
+    lines, fps = timeline.get("lines") or [], timeline.get("fps")
+    want = [str(line["ua"]).strip() for line in _lines(episode)]
+    if not fps or [str(t.get("text", "")).strip() for t in lines] != want:
+        return None
+    lengths = {int(t["index"]): round((t["end"] - t["start"]) / fps, 2) for t in lines}
+    return lengths, float(timeline["seconds"])
+
+
 def build(
-    answer: dict[str, Any], episode: dict[str, Any], cast: dict[str, str], place: str = ""
+    answer: dict[str, Any],
+    episode: dict[str, Any],
+    cast: dict[str, str],
+    place: str = "",
+    timeline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The `script/v1` document; line text from the episode, never from the answer.
-    `place`: the scene's name in the show (`scenes/scenes.yaml`)."""
+    `place`: the scene's name in the show (`scenes/scenes.yaml`). With a fresh `timeline`
+    (`out/<id>/timeline.json`), every line gets its voiced `length_s` and the target the
+    voiced reel's length (`script/v1.1`)."""
     lines = _lines(episode)
+    timing = timed(episode, timeline)
     beats, actions, seen = [], 0, []
     for n, beat in enumerate(answer["beats"], start=1):
         events: list[dict[str, Any]] = []
@@ -146,6 +170,8 @@ def build(
                 }
                 if str(event.get("delivery") or "").strip():
                     out["delivery"] = event["delivery"].strip()
+                if timing is not None:
+                    out["length_s"] = timing[0][i]
                 seen.append(line["who"])
             else:
                 actions += 1
@@ -166,13 +192,14 @@ def build(
             }
         )
     order = list(dict.fromkeys(seen))
+    length = timing[1] if timing is not None else float(episode["estimate_s"])
     return {
-        "contract": CONTRACT,
+        "contract": CONTRACT if timing is None else CONTRACT_TIMED,
         "id": str(episode["id"]),
         "title": str(episode["title"]),
         "language": LANGUAGE,
         "style": STYLE,
-        "target": {"length_s": float(episode["estimate_s"]), "format": {"aspect": ASPECT}},
+        "target": {"length_s": length, "format": {"aspect": ASPECT}},
         "context": context(place or str(episode.get("scene", ""))),
         "cast": [{"id": key, "description": cast[key]} for key in order],
         "beats": beats,
@@ -198,8 +225,12 @@ def write(brain: Brain, episode_path: Path) -> Path:
         BEATS, task(episode, cast), lambda a: problems(a, episode, set(world.heroes))
     )
     place = (_yaml(root / SCENES).get("scenes") or {}).get(episode.get("scene"))
-    doc = build(answer, episode, cast, str(place or ""))
-    path = root / OUT / str(episode["id"]) / FILE
+    out = root / OUT / str(episode["id"])
+    timeline = None
+    if (out / TIMELINE).exists():
+        timeline = json.loads((out / TIMELINE).read_text(encoding="utf-8"))
+    doc = build(answer, episode, cast, str(place or ""), timeline)
+    path = out / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path

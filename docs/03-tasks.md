@@ -303,6 +303,15 @@ Secrets go into `.env` only, by Volodymyr.
   an unknown hero or no payoff action sends the answer back to the job (at most 2 rewrites);
   line text never comes from the answer.
 
+### T29b — Voiced line lengths for the director (his "так" 2026-12-04)
+- Depends on: T29, T09; director T15b (`script/v1.1`, rule `line-fits`).
+- Change: when `out/<id>/timeline.json` matches the episode's lines word for word, `beats`
+  writes `script/v1.1`: each line's `length_s` from its clip (end - start) and
+  `target.length_s` the voiced reel's seconds; a stale or missing timeline leaves `script/v1`
+  with the estimate.
+- Accept: reel 002 directed again gives line shots at least as long as its voiced lines.
+- Tests: the recorded 002 timeline gives the six lengths and 17.5 s; a stale one is ignored.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

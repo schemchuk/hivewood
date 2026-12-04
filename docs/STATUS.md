@@ -203,6 +203,9 @@ Handoff for the next session (updated 2026-12-04).
   and checks the answer; the director's live clone validates the file when present. Schema
   copy in `tests/fixtures/director/` (director 5d90512). Live run on 002: valid on the
   first answer, payoff = Одарка pedalling, the men switching to football.
+- **T29b (2026-12-04, director T15b):** a voiced episode (fresh `timeline.json`) gives
+  `script/v1.1` with each line's `length_s` and the reel's real seconds, so the director's
+  rule `line-fits` keeps every line's shots as long as the line.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

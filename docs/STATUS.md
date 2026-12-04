@@ -180,6 +180,9 @@ Handoff for the next session (updated 2026-12-01).
 - **T24 (2026-12-04, producer track D):** the export writes `stats/v1.1` (likes, comments,
   shares, subscribers gained, views by traffic source). Live run passed; numbers still empty
   while Analytics catches up. Done from the producer's window.
+- **T25 (2026-12-04, producer T21):** the Sunday note is also kept in
+  `stats/notes/<YYYY-Www>.md` (local, gitignored) so the producer's weekly plan can read it.
+  Done from the producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import stats
+from hivewood import stats, weekly
 from hivewood.bot import BotController, OffsetStore
 from hivewood.stats import DailyReport
 from hivewood.telegram import Update
@@ -173,3 +173,17 @@ def test_daily_report_sends_once_after_eight_in_berlin(tmp_path, monkeypatch):
     assert len(telegram.messages) == 1
     assert "Ціль 20 млн" in telegram.messages[0][1]
     assert (tmp_path / "work/telegram/daily-report-date").read_text("utf-8") == "2026-11-30\n"
+
+
+def test_weekly_note_is_sent_and_kept_for_the_producer(tmp_path, monkeypatch):
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+    monkeypatch.setattr(weekly, "build_note", lambda _api, _root, _now: "Тиждень: 3 відео")
+    current = dt.datetime(2026, 12, 6, 18, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+
+    bot._weekly_note(current)
+    bot._weekly_note(current)
+
+    assert [message[1] for message in telegram.messages] == ["Тиждень: 3 відео"]
+    assert (tmp_path / "stats/notes/2026-W49.md").read_text("utf-8") == "Тиждень: 3 відео\n"
+    assert not list((tmp_path / "stats/notes").glob("*.tmp"))

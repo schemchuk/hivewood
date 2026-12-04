@@ -3,7 +3,8 @@
 Everything is counted in whole frames at 30 fps from a running cursor, so nothing drifts.
 A line starts where the previous one ended, plus a short breath, plus its own `pause`
 (silence before the line, prompts/script.md). Speech is never cut: a line lasts as long as
-its wav, rounded up to a frame. The episode must last 10-30 s (spec F10).
+its wav, rounded up to a frame. The episode's length range comes from `growth.yaml` (T26;
+10-30 s today, spec F10).
 
 `hivewood timing <episode>` reads `work/<id>/voices/voices.json` (written by `hivewood
 voices`) and writes `out/<id>/timeline.json` for the render step (T10).
@@ -26,7 +27,6 @@ from hivewood.voices import WORK_DIR, CastError, clip_key, load_voices
 FORMAT = 1  # timeline JSON version, read by the Remotion project (T10)
 FPS = 30
 GAP = 0.25  # breath between two lines, seconds, before the next line's own `pause`
-MIN_S, MAX_S = 10.0, 30.0  # spec F10: Shorts length; longer only by decision
 MOUTH_OPEN = 0.18  # frame loudness (share of the clip's loud level) that opens the mouth
 MOUTH_WIDE = 0.85  # ... and that opens it wide
 OUT_DIR = Path("out")
@@ -163,12 +163,13 @@ def build_timeline(
     }
 
 
-def check_length(timeline: dict[str, Any]) -> None:
+def check_length(timeline: dict[str, Any], low: float, high: float) -> None:
+    """The episode lasts `low`-`high` seconds (growth.yaml `length`)."""
     seconds = timeline["duration"] / FPS
-    if seconds > MAX_S:
-        raise TimingError([f"episode lasts {seconds:.1f} s, longer than {MAX_S:.0f} s"])
-    if seconds < MIN_S:
-        raise TimingError([f"episode lasts {seconds:.1f} s, shorter than {MIN_S:.0f} s"])
+    if seconds > high:
+        raise TimingError([f"episode lasts {seconds:.1f} s, longer than {high:g} s"])
+    if seconds < low:
+        raise TimingError([f"episode lasts {seconds:.1f} s, shorter than {low:g} s"])
 
 
 def add_sfx_audio(timeline: dict[str, Any], root: Path, rel_dir: Path) -> None:
@@ -192,11 +193,16 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
 
     The timeline is written even when the length check fails, so the length can be seen.
     """
+    from hivewood import growth
     from hivewood.episode import episode_file, validate_path
 
     errors = validate_path(episode_path, root)
     if errors:
         raise TimingError(["episode is not valid: " + "; ".join(errors)])
+    try:
+        levers = growth.load(root)
+    except growth.GrowthError as e:
+        raise TimingError(e.problems) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     rel_voices = WORK_DIR / episode["id"] / "voices"
     voices_dir = root / rel_voices
@@ -217,5 +223,5 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     add_sfx_audio(timeline, root, WORK_DIR / episode["id"] / "sfx")
     path = out_dir / "timeline.json"
     path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    check_length(timeline)
+    check_length(timeline, levers.min_s, levers.max_s)
     return path, timeline

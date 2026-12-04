@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hivewood.timing import FPS, MAX_S, MIN_S, OUT_DIR
+from hivewood.growth import TODAY_LENGTH
+from hivewood.timing import FPS, OUT_DIR
 
 WIDTH, HEIGHT = 1080, 1920
 SAMPLE_RATE = 48000
@@ -60,13 +61,18 @@ def _rate(value: str | None) -> float:
     return float(num) / float(den or 1) if float(den or 1) else 0.0
 
 
-def check_video(info: dict[str, Any], size: int) -> list[Result]:
-    """The contract checks on ffprobe's output and the file size; pure, for tests."""
+def check_video(
+    info: dict[str, Any], size: int, length: tuple[float, float] = TODAY_LENGTH
+) -> list[Result]:
+    """The contract checks on ffprobe's output and the file size; pure, for tests.
+
+    `length` is (min, max) seconds from growth.yaml."""
     video = _stream(info, "video") or {}
     audio = _stream(info, "audio") or {}
     fmt = info.get("format", {})
     duration = float(fmt.get("duration") or 0)
     fps = _rate(video.get("avg_frame_rate"))
+    low, high = length
 
     def r(name: str, ok: bool, detail: str) -> Result:
         return Result(name, ok, detail)
@@ -87,7 +93,7 @@ def check_video(info: dict[str, Any], size: int) -> list[Result]:
             int(audio.get("sample_rate") or 0) == SAMPLE_RATE,
             f"{audio.get('sample_rate', 'none')} Hz",
         ),
-        r("duration", MIN_S <= duration <= MAX_S, f"{duration:.2f} s, need {MIN_S:g}-{MAX_S:g}"),
+        r("duration", low <= duration <= high, f"{duration:.2f} s, need {low:g}-{high:g}"),
         r("file size", 0 < size <= MAX_VIDEO_BYTES, f"{size:,} bytes, max {MAX_VIDEO_BYTES:,}"),
     ]
 
@@ -127,11 +133,11 @@ def first_frame(video: Path, cover: Path) -> None:
         raise CheckError(f"{video}: cannot take the first frame: {out.stderr.strip()}")
 
 
-def check(video: Path, cover: Path) -> list[Result]:
+def check(video: Path, cover: Path, length: tuple[float, float] = TODAY_LENGTH) -> list[Result]:
     """Every check for one video; writes its first frame to `cover`."""
     if not video.is_file():
         raise CheckError(f"{video}: not found, run `hivewood render` first")
-    results = check_video(probe(video), video.stat().st_size)
+    results = check_video(probe(video), video.stat().st_size, length)
     first_frame(video, cover)
     return results + check_cover(cover)
 
@@ -140,8 +146,15 @@ def run(episode_path: Path, root: Path) -> list[Result]:
     """`hivewood check`: the episode's `out/<id>/video.mp4`, cover to `out/<id>/cover.png`."""
     import yaml
 
+    from hivewood import growth
     from hivewood.episode import episode_file
 
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     out = root / OUT_DIR / episode["id"]
-    return check(out / "video.mp4", out / "cover.png")
+    if not (out / "video.mp4").is_file():
+        raise CheckError(f"{out / 'video.mp4'}: not found, run `hivewood render` first")
+    try:
+        levers = growth.load(root)
+    except growth.GrowthError as e:
+        raise CheckError("; ".join(e.problems)) from e
+    return check(out / "video.mp4", out / "cover.png", (levers.min_s, levers.max_s))

@@ -50,6 +50,8 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
 - Monitoring (spec F2) records "why it works" against these items. An item that keeps
   showing up in rising Shorts but is not on the list gets proposed.
 - Volodymyr approves every change. The changelog goes below.
+- The weights and the bar in force live in `growth.yaml` (`virality`, T26); the table and
+  section 3 show the first version, and the jobs are shown them with the numbers from there.
 
 ## Changelog
 
@@ -57,3 +59,5 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
 - 2026-11-30: T15 pilot's 7-word first line took 2.42 s in the chosen voice. Aim for about
   5 words in the opening line and check its real audio duration before render. Keep the
   weights unchanged until audience retention data exists.
+- 2026-12-04: weights and bar moved to `growth.yaml` (T26), values unchanged; a change there
+  still needs his "так".

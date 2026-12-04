@@ -1,0 +1,44 @@
+# Growth levers of Плітківці (T26, the producer's ADR 013).
+#
+# What moves promotion, in one place: the code reads this file on every run. The producer
+# changes one lever at a time by a PR here and keeps it for a window long enough to judge.
+# `hivewood validate` fails on a value out of range. The values below are the behaviour of
+# 2026-12-04; empty briefs and an empty hero mix add nothing to the prompts.
+
+# The daily release, Berlin time (09:00-22:00: after the 08:00 preview).
+release:
+  time: "18:00"
+
+# Episode length in seconds, checked by `hivewood timing` and `hivewood check` (8-60).
+# Spec F10 says 10-30; going past it is a change of the spec, by his "так".
+length:
+  min_s: 10
+  max_s: 30
+
+# The virality model (docs/virality-model.md): the weight of each item (0-40, 100 in all,
+# hook V1 and payoff V3 above 0) and the bar a script needs (60-85). His "так" for any
+# change here (the model's section 5).
+virality:
+  weights: {V1: 25, V2: 15, V3: 20, V4: 10, V5: 10, V6: 10, V7: 10}
+  bar: 70
+
+# Which existing heroes the ideas job leans on: cast key -> weight (0-10). Empty: no lean.
+# Never a new or changed hero.
+heroes: {}
+
+# Hashtags the script job may put in `post` (0-5); counted when a script is checked.
+hashtags: 0
+
+# Briefs to the writer jobs (at most 300 characters each, one paragraph). A brief says what
+# to aim at; the lines, titles and posts stay the jobs' own (the brain is law).
+# topics -> ideas; hook, structure, ending, loop, title, cover, description -> script and
+# rework.
+briefs:
+  topics: ""
+  hook: ""
+  structure: ""
+  ending: ""
+  loop: ""
+  title: ""
+  cover: ""
+  description: ""

@@ -233,6 +233,21 @@ Secrets go into `.env` only, by Volodymyr.
 - Accept: after a Sunday note, the producer's `his plan` shows it in Hivewood's reason input.
 - Tests: one note per week is sent once and kept in its week's file; no temp file left.
 
+### T26 — Growth levers in `growth.yaml` (producer T22, ADR 013) · **OK**
+- Depends on: T19, T20. His "так" 2026-12-04 to the producer's track D (its T22: "release
+  time, length range, virality weights and bar, topic and hero mix, title and cover rules
+  move into `growth.yaml`, read by its code; defaults equal today's behaviour").
+- Change: `growth.yaml` at the repo root, read on every run by `src/hivewood/growth.py`:
+  release time (cycle), length range (timing, check), virality weights and bar (review and
+  the model text the jobs see), hero lean (ideas), hashtag count (script check), and briefs
+  to the writer jobs (topics; hook, structure, ending, loop, title, cover, description). A
+  brief only sets an aim; lines, titles and posts stay the jobs' own (brain is law).
+  `hivewood validate` names every value out of range. Virality weights and bar still change
+  only with his "так" (virality model, section 5).
+- Accept: with today's values the prompts, the model text and every check are unchanged.
+- Tests: a changed value changes the cycle's behaviour; an out-of-range value fails
+  `hivewood validate`; today's episodes validate as before.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

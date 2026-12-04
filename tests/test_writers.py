@@ -49,6 +49,7 @@ def root(tmp_path):
     (repo / "docs").mkdir()
     for doc in ("01-spec.md", "virality-model.md"):
         shutil.copy(REPO / "docs" / doc, repo / "docs" / doc)
+    shutil.copy(REPO / "growth.yaml", repo / "growth.yaml")
     return repo
 
 
@@ -202,6 +203,23 @@ def test_invalid_script_goes_back_with_the_validator_errors(root, data):
     b, fake = brain(root, data, wrong, script_answer())
     writers.script(b, IDEA, "001-vudka", DATE)
     assert "unknown scene 'moon'" in fake.stdins[1]
+
+
+def test_growth_brief_reaches_the_script_and_hashtags_are_counted(root, data):
+    levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
+    levers["briefs"]["hook"] = "предмет, якого не чекаєш"
+    (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
+    tagged = script_answer(post="Кум винайшов рибалку уві сні. #рибалка")
+    b, fake = brain(root, data, tagged, script_answer())
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert "Hook: предмет, якого не чекаєш" in fake.stdins[0]
+    assert "post has 1 hashtags, at most 0" in fake.stdins[1]
+
+
+def test_no_aims_without_growth_changes(root, data):
+    b, fake = brain(root, data, script_answer())
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert "Aims for now" not in fake.stdins[0]
 
 
 def test_three_bad_scripts_raise_and_write_nothing(root, data):

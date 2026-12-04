@@ -15,7 +15,7 @@ from hivewood.episode import validate_path
 # Pipeline steps (ADR 002). Each later task fills one in.
 STEPS: dict[str, str] = {
     "monitor": "scan rising Ukrainian Shorts into research/ (T05)",
-    "validate": "check an episode.yaml against the cast and scenes (T02)",
+    "validate": "check an episode.yaml against the cast and scenes, and growth.yaml (T02, T26)",
     "ideas": "3 episode ideas from a research snapshot, into ideas/ (T06)",
     "script": "write one idea as episodes/<id>/episode.yaml (T06)",
     "review": "score an episode and check the content rules (T06)",
@@ -224,10 +224,20 @@ def run_release(args: argparse.Namespace) -> int:
 
 
 def run_validate(episode: Path, root: Path) -> int:
+    from hivewood import growth
+    from hivewood.episode import World
+
+    try:
+        heroes: set[str] | None = set(World.load(root).heroes)
+    except (OSError, ValueError, yaml.YAMLError):
+        heroes = None  # validate_path names the broken cast or scenes
+    levers = growth.check(root, heroes)
     errors = validate_path(episode, root)
-    if errors:
-        for error in errors:
-            print(f"{episode}: {error}", file=sys.stderr)
+    for problem in levers:
+        print(problem, file=sys.stderr)
+    for error in errors:
+        print(f"{episode}: {error}", file=sys.stderr)
+    if levers or errors:
         return 1
     print(f"{episode}: ok")
     return 0

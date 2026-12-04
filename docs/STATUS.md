@@ -183,6 +183,10 @@ Handoff for the next session (updated 2026-12-01).
 - **T25 (2026-12-04, producer T21):** the Sunday note is also kept in
   `stats/notes/<YYYY-Www>.md` (local, gitignored) so the producer's weekly plan can read it.
   Done from the producer's window.
+- **T26 (2026-12-04, producer T22, ADR 013):** the growth levers live in `growth.yaml` (release
+  time, length, virality weights and bar, hero lean, hashtags, briefs to the writer jobs),
+  read on every run; today's values change nothing. `hivewood validate` checks the ranges.
+  The producer changes one lever at a time by a PR here. Done from the producer's window.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

@@ -213,6 +213,13 @@ Handoff for the next session (updated 2026-12-04).
   one out, two at once in at most 1 of 4, never all (`growth.yaml` `cast`).
 - **T30c (2026-12-04, his word):** at most 4 heroes in an episode (`cast.max_on_stage`), their
   number varies; episodes with the чорт and Гнідко together have room for one core hero only.
+- **Working copy on T30c (2026-12-04 evening):** the checkout is on `main` with T30-T30c
+  (release 005 rebased on top and pushed), so the next daily cycle writes ideas by the new mix.
+  `mix.next_need` for 006: kind `both`, `odarka` and `hryts` required, at least 1 core hero,
+  at most 4 on stage. A test still of Одарка, чорт, Гнідко, Гриць on `fence` fits the frame
+  (heroes at 470 px, no overlap); only the name labels «кінь Гнідко» and «дід Гриць Якович»
+  almost touch. Venv: bare `uv sync` strips the extras; reinstall with CPU torch, then
+  `uv pip install -e ".[dev,voices]"`.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

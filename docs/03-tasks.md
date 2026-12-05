@@ -472,6 +472,15 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   15:47: by assembly, 11/11, captions on top, heads whole. He watched it: "ок" (15:50).
   Left: the next daily reel goes out by assembly; then T10 stays only as fallback.
 
+### T37 — Facebook reel copied to his send folder (hivewood #57, his ask 2026-12-05) · size S
+- Change: right after a fresh release (cycle and `hivewood release`), `video_ua.mp4` (the
+  Facebook/Instagram video) is copied as `<id> <title> - Facebook, Instagram.mp4` into the
+  folder named by `HIVEWOOD_SEND_DIR` (environment or `.env`, a machine setting; unset = no
+  copy). His word: only the Facebook reels, not the YouTube/TikTok ones. A failed copy is
+  logged and never stops the release. Reels 002-005 are there by hand; starts from 006.
+- Tests: the copy lands with that name and nothing else; `.env` is read; unset does nothing;
+  a failed copy logs and returns.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

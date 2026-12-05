@@ -326,7 +326,7 @@ def run_reply(args: argparse.Namespace) -> int:
 
 
 def run_release(args: argparse.Namespace) -> int:
-    from hivewood.release import ReleaseError, prepare, publish
+    from hivewood.release import ReleaseError, prepare, publish, send_copy
 
     try:
         if not args.confirm:
@@ -339,6 +339,9 @@ def run_release(args: argparse.Namespace) -> int:
         print(f"hivewood release: {exc}", file=sys.stderr)
         return 1
     print(f"created GitHub release {tag}")
+    copy = send_copy(plan, args.root)
+    if copy is not None:
+        print(f"copied to {copy}")
     return 0
 
 

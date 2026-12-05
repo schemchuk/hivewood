@@ -254,7 +254,7 @@ class DailyCycle:
             )
 
     def _release(self, now: dt.datetime, at: dt.time) -> None:
-        from hivewood.release import ReleaseError, prepare, publish
+        from hivewood.release import ReleaseError, prepare, publish, send_copy
 
         for item in self.bot.store.all():
             if item.get("state") != "approved":
@@ -273,6 +273,7 @@ class DailyCycle:
                     path, self.root, release_at=release_at, now=now, queue=self.bot.store
                 )
                 tag = publish(plan)
+                send_copy(plan, self.root)
             except ReleaseError as exc:
                 if "already exists" not in str(exc):
                     raise CycleError(f"release failed ({type(exc).__name__})") from None

@@ -463,7 +463,12 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   heads the preview's caption. Reel 002 live: beats, director and assets pass; assembly
   refuses at timing (voice 20.27 s against the plan's 17.5 s): the director's line shots are
   shorter than their lines (`line_fits` allows -10%, no tail), filed as director#24. Our
-  render stepped in as designed. **Accept waits for director#24.**
+  render stepped in as designed. Accept waited for director#24.
+- 2026-12-05 after director#25: reel 002 rendered by assembly, no fallback (17.6 s, 0.78
+  min wall); all 11 `hivewood check` properties pass; `assembly record --json` exit 0, no
+  failures. Seen on a sheet: close-ups crop the heads of the heroes behind, and captions
+  sit mid-frame over the speaker, not in our upper band. **Accept waits for him to watch
+  it, then the next daily reel by assembly.**
 
 ## Order of work
 

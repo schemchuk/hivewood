@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-04).
+Handoff for the next session (updated 2026-12-05).
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).
@@ -218,11 +218,15 @@ Handoff for the next session (updated 2026-12-04).
   `mix.next_need` for 006: kind `both`, `odarka` and `hryts` required, at least 1 core hero,
   at most 4 on stage. A test still of Одарка, чорт, Гнідко, Гриць on `fence` fits the frame
   (heroes at 470 px, no overlap); only the name labels «кінь Гнідко» and «дід Гриць Якович»
-  almost touch. Venv: bare `uv sync` strips the extras; reinstall with CPU torch, then
-  `uv pip install -e ".[dev,voices]"`.
-  The daily cycle runs inside the bot (`hivewood.service`): after pulling new code, restart it
-  (`systemctl --user restart hivewood.service`), or its old code rejects the new growth.yaml
-  (it did at 21:20, "growth.yaml is not valid"; restarted 21:26).
+  almost touch.
+- **T31 (2026-12-05, his ask):** the daily cycle stopped four days running, each time for
+  another reason; on 12-05 at 08:12 «build failed (OSError)»: the venv had torch 2.15 beside
+  torchaudio 2.11 after a bare `uv sync`. Venv repaired by hand (torch/torchaudio 2.11 CPU),
+  then fixed for good: the pair is pinned from the CPU index and a default group keeps
+  voices and dev tools, so a bare `uv sync` is safe. A stop now logs its cause with the
+  traceback (`journalctl --user -u hivewood -n 80`, named in the alert), and the bot exits
+  when its code changes, systemd starts the new code: no manual restart after a pull.
+  After a pull that changes `pyproject.toml` or `uv.lock`, still run `uv sync`.
 - **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs

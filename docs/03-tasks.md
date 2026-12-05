@@ -389,6 +389,9 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   the yaml has no image, or its drawing changed after the export (fingerprint).
 - Accept: one PNG per scene id, he looks at the sheet of all seven and they match the
   scenes in today's videos.
+- Done 2026-12-05: `src/hivewood/scenes.py`, `animation/src/SceneStill.tsx`; seven PNGs
+  in `assets/scenes/` with `fingerprint`; sheet `docs/scenes/t33-sheet.png`. The writer's
+  prompt gets only the scene keys, not the rights.
 
 ### T34 — Heroes for assembly (consumers part 3) · size S
 - Depends on: T11, T12, T32.

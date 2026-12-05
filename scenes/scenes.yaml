@@ -8,3 +8,12 @@ scenes:
   fair: ярмарок
   river: берег річки
   garage: гараж
+
+# T33: each scene exported once as a still for the shared renderer assembly
+# (`hivewood scenes export` -> assets/scenes/<key>.png, 1080 x 1920, one flat layer).
+# Rights of every scene image (assets/v1): drawn in code by Claude for this show.
+rights:
+  source: drawn in code by Claude for Hivewood (animation/src/scenes/)
+  licence: own
+  commercial: true
+  ai_generated: true

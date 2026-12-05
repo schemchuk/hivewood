@@ -234,7 +234,12 @@ Handoff for the next session (updated 2026-12-05).
 - **T32 done (2026-12-05):** assembly cloned to `~/.local/share/assembly` (`6b114b9`), `setup`
   ok; `hivewood assembly` (`src/hivewood/assembly.py`) checks the clone and the majors
   `assets/v1`, `render/v1` and prints what remotion-2d draws.
-- **Next:** T33 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **T33 done (2026-12-05):** `hivewood scenes export` renders the Remotion still
+  `SceneStill` once per scene id into `assets/scenes/<id>.png` (1080 x 1920, one flat layer,
+  committed) with the drawing's fingerprint; rights in `scenes/scenes.yaml` (`rights`, own,
+  commercial, ai_generated). Tests fail on a missing image or a drawing changed after the
+  export. Sheet of all seven: `docs/scenes/t33-sheet.png`. Export takes ~2 min on CPU.
+- **Next:** T34 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

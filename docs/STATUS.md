@@ -270,7 +270,8 @@ Handoff for the next session (updated 2026-12-05).
   are shorter than their lines: director#24, fixed in director#25 (13:16 UTC).
 - **T36 re-run (2026-12-05 15:19):** reel 002 rendered by assembly, no fallback, 17.6 s;
   `hivewood check` 11/11, `assembly record --json` exit 0, no failures. Seen: close-ups crop
-  the heads behind; captions sit mid-frame, not in our upper band (not raised yet).
+  the heads behind; captions sit mid-frame. He named both; fixed in assembly#11 (PR #12,
+  `a4f0a2a`), reel 002 rebuilt 15:47: captions on top, heads whole, 11/11.
 - **Next:** he watches `out/002-20261201/video.mp4` (T36 Accept); then tell session
   assembly-77 its T11 starts; the next daily reel goes out by assembly. Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 import re
 import subprocess
 from pathlib import Path
@@ -17,6 +18,7 @@ BERLIN = ZoneInfo("Europe/Berlin")
 IDEAS_DIR = Path("ideas")
 EPISODES_DIR = Path("episodes")
 RESEARCH_DIR = Path("research")
+log = logging.getLogger("hivewood.cycle")
 
 
 class CycleError(RuntimeError):
@@ -48,6 +50,12 @@ class DailyCycle:
             if current.time() >= release:
                 self._release(current, release)
         except CycleError as exc:
+            # The alert names only the stage; the cause and its traceback go to the local
+            # journal, so the next stop is read there instead of being re-run by hand (T31).
+            cause = exc.__context__ or exc
+            log.error(
+                "daily cycle stopped: %s", exc, exc_info=(type(cause), cause, cause.__traceback__)
+            )
             self._alert_once(current.date(), str(exc))
 
     def _release_time(self) -> dt.time:
@@ -309,13 +317,17 @@ class DailyCycle:
                 capture_output=True,
                 check=True,
             )
-        except (OSError, subprocess.CalledProcessError):
+        except (OSError, subprocess.CalledProcessError) as exc:
+            log.error("git: %s", getattr(exc, "stderr", None) or exc)
             raise CycleError("could not commit generated content") from None
 
     def _alert_once(self, day: dt.date, message: str) -> None:
         marker = self.root / "work/telegram" / f"cycle-error-{day.isoformat()}"
         if marker.is_file() and marker.read_text(encoding="utf-8") == message:
             return
-        self.bot.telegram.send_message(self.bot.owner_id, f"⚠️ Щоденний цикл зупинився: {message}")
+        self.bot.telegram.send_message(
+            self.bot.owner_id,
+            f"⚠️ Щоденний цикл зупинився: {message}\nПричина: journalctl --user -u hivewood -n 80",
+        )
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(message, encoding="utf-8")

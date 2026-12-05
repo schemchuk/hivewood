@@ -340,6 +340,19 @@ Secrets go into `.env` only, by Volodymyr.
   only one core hero fits, so such episodes do not count against `two_out_of_4`.
 - Tests: 60 episodes in a row meet every lever with at most 4 heroes and varying numbers.
 
+### T31 — The daily cycle stays up (his ask 2026-12-05) · **OK**
+- His words: "розбери і виправ чому систематично зупиняється денний цикл".
+- Found: four stops in four days, each for another reason (12-02 commit blocked by a hook,
+  12-03 ideas `ClaudeError`, 12-04 old code under a new `growth.yaml`, 12-05 `build failed
+  (OSError)`: a bare `uv sync` put torch 2.15 beside torchaudio 2.11, `_torchaudio.so` would
+  not load). The alert gave only the stage, so each cause had to be dug out by hand.
+- Change: torch and torchaudio pinned as a CPU pair from the PyTorch CPU index, and a default
+  dependency group, so a bare `uv sync` gives a venv that voices; the cause and traceback of
+  every stop go to the journal, and the alert says where to read them; the bot exits idle
+  when its code changes and systemd starts the new code.
+- Tests: the stop's cause is logged with its traceback; the code fingerprint; the service
+  exits with code 3 after its code changes.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

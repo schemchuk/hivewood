@@ -1,0 +1,92 @@
+"""T31: a stopped daily cycle leaves its cause in the journal; new code restarts the bot."""
+
+import datetime as dt
+import logging
+import os
+from pathlib import Path
+
+import pytest
+
+from hivewood import bot
+from hivewood.cycle import BERLIN, CycleError, DailyCycle
+
+
+class Store:
+    def get(self, episode_id):
+        return None
+
+    def all(self):
+        return []
+
+
+class Bot:
+    def __init__(self, root: Path):
+        self.root = root
+        self.store = Store()
+
+
+def test_a_stop_logs_the_cause_with_its_traceback(tmp_path, monkeypatch, caplog):
+    cycle = DailyCycle(Bot(tmp_path))
+    alerts = []
+    monkeypatch.setattr(cycle, "_release_time", lambda: dt.time(23))
+    monkeypatch.setattr(cycle, "_rejections", lambda now: None)
+    monkeypatch.setattr(cycle, "_alert_once", lambda day, text: alerts.append(text))
+
+    def monitor(now):
+        try:
+            raise OSError("Could not load this library: _torchaudio.so")
+        except OSError as exc:
+            raise CycleError(f"build failed ({type(exc).__name__})") from None
+
+    monkeypatch.setattr(cycle, "_monitor", monitor)
+    with caplog.at_level(logging.ERROR, logger="hivewood.cycle"):
+        cycle.tick(dt.datetime(2026, 12, 5, 6, 10, tzinfo=BERLIN))
+    assert alerts == ["build failed (OSError)"]
+    record = caplog.records[-1]
+    assert "build failed (OSError)" in record.getMessage()
+    assert "_torchaudio.so" in caplog.text
+    assert record.exc_info[0] is OSError
+
+
+def project(root: Path) -> Path:
+    code = root / "src" / "hivewood"
+    code.mkdir(parents=True)
+    (code / "cycle.py").write_text("x = 1\n", "utf-8")
+    (root / "pyproject.toml").write_text("[project]\n", "utf-8")
+    return code / "cycle.py"
+
+
+def test_the_fingerprint_follows_code_and_project_file(tmp_path):
+    source = project(tmp_path)
+    before = bot.code_fingerprint(tmp_path)
+    assert bot.code_fingerprint(tmp_path) == before
+    (tmp_path / "growth.yaml").write_text("x: 1\n", "utf-8")
+    assert bot.code_fingerprint(tmp_path) == before
+    source.write_text("x = 22\n", "utf-8")
+    assert bot.code_fingerprint(tmp_path) != before
+
+
+def test_the_service_exits_idle_when_its_code_changes(tmp_path, monkeypatch):
+    source = project(tmp_path)
+    ticks = []
+    clock = iter(range(0, 10_000, 30))
+
+    class Controller:
+        def __init__(self, root, telegram, owner_id):
+            pass
+
+        def tick(self):
+            ticks.append(1)
+            stat = source.stat()
+            os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10**9))
+
+    class Telegram:
+        def get_updates(self, offset):
+            return [], None
+
+    monkeypatch.setattr(bot, "BotController", Controller)
+    monkeypatch.setattr(bot.time, "time", lambda: next(clock))
+    with pytest.raises(SystemExit) as stop:
+        bot.run_service(tmp_path, Telegram(), 1)
+    assert stop.value.code == bot.CODE_CHANGED_EXIT
+    assert ticks

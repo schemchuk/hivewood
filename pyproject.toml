@@ -19,13 +19,32 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "jsonschema[format-nongpl]>=4.26"]
 # HolosTTS on CPU for `hivewood voices` (ADR 004). Not in CI: tests use a fake engine.
-# Install torch from https://download.pytorch.org/whl/cpu first to skip the CUDA build.
+# torch and torchaudio come from the CPU index as one pair: torchaudio stops at 2.11, and a
+# newer torch beside it (or PyPI's CUDA build) cannot load `_torchaudio.so` (T31).
 voices = [
     "holos-tts",
+    "torch==2.11.*",
+    "torchaudio==2.11.*",
     "soundfile",
     "ukrainian-word-stress @ git+https://github.com/patriotyk/ukrainian-word-stress.git",
     "ipa-uk @ git+https://github.com/patriotyk/ipa-uk.git",
 ]
+
+# A bare `uv sync` keeps the voices and dev tools in the service's venv (T31).
+[dependency-groups]
+local = ["hivewood[dev,voices]"]
+
+[tool.uv]
+default-groups = ["local"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [project.scripts]
 hivewood = "hivewood.cli:main"

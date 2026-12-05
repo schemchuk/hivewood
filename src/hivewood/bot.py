@@ -378,9 +378,13 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
     jobs: queue.Queue[WorkItem] = queue.Queue()
     stop = threading.Event()
 
+    busy = threading.Event()
+    code = code_fingerprint(root)
+
     def worker() -> None:
         while not stop.is_set():
             job = jobs.get()
+            busy.set()
             try:
                 if job.tick:
                     controller.tick()
@@ -394,6 +398,7 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
                 # Keep the single worker alive without logging potentially private payloads.
                 log.error("bot work failed (%s)", type(exc).__name__)
             finally:
+                busy.clear()
                 job.done.set()
                 jobs.task_done()
 
@@ -425,18 +430,43 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
     poll_thread.start()
     jobs.put(WorkItem(tick=True))  # catch up once at startup or after sleep
     next_tick = time.time() + 900
+    next_look = time.time() + 60
     try:
         while not stop.wait(1):
             now = time.time()
             if now >= next_tick:
                 jobs.put(WorkItem(tick=True))
                 next_tick = now + 900
+            if now < next_look or busy.is_set() or not jobs.empty():
+                continue
+            next_look = now + 60
+            if code_fingerprint(root) != code:
+                # New code was pulled under a running bot: old code would misread the new
+                # files (2026-12-04, growth.yaml). Exit idle; systemd starts the new code (T31).
+                log.warning("code changed, exiting for systemd to restart the bot")
+                raise SystemExit(CODE_CHANGED_EXIT)
     except KeyboardInterrupt:
         pass
     finally:
         stop.set()
         worker_thread.join(timeout=2)
         poll_thread.join(timeout=2)
+
+
+CODE_CHANGED_EXIT = 3
+
+
+def code_fingerprint(root: Path) -> tuple[tuple[str, int, int], ...]:
+    """Path, size and mtime of the bot's own code and project file."""
+    files = sorted((root / "src" / "hivewood").rglob("*.py")) + [root / "pyproject.toml"]
+    marks = []
+    for path in files:
+        try:
+            info = path.stat()
+        except OSError:
+            continue
+        marks.append((path.relative_to(root).as_posix(), info.st_size, info.st_mtime_ns))
+    return tuple(marks)
 
 
 def _keep_note(path: Path, note: str) -> None:

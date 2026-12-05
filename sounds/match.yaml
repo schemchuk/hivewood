@@ -1,0 +1,16 @@
+# T35: words that point a plan's free sound text to the one of our nine sounds that fits
+# (sounds/sounds.yaml). A plan made with `director direct --sounds <our nine>` names our ids
+# already; these words are for a plan made without that list ("door creaks" -> creak).
+# The plan's text is read as assembly reads it: lower case, split on anything but a-z, 0-9.
+# A sound's own id always matches it. No word matches: the sound is left out and
+# `assembly check` names the shot.
+match:
+  alarm: [clock, ring, ringing, rings, alarm, buzzer]
+  bell: [bell, bells, ding, dong, chime, cowbell, jingle]
+  thud: [thud, thump, bang, knock, knocks, knocking, fall, falls, drop, drops, stomp, slam, slams]
+  splash: [splash, splashes, water, plop, bucket, river, well, drip]
+  boing: [boing, spring, bounce, bounces, jump, jumps, twang]
+  whistle: [whistle, whistles, whistling, swoosh, whoosh, idea, surprise]
+  creak: [creak, creaks, creaking, squeak, squeaks, door, gate, hinge, floorboard, bench]
+  crash: [crash, crashes, smash, smashes, shatter, shatters, break, breaks, glass, plate, clatter]
+  pop: [pop, pops, cork, click, clicks, snap, pluck]

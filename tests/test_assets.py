@@ -1,0 +1,165 @@
+"""T35: a reel's assets.yaml for assembly, valid against assembly's assets/v1 schema."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+from jsonschema import Draft202012Validator
+
+from hivewood import assets, audio
+from hivewood.assets import AssetsError, nearest, sound_id
+from hivewood.cli import main
+from hivewood.voices import load_voices, voice_episode
+from test_timing import FakeEngine, wav_seconds, write_wav
+
+REPO = Path(__file__).resolve().parents[1]
+EP = "episodes/000-sample"
+SCHEMA = json.loads((REPO / "tests/fixtures/assembly/assets.v1.json").read_text("utf-8"))
+OURS = ["alarm", "bell", "thud", "splash", "boing", "whistle", "creak", "crash", "pop"]
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    for sub in ("characters", "scenes", "sounds", "assets", "consent", "animation/src/heroes", EP):
+        shutil.copytree(REPO / sub, tmp_path / sub)
+    shutil.copy(REPO / "growth.yaml", tmp_path / "growth.yaml")
+    (tmp_path / "recordings").mkdir()
+    write_wav(tmp_path / "recordings/volodymyr.wav", 0.5)
+    write_wav(tmp_path / "recordings/wife.wav", 0.5)
+    monkeypatch.setattr(audio, "finish", lambda src, dst, fx: shutil.copy(src, dst))
+    monkeypatch.setattr(audio, "duration", wav_seconds)
+    return tmp_path
+
+
+def episode(root: Path) -> dict:
+    return yaml.safe_load((root / EP / "episode.yaml").read_text("utf-8"))
+
+
+def voice(root: Path) -> None:
+    out = root / "work/000-sample/voices"
+    voice_episode(episode(root), load_voices(root), out, root, FakeEngine(1.0), log=lambda m: 0)
+
+
+def plan(*shots: dict) -> dict:
+    return {"contract": "shotplan/v1", "format": {"aspect": "9:16"}, "shots": list(shots)}
+
+
+def written(root: Path, plan_doc: dict | None = None) -> tuple[Path, dict, list[str]]:
+    plan_path = None
+    if plan_doc is not None:
+        plan_path = root / "plan.json"
+        plan_path.write_text(json.dumps(plan_doc), encoding="utf-8")
+    path, lost = assets.write(root, root / EP, plan_path)
+    return path, yaml.safe_load(path.read_text("utf-8")), lost
+
+
+def test_sound_id_spells_as_assembly():
+    assert sound_id("Door creaks!") == "door-creaks"
+    assert sound_id("plate scrape") == "plate-scrape"
+    assert sound_id("рипить") == ""
+
+
+def test_nearest_sound():
+    words = assets.match_words(REPO)
+    assert nearest("creak", OURS, words) == "creak"
+    assert nearest("door creaks", OURS, words) == "creak"
+    assert nearest("a plate shatters", OURS, words) == "crash"
+    assert nearest("distant thunder", OURS, words) is None
+
+
+def test_the_file_validates_and_carries_every_line(root):
+    voice(root)
+    path, doc, lost = written(root)
+    assert path == root / "out/000-sample/assets.yaml"
+    Draft202012Validator(SCHEMA).validate(doc)
+    lines = episode(root)["lines"]
+    assert [v["id"] for v in doc["voice"]] == [f"l{i}" for i in range(len(lines))]
+    for entry, line in zip(doc["voice"], lines, strict=True):
+        assert entry["who"] == line["who"]
+        assert entry["text"] == line["ua"].strip()
+        assert entry["pose"] == line["action"]
+        assert (path.parent / entry["audio"]).is_file()
+        assert set(entry["mouth"]["levels"]) <= set("012")
+    assert {h["id"] for h in doc["heroes"]} == {line["who"] for line in lines}
+    assert doc["scenes"][0]["id"] == "fence"
+    assert (path.parent / doc["scenes"][0]["image"]).is_file()
+    assert [s["id"] for s in doc["sounds"]] == ["alarm"]
+    for asset in doc["heroes"] + doc["scenes"] + doc["voice"] + doc["sounds"]:
+        assert asset["commercial"] is True
+        assert (path.parent / asset.get("svg", asset.get("image", asset.get("audio")))).is_file()
+    assert lost == []
+
+
+def test_a_cloned_voice_names_its_consent(root):
+    voice(root)
+    _, doc, _ = written(root)
+    opanas = next(v for v in doc["voice"] if v["who"] == "opanas")
+    assert "consent/volodymyr.md" in opanas["source"]
+    stepan = next(v for v in doc["voice"] if v["who"] == "stepan")
+    assert "preset" in stepan["source"]
+
+
+def test_a_clone_without_consent_is_refused(root):
+    voice(root)
+    (root / "consent/volodymyr.md").unlink()
+    with pytest.raises(AssetsError, match="consent/volodymyr.md missing"):
+        written(root)
+
+
+def test_plan_sounds_map_to_ours_and_unknown_ones_are_left_out(root):
+    voice(root)
+    shots = plan(
+        {"id": "s1", "frame": [], "sound": "creak"},
+        {"id": "s2", "frame": [], "sound": "door creaks"},
+        {"id": "s3", "frame": [], "sound": "distant thunder"},
+    )
+    path, doc, lost = written(root, shots)
+    Draft202012Validator(SCHEMA).validate(doc)
+    by_id = {s["id"]: s["audio"] for s in doc["sounds"]}
+    assert by_id["creak"] == by_id["door-creaks"] == "sounds/creak.wav"
+    assert "distant-thunder" not in by_id
+    assert lost == ["distant thunder"]
+
+
+def test_a_hero_the_plan_draws_is_in_the_assets(root):
+    voice(root)
+    shots = plan({"id": "s1", "frame": [{"who": "chort", "where": "left"}]})
+    _, doc, _ = written(root, shots)
+    assert "chort" in {h["id"] for h in doc["heroes"]}
+
+
+def test_a_line_without_a_clip_is_named(root):
+    with pytest.raises(AssetsError, match="run `hivewood voices` first"):
+        written(root)
+
+
+def test_a_stale_clip_is_named(root):
+    voice(root)
+    path = root / EP / "episode.yaml"
+    data = episode(root)
+    data["lines"][0]["ua"] = "Зовсім інші слова."
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
+    with pytest.raises(AssetsError, match=r"lines\[0\] opanas: text or voice changed"):
+        written(root)
+
+
+def test_an_unknown_pose_is_named(root, monkeypatch):
+    voice(root)
+    monkeypatch.setattr(assets, "validate_path", lambda path, root: [])
+    path = root / EP / "episode.yaml"
+    data = episode(root)
+    data["lines"][1]["action"] = "dance"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
+    with pytest.raises(AssetsError, match=r"lines\[1\] stepan: unknown pose 'dance'"):
+        written(root)
+
+
+def test_cli_writes_and_reports_problems(root, capsys):
+    assert main(["assets", str(root / EP), "--root", str(root)]) == 1
+    assert "hivewood voices" in capsys.readouterr().err
+    voice(root)
+    assert main(["assets", str(root / EP), "--root", str(root)]) == 0
+    assert capsys.readouterr().out.strip().endswith("out/000-sample/assets.yaml")
+    assert main(["assets", str(root / EP), "--root", str(root), "--check"]) == 2

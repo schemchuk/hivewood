@@ -353,6 +353,89 @@ Secrets go into `.env` only, by Volodymyr.
 - Tests: the stop's cause is logged with its traceback; the code fingerprint; the service
   exits with code 3 after its code changes.
 
+### Switch to assembly (assembly ADR 010) · his "так" 2026-12-05
+
+The shared renderer `schemchuk/assembly` (in `~/VS_Code_projects/studio/team/assembly`)
+renders a director's `shotplan/v1` with a project's assets. Hivewood switches to it in five
+tasks, one per part of assembly's `docs/consumers.md`, each in its own window. Assembly never
+writes to this repo. `hivewood render` (T10) stays as the fallback until a reel ships through
+assembly without failures; the daily release never waits for assembly. Assembly's T11
+(reel 002 through assembly) starts when T36 is done.
+
+### T32 — Assembly on this machine (consumers part 1) · size S
+- Depends on: assembly T01-T10 (merged).
+- Change: clone `schemchuk/assembly` to `~/.local/share/assembly`, run `assembly setup` once
+  (ADR 008 of assembly: updates are `git pull`). `src/hivewood/assembly.py` finds the clone
+  (`ASSEMBLY_HOME`, default `~/.local/share/assembly`) and runs its CLI through
+  `uv run --project`; it pins the contract majors Hivewood speaks, `assets/v1` and
+  `render/v1`, and refuses others by name. The director's clone stays where it is
+  (`~/.local/share/director`).
+- Accept: `assembly capabilities --json` prints the adapter (remotion-2d), its sizes,
+  angles, moves, transitions and poses; `hivewood` reads them.
+- Tests: a missing clone, a failing CLI and a wrong contract major each fail by name
+  (fake CLI); CI does not need the clone.
+
+### T33 — Scenes as images (consumers part 2) · size S
+- Depends on: T13, T32.
+- Have: seven scenes drawn in code (`animation/src/scenes/`, keys in `scenes/scenes.yaml`).
+- Change: a Remotion Still `SceneStill` per scene id at 1080 x 1920, exported once by
+  `hivewood scenes export` to `assets/scenes/<id>.png` (committed); one flat layer, no
+  parallax for now. Rights in `scenes/scenes.yaml`: own drawing, CC0 or own licence,
+  `commercial: true`, `ai_generated: true` (drawn by Claude). A test fails when a scene in
+  the yaml has no image, or its drawing changed after the export (fingerprint).
+- Accept: one PNG per scene id, he looks at the sheet of all seven and they match the
+  scenes in today's videos.
+
+### T34 — Heroes for assembly (consumers part 3) · size S
+- Depends on: T11, T12, T32.
+- Have: six SVGs with the fixed part ids (`legs`, `arm-back`, `body`, `head` with
+  `eyes-open`, `eyes-closed`, `mouth-closed`, `mouth-open`, `mouth-wide`, `arm-front`; our
+  `hat` sits inside `head`), rig numbers in `animation/src/heroes/rig.ts`, poses in
+  `pose.ts`. Line `action` already names a pose (`point`, `talking`, `shrug`, `laugh`).
+- Change: `characters/rig.yaml` holds each hero's rig (`viewbox` [300, 400], `neck`,
+  `front`, `back`, `blink`, `holds` for Гриць Якович's stick) and `poses` from what
+  remotion-2d draws; `rig.ts` is built from it, so the two never part. Rights per hero
+  (own drawing, `commercial: true`, `ai_generated: true`).
+- Accept: `assembly check` names no hero problem for the six heroes.
+- Tests: rig.yaml and the SVGs agree (every part id present); an action that remotion-2d
+  cannot draw is refused by `hivewood validate`.
+
+### T35 — `assets.yaml` per reel (consumers part 4) · size M
+- Depends on: T07, T09, T10b, T33, T34.
+- Have: voiced clips are WAV 16-bit PCM, 48 kHz mono (`work/<id>/voices/`); the timeline
+  has each line's start and end; nine synthesized sounds (`sounds/sounds.yaml`).
+- Change: `hivewood assets <episode>` writes `out/<id>/assets.yaml` (`assets/v1.2`,
+  project `hivewood`, profile `9:16` 1080 x 1920 30 fps, captions `line`): the episode's
+  heroes with their rig, the scene images, the sounds it uses (synthesized to
+  `out/<id>/sounds/<id>.wav`, id spelled as assembly asks), and one `voice` entry per line
+  (`l<index>`, the same ids as `script/v1`), its `who`, `text` verbatim, `audio` and `pose`
+  from the line's `action`. Every asset carries `source`, `licence`, `commercial`,
+  `ai_generated` (voices: clones with consent, `consent/`). Paths relative to the yaml,
+  inside the repo (clips copied next to it, like render does).
+- Accept: on reel 002, `assembly check <plan> out/002-20261201/assets.yaml` exits 0.
+- Tests: the written file validates against a pinned copy of `schema/assets.v1.json`
+  (assembly commit named); a line without a clip, a stale clip or an unknown pose fail by
+  name.
+- Open (asked assembly): what happens when the director's plan names a sound that is not
+  among our nine.
+
+### T36 — Render through assembly, own render as fallback (consumers part 5) · size M
+- Depends on: T29, T29b, T32-T35; the director's `direct`.
+- Change: the cycle's build step becomes: `hivewood beats` (script/v1.1) -> `director direct
+  --avoid angle:overhead,pov --avoid move:crane,orbit` -> `hivewood assets` ->
+  `assembly render <plan> <assets> -o out/<id>/video.mp4 --wait 600 --json`. Exit 0: the
+  video and `video.mp4.render.json` are kept, then `hivewood check` as today. Any failure on
+  that path (beats, director, assets, assembly; its record names the stage, shot and
+  reason) is logged, told to him in the preview message, and `hivewood render` makes the
+  video instead, so preview and release go on. `growth.yaml` lever `render: assembly |
+  own` (default `assembly`) switches it off without code.
+- Accept: reel 002 renders through assembly, passes all 11 `hivewood check` properties and
+  `assembly record out/002-20261201/video.mp4 --json` validates; he watches it. Then the next
+  daily reel goes out rendered by assembly. After one reel released without fallback, T10
+  stays only as the fallback (its removal is a later task with his word).
+- Tests: a fake assembly exiting 0 keeps its video; non-zero, timeout and a busy lock each
+  fall back to `hivewood render` and say so; the lever `own` skips assembly.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

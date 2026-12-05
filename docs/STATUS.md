@@ -227,7 +227,11 @@ Handoff for the next session (updated 2026-12-05).
   traceback (`journalctl --user -u hivewood -n 80`, named in the alert), and the bot exits
   when its code changes, systemd starts the new code: no manual restart after a pull.
   After a pull that changes `pyproject.toml` or `uv.lock`, still run `uv sync`.
-- **Next:** T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **Assembly switch (2026-12-05, his "так"):** T32-T36 in `docs/03-tasks.md`, one per part
+  of assembly's `docs/consumers.md`, each in its own window, in order T32 -> T36. Own render
+  stays the fallback. When T36 is done, tell session assembly-77: its T11 (reel 002) starts.
+  Open questions sent to assembly: plan sounds outside our nine; the extra `hat` group.
+- **Next:** T32 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

@@ -30,6 +30,7 @@ STEPS: dict[str, str] = {
     "repack": "ask for a new YouTube title and description of a released episode (T27)",
     "reply": "ask for his reply to a viewer's comment under a released episode (T28)",
     "beats": "write the episode as the director's script/v1 into out/<id>/ (T29)",
+    "assembly": "show what the shared renderer assembly draws on this machine (T32)",
 }
 
 
@@ -317,6 +318,22 @@ def run_validate(episode: Path, root: Path) -> int:
     return 0
 
 
+def run_assembly() -> int:
+    """T32: the assembly clone, its contracts and what its adapter draws."""
+    from hivewood.assembly import LISTS, Assembly, AssemblyError
+
+    try:
+        found = Assembly()
+        caps = found.capabilities()
+    except AssemblyError as e:
+        print(f"hivewood assembly: {e}", file=sys.stderr)
+        return 1
+    print(f"assembly {found.home}: adapter {caps.adapter}")
+    for name in LISTS:
+        print(f"{name}: {', '.join(getattr(caps, name))}")
+    return 0
+
+
 def run_stats(root: Path) -> int:
     from hivewood.export import export
     from hivewood.stats import AnalyticsError, YouTubeAnalytics
@@ -355,6 +372,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_repack(args)
     if args.command == "reply":
         return run_reply(args)
+    if args.command == "assembly":
+        return run_assembly()
     if args.command == "beats":
         return run_beats(args.episode, args.root)
     if args.command == "voices":

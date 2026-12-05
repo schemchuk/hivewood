@@ -362,7 +362,7 @@ writes to this repo. `hivewood render` (T10) stays as the fallback until a reel 
 assembly without failures; the daily release never waits for assembly. Assembly's T11
 (reel 002 through assembly) starts when T36 is done.
 
-### T32 — Assembly on this machine (consumers part 1) · size S
+### T32 — Assembly on this machine (consumers part 1) · size S · **OK**
 - Depends on: assembly T01-T10 (merged).
 - Change: clone `schemchuk/assembly` to `~/.local/share/assembly`, run `assembly setup` once
   (ADR 008 of assembly: updates are `git pull`). `src/hivewood/assembly.py` finds the clone
@@ -374,6 +374,10 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   angles, moves, transitions and poses; `hivewood` reads them.
 - Tests: a missing clone, a failing CLI and a wrong contract major each fail by name
   (fake CLI); CI does not need the clone.
+- Done 2026-12-05: clone at assembly `6b114b9`, `setup` ok (remotion 4.0.547);
+  `src/hivewood/assembly.py` reads the majors from the clone's `schema/<name>.v<N>.json`;
+  `hivewood assembly` prints the adapter's lists (remotion-2d, 8 sizes, 5 angles, 10
+  moves, 8 transitions, 5 poses).
 
 ### T33 — Scenes as images (consumers part 2) · size S
 - Depends on: T13, T32.

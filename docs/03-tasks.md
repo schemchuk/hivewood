@@ -432,11 +432,15 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   each run of other characters -> `-`) pointing to the one of our nine that fits ("door
   creaks" -> creak); when none fits it is left out and the check fails loudly, and T36
   falls back. Tests: the mapping, and a sound with no match.
+- Since director#22 (2026-12-05) T36 gives `direct` our nine with `--sounds`, so a plan's
+  sounds are already our ids and the mapping is the identity; the nearest-sound mapping
+  stays for a plan made without the list.
 
 ### T36 — Render through assembly, own render as fallback (consumers part 5) · size M
 - Depends on: T29, T29b, T32-T35; the director's `direct`.
 - Change: the cycle's build step becomes: `hivewood beats` (script/v1.1) -> `director direct
-  --avoid angle:overhead,pov --avoid move:crane,orbit` -> `hivewood assets` ->
+  --avoid angle:overhead,pov --avoid move:crane,orbit --sounds <our nine>` (the ids of
+  `sounds/sounds.yaml`, read from the file, not typed in code; director#22) -> `hivewood assets` ->
   `assembly render <plan> <assets> -o out/<id>/video.mp4 --wait 600 --json`. Exit 0: the
   video and `video.mp4.render.json` are kept, then `hivewood check` as today. Any failure on
   that path (beats, director, assets, assembly; its record names the stage, shot and
@@ -448,7 +452,7 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   daily reel goes out rendered by assembly. After one reel released without fallback, T10
   stays only as the fallback (its removal is a later task with his word).
 - Tests: a fake assembly exiting 0 keeps its video; non-zero, timeout and a busy lock each
-  fall back to `hivewood render` and say so; the lever `own` skips assembly.
+  fall back to `hivewood render` and say so; the lever `own` skips assembly; the director is called with `--sounds` naming exactly the ids of `sounds/sounds.yaml`.
 
 ## Order of work
 

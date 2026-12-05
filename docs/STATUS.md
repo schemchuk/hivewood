@@ -231,6 +231,11 @@ Handoff for the next session (updated 2026-12-05).
   of assembly's `docs/consumers.md`, each in its own window, in order T32 -> T36. Own render
   stays the fallback. When T36 is done, tell session assembly-77: its T11 (reel 002) starts.
   Assembly answered: the `hat` group is fine; plan sounds are mapped to our nine in T35.
+- **Director sounds (2026-12-05, director#22):** `director direct` / `check` take
+  `--sounds knock,plate-scrape` (plugin tools: `sounds`); each shot gets one sound from the
+  list or none, a sound outside it fails the check and the model rewrites. Live on reel 002
+  with our nine: both styles passed first answer (comedy creak, pop; ad creak, pop, whistle).
+  T36 passes our nine with `--sounds`; T35 keeps the nearest-sound mapping as a fallback.
 - **T32 done (2026-12-05):** assembly cloned to `~/.local/share/assembly` (`6b114b9`), `setup`
   ok; `hivewood assembly` (`src/hivewood/assembly.py`) checks the clone and the majors
   `assets/v1`, `render/v1` and prints what remotion-2d draws.

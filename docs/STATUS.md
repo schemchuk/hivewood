@@ -274,6 +274,9 @@ Handoff for the next session (updated 2026-12-05).
   `a4f0a2a`), reel 002 rebuilt 15:47: captions on top, heads whole, 11/11.
 - **T36 accepted on reel 002 (2026-12-05 15:50, his "ок").** Assembly told by issue that
   its T11 may start.
+- **T37 (2026-12-05, #57):** each fresh release copies only its Facebook/Instagram video to
+  `HIVEWOOD_SEND_DIR` (`~/Desktop/Мультики на відправку`, set in the local `.env`) as
+  `<id> <title> - Facebook, Instagram.mp4`; from 006 on. A failed copy only logs.
 - **Next:** watch that the next daily reel (007) goes out rendered by assembly without
   fallback (`out/<id>/render.fallback.txt` absent). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.

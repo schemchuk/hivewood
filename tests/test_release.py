@@ -180,5 +180,50 @@ def test_cli_publishes_only_after_confirmation(monkeypatch, capsys, tmp_path):
     plan = ReleasePlan("reel/001-test", "Test", b"{}", tmp_path / "v", tmp_path / "c", b"x")
     monkeypatch.setattr(release, "prepare", lambda *args, **kwargs: plan)
     monkeypatch.setattr(release, "publish", lambda prepared: prepared.tag)
+    monkeypatch.setattr(release, "send_copy", lambda prepared, root: tmp_path / "fb.mp4")
     assert main(["release", "episodes/001-test", "--confirm"]) == 0
-    assert "created GitHub release reel/001-test" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "created GitHub release reel/001-test" in out
+    assert f"copied to {tmp_path / 'fb.mp4'}" in out
+
+
+def send_plan(tmp_path: Path, title: str = "Пенальті на педалях") -> ReleasePlan:
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"video")
+    return ReleasePlan(
+        tag="reel/002-20261201",
+        title=title,
+        manifest=b"{}",
+        video=video,
+        cover=tmp_path / "cover.png",
+        post=b"post",
+    )
+
+
+def test_send_copy_puts_only_the_facebook_reel_in_the_folder(tmp_path, monkeypatch):
+    folder = tmp_path / "send"
+    monkeypatch.setenv(release.SEND_DIR, str(folder))
+    copy = release.send_copy(send_plan(tmp_path), tmp_path)
+    assert copy == folder / "002-20261201 Пенальті на педалях - Facebook, Instagram.mp4"
+    assert copy.read_bytes() == b"video"
+    assert [p.name for p in folder.iterdir()] == [copy.name]
+
+
+def test_send_copy_reads_the_folder_from_dotenv(tmp_path, monkeypatch):
+    monkeypatch.delenv(release.SEND_DIR, raising=False)
+    (tmp_path / ".env").write_text(f'{release.SEND_DIR}="{tmp_path / "send"}"\n', "utf-8")
+    copy = release.send_copy(send_plan(tmp_path, "a/b"), tmp_path)
+    assert copy is not None and copy.name == "002-20261201 a b - Facebook, Instagram.mp4"
+
+
+def test_send_copy_without_a_folder_does_nothing(tmp_path, monkeypatch):
+    monkeypatch.delenv(release.SEND_DIR, raising=False)
+    assert release.send_copy(send_plan(tmp_path), tmp_path) is None
+
+
+def test_a_failed_send_copy_is_logged_not_raised(tmp_path, monkeypatch, caplog):
+    blocker = tmp_path / "file"
+    blocker.write_text("x", "utf-8")
+    monkeypatch.setenv(release.SEND_DIR, str(blocker / "send"))
+    assert release.send_copy(send_plan(tmp_path), tmp_path) is None
+    assert "send copy of reel/002-20261201 failed" in caplog.text

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
+import os
 import re
 import shutil
 import subprocess
@@ -29,6 +31,9 @@ MAX_VIDEO_BYTES = 100_000_000
 MAX_COVER_BYTES = 10_000_000
 TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 Runner = Callable[..., subprocess.CompletedProcess[str]]
+SEND_DIR = "HIVEWOOD_SEND_DIR"
+SEND_SUFFIX = " - Facebook, Instagram.mp4"
+log = logging.getLogger("hivewood.release")
 
 
 class ReleaseError(RuntimeError):
@@ -218,3 +223,36 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
             "check GitHub CLI authentication and repository access"
         )
     return plan.tag
+
+
+def _send_dir(root: Path) -> Path | None:
+    value = os.environ.get(SEND_DIR, "")
+    env = root / ".env"
+    if not value and env.is_file():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            name, sep, rest = line.strip().partition("=")
+            if sep and name.strip() == SEND_DIR:
+                value = rest.strip().strip("\"'")
+    return Path(value).expanduser() if value else None
+
+
+def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
+    """Copy the Facebook/Instagram video of a fresh release into his send folder (T37).
+
+    The folder is a machine setting (`HIVEWOOD_SEND_DIR`, environment or .env); unset means
+    no copy. A failed copy is logged and never stops the release.
+    """
+    try:
+        folder = _send_dir(root)
+        if folder is None:
+            return None
+        episode_id = plan.tag.partition("/")[2]
+        title = re.sub(r"[/\\\0]", " ", plan.title).strip()
+        name = episode_id if title in ("", episode_id) else f"{episode_id} {title}"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / (name + SEND_SUFFIX)
+        shutil.copyfile(plan.video, target)
+    except OSError as exc:
+        log.warning("send copy of %s failed: %s", plan.tag, exc)
+        return None
+    return target

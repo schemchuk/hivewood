@@ -469,8 +469,8 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   failures. Seen on a sheet: close-ups crop the heads of the heroes behind, and captions
   sit mid-frame over the speaker, not in our upper band. He named both; fixed in
   assembly#11 (PR #12, `a4f0a2a`: captions in the upper safe band, no head cut). Rebuilt
-  15:47: by assembly, 11/11, captions on top, heads whole. **Accept waits for him to watch
-  it, then the next daily reel by assembly.**
+  15:47: by assembly, 11/11, captions on top, heads whole. He watched it: "ок" (15:50).
+  Left: the next daily reel goes out by assembly; then T10 stays only as fallback.
 
 ## Order of work
 

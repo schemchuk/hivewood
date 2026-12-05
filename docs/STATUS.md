@@ -272,8 +272,10 @@ Handoff for the next session (updated 2026-12-05).
   `hivewood check` 11/11, `assembly record --json` exit 0, no failures. Seen: close-ups crop
   the heads behind; captions sit mid-frame. He named both; fixed in assembly#11 (PR #12,
   `a4f0a2a`), reel 002 rebuilt 15:47: captions on top, heads whole, 11/11.
-- **Next:** he watches `out/002-20261201/video.mp4` (T36 Accept); then tell session
-  assembly-77 its T11 starts; the next daily reel goes out by assembly. Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **T36 accepted on reel 002 (2026-12-05 15:50, his "ок").** Assembly told by issue that
+  its T11 may start.
+- **Next:** watch that the next daily reel (007) goes out rendered by assembly without
+  fallback (`out/<id>/render.fallback.txt` absent). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

@@ -1,0 +1,12 @@
+{
+  "_": "written from characters/rig.yaml by `hivewood heroes --write`; do not edit",
+  "viewbox": [300, 400],
+  "heroes": {
+    "opanas": {"neck": [150, 160], "front": [180, 182], "back": [120, 182], "blink": 0},
+    "stepan": {"neck": [150, 176], "front": [202, 204], "back": [98, 204], "blink": 37},
+    "odarka": {"neck": [150, 158], "front": [186, 184], "back": [114, 184], "blink": 71},
+    "hryts": {"neck": [150, 162], "front": [184, 188], "back": [116, 188], "blink": 19, "holds": true},
+    "chort": {"neck": [150, 162], "front": [190, 190], "back": [110, 190], "blink": 53},
+    "hnidko": {"neck": [150, 162], "front": [190, 190], "back": [110, 190], "blink": 83}
+  }
+}

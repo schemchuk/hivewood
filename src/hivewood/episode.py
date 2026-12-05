@@ -1,15 +1,17 @@
 """Episode format and validator (ADR 001, task T02).
 
 An episode lives in `episodes/NNN-slug/episode.yaml`. Heroes and poses come from
-`characters/cast.yaml`, scenes from `scenes/scenes.yaml`. `validate` returns every problem
-found, each as one readable message; an empty list means the episode is valid.
+`characters/cast.yaml`, the poses each hero may take from `characters/rig.yaml` (T34),
+scenes from `scenes/scenes.yaml`. `validate` returns every problem found, each as one
+readable message; an empty list means the episode is valid.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import re
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,7 @@ import yaml
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
 SOUNDS_PATH = Path("sounds/sounds.yaml")
+RIG_PATH = Path("characters/rig.yaml")
 EPISODE_FILE = "episode.yaml"
 
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -34,6 +37,8 @@ class World:
     poses: frozenset[str]
     scenes: frozenset[str]
     sounds: frozenset[str] = frozenset()
+    # hero -> the poses its rig may take (what the adapter draws); empty: no rig.yaml
+    hero_poses: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, root: Path) -> World:
@@ -41,11 +46,21 @@ class World:
         scenes = _read_yaml(root / SCENES_PATH)
         sounds_path = root / SOUNDS_PATH
         sounds = _read_yaml(sounds_path) if sounds_path.exists() else {}
+        hero_poses: dict[str, frozenset[str]] = {}
+        if (root / RIG_PATH).exists():
+            from hivewood import heroes
+
+            try:
+                rig = heroes.load(root)
+            except heroes.HeroError as e:
+                raise ValueError(str(e)) from e
+            hero_poses = {key: frozenset(hero.poses) for key, hero in rig.heroes.items()}
         return cls(
             heroes=frozenset((cast.get("heroes") or {}).keys()),
             poses=frozenset(cast.get("poses") or ()),
             scenes=frozenset((scenes.get("scenes") or {}).keys()),
             sounds=frozenset((sounds.get("sounds") or {}).keys()),
+            hero_poses=hero_poses,
         )
 
 
@@ -123,6 +138,16 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
     action = line.get("action")
     if action is not None and (not isinstance(action, str) or action not in world.poses):
         errors.append(f"{where}: unknown pose {action!r} (known: {_known(world.poses)})")
+    elif action is not None and isinstance(who, str) and world.hero_poses:
+        can = world.hero_poses.get(who)
+        if can is None:
+            if who in world.heroes:
+                errors.append(f"{where}: hero {who!r} has no rig in {RIG_PATH}")
+        elif action not in can:
+            errors.append(
+                f"{where}: hero {who!r} cannot take pose {action!r}"
+                f" (its rig: {_known(can)}, {RIG_PATH})"
+            )
 
     sfx = line.get("sfx")
     if sfx is not None and (not isinstance(sfx, str) or sfx not in world.sounds):

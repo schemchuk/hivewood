@@ -4,8 +4,8 @@ The values that move promotion live in one plain file at the repo root, so the p
 change one of them by a small PR and undo it by a revert: the release time, the episode
 length, the virality weights and bar, the ideas' lean on heroes, the mix of political
 episodes and how often regular heroes appear (T30), who stays in every episode (T30b), the
-hashtag count, and short briefs to the writer jobs. A brief says what to aim at; the lines,
-titles and posts stay the jobs' own.
+hashtag count, short briefs to the writer jobs, and who renders the video (T36). A brief
+says what to aim at; the lines, titles and posts stay the jobs' own.
 `problems` checks every range; `hivewood validate` reports them.
 """
 
@@ -38,6 +38,7 @@ REGULAR_OF = (2, 10)
 STAGE = (3, 6)
 HASHTAGS = (0, 5)
 HASHTAG = re.compile(r"(?<!\w)#\w+")
+RENDERERS = ("assembly", "own")  # T36: the shared renderer, or our own as the fallback
 TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 # Today's numbers, the ones the prompts and docs were written for.
@@ -67,6 +68,7 @@ class Growth:
     cast: Cast = field(default_factory=Cast)
     hashtags: int = 0
     briefs: dict[str, str] = field(default_factory=dict)
+    render: str = "assembly"
 
     def ideas_note(self) -> str:
         """The block for the ideas job; empty when nothing differs from today."""
@@ -126,6 +128,7 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
     known = {"release", "length", "virality", "heroes", "political", "regulars", "cast"}
     known.add("hashtags")
     known.add("briefs")
+    known.add("render")
     out += [f"unknown key {k!r}" for k in sorted(set(data) - known, key=str)]
 
     time = _map(data.get("release")).get("time")
@@ -213,6 +216,9 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
         elif _int(stage) and len(set(cast.get("always") or [])) + 3 > stage:
             out.append("cast.max_on_stage leaves no room for one core hero beside both")
 
+    if data.get("render", "assembly") not in RENDERERS:
+        out.append("render must be assembly or own")
+
     tags = data.get("hashtags")
     if not _int(tags) or not HASHTAGS[0] <= tags <= HASHTAGS[1]:
         out.append("hashtags must be a whole number in 0-5")
@@ -280,6 +286,7 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
         ),
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},
+        render=str(data.get("render", "assembly")),
     )
 
 

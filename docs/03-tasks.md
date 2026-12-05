@@ -457,6 +457,13 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   stays only as the fallback (its removal is a later task with his word).
 - Tests: a fake assembly exiting 0 keeps its video; non-zero, timeout and a busy lock each
   fall back to `hivewood render` and say so; the lever `own` skips assembly; the director is called with `--sounds` naming exactly the ids of `sounds/sounds.yaml`.
+- Code done 2026-12-05: `src/hivewood/build.py` (`make`), used by the cycle's build step and
+  by `hivewood build <episode> [--renderer assembly|own]`; the plan is `out/<id>/shotplan.json`,
+  a fallback's reason is `out/<id>/render.fallback.txt` (taken from assembly's record) and
+  heads the preview's caption. Reel 002 live: beats, director and assets pass; assembly
+  refuses at timing (voice 20.27 s against the plan's 17.5 s): the director's line shots are
+  shorter than their lines (`line_fits` allows -10%, no tail), filed as director#24. Our
+  render stepped in as designed. **Accept waits for director#24.**
 
 ## Order of work
 

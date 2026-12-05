@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from hivewood.build import fallback_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError
 from hivewood.telegram import Telegram, TelegramError, Update
@@ -192,6 +193,9 @@ class BotController:
             return int(item["message_id"])
         video = self.root / "out" / episode_id / "video.mp4"
         caption = f"{episode['title']}\n\n{episode['post']}"
+        note = fallback_note(self.root, episode_id)  # T36: our render stepped in, and why
+        if note:
+            caption = f"{note}\n\n{caption}"[:1024]
         buttons = [[(label, f"{action}:{episode_id}") for label, action in APPROVALS[0]]]
         message_id = self.telegram.send_video(self.owner_id, video, caption, buttons)
         self.store.set_preview(episode_id, message_id)

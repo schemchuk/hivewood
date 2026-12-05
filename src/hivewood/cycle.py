@@ -156,15 +156,20 @@ class DailyCycle:
                 raise CycleError(f"Telegram preview failed ({type(exc).__name__})") from None
 
     def _build(self, episode_path: Path) -> None:
+        from hivewood import growth
+        from hivewood.build import make
         from hivewood.check import run as check
-        from hivewood.render import run as render
         from hivewood.timing import run as timing
         from hivewood.voices import run as voices
 
         try:
+            renderer = growth.load(self.root).render
+        except growth.GrowthError:
+            raise CycleError("growth.yaml is not valid, run `hivewood validate`") from None
+        try:
             voices(episode_path, self.root)
             timing(episode_path, self.root)
-            render(episode_path, self.root)
+            make(self.root, episode_path, renderer)  # assembly, or our render as fallback (T36)
             failures = [item.name for item in check(episode_path, self.root) if not item.ok]
         except Exception as exc:
             raise CycleError(f"build failed ({type(exc).__name__})") from None

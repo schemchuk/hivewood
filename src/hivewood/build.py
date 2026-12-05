@@ -1,0 +1,220 @@
+"""The video of a voiced and timed episode: through assembly, our own render as fallback (T36).
+
+The shared path (assembly ADR 010, `docs/consumers.md` part 5):
+
+1. `hivewood beats` writes `out/<id>/script.v1.json` (script/v1.1, the brain's `beats` job);
+2. the director's `direct` turns it into `out/<id>/shotplan.json`, keeping out what
+   remotion-2d cannot shoot (`AVOID`) and planning only our sounds (`--sounds`, the ids of
+   `sounds/sounds.yaml`, director#22);
+3. `hivewood assets` writes `out/<id>/assets.yaml` for that plan;
+4. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
+
+Any failure on that path is a `StageError` naming the stage; `make` then logs it, keeps the
+reason in `out/<id>/render.fallback.txt` (the preview tells him) and renders with our own
+`hivewood render`, so preview and release go on. `growth.yaml` `render: own` skips assembly.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import shutil
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+
+import yaml
+
+__all__ = [
+    "AVOID",
+    "FALLBACK",
+    "StageError",
+    "fallback_note",
+    "make",
+    "sound_ids",
+    "through_assembly",
+]
+
+log = logging.getLogger("hivewood.build")
+
+OUT = Path("out")
+PLAN = "shotplan.json"
+VIDEO = "video.mp4"
+RECORD = "video.mp4.render.json"  # assembly's record, next to the video
+STAMP = "video.mp4.hash"  # our own render's cache stamp
+FALLBACK = "render.fallback.txt"
+SOUNDS_YAML = Path("sounds/sounds.yaml")
+AVOID = ("angle:overhead,pov", "move:crane,orbit")  # what remotion-2d cannot shoot
+DIRECT_TIMEOUT = 900  # seconds; `direct` asks the model up to three times
+WAIT = 600  # seconds assembly waits for another render to finish
+RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait included
+TAIL = 400  # characters of a reason kept
+
+
+class StageError(Exception):
+    """One stage of the assembly path failed: `stage` is beats, director, assets or assembly."""
+
+    def __init__(self, stage: str, reason: str) -> None:
+        self.stage = stage
+        self.reason = " ".join(reason.split())[-TAIL:] or "no reason given"
+        super().__init__(f"{stage}: {self.reason}")
+
+
+def sound_ids(root: Path) -> list[str]:
+    """Our sound ids, read from `sounds/sounds.yaml` (never typed in code)."""
+    data = yaml.safe_load((root / SOUNDS_YAML).read_text(encoding="utf-8")) or {}
+    return list(data.get("sounds") or {})
+
+
+def director_command(home: Path, uv: str, script: Path, plan: Path, sounds: list[str]) -> list[str]:
+    cmd = [uv, "run", "--quiet", "--project", str(home), "director", "direct", str(script)]
+    for avoid in AVOID:
+        cmd += ["--avoid", avoid]
+    cmd += ["--sounds", ",".join(sounds), "--out", str(plan)]
+    return cmd
+
+
+def direct(root: Path, script: Path, plan: Path) -> None:
+    """The director's `direct` from its live clone; StageError("director", ...) on failure."""
+    from hivewood.beats import director_home
+
+    home, uv = director_home(), shutil.which("uv")
+    if uv is None:
+        raise StageError("director", "uv is not on PATH")
+    if not (home / "pyproject.toml").exists():
+        raise StageError("director", f"no director clone at {home}")
+    plan.unlink(missing_ok=True)
+    cmd = director_command(home, uv, script.resolve(), plan.resolve(), sound_ids(root))
+    try:
+        done = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=DIRECT_TIMEOUT, check=False
+        )
+    except subprocess.TimeoutExpired:
+        raise StageError("director", f"direct: no answer in {DIRECT_TIMEOUT} s") from None
+    except OSError as e:
+        raise StageError("director", f"direct: {e}") from None
+    if done.returncode != 0:
+        said = done.stderr.strip() or done.stdout.strip()
+        raise StageError("director", f"direct: exit {done.returncode}: {said}")
+    if not plan.is_file():
+        raise StageError("director", f"direct wrote no plan to {plan.name}")
+
+
+def through_assembly(
+    root: Path,
+    episode_path: Path,
+    brain: Callable[[], object] | None = None,
+    assembly: Callable[[], object] | None = None,
+) -> Path:
+    """beats -> director -> assets -> assembly render; the video, or StageError."""
+    from hivewood import assets as assets_mod
+    from hivewood import beats
+    from hivewood.assembly import Assembly, AssemblyError
+
+    episode_path = _episode_file(episode_path)  # beats reads the file, not the folder
+    episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
+    out = root / OUT / str(episode["id"])
+    video = out / VIDEO
+
+    try:
+        if brain is None:
+            from hivewood.brain import Brain
+
+            made = Brain(root)
+        else:
+            made = brain()
+        script = beats.write(made, episode_path)  # type: ignore[arg-type]
+    except Exception as e:
+        raise StageError("beats", f"{type(e).__name__}: {e}") from None
+
+    plan = out / PLAN
+    direct(root, script, plan)
+
+    try:
+        yaml_path, lost = assets_mod.write(root, episode_path, plan)
+    except assets_mod.AssetsError as e:
+        raise StageError("assets", "; ".join(e.problems)) from None
+    except Exception as e:
+        raise StageError("assets", f"{type(e).__name__}: {e}") from None
+    if lost:
+        log.warning("%s: plan sounds that fit none of ours: %s", episode["id"], ", ".join(lost))
+
+    # Our render's stamp must never vouch for assembly's video (or a half-written one).
+    (out / STAMP).unlink(missing_ok=True)
+    try:
+        engine = (assembly or Assembly)()
+        engine.run(  # type: ignore[attr-defined]
+            "render",
+            str(plan.resolve()),
+            str(yaml_path.resolve()),
+            "-o",
+            str(video.resolve()),
+            "--wait",
+            str(WAIT),
+            "--json",
+            timeout=RENDER_TIMEOUT,
+        )
+    except AssemblyError as e:
+        raise StageError("assembly", failures(str(e)) or str(e)) from None
+    if not video.is_file():
+        raise StageError("assembly", f"render exited 0 but wrote no {VIDEO}")
+    return video
+
+
+FAILURE = re.compile(r'"stage": "([^"]*)", "shot_id": "([^"]*)", "reason": "((?:[^"\\]|\\.)*)"')
+
+
+def failures(said: str) -> str:
+    """The failures of assembly's record in a failing run's output, short; empty if none."""
+    found = [f"{stage}, shot {shot}: {reason}" for stage, shot, reason in FAILURE.findall(said)]
+    return "; ".join(found)
+
+
+def make(
+    root: Path,
+    episode_path: Path,
+    renderer: str = "assembly",
+    brain: Callable[[], object] | None = None,
+    assembly: Callable[[], object] | None = None,
+    own: Callable[[Path, Path], object] | None = None,
+) -> tuple[Path, StageError | None]:
+    """The episode's video and, when assembly failed and our render stepped in, why."""
+    episode = yaml.safe_load(_episode_file(episode_path).read_text(encoding="utf-8"))
+    out = root / OUT / str(episode["id"])
+    note = out / FALLBACK
+    note.unlink(missing_ok=True)
+    failed: StageError | None = None
+    if renderer == "assembly":
+        try:
+            video = through_assembly(root, episode_path, brain, assembly)
+            log.info("%s: rendered by assembly", episode["id"])
+            return video, None
+        except StageError as e:
+            failed = e
+            log.warning("%s: assembly path failed, own render instead: %s", episode["id"], e)
+            out.mkdir(parents=True, exist_ok=True)
+            note.write_text(f"{e}\n", encoding="utf-8")
+    # Assembly's record would describe a video that is not this one.
+    (out / RECORD).unlink(missing_ok=True)
+    if own is None:
+        from hivewood.render import run as own_render
+
+        own_render(episode_path, root)  # its stamp is gone whenever assembly wrote the video
+    else:
+        own(episode_path, root)
+    return out / VIDEO, failed
+
+
+def fallback_note(root: Path, episode_id: str) -> str:
+    """The line for the preview when our own render stepped in; empty otherwise."""
+    path = root / OUT / episode_id / FALLBACK
+    if not path.is_file():
+        return ""
+    reason = path.read_text(encoding="utf-8").strip()
+    return f"⚠️ assembly не зібрав відео ({reason[:300]}); зібрав наш рендер."
+
+
+def _episode_file(episode_path: Path) -> Path:
+    from hivewood.episode import episode_file
+
+    return episode_file(episode_path)

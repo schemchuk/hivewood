@@ -107,6 +107,18 @@ def test_preview_and_approve_commit_state(tmp_path):
     assert latest == f"content: approve {EPISODE}"
 
 
+def test_preview_says_when_our_render_stepped_in(tmp_path):
+    init_repo(tmp_path)
+    (tmp_path / "out" / EPISODE / "render.fallback.txt").write_text(
+        "assembly: exit 3: shot 4: unknown sound\n", encoding="utf-8"
+    )
+    telegram = FakeTelegram()
+    BotController(tmp_path, telegram, OWNER).preview(Path("episodes") / EPISODE)
+    caption = telegram.videos[0][2]
+    assert caption.startswith("⚠️ assembly не зібрав відео (assembly: exit 3: shot 4")
+    assert caption.endswith("Тестовий епізод\n\nПрев’ю.")
+
+
 def test_reject_requests_reply_and_keeps_note_out_of_git(tmp_path):
     init_repo(tmp_path)
     telegram = FakeTelegram()

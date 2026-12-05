@@ -1,0 +1,196 @@
+"""T36: the video through assembly, our own render as the fallback (fakes; CI has no clones)."""
+
+import logging
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+from hivewood import assets, beats, build
+from hivewood.assembly import AssemblyError
+
+REPO = Path(__file__).resolve().parent.parent
+ID = "002-20261201"
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    """A repo with one episode, our sounds, a fake director clone and fake beats/assets."""
+    (tmp_path / "sounds").mkdir()
+    shutil.copyfile(REPO / "sounds" / "sounds.yaml", tmp_path / "sounds" / "sounds.yaml")
+    folder = tmp_path / "episodes" / ID
+    folder.mkdir(parents=True)
+    (folder / "episode.yaml").write_text(yaml.safe_dump({"id": ID}), "utf-8")
+    out = tmp_path / "out" / ID
+    out.mkdir(parents=True)
+
+    def write_script(brain, episode_path):
+        assert episode_path.name == "episode.yaml"  # beats.write reads the file itself
+        path = out / "script.v1.json"
+        path.write_text("{}", "utf-8")
+        return path
+
+    def write_assets(root_, episode_path, plan_path):
+        assert plan_path == out / build.PLAN
+        path = out / "assets.yaml"
+        path.write_text("contract: assets/v1.2\n", "utf-8")
+        return path, []
+
+    monkeypatch.setattr(beats, "write", write_script)
+    monkeypatch.setattr(assets, "write", write_assets)
+    director = tmp_path / "director"
+    director.mkdir()
+    (director / "pyproject.toml").write_text("[project]\nname = 'director'\n")
+    monkeypatch.setenv("DIRECTOR_HOME", str(director))
+    fake_uv(tmp_path, monkeypatch)
+    return tmp_path
+
+
+def fake_uv(tmp_path, monkeypatch, code=0):
+    """A `uv` that records the director's arguments and writes the plan to `--out`."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    uv = bin_dir / "uv"
+    uv.write_text(
+        "#!/bin/sh\n"
+        f'printf "%s\\n" "$@" > "{tmp_path}/director-args.txt"\n'
+        f"[ {code} -ne 0 ] && {{ echo 'style check failed: shot 3' >&2; exit {code}; }}\n"
+        'while [ $# -gt 0 ]; do [ "$1" = --out ] && echo "{}" > "$2"; shift; done\n'
+    )
+    uv.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+
+class Engine:
+    """A fake `Assembly`: writes the video, or raises what the real one would."""
+
+    def __init__(self, error=None):
+        self.error = error
+        self.calls = []
+
+    def __call__(self):
+        return self
+
+    def run(self, *args, timeout):
+        self.calls.append((args, timeout))
+        if self.error:
+            raise AssemblyError(self.error)
+        out = Path(args[args.index("-o") + 1])
+        out.write_bytes(b"assembly video")
+        out.with_name(build.RECORD).write_text("{}")
+        return "{}"
+
+
+def own_render(calls):
+    def render(episode_path, root):
+        calls.append(episode_path)
+        (root / "out" / ID / build.VIDEO).write_bytes(b"own video")
+
+    return render
+
+
+def episode(root):
+    return root / "episodes" / ID
+
+
+def test_assembly_exiting_0_keeps_its_video(root):
+    engine, calls = Engine(), []
+    (root / "out" / ID / build.STAMP).write_text("old own render\n")
+    video, failed = build.make(
+        root, episode(root), "assembly", lambda: None, engine, own_render(calls)
+    )
+    assert failed is None and calls == []
+    assert video.read_bytes() == b"assembly video"
+    assert (root / "out" / ID / build.RECORD).is_file()
+    assert not (root / "out" / ID / build.STAMP).exists()  # our cache never vouches for it
+    args, timeout = engine.calls[0]
+    assert args[:3] == (
+        "render",
+        str((root / "out" / ID / build.PLAN).resolve()),
+        str((root / "out" / ID / "assets.yaml").resolve()),
+    )
+    assert args[args.index("--wait") + 1] == str(build.WAIT) and "--json" in args
+    assert timeout == build.RENDER_TIMEOUT
+    assert build.fallback_note(root, ID) == ""
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        "assembly render ...: exit 3: shot 4: unknown sound 'door-slams'",
+        "assembly render ...: no answer in 1500 s",
+        "assembly render ...: exit 4: another render holds the lock (waited 600 s)",
+    ],
+    ids=["non-zero", "timeout", "busy-lock"],
+)
+def test_assembly_failure_falls_back_and_says_so(root, error, caplog):
+    calls = []
+    with caplog.at_level(logging.WARNING, logger="hivewood.build"):
+        video, failed = build.make(
+            root, episode(root), "assembly", lambda: None, Engine(error), own_render(calls)
+        )
+    assert calls == [episode(root)] and video.read_bytes() == b"own video"
+    assert failed.stage == "assembly" and error.split(": ")[-1] in failed.reason
+    assert "own render instead" in caplog.text
+    note = build.fallback_note(root, ID)
+    assert note.startswith("⚠️ assembly не зібрав відео (assembly:") and "наш рендер" in note
+    assert not (root / "out" / ID / build.RECORD).exists()
+
+
+def test_a_failing_director_falls_back_naming_the_stage(root, monkeypatch):
+    fake_uv(root, monkeypatch, code=2)
+    engine, calls = Engine(), []
+    _, failed = build.make(root, episode(root), "assembly", lambda: None, engine, own_render(calls))
+    assert failed.stage == "director" and "shot 3" in failed.reason
+    assert engine.calls == [] and len(calls) == 1
+
+
+def test_a_failing_beats_job_falls_back(root, monkeypatch):
+    def broken(brain, episode_path):
+        raise ValueError("beats answer has no payoff")
+
+    monkeypatch.setattr(beats, "write", broken)
+    calls = []
+    _, failed = build.make(
+        root, episode(root), "assembly", lambda: None, Engine(), own_render(calls)
+    )
+    assert (failed.stage, len(calls)) == ("beats", 1) and "no payoff" in failed.reason
+
+
+def test_the_lever_own_skips_assembly(root):
+    engine, calls = Engine(), []
+    (root / "out" / ID / build.FALLBACK).write_text("assembly: old\n")
+    _, failed = build.make(root, episode(root), "own", lambda: None, engine, own_render(calls))
+    assert failed is None and engine.calls == [] and len(calls) == 1
+    assert build.fallback_note(root, ID) == ""  # an old note never reaches today's preview
+
+
+def test_the_director_gets_exactly_our_sounds(root):
+    build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]))
+    args = (root / "director-args.txt").read_text().splitlines()
+    ours = list(yaml.safe_load((REPO / "sounds" / "sounds.yaml").read_text("utf-8"))["sounds"])
+    assert args[args.index("--sounds") + 1].split(",") == ours
+    assert args.count("--sounds") == 1
+    avoid = [args[i + 1] for i, a in enumerate(args) if a == "--avoid"]
+    assert avoid == ["angle:overhead,pov", "move:crane,orbit"]
+    assert args[args.index("direct") + 1] == str((root / "out" / ID / "script.v1.json").resolve())
+
+
+def test_sound_ids_come_from_the_file(tmp_path):
+    (tmp_path / "sounds").mkdir()
+    (tmp_path / "sounds" / "sounds.yaml").write_text("sounds:\n  knock: стук\n  moo: му\n")
+    assert build.sound_ids(tmp_path) == ["knock", "moo"]
+
+
+def test_the_reason_is_taken_from_assemblys_record():
+    said = (
+        'assembly render a b: exit 1: ..."wall_minutes": 0.0, "failures": [ { "stage": "timing", '
+        '"shot_id": "s3", "reason": "the voice makes the reel 20.27 s against the plan\'s 17.5 s",'
+        ' "retries": 0 } ], "release_blocked": true }'
+    )
+    assert build.failures(said) == (
+        "timing, shot s3: the voice makes the reel 20.27 s against the plan's 17.5 s"
+    )
+    assert build.failures("exit 4: busy") == ""

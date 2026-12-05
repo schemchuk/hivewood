@@ -261,7 +261,16 @@ Handoff for the next session (updated 2026-12-05).
   plan from `beats` + `director direct --sounds <our nine>`, `assembly check` exit 0. Tests
   check the file against a pinned copy of assembly's schema (`tests/fixtures/assembly/`,
   commit 6b114b9).
-- **Next:** T36 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **T36 code (2026-12-05):** the cycle's build step is `hivewood.build.make`: beats ->
+  `director direct --avoid ... --sounds <sounds.yaml ids>` -> assets -> `assembly render
+  --wait 600 --json`; any failure logs, writes `out/<id>/render.fallback.txt` (the preview's
+  caption opens with it) and our own render makes the video. `growth.yaml` `render: own`
+  skips assembly. By hand: `hivewood build <episode> [--renderer own]`. Reel 002 live:
+  assembly refuses at timing (20.27 s against 17.5 s) because the director's line shots
+  are shorter than their lines: director#24. Until it is fixed, every daily reel falls back
+  to our render (it works, one extra beats + direct call per day, ~1-2 min).
+- **Next:** T36 Accept after director#24 (reel 002 through assembly, `hivewood check` 11/11,
+  `assembly record` valid, he watches it); then tell session assembly-77 its T11 starts. Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

@@ -416,8 +416,12 @@ assembly without failures; the daily release never waits for assembly. Assembly'
 - Tests: the written file validates against a pinned copy of `schema/assets.v1.json`
   (assembly commit named); a line without a clip, a stale clip or an unknown pose fail by
   name.
-- Open (asked assembly): what happens when the director's plan names a sound that is not
-  among our nine.
+- Sounds (assembly's answer 2026-12-05): the plan's `sound` is free text and an unknown one
+  fails `assembly check`, naming the shot. The yaml is written after the plan, so each
+  shot's sound text gets a `sounds` entry with id = assembly's `sound_id(text)` (lower case,
+  each run of other characters -> `-`) pointing to the one of our nine that fits ("door
+  creaks" -> creak); when none fits it is left out and the check fails loudly, and T36
+  falls back. Tests: the mapping, and a sound with no match.
 
 ### T36 — Render through assembly, own render as fallback (consumers part 5) · size M
 - Depends on: T29, T29b, T32-T35; the director's `direct`.

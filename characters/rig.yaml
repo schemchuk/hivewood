@@ -1,0 +1,68 @@
+# How each hero moves (T34, assembly consumers part 3). The one source of the rig: Hivewood's
+# own render reads it through animation/src/heroes/rig.json (written by `hivewood heroes
+# --write`, a test fails when the two part), and assets.yaml (T35) hands it to assembly.
+# Points are in the SVG's viewBox. Every SVG has the part ids legs, arm-back, body, head
+# (holding eyes-open, eyes-closed, mouth-closed, mouth-open, mouth-wide; our hat sits inside
+# head too) and arm-front.
+
+# What the adapter draws (`assembly capabilities --json`, remotion-2d at assembly 6b114b9).
+# `hivewood heroes --assembly` compares it with the clone. A hero's poses come from here.
+adapter: remotion-2d
+draws: [idle, talking, point, shrug, laugh]
+
+viewbox: [300, 400]
+
+# Rights of every hero SVG (assets/v1 `rights`): drawn in code by Claude for this show.
+rights:
+  source: drawn by Claude for Hivewood (animation/src/heroes/)
+  licence: own
+  commercial: true
+  ai_generated: true
+
+# neck: the head turns around it. front / back: shoulders of arm-front (viewer's right) and
+# arm-back. blink: frame offset of the blink, so heroes do not blink together. holds: the
+# back hand holds a prop (Гриць Якович's stick), arm-back stays put.
+heroes:
+  opanas:
+    svg: animation/src/heroes/opanas.svg
+    neck: [150, 160]
+    front: [180, 182]
+    back: [120, 182]
+    blink: 0
+    poses: [idle, talking, point, shrug, laugh]
+  stepan:
+    svg: animation/src/heroes/stepan.svg
+    neck: [150, 176]
+    front: [202, 204]
+    back: [98, 204]
+    blink: 37
+    poses: [idle, talking, point, shrug, laugh]
+  odarka:
+    svg: animation/src/heroes/odarka.svg
+    neck: [150, 158]
+    front: [186, 184]
+    back: [114, 184]
+    blink: 71
+    poses: [idle, talking, point, shrug, laugh]
+  hryts:
+    svg: animation/src/heroes/hryts.svg
+    neck: [150, 162]
+    front: [184, 188]
+    back: [116, 188]
+    blink: 19
+    holds: true
+    poses: [idle, talking, point, shrug, laugh]
+  chort:
+    svg: animation/src/heroes/chort.svg
+    neck: [150, 162]
+    front: [190, 190]
+    back: [110, 190]
+    blink: 53
+    poses: [idle, talking, point, shrug, laugh]
+  hnidko:
+    svg: animation/src/heroes/hnidko.svg
+    neck: [150, 162]
+    front: [190, 190]
+    back: [110, 190]
+    blink: 83
+    poses: [idle, talking, point, shrug, laugh]

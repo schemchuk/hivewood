@@ -1,7 +1,7 @@
 import { RIG } from "./rig";
 import type { Mouth } from "../types";
 
-// The five poses of characters/cast.yaml (idle, talking, point, shrug, laugh) as part
+// The five poses of characters/rig.yaml `draws` (idle, talking, point, shrug, laugh) as part
 // switches and turns. Pure function of the frame, so every render of a frame is the same.
 
 export type Pose = {

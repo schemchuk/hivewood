@@ -32,6 +32,7 @@ STEPS: dict[str, str] = {
     "beats": "write the episode as the director's script/v1 into out/<id>/ (T29)",
     "assembly": "show what the shared renderer assembly draws on this machine (T32)",
     "scenes": "export every scene as a PNG for assembly into assets/scenes/ (T33)",
+    "heroes": "check the heroes' rigs (characters/rig.yaml) for assembly (T34)",
 }
 
 
@@ -65,6 +66,13 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "scenes":
             scene_actions = step.add_subparsers(dest="scenes_action", required=True)
             scene_actions.add_parser("export", help="render assets/scenes/<id>.png, once per scene")
+        if name == "heroes":
+            step.add_argument(
+                "--write", action="store_true", help="write animation/src/heroes/rig.json first"
+            )
+            step.add_argument(
+                "--assembly", action="store_true", help="also run `assembly check` on them"
+            )
         if name == "ideas":
             step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
         if name == "script":
@@ -338,6 +346,31 @@ def run_assembly() -> int:
     return 0
 
 
+def run_heroes(root: Path, write: bool, with_assembly: bool) -> int:
+    """T34: the rigs agree with the SVGs, the cast, rig.json and (asked) assembly."""
+    from hivewood import heroes
+    from hivewood.assembly import Assembly, AssemblyError
+    from hivewood.episode import World
+
+    try:
+        if write:
+            print(heroes.write(root))
+        cast = set(World.load(root).heroes)
+        found = heroes.problems(root, cast)
+        if not found and with_assembly:
+            found = heroes.check_with_assembly(root, Assembly())
+    except (heroes.HeroError, AssemblyError, OSError, ValueError, yaml.YAMLError) as e:
+        found = [str(e)]
+    for problem in found:
+        print(f"hivewood heroes: {problem}", file=sys.stderr)
+    if found:
+        return 1
+    rig = heroes.load(root)
+    checked = " and assembly check" if with_assembly else ""
+    print(f"heroes ok{checked}: {', '.join(rig.heroes)} (adapter {rig.adapter})")
+    return 0
+
+
 def run_scenes_export(root: Path) -> int:
     """T33: every scene of scenes/scenes.yaml as a still image for assembly."""
     from hivewood.scenes import SceneError, export
@@ -394,6 +427,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_assembly()
     if args.command == "scenes":
         return run_scenes_export(args.root)
+    if args.command == "heroes":
+        return run_heroes(args.root, args.write, args.assembly)
     if args.command == "beats":
         return run_beats(args.episode, args.root)
     if args.command == "voices":

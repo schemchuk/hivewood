@@ -406,6 +406,9 @@ assembly without failures; the daily release never waits for assembly. Assembly'
 - Accept: `assembly check` names no hero problem for the six heroes.
 - Tests: rig.yaml and the SVGs agree (every part id present); an action that remotion-2d
   cannot draw is refused by `hivewood validate`.
+- Done 2026-12-05: `src/hivewood/heroes.py`, `hivewood heroes [--write] [--assembly]`;
+  `rig.json` written from the yaml (a test fails when they part); `assembly check` ok for
+  all six. SVGs go into assets.yaml as copies next to it (`heroes/<id>.svg`).
 
 ### T35 — `assets.yaml` per reel (consumers part 4) · size M
 - Depends on: T07, T09, T10b, T33, T34.

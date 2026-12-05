@@ -239,7 +239,15 @@ Handoff for the next session (updated 2026-12-05).
   committed) with the drawing's fingerprint; rights in `scenes/scenes.yaml` (`rights`, own,
   commercial, ai_generated). Tests fail on a missing image or a drawing changed after the
   export. Sheet of all seven: `docs/scenes/t33-sheet.png`. Export takes ~2 min on CPU.
-- **Next:** T34 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **T34 done (2026-12-05):** `characters/rig.yaml` is the one rig of the six heroes
+  (viewbox, neck, shoulders, blink, `holds`, poses out of remotion-2d's `draws`, rights own /
+  commercial / ai_generated); `animation/src/heroes/rig.json` is written from it by
+  `hivewood heroes --write` and `rig.ts` reads it (tests fail when they part). `hivewood
+  validate` refuses an action the hero's rig cannot take. `hivewood heroes --assembly` runs
+  `assembly check` on all six with a plan of one shot per hero: ok. Sample re-rendered with
+  the new rig: same picture (PSNR 54 dB). `heroes.entries` gives T35 the `heroes` block
+  (SVGs copied next to the yaml: assembly takes only files inside its folder).
+- **Next:** T35 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

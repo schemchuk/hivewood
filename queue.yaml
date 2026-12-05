@@ -19,5 +19,6 @@ items:
   message_id: 19
   release_tag: reel/005-20261204
 - episode: 006-20261205
-  state: approved
+  state: released
   message_id: 25
+  release_tag: reel/006-20261205

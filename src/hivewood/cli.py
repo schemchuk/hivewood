@@ -31,6 +31,7 @@ STEPS: dict[str, str] = {
     "reply": "ask for his reply to a viewer's comment under a released episode (T28)",
     "beats": "write the episode as the director's script/v1 into out/<id>/ (T29)",
     "assembly": "show what the shared renderer assembly draws on this machine (T32)",
+    "scenes": "export every scene as a PNG for assembly into assets/scenes/ (T33)",
 }
 
 
@@ -61,6 +62,9 @@ def build_parser() -> argparse.ArgumentParser:
                 action="store_true",
                 help="confirm creating a public GitHub release after owner approval",
             )
+        if name == "scenes":
+            scene_actions = step.add_subparsers(dest="scenes_action", required=True)
+            scene_actions.add_parser("export", help="render assets/scenes/<id>.png, once per scene")
         if name == "ideas":
             step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
         if name == "script":
@@ -334,6 +338,20 @@ def run_assembly() -> int:
     return 0
 
 
+def run_scenes_export(root: Path) -> int:
+    """T33: every scene of scenes/scenes.yaml as a still image for assembly."""
+    from hivewood.scenes import SceneError, export
+
+    try:
+        written = export(root)
+    except SceneError as e:
+        print(f"hivewood scenes: {e}", file=sys.stderr)
+        return 1
+    for path in written:
+        print(path)
+    return 0
+
+
 def run_stats(root: Path) -> int:
     from hivewood.export import export
     from hivewood.stats import AnalyticsError, YouTubeAnalytics
@@ -374,6 +392,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_reply(args)
     if args.command == "assembly":
         return run_assembly()
+    if args.command == "scenes":
+        return run_scenes_export(args.root)
     if args.command == "beats":
         return run_beats(args.episode, args.root)
     if args.command == "voices":

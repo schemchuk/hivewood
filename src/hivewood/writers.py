@@ -105,7 +105,9 @@ def weights(root: Path) -> tuple[dict[str, int], int]:
 
 def world_block(root: Path) -> str:
     cast = (root / CAST).read_text(encoding="utf-8")
-    scenes = (root / SCENES).read_text(encoding="utf-8")
+    # Only the scene keys and names: the image rights (T33) are no business of the writer.
+    scenes_map = yaml.safe_load((root / SCENES).read_text(encoding="utf-8"))["scenes"]
+    scenes = yaml.safe_dump({"scenes": scenes_map}, allow_unicode=True, sort_keys=False)
     sounds = (root / SOUNDS).read_text(encoding="utf-8")
     return (
         f"Cast (`who` keys, poses):\n{cast}\nScenes (`scene` keys):\n{scenes}\n"

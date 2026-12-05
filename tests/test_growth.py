@@ -30,6 +30,7 @@ TODAY = {
     },
     "hashtags": 0,
     "briefs": dict.fromkeys(growth.BRIEFS, ""),
+    "render": "assembly",  # T36
 }
 
 
@@ -112,6 +113,7 @@ def test_today_values_show_the_model_as_written(root):
         ({"hashtags": 6}, "hashtags must be"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"hook": "x" * 301}}, "at most 300"),
         ({"briefs": dict.fromkeys(growth.BRIEFS, "") | {"jokes": "смішніше"}}, "unknown brief"),
+        ({"render": "blender"}, "render must be assembly or own"),
         ({"briefs": {"hook": ""}}, "briefs.topics is missing"),
         ({"speed": 2}, "unknown key"),
     ],

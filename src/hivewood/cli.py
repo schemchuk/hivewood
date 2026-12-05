@@ -34,6 +34,7 @@ STEPS: dict[str, str] = {
     "scenes": "export every scene as a PNG for assembly into assets/scenes/ (T33)",
     "heroes": "check the heroes' rigs (characters/rig.yaml) for assembly (T34)",
     "assets": "write the reel's assets.yaml for assembly into out/<id>/ (T35)",
+    "build": "make the video: director plan + assembly, own render as fallback (T36)",
 }
 
 
@@ -101,6 +102,13 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("--comment", required=True, help="top-level comment (thread) id")
             step.add_argument("--said", required=True, help="the comment's text, as written")
             step.add_argument("--reason", required=True, help="why it deserves an answer")
+        if name == "build":
+            step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
+            step.add_argument(
+                "--renderer",
+                choices=("assembly", "own"),
+                help="who renders; default: growth.yaml `render`",
+            )
         if name == "render":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
             step.add_argument("--force", action="store_true", help="render even if cached")
@@ -194,6 +202,24 @@ def run_timing(episode: Path, root: Path) -> int:
     print(f"{len(timeline['lines'])} lines, {timeline['seconds']} s -> {path}")
     if timeline["stand_in"]:
         print(f"stand-in voices, not for publishing: {', '.join(timeline['stand_in'])}")
+    return 0
+
+
+def run_build(episode: Path, root: Path, renderer: str | None) -> int:
+    """T36: the video of a voiced, timed episode, as the daily cycle makes it."""
+    from hivewood import growth
+    from hivewood.build import make
+    from hivewood.render import RenderError
+
+    try:
+        chosen = renderer or growth.load(root).render
+        video, failed = make(root, episode, chosen)
+    except (growth.GrowthError, RenderError) as e:
+        print(f"hivewood build: {e}", file=sys.stderr)
+        return 1
+    if failed is not None:
+        print(f"assembly failed at {failed}; rendered by our own render", file=sys.stderr)
+    print(f"{video} ({'own' if failed or chosen == 'own' else 'assembly'})")
     return 0
 
 
@@ -474,6 +500,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_check(args.episode, args.root)
     if args.command == "render":
         return run_render(args.episode, args.root, args.force)
+    if args.command == "build":
+        return run_build(args.episode, args.root, args.renderer)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)

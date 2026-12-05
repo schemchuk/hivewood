@@ -52,6 +52,10 @@ cast:
   two_out_of_4: 1
   max_on_stage: 4
 
+# Who renders the video (T36): `assembly`, the shared renderer (director's plan -> assembly),
+# with our own render as the fallback when any stage of it fails; `own`, our render only.
+render: assembly
+
 # Hashtags the script job may put in `post` (0-5); counted when a script is checked.
 hashtags: 0
 

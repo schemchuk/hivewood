@@ -252,7 +252,16 @@ Handoff for the next session (updated 2026-12-05).
   `assembly check` on all six with a plan of one shot per hero: ok. Sample re-rendered with
   the new rig: same picture (PSNR 54 dB). `heroes.entries` gives T35 the `heroes` block
   (SVGs copied next to the yaml: assembly takes only files inside its folder).
-- **Next:** T35 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
+- **T35 done (2026-12-05):** `hivewood assets <episode> [--plan plan.json] [--check]`
+  (`src/hivewood/assets.py`) writes `out/<id>/assets.yaml` (`assets/v1.2`) and copies its
+  files next to it (`heroes/`, `scenes/`, `voices/l<i>.wav`, `sounds/`). Voice lines carry
+  `pose` from `action` and `mouth` (our lip levels); a cloned voice names its `consent/`
+  file and is refused without it; stand-in voices are refused. Plan sounds map to our nine
+  through `sounds/match.yaml`; one that fits none is left out and named. Reel 002: real
+  plan from `beats` + `director direct --sounds <our nine>`, `assembly check` exit 0. Tests
+  check the file against a pinned copy of assembly's schema (`tests/fixtures/assembly/`,
+  commit 6b114b9).
+- **Next:** T36 (new window). Then T21, after 10–20 episodes have been approved (per `docs/03-tasks.md`); the threshold
   has not been reached yet.
 - **Merging:** brain rule git.md: Claude merges and pushes itself once CI is green; only PRs
   touching workflows, secrets, legal texts or personal data need his OK in chat.

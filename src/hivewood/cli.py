@@ -33,6 +33,7 @@ STEPS: dict[str, str] = {
     "assembly": "show what the shared renderer assembly draws on this machine (T32)",
     "scenes": "export every scene as a PNG for assembly into assets/scenes/ (T33)",
     "heroes": "check the heroes' rigs (characters/rig.yaml) for assembly (T34)",
+    "assets": "write the reel's assets.yaml for assembly into out/<id>/ (T35)",
 }
 
 
@@ -73,6 +74,11 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument(
                 "--assembly", action="store_true", help="also run `assembly check` on them"
             )
+        if name == "assets":
+            step.add_argument("--plan", type=Path, help="the director's shotplan/v1 for the reel")
+            step.add_argument(
+                "--check", action="store_true", help="then run `assembly check` with the plan"
+            )
         if name == "ideas":
             step.add_argument("snapshot", type=Path, help="research/YYYY-MM-DD.yaml")
         if name == "script":
@@ -80,7 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-        if name in ("review", "rework", "voices", "timing", "check", "beats"):
+        if name in ("review", "rework", "voices", "timing", "check", "beats", "assets"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -371,6 +377,33 @@ def run_heroes(root: Path, write: bool, with_assembly: bool) -> int:
     return 0
 
 
+def run_assets(episode: Path, root: Path, plan: Path | None, check: bool) -> int:
+    """T35: the reel's assets.yaml; with --check, assembly judges it against the plan."""
+    from hivewood import assets
+    from hivewood.assembly import Assembly, AssemblyError
+    from hivewood.heroes import HeroError
+    from hivewood.scenes import SceneError
+
+    if check and plan is None:
+        print("hivewood assets: --check needs --plan", file=sys.stderr)
+        return 2
+    try:
+        path, lost = assets.write(root, episode, plan)
+        for text in lost:
+            print(f"hivewood assets: sound {text!r} fits none of ours, left out", file=sys.stderr)
+        if check and plan is not None:
+            Assembly().run("check", str(plan.resolve()), str(path.resolve()))
+    except assets.AssetsError as e:
+        for problem in e.problems:
+            print(f"hivewood assets: {problem}", file=sys.stderr)
+        return 1
+    except (AssemblyError, HeroError, SceneError, OSError, ValueError, yaml.YAMLError) as e:
+        print(f"hivewood assets: {e}", file=sys.stderr)
+        return 1
+    print(f"{path}{' (assembly check ok)' if check else ''}")
+    return 0
+
+
 def run_scenes_export(root: Path) -> int:
     """T33: every scene of scenes/scenes.yaml as a still image for assembly."""
     from hivewood.scenes import SceneError, export
@@ -429,6 +462,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_scenes_export(args.root)
     if args.command == "heroes":
         return run_heroes(args.root, args.write, args.assembly)
+    if args.command == "assets":
+        return run_assets(args.episode, args.root, args.plan, args.check)
     if args.command == "beats":
         return run_beats(args.episode, args.root)
     if args.command == "voices":

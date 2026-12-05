@@ -435,6 +435,10 @@ assembly without failures; the daily release never waits for assembly. Assembly'
 - Since director#22 (2026-12-05) T36 gives `direct` our nine with `--sounds`, so a plan's
   sounds are already our ids and the mapping is the identity; the nearest-sound mapping
   stays for a plan made without the list.
+- Done 2026-12-05: `src/hivewood/assets.py`, `hivewood assets <episode> [--plan] [--check]`;
+  the nearest-sound words in `sounds/match.yaml`; several sound ids may point to one
+  synthesized file (`sounds/<our id>.wav`). Reel 002 with a real plan: `assembly check`
+  exit 0.
 
 ### T36 — Render through assembly, own render as fallback (consumers part 5) · size M
 - Depends on: T29, T29b, T32-T35; the director's `direct`.

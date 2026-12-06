@@ -21,6 +21,7 @@ from typing import Any
 
 import yaml
 
+from hivewood.scratch import private_tmp
 from hivewood.timing import FORMAT, OUT_DIR
 from hivewood.voices import WORK_DIR
 
@@ -140,7 +141,8 @@ def render(timeline: dict[str, Any], root: Path, force: bool = False) -> tuple[P
 
     stamp.unlink(missing_ok=True)
     sys.stdout.flush()  # our lines first, then Remotion's progress
-    result = subprocess.run(command(props, public, video), cwd=animation)
+    with private_tmp() as env:  # Remotion's bundle must not stay in /tmp (T38)
+        result = subprocess.run(command(props, public, video), cwd=animation, env=env)
     if result.returncode != 0 or not video.is_file():
         raise RenderError(f"remotion render failed (exit {result.returncode})")
     stamp.write_text(digest + "\n")

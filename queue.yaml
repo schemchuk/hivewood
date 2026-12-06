@@ -24,3 +24,4 @@ items:
   release_tag: reel/006-20261205
 - episode: 007-20261206
   state: pending
+  message_id: 30

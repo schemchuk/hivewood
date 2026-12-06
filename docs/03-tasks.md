@@ -481,6 +481,13 @@ assembly without failures; the daily release never waits for assembly. Assembly'
 - Tests: the copy lands with that name and nothing else; `.env` is read; unset does nothing;
   a failed copy logs and returns.
 
+### T38 — Render temp folders removed after each run (hivewood #59, cycle stop 2026-12-06) · size S
+- Change: our Remotion render and every `assembly` call run with their own `TMPDIR`
+  (`hivewood.scratch.private_tmp`), removed afterwards whatever the end. Remotion left a 45 MB
+  bundle in /tmp per render; 159 of them filled the 7.5 GB tmpfs and both render paths of 007
+  failed with ENOSPC.
+- Tests: the render child gets a private TMPDIR and it is gone after success and failure.
+
 ## Order of work
 
 1. T01, T02, T03, T04 (no accounts needed).

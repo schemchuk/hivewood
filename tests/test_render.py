@@ -123,9 +123,14 @@ class FakeRemotion:
     def __init__(self, code: int = 0):
         self.code = code
         self.calls: list[list[str]] = []
+        self.tmpdirs: list[Path] = []
 
-    def __call__(self, cmd, cwd):
+    def __call__(self, cmd, cwd, env):
         self.calls.append(cmd)
+        tmp = Path(env["TMPDIR"])
+        assert tmp.is_dir() and tmp.name.startswith("hivewood-")
+        (tmp / "remotion-webpack-bundle-x").mkdir()  # what Remotion leaves behind
+        self.tmpdirs.append(tmp)
         if self.code == 0:
             Path(cmd[5]).write_bytes(b"mp4")
         return subprocess.CompletedProcess(cmd, self.code)
@@ -159,6 +164,7 @@ def test_render_caches_until_an_input_changes(tmp_path, monkeypatch):
     assert render.render(timeline, root)[1] is True
     assert render.render(timeline, root, force=True)[1] is True
     assert len(fake.calls) == 4
+    assert not any(t.exists() for t in fake.tmpdirs)  # no bundle left in /tmp (T38)
 
 
 def test_render_errors(tmp_path, monkeypatch):
@@ -166,10 +172,12 @@ def test_render_errors(tmp_path, monkeypatch):
     with pytest.raises(RenderError, match="npm ci"):
         render.render(timeline, root)
     fake_animation(root)
-    monkeypatch.setattr(render.subprocess, "run", FakeRemotion(code=1))
+    fake = FakeRemotion(code=1)
+    monkeypatch.setattr(render.subprocess, "run", fake)
     with pytest.raises(RenderError, match="exit 1"):
         render.render(timeline, root)
     assert not (root / "out" / "t" / "video.mp4.hash").exists()
+    assert not fake.tmpdirs[0].exists()  # its temp folder is gone after a failure too (T38)
 
 
 @pytest.mark.skipif(
@@ -195,3 +203,14 @@ def test_real_render_of_a_two_second_fixture(tmp_path):
         assert streams["h264"]["pix_fmt"] == "yuv420p"
         assert "aac" in streams
         assert abs(float(info["format"]["duration"]) - 2.0) < 0.1
+
+
+def test_private_tmp_is_removed_even_after_an_error():
+    from hivewood.scratch import private_tmp
+
+    with pytest.raises(RuntimeError), private_tmp() as env:
+        folder = Path(env["TMPDIR"])
+        (folder / "bundle").mkdir()
+        assert env["TMP"] == env["TEMP"] == str(folder)
+        raise RuntimeError
+    assert not folder.exists()

@@ -20,6 +20,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from hivewood.scratch import private_tmp
+
 __all__ = [
     "CONTRACTS",
     "Assembly",
@@ -98,7 +100,10 @@ class Assembly:
         cmd = [self.uv, "run", "--quiet", "--project", str(self.home), "assembly", *args]
         what = "assembly " + " ".join(args)
         try:
-            done = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+            with private_tmp() as env:  # its Remotion bundle must not stay in /tmp (T38)
+                done = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=timeout, check=False, env=env
+                )
         except subprocess.TimeoutExpired as e:
             raise AssemblyError(f"{what}: no answer in {timeout} s") from e
         except OSError as e:

@@ -32,3 +32,4 @@ items:
   release_tag: reel/008-20261207
 - episode: 009-20261208
   state: pending
+  message_id: 40

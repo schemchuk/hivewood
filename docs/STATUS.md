@@ -4,6 +4,13 @@ Handoff for the next session (updated 2026-12-09).
 
 ## Current handoff (2026-12-09)
 
+- **T39 built (PR open, 2026-12-09):** `docs/art/drawn-style.md` (canvas, parts, joints, line,
+  palette, layers, times of day), his six sheets and 20 pictures in `art/reference/` with
+  `rights.yaml` (`ai_generated`), the switch `characters/style.yaml` (`src/hivewood/style.py`,
+  read by `validate`, `assets`, own render, `build`) and `hivewood build --style drawn` (fails
+  by name with no drawn art). Classic output unchanged (test). Waits for his ok on the style
+  page; then T40-T42. His originals still sit in `~/Desktop/тимчасова` (the copies are in the repo).
+
 - **T50 done (PR #67, 2026-12-09, closed by him):** the review returns `flow` (0-2, rubric `flow/1`) beside V1-V7, saved in `review.yaml`; it is not in the total or the bar and never touches a line. `growth.yaml` has the `flow` brief for script and rework (live now); the producer's lever map has it too (producer#36). First run on 001-010: 004, 006, 007, 009 got 2, the other six got 1, none 0. Next in track E: T39 (needs his OK), then T40-T42.
 
 - **Track E, drawn art and a walking rig (his "так" to all four gates, 2026-12-09):** round 6

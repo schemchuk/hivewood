@@ -1,0 +1,38 @@
+# Rights of everything in art/reference/ (spec F29, ADR 008). Reference only: nothing here
+# is shipped; the drawn art in art/drawn/ is redrawn over it as SVG. Every file is one of his
+# own sketches made with AI help, so `ai_generated` is true (the AI disclosure of F11 stays
+# on every episode). A test fails when a file here has no entry or an entry has no file.
+rights:
+  source: his own sketches, made with an AI image tool (his round 6, 2026-12-09)
+  licence: own
+  commercial: true
+  ai_generated: true
+  use: reference only, redrawn as SVG in art/drawn/
+
+files:
+  heroes/chort.jpg: hero sheet, id chort
+  heroes/hnidko.jpg: hero sheet, id hnidko
+  heroes/hryts.jpg: hero sheet, id hryts
+  heroes/odarka.jpg: hero sheet, id odarka
+  heroes/opanas.jpg: hero sheet, id opanas
+  heroes/stepan.jpg: hero sheet, id stepan
+  scenes/fair.jpeg: location picture, id fair
+  scenes/fence-dawn.jpeg: location picture, id fence-dawn
+  scenes/fence-golden-evening.jpeg: location picture, id fence-golden-evening
+  scenes/fence-morning.jpeg: location picture, id fence-morning
+  scenes/fence-starry-night.jpeg: location picture, id fence-starry-night
+  scenes/forge.jpg: location picture, id forge
+  scenes/garage.jpeg: location picture, id garage
+  scenes/hata-dawn.jpeg: location picture, id hata-dawn
+  scenes/hata-golden-evening.jpeg: location picture, id hata-golden-evening
+  scenes/hata-morning.jpeg: location picture, id hata-morning
+  scenes/hata-starry-night.jpeg: location picture, id hata-starry-night
+  scenes/river-dawn.jpeg: location picture, id river-dawn
+  scenes/river-golden-evening.jpeg: location picture, id river-golden-evening
+  scenes/river-morning.jpeg: location picture, id river-morning
+  scenes/river-starry-night.jpeg: location picture, id river-starry-night
+  scenes/tavern.jpeg: location picture, id tavern
+  scenes/well-dawn.jpeg: location picture, id well-dawn
+  scenes/well-golden-evening.jpeg: location picture, id well-golden-evening
+  scenes/well-morning.jpeg: location picture, id well-morning
+  scenes/well-starry-night.jpeg: location picture, id well-starry-night

@@ -149,13 +149,21 @@ def render(timeline: dict[str, Any], root: Path, force: bool = False) -> tuple[P
     return video, True
 
 
-def run(episode_path: Path, root: Path, force: bool = False) -> tuple[Path, bool, dict[str, Any]]:
-    """`hivewood render`: check the episode and its timeline, then render."""
+def run(
+    episode_path: Path, root: Path, force: bool = False, style_override: str | None = None
+) -> tuple[Path, bool, dict[str, Any]]:
+    """`hivewood render`: check the episode and its timeline, then render. `style_override`
+    is a pilot build's `--style` (T39); drawn art that is missing fails here."""
+    from hivewood import style
     from hivewood.episode import episode_file, validate_path
 
     errors = validate_path(episode_path, root)
     if errors:
         raise RenderError("episode is not valid: " + "; ".join(errors))
+    try:
+        style.require(root, style_override)  # T40-T42 pick the drawn art here
+    except style.StyleError as e:
+        raise RenderError(str(e)) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     timeline = load_timeline(root, episode)
     video, rendered = render(timeline, root, force)

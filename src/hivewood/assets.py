@@ -27,7 +27,7 @@ from typing import Any
 
 import yaml
 
-from hivewood import heroes, scenes
+from hivewood import heroes, scenes, style
 from hivewood.episode import validate_path
 from hivewood.timing import FPS, TimingError, check_clips, frames, load_clips, mouth_levels
 from hivewood.voices import WORK_DIR, CastError, Voice, clip_key, load_voices
@@ -123,15 +123,23 @@ def voice_rights(root: Path, voice: Voice) -> dict[str, Any]:
 
 
 def build(
-    root: Path, episode_path: Path, plan: dict[str, Any] | None = None
+    root: Path,
+    episode_path: Path,
+    plan: dict[str, Any] | None = None,
+    style_override: str | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """Copy the reel's files into `out/<id>/` and return the yaml's path and contents."""
+    """Copy the reel's files into `out/<id>/` and return the yaml's path and contents.
+    `style_override` is a pilot build's `--style` (T39); drawn art that is missing fails here."""
     from hivewood.episode import episode_file
     from hivewood.sfx import write_sfx
 
     errors = validate_path(episode_path, root)
     if errors:
         raise AssetsError(["episode is not valid: " + "; ".join(errors)])
+    try:
+        style.require(root, style_override)  # T40-T42 pick the drawn art here
+    except style.StyleError as e:
+        raise AssetsError([str(e)]) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     base = root / OUT / episode["id"]
     base.mkdir(parents=True, exist_ok=True)
@@ -217,11 +225,16 @@ def build(
     return base / FILE, doc
 
 
-def write(root: Path, episode_path: Path, plan_path: Path | None = None) -> tuple[Path, list[str]]:
+def write(
+    root: Path,
+    episode_path: Path,
+    plan_path: Path | None = None,
+    style_override: str | None = None,
+) -> tuple[Path, list[str]]:
     """`hivewood assets`: write `out/<id>/assets.yaml`; also return the plan's sound texts
     that fit none of our sounds (assembly check will name their shots)."""
     plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path else None
-    path, doc = build(root, episode_path, plan)
+    path, doc = build(root, episode_path, plan, style_override)
     path.write_text(
         yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
     )

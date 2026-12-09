@@ -64,7 +64,7 @@ wheels = [
 [[package]]
 name = "brain"
 version = "0.1.0"
-source = { git = "https://github.com/schemchuk/brain?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237#ac54e4b2b38ccff8e816dc2a454d497de05e5237" }
+source = { git = "https://github.com/schemchuk/brain?rev=9ab6060138b6e3f5523d3f6910658652803fa070#9ab6060138b6e3f5523d3f6910658652803fa070" }
 dependencies = [
     { name = "httpx" },
     { name = "jsonschema" },
@@ -499,7 +499,7 @@ local = [
 
 [package.metadata]
 requires-dist = [
-    { name = "brain", git = "https://github.com/schemchuk/brain?rev=ac54e4b2b38ccff8e816dc2a454d497de05e5237" },
+    { name = "brain", git = "https://github.com/schemchuk/brain?rev=9ab6060138b6e3f5523d3f6910658652803fa070" },
     { name = "holos-tts", marker = "extra == 'voices'" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "ipa-uk", marker = "extra == 'voices'", git = "https://github.com/patriotyk/ipa-uk.git" },

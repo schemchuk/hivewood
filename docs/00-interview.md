@@ -247,3 +247,49 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   kinship with the чорт go into the spec as her motive; the tale itself stays an off-screen
   note for the writers' room and is never told or shown in an episode.
 - Agreed 2026-11-28 ("згоден"); spec 3.2 updated.
+
+## Round 6 (2026-12-09): drawn vector art and a walking rig — DRAFT, not yet confirmed
+
+Source: the planning session of 2026-12-09 (his sketches checked, his choice of the vector
+way, his five answers to the round). The five answers themselves were not in the text this
+record was written from, so they are **not** written here: they go in under "Open" below,
+in his words, before the summary is shown to him.
+
+Checked: his three sketch sheets (чорт, Гнідко, Степан) hold scouting poses, face
+expressions, body parts and a 4-frame walk cycle. Гнідко's cycle is a horse's (four legs);
+чорт has a separate tail and trident. These two are special rigs, not "one more walker".
+
+Settled (his choice of the vector way, "чистота"):
+
+1. Art is drawn as **SVG**, which scales freely. The sheets (about 330x170 per walk frame)
+   become **reference**, not material.
+2. Six heroes in the new style: Опанас, Степан, Одарка, Гриць, чорт, Гнідко. Two special
+   rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
+3. Seven locations in 9:16, in layers.
+4. A wider set of movements (the final list is agreed at the gates).
+5. The old drawings stay and the daily release does not stop: a **switch**
+   (`characters/style.yaml`: `heroes` and `scenes`, each `classic | drawn`), read on every
+   run, not a replacement of files. One line returns the release to the old art; `drawn`
+   is set only after his approval.
+6. A **pilot first**: Опанас in the хата, his judgement of the movement style, and only then
+   the other heroes.
+7. Every gate (interview, spec, architecture + ADR, tasks) closes with his short "так".
+
+Scope split (from the plan, to be fixed in the spec and tasks): Hivewood T39-T49 (art spec,
+pilot rig, walk cycle, хата location, pilot reel, other walkers, чорт, Гнідко, other
+locations, extended movements, the switch to `drawn`); assembly T12-T13 (legs and joints in
+the rig, golden frames for the walk); the same walk mirrored in Hivewood's own render
+(`animation/src/heroes/pose.ts`, `rig.json`) so the fallback does not drift from the
+main path. Voice, words, world and heroes stay as the brain and earlier rounds set them; this
+round changes only how they are drawn and moved.
+
+Risks named: (a) two renderers must move together: `rig.yaml`, `rig.json` and `assets.yaml`
+are already checked against each other by tests, the walk joins them; (b) hand-drawing six
+heroes is the longest part, hence the pilot gate.
+
+Open (to fill with his words before the summary):
+
+- His five answers to this round.
+- The list of movements for T48 (proposed: `walk`, `wave`, `sit`, `carry`, `look_around`,
+  `hands_on_hips`, `head_shake`).
+- Sheets into the repo with rights `own / commercial / ai_generated`: which label per sheet.

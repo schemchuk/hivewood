@@ -24,7 +24,7 @@ from hivewood.mix import Cast
 FILE = Path("growth.yaml")
 ITEMS = tuple(f"V{n}" for n in range(1, 8))
 IDEAS_BRIEFS = ("topics",)
-SCRIPT_BRIEFS = ("hook", "structure", "ending", "loop", "title", "cover", "description")
+SCRIPT_BRIEFS = ("hook", "structure", "ending", "loop", "flow", "title", "cover", "description")
 BRIEFS = IDEAS_BRIEFS + SCRIPT_BRIEFS
 BRIEF_MAX = 300
 

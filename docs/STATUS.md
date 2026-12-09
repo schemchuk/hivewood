@@ -1,6 +1,14 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-05).
+Handoff for the next session (updated 2026-12-09).
+
+## Current handoff (2026-12-09)
+
+- `main` equals `origin/main` after the sync of 2026-12-09 (his ask: every project's local `main` matches its origin). The daily service commits content on the checked-out branch and does not push it; push by hand or by PR.
+- The user service `hivewood.service` is enabled and active. Episode `010-20261209` is released (`reel/010-20261209`).
+- Its local MP4 and cover exist. `out/010-20261209/render.fallback.txt` records that the Assembly path fell back to Hivewood's own render because the Claude weekly limit was reached. The service log shows repeated retries of the Assembly path for this pending episode; do not restart the service or manually render/check this episode while the service is running, as those steps can contend for its output files.
+- T21/autopilot remains gated by the required run of manually approved episodes; confirm the current approved count and his approval before starting it. The historical “Next” note below refers to episode 007 and is superseded by this handoff.
+
 
 - **Gate:** 5, code. Gates 1-4 closed (tasks v1 approved 2026-11-28) (architecture and ADRs 001-007 accepted 2026-11-28,
   publishing option A: postpilot gets a second YouTube/TikTok account, request = task T00).

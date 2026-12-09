@@ -247,3 +247,93 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   kinship with the чорт go into the spec as her motive; the tale itself stays an off-screen
   note for the writers' room and is never told or shown in an episode.
 - Agreed 2026-11-28 ("згоден"); spec 3.2 updated.
+
+## Round 6 (2026-12-09): drawn vector art and a walking rig
+
+Source: the planning session of 2026-12-09 (his sketches checked, his choice of the vector
+way, his five answers to the round). The five answers themselves were not in the text this
+record was written from, so they are **not** written here: they go in under "Open" below,
+in his words, before the summary is shown to him.
+
+Checked: his three sketch sheets (чорт, Гнідко, Степан) hold scouting poses, face
+expressions, body parts and a 4-frame walk cycle. Гнідко's cycle is a horse's (four legs);
+чорт has a separate tail and trident. These two are special rigs, not "one more walker".
+
+Settled (his choice of the vector way, "чистота"):
+
+1. Art is drawn as **SVG**, which scales freely. The sheets (about 330x170 per walk frame)
+   become **reference**, not material.
+2. Six heroes in the new style: Опанас, Степан, Одарка, Гриць, чорт, Гнідко. Two special
+   rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
+3. Eight locations in 9:16, in layers, four of them in four times of day (see his answers).
+4. A wider set of movements (listed in his answers below; more may be added later).
+5. The old drawings stay and the daily release does not stop: a **switch**
+   (`characters/style.yaml`: `heroes` and `scenes`, each `classic | drawn`), read on every
+   run, not a replacement of files. One line returns the release to the old art; `drawn`
+   is set only after his approval.
+6. A **pilot first**: Опанас in the хата, his judgement of the movement style, and only then
+   the other heroes.
+7. Every gate (interview, spec, architecture + ADR, tasks) closes with his short "так".
+
+Scope split (from the plan, to be fixed in the spec and tasks): Hivewood T39-T49 (art spec,
+pilot rig, walk cycle, хата location, pilot reel, other walkers, чорт, Гнідко, other
+locations, extended movements, the switch to `drawn`); assembly T12-T13 (legs and joints in
+the rig, golden frames for the walk); the same walk mirrored in Hivewood's own render
+(`animation/src/heroes/pose.ts`, `rig.json`) so the fallback does not drift from the
+main path. Voice, words, world and heroes stay as the brain and earlier rounds set them; this
+round changes only how they are drawn and moved.
+
+Risks named: (a) two renderers must move together: `rig.yaml`, `rig.json` and `assets.yaml`
+are already checked against each other by tests, the walk joins them; (b) hand-drawing six
+heroes is the longest part, hence the pilot gate.
+
+His answers (2026-12-09, in the session; the first five answers of the planning session
+were lost, these replace them):
+
+- **Movements (T48):** `wave` + `sit`, `carry` + `look_around`, `hands_on_hips`,
+  `head_shake`, besides `walk`. His word: more movements may be added later.
+- **Sketch rights:** the sheets of чорт, Гнідко and Степан are `ai_generated`.
+- **Order after the pilot:** the walkers (Степан, Одарка, Гриць), then чорт, then Гнідко.
+- **Source art:** his folder `~/Desktop/тимчасова` (temporary): six hero sheets (Опанас,
+  Одарка, Гриць Якович, кум Степан, чорт, кінь Гнідко) and 20 location pictures. His word:
+  heroes and locations are drawn there, they can be finished and redrawn, taking these as the
+  basis; use all of them.
+- **Locations: eight, not seven.** хата, річка, колодязь-журавель, тин, корчма, гараж
+  винахідників, кузня, ярмарок. Four times of day (світанок, ранок, золотий вечір, зоряна ніч)
+  for хата, річка, колодязь and тин (16 pictures); корчма, гараж, кузня, ярмарок one picture
+  each. All eight and all four times of day are in scope.
+- **Redrawing:** heroes as SVG vector over the sheets; locations as layered 9:16 SVG over the
+  pictures; the sheets and pictures stay as reference.
+- **Director and assembler must know** (his word): the director gets the new movements,
+  locations and times of day; the assembler gets the rigs, SVG and times of day; both get the
+  ElevenLabs sound effects and music (assembly#15). He puts the ElevenLabs API key in when it
+  is really needed, so the subscription is not spent before.
+
+Answers to the open points (2026-12-09):
+
+- **Rights:** the other three hero sheets (Опанас, Одарка, Гриць Якович) and the location
+  pictures are `ai_generated` too.
+- **Switch:** `characters/style.yaml` goes to `drawn` when everything is ready to release
+  fully in the new format (all six heroes, all eight locations), not earlier.
+- **Time of day** comes from the script. He does not know exactly how the director works,
+  and asks that the script's language be smoother, flowing, not a set of quotes strung
+  together. The production cycle follows the producer's rules (the producer answers for the
+  script and promotion of Hivewood, brain stays law for voice, words, world and heroes);
+  the smoother-language point goes to the writer's brief (`growth.yaml` briefs) and the
+  director's script check, as its own task, not part of the art tasks.
+
+## Summary of round 6, confirmed 2026-12-09 (his "так")
+
+1. Art goes vector (SVG): six heroes redrawn over his sheets, eight locations as layered 9:16
+   over his pictures, four times of day for хата, річка, колодязь, тин. All sheets and
+   pictures are `ai_generated` and stay as reference.
+2. Two special rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
+3. Movements: `walk`, `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`, `head_shake`;
+   more may follow.
+4. A switch in `characters/style.yaml` (`heroes`, `scenes`: `classic | drawn`) keeps the old
+   art as the fallback; the daily release does not stop; `drawn` only when everything is
+   ready for a full release.
+5. Pilot first (Опанас in the хата), then the walkers, чорт, Гнідко.
+6. The time of day comes from the script; a smoother script language is a separate task.
+7. The director and the assembler are told (director#27, assembly#16); ElevenLabs sound is
+   assembly#15 and starts only when he puts the key in.

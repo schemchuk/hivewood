@@ -1,7 +1,8 @@
 # 02 — Architecture
 
 How Hivewood works technically. Status: **approved v1 (2026-11-28)**. Source: `docs/01-spec.md`
-(v1.1). Decisions: `docs/decisions/001-*.md` to `007-*.md`, all ACCEPTED.
+(v1.1). Decisions: `docs/decisions/001-*.md` to `007-*.md`, all ACCEPTED; `008` and `009` (section 7)
+ACCEPTED 2026-12-09.
 
 Principle: learn from the beekeeper factory (`../beekeeper-ai-integrator`, ADRs 001-011),
 which already turns a script into a published reel on Volodymyr's laptop for free. Hivewood
@@ -90,3 +91,35 @@ algorithm and both audiences). Options:
 Also: the YouTube Analytics read-only token for the daily report. With A it could come from
 postpilot's statistics later; until then Hivewood reads its own channel with a read-only
 OAuth token in `.env` (ADR 006).
+
+## 7. Drawn art and a walking rig (round 6, approved 2026-12-09)
+
+Source: spec 5.8 (F21-F31), ADR 008 (the switch) and ADR 009 (rig and scenes).
+
+```
+ characters/style.yaml  (heroes: classic|drawn, scenes: classic|drawn)  read on every run
+        │
+        ├── classic: animation/src/heroes/*.svg, characters/rig.yaml, assets/scenes/*.png
+        └── drawn:   art/drawn/heroes/*.svg, characters/rig.drawn.yaml,
+                     art/drawn/scenes/<place>[-<time>]/layer-*.svg (+ still)
+                     (reference only: art/reference/, rights ai_generated)
+        v
+ hivewood assets -> out/<id>/assets.yaml ──> assembly render (main path)
+ rig.drawn.yaml -> rig.json ──────────────> hivewood render (fallback)   same walk, tested
+```
+
+- **Switch:** per run, per kind (heroes, scenes); `drawn` in the daily release only when all
+  six heroes and eight locations are done and he says "так"; rollback is one line.
+- **Rig:** human rig with `leg-front` / `leg-back` and knees; чорт adds `tail`, `trident`;
+  Гнідко is a quadruped. Rig files list their own parts; assembly reads them from `assets.yaml`.
+- **Scenes:** layered SVG per scene id; time of day is part of the id, so the script and the
+  director only see more scene ids.
+- **Tests:** per style; `rig.drawn.yaml` = `rig.json` = `assets.yaml` = SVG part ids; golden
+  frames for the walk in assembly; a scene id missing in the active style fails `validate`.
+- **Order of work:** the pilot (Опанас in the хата) first and his look; then Степан, Одарка,
+  Гриць Якович, чорт, Гнідко, the other seven locations, the movements, the switch to
+  `drawn` (tasks come at gate 4). The smooth-language criterion is its own task.
+- **Cost:** none beyond today's; ElevenLabs only after assembly#15 and his key.
+- **Touches other projects:** assembly (rig-driven parts, `walk`, golden frames; assembly#16),
+  the director (only more scene ids and movements in its lists; director#27). Neither changes
+  without its own gates.

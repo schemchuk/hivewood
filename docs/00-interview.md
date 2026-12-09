@@ -265,7 +265,7 @@ Settled (his choice of the vector way, "чистота"):
    become **reference**, not material.
 2. Six heroes in the new style: Опанас, Степан, Одарка, Гриць, чорт, Гнідко. Two special
    rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
-3. Seven locations in 9:16, in layers.
+3. Eight locations in 9:16, in layers, four of them in four times of day (see his answers).
 4. A wider set of movements (the final list is agreed at the gates).
 5. The old drawings stay and the daily release does not stop: a **switch**
    (`characters/style.yaml`: `heroes` and `scenes`, each `classic | drawn`), read on every
@@ -287,9 +287,33 @@ Risks named: (a) two renderers must move together: `rig.yaml`, `rig.json` and `a
 are already checked against each other by tests, the walk joins them; (b) hand-drawing six
 heroes is the longest part, hence the pilot gate.
 
+His answers (2026-12-09, in the session; the first five answers of the planning session
+were lost, these replace them):
+
+- **Movements (T48):** `wave` + `sit`, `carry` + `look_around`, `hands_on_hips`,
+  `head_shake`, besides `walk`. His word: more movements may be added later.
+- **Sketch rights:** the sheets of чорт, Гнідко and Степан are `ai_generated`.
+- **Order after the pilot:** the walkers (Степан, Одарка, Гриць), then чорт, then Гнідко.
+- **Source art:** his folder `~/Desktop/тимчасова` (temporary): six hero sheets (Опанас,
+  Одарка, Гриць Якович, кум Степан, чорт, кінь Гнідко) and 20 location pictures. His word:
+  heroes and locations are drawn there, they can be finished and redrawn, taking these as the
+  basis; use all of them.
+- **Locations: eight, not seven.** хата, річка, колодязь-журавель, тин, корчма, гараж
+  винахідників, кузня, ярмарок. Four times of day (світанок, ранок, золотий вечір, зоряна ніч)
+  for хата, річка, колодязь and тин (16 pictures); корчма, гараж, кузня, ярмарок one picture
+  each. All eight and all four times of day are in scope.
+- **Redrawing:** heroes as SVG vector over the sheets; locations as layered 9:16 SVG over the
+  pictures; the sheets and pictures stay as reference.
+- **Director and assembler must know** (his word): the director gets the new movements,
+  locations and times of day; the assembler gets the rigs, SVG and times of day; both get the
+  ElevenLabs sound effects and music (assembly#15). He puts the ElevenLabs API key in when it
+  is really needed, so the subscription is not spent before.
+
 Open (to fill with his words before the summary):
 
-- His five answers to this round.
-- The list of movements for T48 (proposed: `walk`, `wave`, `sit`, `carry`, `look_around`,
-  `hands_on_hips`, `head_shake`).
-- Sheets into the repo with rights `own / commercial / ai_generated`: which label per sheet.
+- Rights label for the other three hero sheets (Опанас, Одарка, Гриць Якович) and for the
+  location pictures: `ai_generated` as well, or another?
+- When `characters/style.yaml` goes to `drawn` for the daily release: his answer was only
+  "more movements, locations and heroes are drawn there"; the moment (after the pilot and the
+  rest of the heroes, or earlier, per `heroes` and `scenes`) is still to be said.
+- Where the time of day comes from in an episode (script, director or a rule): not said yet.

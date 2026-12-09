@@ -188,6 +188,18 @@ def test_timeout_counts_as_a_failed_try():
     assert Brain(root=REPO, runner=runner).ask_valid(Job("hello"), "x", only_good)
 
 
+def test_usage_limit_stops_at_once_without_alert():
+    from brain.claude import ClaudeLimitError
+
+    alerts = []
+    runner = Script(ClaudeLimitError("hello: claude limit reached: resets 7pm"), good())
+    brain = Brain(root=REPO, runner=runner, alert=alerts.append)
+    with pytest.raises(ClaudeLimitError, match="resets 7pm"):
+        brain.ask_valid(Job("hello"), "x", only_good)
+    assert len(runner.calls) == 1
+    assert alerts == []
+
+
 def test_three_failures_alert_once_and_raise():
     alerts = []
     runner = Script(bad(), bad(), bad())

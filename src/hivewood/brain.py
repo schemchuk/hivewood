@@ -25,7 +25,15 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from brain.claude import Claude, ClaudeAuthError, ClaudeError, Run, Runner, subprocess_runner
+from brain.claude import (
+    Claude,
+    ClaudeAuthError,
+    ClaudeError,
+    ClaudeLimitError,
+    Run,
+    Runner,
+    subprocess_runner,
+)
 from brain.claude import Job as BrainJob
 
 __all__ = [
@@ -178,8 +186,9 @@ class Brain:
     ) -> dict[str, Any]:
         """`ask` until `validate` finds nothing; each retry gets the previous problems.
 
-        A logged-out Claude stops at once (retrying cannot help). After the last failed try
-        `alert` gets one message for Volodymyr and BrainError is raised.
+        A logged-out Claude or a reached usage limit stops at once (retrying cannot help).
+        After the last failed try `alert` gets one message for Volodymyr and BrainError is
+        raised.
         """
         problems: list[str] = []
         for _ in range(tries):
@@ -192,8 +201,8 @@ class Brain:
                 )
             try:
                 answer = self.ask(job, prompt)
-            except BrainAuthError:
-                raise
+            except (BrainAuthError, ClaudeLimitError):
+                raise  # a logged-out Claude or a reached usage limit: retrying now cannot help
             except BrainError as e:
                 problems = [str(e)]
                 continue

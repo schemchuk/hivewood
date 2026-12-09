@@ -2,7 +2,7 @@
 
 How Hivewood works technically. Status: **approved v1 (2026-11-28)**. Source: `docs/01-spec.md`
 (v1.1). Decisions: `docs/decisions/001-*.md` to `007-*.md`, all ACCEPTED; `008` and `009` (section 7)
-PROPOSED 2026-12-09.
+ACCEPTED 2026-12-09.
 
 Principle: learn from the beekeeper factory (`../beekeeper-ai-integrator`, ADRs 001-011),
 which already turns a script into a published reel on Volodymyr's laptop for free. Hivewood
@@ -92,7 +92,7 @@ Also: the YouTube Analytics read-only token for the daily report. With A it coul
 postpilot's statistics later; until then Hivewood reads its own channel with a read-only
 OAuth token in `.env` (ADR 006).
 
-## 7. Drawn art and a walking rig (round 6, proposed 2026-12-09)
+## 7. Drawn art and a walking rig (round 6, approved 2026-12-09)
 
 Source: spec 5.8 (F21-F31), ADR 008 (the switch) and ADR 009 (rig and scenes).
 

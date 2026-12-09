@@ -1,6 +1,6 @@
 # 008. A style switch, not a replacement of the art
 
-Status: PROPOSED (2026-12-09, awaits his "так")
+Status: ACCEPTED (2026-12-09)
 
 ## Context
 Spec F26, F27. The daily release must not stop while six heroes and eight locations are

@@ -1,6 +1,6 @@
 # 009. A walking rig, special rigs, layered scenes with times of day
 
-Status: PROPOSED (2026-12-09, awaits his "так")
+Status: ACCEPTED (2026-12-09)
 
 ## Context
 Spec F21-F25, F27. Today a hero has parts `legs`, `arm-back`, `body`, `head`, `arm-front`

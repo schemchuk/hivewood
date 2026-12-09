@@ -4,6 +4,8 @@ Handoff for the next session (updated 2026-12-09).
 
 ## Current handoff (2026-12-09)
 
+- **T50 done (PR #67, 2026-12-09, closed by him):** the review returns `flow` (0-2, rubric `flow/1`) beside V1-V7, saved in `review.yaml`; it is not in the total or the bar and never touches a line. `growth.yaml` has the `flow` brief for script and rework (live now); the producer's lever map has it too (producer#36). First run on 001-010: 004, 006, 007, 009 got 2, the other six got 1, none 0. Next in track E: T39 (needs his OK), then T40-T42.
+
 - **Track E, drawn art and a walking rig (his "так" to all four gates, 2026-12-09):** round 6
   (`docs/00-interview.md`), spec 5.8 F21-F31, architecture 7, ADR 008 (style switch) and 009
   (rig, scenes with times of day in the scene id), tasks T39-T50. Next: T39 (needs his OK: it

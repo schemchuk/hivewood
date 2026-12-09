@@ -248,7 +248,7 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   note for the writers' room and is never told or shown in an episode.
 - Agreed 2026-11-28 ("згоден"); spec 3.2 updated.
 
-## Round 6 (2026-12-09): drawn vector art and a walking rig — DRAFT, not yet confirmed
+## Round 6 (2026-12-09): drawn vector art and a walking rig — draft, summary awaits his "так"
 
 Source: the planning session of 2026-12-09 (his sketches checked, his choice of the vector
 way, his five answers to the round). The five answers themselves were not in the text this
@@ -309,11 +309,31 @@ were lost, these replace them):
   ElevenLabs sound effects and music (assembly#15). He puts the ElevenLabs API key in when it
   is really needed, so the subscription is not spent before.
 
-Open (to fill with his words before the summary):
+Answers to the open points (2026-12-09):
 
-- Rights label for the other three hero sheets (Опанас, Одарка, Гриць Якович) and for the
-  location pictures: `ai_generated` as well, or another?
-- When `characters/style.yaml` goes to `drawn` for the daily release: his answer was only
-  "more movements, locations and heroes are drawn there"; the moment (after the pilot and the
-  rest of the heroes, or earlier, per `heroes` and `scenes`) is still to be said.
-- Where the time of day comes from in an episode (script, director or a rule): not said yet.
+- **Rights:** the other three hero sheets (Опанас, Одарка, Гриць Якович) and the location
+  pictures are `ai_generated` too.
+- **Switch:** `characters/style.yaml` goes to `drawn` when everything is ready to release
+  fully in the new format (all six heroes, all eight locations), not earlier.
+- **Time of day** comes from the script. He does not know exactly how the director works,
+  and asks that the script's language be smoother, flowing, not a set of quotes strung
+  together. The production cycle follows the producer's rules (the producer answers for the
+  script and promotion of Hivewood, brain stays law for voice, words, world and heroes);
+  the smoother-language point goes to the writer's brief (`growth.yaml` briefs) and the
+  director's script check, as its own task, not part of the art tasks.
+
+## Summary of round 6, to confirm with his "так"
+
+1. Art goes vector (SVG): six heroes redrawn over his sheets, eight locations as layered 9:16
+   over his pictures, four times of day for хата, річка, колодязь, тин. All sheets and
+   pictures are `ai_generated` and stay as reference.
+2. Two special rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
+3. Movements: `walk`, `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`, `head_shake`;
+   more may follow.
+4. A switch in `characters/style.yaml` (`heroes`, `scenes`: `classic | drawn`) keeps the old
+   art as the fallback; the daily release does not stop; `drawn` only when everything is
+   ready for a full release.
+5. Pilot first (Опанас in the хата), then the walkers, чорт, Гнідко.
+6. The time of day comes from the script; a smoother script language is a separate task.
+7. The director and the assembler are told (director#27, assembly#16); ElevenLabs sound is
+   assembly#15 and starts only when he puts the key in.

@@ -266,7 +266,7 @@ Settled (his choice of the vector way, "чистота"):
 2. Six heroes in the new style: Опанас, Степан, Одарка, Гриць, чорт, Гнідко. Two special
    rigs: чорт (tail, trident, horns) and Гнідко (four legs, mane, tail, muzzle).
 3. Eight locations in 9:16, in layers, four of them in four times of day (see his answers).
-4. A wider set of movements (the final list is agreed at the gates).
+4. A wider set of movements (listed in his answers below; more may be added later).
 5. The old drawings stay and the daily release does not stop: a **switch**
    (`characters/style.yaml`: `heroes` and `scenes`, each `classic | drawn`), read on every
    run, not a replacement of files. One line returns the release to the old art; `drawn`

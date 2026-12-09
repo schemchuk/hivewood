@@ -248,7 +248,7 @@ Volodymyr reopens the heroes (back to gate 1 for this topic; spec 3.2 changes ne
   note for the writers' room and is never told or shown in an episode.
 - Agreed 2026-11-28 ("згоден"); spec 3.2 updated.
 
-## Round 6 (2026-12-09): drawn vector art and a walking rig — draft, summary awaits his "так"
+## Round 6 (2026-12-09): drawn vector art and a walking rig
 
 Source: the planning session of 2026-12-09 (his sketches checked, his choice of the vector
 way, his five answers to the round). The five answers themselves were not in the text this
@@ -322,7 +322,7 @@ Answers to the open points (2026-12-09):
   the smoother-language point goes to the writer's brief (`growth.yaml` briefs) and the
   director's script check, as its own task, not part of the art tasks.
 
-## Summary of round 6, to confirm with his "так"
+## Summary of round 6, confirmed 2026-12-09 (his "так")
 
 1. Art goes vector (SVG): six heroes redrawn over his sheets, eight locations as layered 9:16
    over his pictures, four times of day for хата, річка, колодязь, тин. All sheets and

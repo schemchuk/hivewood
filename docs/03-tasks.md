@@ -2,7 +2,7 @@
 
 Small reviewable tasks with owner, acceptance criteria and tests.
 
-Status: **approved v1 (2026-11-28)**. Sources: `docs/01-spec.md`
+Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. Sources: `docs/01-spec.md`
 (v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
 
 ## How tasks are done
@@ -487,6 +487,138 @@ assembly without failures; the daily release never waits for assembly. Assembly'
   bundle in /tmp per render; 159 of them filled the 7.5 GB tmpfs and both render paths of 007
   failed with ENOSPC.
 - Tests: the render child gets a private TMPDIR and it is gone after success and failure.
+
+## Track E: drawn art and a walking rig (his "так" to round 6, spec 5.8 and ADR 008-009, 2026-12-09)
+
+Sources: spec F21-F31, architecture 7, ADR 008 (switch) and 009 (rig, scenes). His sheets and
+pictures are in `~/Desktop/тимчасова` (temporary: T39 copies them into the repo). The daily
+release never waits for this track and never breaks because of it: until T49, drawn art
+appears only in pilot builds (`hivewood build --style drawn`). Heroes and scenes are redrawn as
+SVG over his sheets and pictures; voice, words, world and heroes stay as the brain and the
+earlier rounds set them. Assembly's side (rig-driven parts, `walk`, golden frames) is its own
+tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependencies.
+
+### T39 — Art spec, reference sheets and the switch · size M · **OK**
+- Depends on: none.
+- Change: `docs/art/drawn-style.md` (canvas 300 x 400, part ids, joint points `hip` `knee`
+  `neck`, line weight, palette, how a layered 9:16 scene is cut; the time-of-day names);
+  his six sheets and 20 pictures copied to `art/reference/` with `rights.yaml` (`ai_generated:
+  true`, source: his sketches); `characters/style.yaml` (`heroes`, `scenes`: `classic |
+  drawn`, default `classic`) read on every run by `hivewood assets`, the own render and
+  `validate`; `hivewood build --style drawn` for pilot builds (ADR 008).
+- Accept: with no `style.yaml` or `classic`, today's episode builds byte-for-byte as before;
+  `--style drawn` with no drawn art fails by name; he reads the style page and says ok.
+- Tests: the switch reads each value and a missing file; `classic` output unchanged
+  (fingerprint of an existing episode); rights file covers every reference file.
+
+### T40 — Pilot rig: Опанас · size M
+- Depends on: T39.
+- Change: `art/drawn/heroes/opanas.svg` with parts `leg-front`, `leg-back` (each `hip`,
+  `knee`), `arm-back`, `body`, `head` (eyes, mouth, hat inside), `arm-front`;
+  `characters/rig.drawn.yaml` (viewbox, points, `moves: [idle, talking, point, shrug,
+  laugh]` first); `rig.json` written from it (`hivewood heroes --style drawn --write`).
+- Accept: a sheet of Опанас in every old pose, drawn in the new style, matches his sheet;
+  he looks at it.
+- Tests: every part id in the SVG; rig.drawn.yaml = rig.json; a missing point fails by name.
+
+### T41 — Walk cycle in the rig · size M
+- Depends on: T40.
+- Change: `walk` in `rig.drawn.yaml` (4 phases, legs and arms in opposite phase, a small sway
+  of `body`) and in the own render (`animation/src/heroes/pose.ts`, mirroring assembly's
+  T12); a Still sheet of the 4 phases.
+- Accept: a short clip of Опанас walking in place and across the frame; he looks at it.
+- Tests: the 4 phases are distinct and loop (first = fifth); a hero without `leg-*` parts
+  refused for `walk` by name.
+
+### T42 — Location хата, 9:16 layers, four times of day · size M
+- Depends on: T39.
+- Change: `art/drawn/scenes/hata-{dawn,morning,golden-evening,starry-night}/layer-*.svg`
+  (sky / hut / trees and fence / road) and a flattened still each; ids in
+  `scenes/scenes.yaml` for the drawn style, with rights; the writer's list of scene ids comes
+  from the active style.
+- Accept: the four хата pictures look like his, in layers; each renders at 1080 x 1920.
+- Tests: each id has its layers and still; a scene id missing in the active style fails
+  `validate` by name; the layers fingerprint like T33.
+
+### T43 — Pilot reel: Опанас у хаті · size M · **OK**
+- Depends on: T40, T41, T42, assembly T12 and T13 (the main path), T39.
+- Change: a pilot episode (entry, walk, a gesture, a line, exit) built with `--style drawn`
+  through assembly, and by the own render as the fallback; the same walk in both, compared
+  by golden frames.
+- Accept: **his look** at the pilot: does the movement style suit him. Nothing else of
+  track E starts before his word.
+- Tests: assembly and own render agree on the walk (golden frames); a daily build with
+  `classic` is untouched.
+
+### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **OK**
+- Depends on: T43 (his ok).
+- Change: three SVGs and their rig entries (Гриць Якович holds a stick: `holds`), each with
+  the whole movement set that exists; a sheet per hero.
+- Accept: he looks at the three sheets.
+- Tests: as T40 for each; the heroes of one episode agree in scale.
+
+### T45 — чорт: tail, horns, trident · size M · **OK**
+- Depends on: T44.
+- Change: `chort.svg` with `tail` (own animation, independent of the walk), `trident` (held),
+  horns inside `head`; rig entry; his sheet is the basis.
+- Accept: he looks at the sheet and a walk clip with the tail swaying.
+- Tests: part ids; the tail animates while the walk stands still and while it runs.
+
+### T46 — Гнідко: a four-legged rig · size L · **OK**
+- Depends on: T44, assembly T12 (quadruped parts).
+- Change: `hnidko.svg` with `leg-front-a/b`, `leg-back-a/b` (knees), `mane`, `tail`, `head`
+  with `muzzle`; a horse's 4-beat walk; rig entry.
+- Accept: he looks at a clip of Гнідко walking beside a walker.
+- Tests: part ids; the 4 beats are distinct and loop; assembly draws the same.
+
+### T47 — The other seven locations · size L
+- Depends on: T42.
+- Change: річка, колодязь-журавель, тин (each in four times of day), корчма, гараж
+  винахідників, кузня, ярмарок (one picture each), in layers like T42; ids and rights in
+  `scenes/scenes.yaml`. May be split by place when a PR passes about 10 minutes of review.
+- Accept: a sheet of all eight locations (all times of day); he looks at it.
+- Tests: as T42 for every id; the count of ids is 4 x 4 + 4 = 20.
+
+### T48 — Extended movements · size M
+- Depends on: T44.
+- Change: `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`, `head_shake` for every
+  hero that can do them (a quadruped: only `walk`, `idle`, `head_shake`; recorded in its rig),
+  in `rig.drawn.yaml` and the own render; the writer's list of poses and `hivewood validate`
+  take them; the director's and assembly's lists get them through assets (director#27,
+  assembly#16).
+- Accept: a clip per movement on one hero; `assembly check` names no movement problem.
+- Tests: each movement defined for each rig that lists it; an action a rig does not list is
+  refused by name.
+
+### T49 — Switch the release to the new style · size S · **OK**
+- Depends on: T43-T48, assembly T12-T13.
+- Change: `characters/style.yaml` `heroes: drawn`, `scenes: drawn` after his "так" that
+  everything is ready for a full release; the next daily reel goes out in the drawn style;
+  the classic files stay (their removal is a later task with his word).
+- Accept: one reel released in the new style without a fallback; rollback tried once on a
+  test build (one line back to `classic`).
+- Tests: both styles pass `hivewood check`; a daily cycle in each style builds.
+
+### T50 — Smoother script language (F30) · size M · **OK**
+- Depends on: none (independent of the art).
+- Change: a `flow` criterion in the script-scoring job's rubric (versioned prompt, brain's
+  voice stays law), tuned on episodes 001-010; a brief for the writer in `growth.yaml`
+  (the producer's lever, `knowledge/his/levers.yaml` there); lines read as connected speech,
+  not a string of quotes.
+- Accept: on episodes 001-010 the criterion separates the choppiest from the smoothest, he
+  reads three before and after and says ok.
+- Tests: the rubric is versioned and the job returns the criterion; the criterion never
+  changes a hero's words (a script's lines are compared before and after the check).
+
+Sound for the new movements (steps, hooves, tail) is not a task here: it waits for assembly#15
+and his ElevenLabs key.
+
+## Order of work, track E
+
+1. T39 and T50 (independent), then T40, T41, T42 in parallel.
+2. T43 pilot: his look. Nothing past it before his word.
+3. T44, then T45, T46, T47, T48.
+4. T49 when all is ready and he says "так".
 
 ## Order of work
 

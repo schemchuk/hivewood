@@ -85,7 +85,8 @@ The satire targets the figures and their deeds, never Russians as a people.
 ### 3.3 World
 
 The village **Плітківці**: hut, fence, well, tavern, fair. Modern life walks in: blackouts,
-smartphones, prices, queues, bureaucracy.
+smartphones, prices, queues, bureaucracy. With the drawn art (5.8) eight places: хата, річка,
+колодязь-журавель, тин, корчма, гараж винахідників, кузня, ярмарок (his round 6, 2026-12-09).
 
 ### 3.4 Cadence and mix
 
@@ -173,6 +174,43 @@ IDs are referenced by tasks and tests later.
   YouTube).
 - **F20** Brand integrations into episodes, only on Volodymyr's yes per brand.
 
+### 5.8 Drawn art and a walking rig (round 6, his "так" 2026-12-09)
+
+Source: `docs/00-interview.md` round 6. Changes how the show is drawn and moved, not its
+voice, words, world or heroes (brain stays law there).
+
+- **F21** The six heroes (Опанас, Степан, Одарка, Гриць Якович, чорт, Гнідко) are redrawn as
+  **SVG vector**, in parts with joint points, over his sheets; one design per hero, the same
+  in every episode (F8). His sheets and pictures stay in the repo as reference.
+- **F22** Two special rigs: **чорт** (tail, trident, horns; the tail moves on its own) and
+  **Гнідко** (four legs, mane, tail, muzzle; a horse's walk cycle, not a human one). The four
+  others share the human rig with arms and legs in opposite phase and a sway of the body.
+- **F23** Eight locations in 9:16, built in layers (for example sky / building / trees and
+  fence / road). хата, річка, колодязь-журавель and тин come in four times of day (світанок,
+  ранок, золотий вечір, зоряна ніч); корчма, гараж винахідників, кузня and ярмарок have one
+  picture each.
+- **F24** The time of day of a scene comes from the **script**.
+- **F25** Movements: `walk`, `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`,
+  `head_shake`. A movement is added later as data plus drawings, without rewriting the
+  pipeline; the director and the assembler get the list.
+- **F26** A **switch** `characters/style.yaml` (`heroes` and `scenes`, each `classic | drawn`)
+  is read on every run. The old art stays as the fallback and nothing is deleted; one line
+  returns the release to it. `drawn` is set only when everything is ready for a full release
+  in the new format (all six heroes, all eight locations) and he says "так".
+- **F27** The daily release never stops during the change. The assembler (main path) and
+  Hivewood's own render (fallback) show the **same** walk; tests compare `rig.yaml`,
+  `rig.json` and `assets.yaml`, golden frames guard the poses.
+- **F28** A **pilot first**: Опанас in the хата (entry, walk, gesture, line, exit) for his
+  judgement of the movement style; only then the other heroes, in this order: Степан,
+  Одарка, Гриць Якович, чорт, Гнідко, then the remaining locations and movements.
+- **F29** Every sheet and picture in the repo carries the rights label `ai_generated` (all
+  are his AI-made sketches); the AI disclosure of F11 stays on every episode.
+- **F30** The language of scripts is smoother: connected speech, not a set of quotes strung
+  together. A separate task (writer's brief and the script check), under the producer's
+  rules for Hivewood's script and promotion; brain stays law for his voice.
+- **F31** Sound effects and music come through ElevenLabs by the assembler (assembly#15) and
+  start only when he puts the API key in; nothing is spent before.
+
 ## 6. Content rules (checked for every script and episode)
 
 - **C1 Taboo**: no jokes about the dead and wounded, prisoners, religion, nationalities as such,
@@ -215,7 +253,22 @@ IDs are referenced by tasks and tests later.
   off, the show changes (heroes, topics, length) based on the weekly notes.
 - **About 2027-05-27**: at least 1000 EUR per month from the income mix.
 
+- **Drawn art (F21-F31):** the pilot (Опанас in the хата) approved by him; then all six heroes
+  and eight locations done, the switch set to `drawn` on his "так", and the daily release
+  unbroken throughout (no day missed because of the art change).
+
 ## 10. Open for gate 3 (architecture)
+
+Drawn art (round 6):
+- Format of a layered scene and of a rig's parts in SVG; where `style.yaml` is read and how
+  the two renderers share it.
+- A time of day named for a location that has only one picture: ignored, or a failed check.
+- Where the time of day sits in `script/v1` (the director's contract) and how the director
+  learns the new movements and locations.
+- How the script check (F7) measures smooth language (F30).
+- Which sounds the new movements need (steps, hooves, the tail) and their ids.
+
+Earlier:
 
 - How episodes are animated within the subscription and the budget.
 - How the two voices are cloned and kept (consent stored); voices for the чорт and the horse.

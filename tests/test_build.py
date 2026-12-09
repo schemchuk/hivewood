@@ -32,7 +32,7 @@ def root(tmp_path, monkeypatch):
         path.write_text("{}", "utf-8")
         return path
 
-    def write_assets(root_, episode_path, plan_path):
+    def write_assets(root_, episode_path, plan_path, style_override=None):
         assert plan_path == out / build.PLAN
         path = out / "assets.yaml"
         path.write_text("contract: assets/v1.2\n", "utf-8")

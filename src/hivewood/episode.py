@@ -166,7 +166,14 @@ def _known(items: frozenset[str]) -> str:
 
 
 def validate_path(path: Path, root: Path) -> list[str]:
-    """Load an episode from disk and validate it against the world under `root`."""
+    """Load an episode from disk and validate it against the world under `root`; the style
+    switch (T39) is read too, so a bad `characters/style.yaml` fails every run by name."""
+    from hivewood import style
+
+    try:
+        style.require(root)
+    except style.StyleError as e:
+        return [str(e)]
     file = episode_file(path)
     if not file.is_file():
         return [f"{file}: no such file"]

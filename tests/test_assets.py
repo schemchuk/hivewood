@@ -163,3 +163,16 @@ def test_cli_writes_and_reports_problems(root, capsys):
     assert main(["assets", str(root / EP), "--root", str(root)]) == 0
     assert capsys.readouterr().out.strip().endswith("out/000-sample/assets.yaml")
     assert main(["assets", str(root / EP), "--root", str(root), "--check"]) == 2
+
+
+def test_classic_output_does_not_depend_on_the_switch(root):
+    """T39: no style.yaml, `classic` and an explicit classic override build the same reel."""
+    voice(root)
+    (root / "characters/style.yaml").unlink()
+    path, _, _ = written(root)
+    bare = path.read_bytes()
+    (root / "characters/style.yaml").write_text("heroes: classic\nscenes: classic\n")
+    assets.write(root, root / EP)
+    assert path.read_bytes() == bare
+    assets.write(root, root / EP, style_override="classic")
+    assert path.read_bytes() == bare

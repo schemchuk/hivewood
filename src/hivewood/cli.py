@@ -109,6 +109,11 @@ def build_parser() -> argparse.ArgumentParser:
                 choices=("assembly", "own"),
                 help="who renders; default: growth.yaml `render`",
             )
+            step.add_argument(
+                "--style",
+                choices=("classic", "drawn"),
+                help="pilot build in this art, over characters/style.yaml (T39)",
+            )
         if name == "render":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
             step.add_argument("--force", action="store_true", help="render even if cached")
@@ -205,16 +210,18 @@ def run_timing(episode: Path, root: Path) -> int:
     return 0
 
 
-def run_build(episode: Path, root: Path, renderer: str | None) -> int:
+def run_build(episode: Path, root: Path, renderer: str | None, style: str | None = None) -> int:
     """T36: the video of a voiced, timed episode, as the daily cycle makes it."""
     from hivewood import growth
+    from hivewood import style as style_mod
     from hivewood.build import make
     from hivewood.render import RenderError
 
     try:
         chosen = renderer or growth.load(root).render
-        video, failed = make(root, episode, chosen)
-    except (growth.GrowthError, RenderError) as e:
+        style_mod.require(root, style)  # a pilot with no drawn art fails now, not after `direct`
+        video, failed = make(root, episode, chosen, style=style)
+    except (growth.GrowthError, RenderError, style_mod.StyleError) as e:
         print(f"hivewood build: {e}", file=sys.stderr)
         return 1
     if failed is not None:
@@ -504,7 +511,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "render":
         return run_render(args.episode, args.root, args.force)
     if args.command == "build":
-        return run_build(args.episode, args.root, args.renderer)
+        return run_build(args.episode, args.root, args.renderer, args.style)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)

@@ -105,8 +105,10 @@ def through_assembly(
     episode_path: Path,
     brain: Callable[[], object] | None = None,
     assembly: Callable[[], object] | None = None,
+    style: str | None = None,
 ) -> Path:
-    """beats -> director -> assets -> assembly render; the video, or StageError."""
+    """beats -> director -> assets -> assembly render; the video, or StageError. `style` is a
+    pilot build's override of `characters/style.yaml` (T39)."""
     from hivewood import assets as assets_mod
     from hivewood import beats
     from hivewood.assembly import Assembly, AssemblyError
@@ -131,7 +133,7 @@ def through_assembly(
     direct(root, script, plan)
 
     try:
-        yaml_path, lost = assets_mod.write(root, episode_path, plan)
+        yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
     except assets_mod.AssetsError as e:
         raise StageError("assets", "; ".join(e.problems)) from None
     except Exception as e:
@@ -177,8 +179,10 @@ def make(
     brain: Callable[[], object] | None = None,
     assembly: Callable[[], object] | None = None,
     own: Callable[[Path, Path], object] | None = None,
+    style: str | None = None,
 ) -> tuple[Path, StageError | None]:
-    """The episode's video and, when assembly failed and our render stepped in, why."""
+    """The episode's video and, when assembly failed and our render stepped in, why. `style`
+    is a pilot build's `--style` (T39); it is never set by the daily cycle."""
     episode = yaml.safe_load(_episode_file(episode_path).read_text(encoding="utf-8"))
     out = root / OUT / str(episode["id"])
     note = out / FALLBACK
@@ -186,7 +190,7 @@ def make(
     failed: StageError | None = None
     if renderer == "assembly":
         try:
-            video = through_assembly(root, episode_path, brain, assembly)
+            video = through_assembly(root, episode_path, brain, assembly, style)
             log.info("%s: rendered by assembly", episode["id"])
             return video, None
         except StageError as e:
@@ -199,7 +203,8 @@ def make(
     if own is None:
         from hivewood.render import run as own_render
 
-        own_render(episode_path, root)  # its stamp is gone whenever assembly wrote the video
+        # its stamp is gone whenever assembly wrote the video
+        own_render(episode_path, root, style_override=style)
     else:
         own(episode_path, root)
     return out / VIDEO, failed

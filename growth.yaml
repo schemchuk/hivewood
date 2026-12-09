@@ -61,14 +61,15 @@ hashtags: 0
 
 # Briefs to the writer jobs (at most 300 characters each, one paragraph). A brief says what
 # to aim at; the lines, titles and posts stay the jobs' own (the brain is law).
-# topics -> ideas; hook, structure, ending, loop, title, cover, description -> script and
-# rework.
+# topics -> ideas; hook, structure, ending, loop, flow, title, cover, description -> script
+# and rework.
 briefs:
   topics: ""
   hook: ""
   structure: ""
   ending: ""
   loop: ""
+  flow: "Рядки читаються як зв'язне мовлення: кожна репліка підхоплює думку попередньої (так, бо, та ну, а чого), без набору окремих цитат; слова героїв лишаються їхніми."
   title: ""
   cover: ""
   description: ""

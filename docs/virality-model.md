@@ -59,5 +59,8 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
 - 2026-11-30: T15 pilot's 7-word first line took 2.42 s in the chosen voice. Aim for about
   5 words in the opening line and check its real audio duration before render. Keep the
   weights unchanged until audience retention data exists.
+- 2026-12-10: `flow/1` (T50, spec F30): a mark 0-2 for connected speech, returned by the review
+  next to V1-V7 and saved in `review.yaml` (`flow`, `rubric`). It is not an item: weights, total
+  and bar are unchanged, and the writer's aim for it is the `flow` brief in `growth.yaml`.
 - 2026-12-04: weights and bar moved to `growth.yaml` (T26), values unchanged; a change there
   still needs his "так".

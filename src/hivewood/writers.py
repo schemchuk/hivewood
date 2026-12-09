@@ -50,6 +50,9 @@ REWORK = Job("rework", voice=True)
 REVIEW = Job("review", timeout=5 * 60)
 
 RULES = ("C1", "C2", "C3", "C4", "C5", "C6")
+# The versioned flow criterion of the review prompt (T50, spec F30): connected speech, marked
+# 0-2 beside the virality items. It does not change the total, the bar or a single line.
+FLOW_RUBRIC = "flow/1"
 # Folk in heroes' lines (brain T17, the code is `brain.flavour` since T18). His/folk shares,
 # the edge limit and his hero come from `characters/flavour.yaml` (T06b); these are defaults.
 FLAVOUR_FILE = Path("characters/flavour.yaml")
@@ -328,6 +331,8 @@ def score(
         "bar": bar,
         "broken": broken,
         "weakest": [i["id"] for i in lost if i["mark"] < 2][:3],
+        "rubric": FLOW_RUBRIC,
+        "flow": dict(answer["flow"]),  # F30: reported next to the total, never part of it
         "rules": rules,
         "items": items,
     }

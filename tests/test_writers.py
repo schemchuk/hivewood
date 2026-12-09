@@ -128,7 +128,7 @@ def verdict(**bad):
     rules = [{"id": c, "ok": c not in bad, "why": bad.get(c, "добре")} for c in writers.RULES]
     marks = {"V1": 2, "V2": 2, "V3": 2, "V4": 1, "V5": 2, "V6": 1, "V7": 1} | bad.get("marks", {})
     items = [{"id": v, "mark": m, "why": "так"} for v, m in marks.items()]
-    return {"rules": rules, "items": items}
+    return {"rules": rules, "items": items, "flow": {"mark": 2, "why": "зв'язно"}}
 
 
 # --- the docs the jobs read -------------------------------------------------------------
@@ -383,9 +383,21 @@ def test_growth_brief_reaches_the_script_and_hashtags_are_counted(root, data):
 
 
 def test_no_aims_without_growth_changes(root, data):
+    levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
+    levers["briefs"]["flow"] = ""  # the flow brief (T50) is the one aim set today
+    (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
     b, fake = brain(root, data, script_answer())
     writers.script(b, IDEA, "001-vudka", DATE)
     assert "Aims for now" not in fake.stdins[0]
+
+
+def test_flow_brief_reaches_the_script_and_rework_prompts(root, data):
+    b, fake = brain(root, data, script_answer())
+    path = writers.script(b, IDEA, "001-vudka", DATE)
+    assert "- Flow: Рядки читаються як зв'язне мовлення" in fake.stdins[0]
+    b, fake = brain(root, data, script_answer())
+    writers.rework(b, path, "жвавіше")
+    assert "- Flow: Рядки читаються як зв'язне мовлення" in fake.stdins[0]
 
 
 def test_three_bad_scripts_raise_and_write_nothing(root, data):
@@ -520,6 +532,25 @@ def test_review_counts_the_score_itself(root, data):
     assert "Шо ти, куме" not in fake.stdins[0]
     saved = yaml.safe_load((path.parent / "review.yaml").read_text(encoding="utf-8"))
     assert saved["total"] == 85
+
+
+def test_review_returns_the_flow_mark_apart_from_the_total(root, data):
+    path = write_episode(root)
+    before = path.read_bytes()
+    loose = verdict() | {"flow": {"mark": 0, "why": "рядки 2 і 3 стоять окремо"}}
+    b, fake = brain(root, data, loose)
+    result = writers.review(b, path)
+    assert result["flow"]["mark"] == 0 and result["rubric"] == "flow/1"
+    assert result["total"] == 85 and result["pass"] is True  # flow never moves the score
+    assert "`flow`" in fake.stdins[0]
+    saved = yaml.safe_load((path.parent / "review.yaml").read_text(encoding="utf-8"))
+    assert saved["flow"]["mark"] == 0 and saved["rubric"] == "flow/1"
+    assert path.read_bytes() == before  # the check never changes a hero's words
+
+
+def test_review_schema_wants_the_flow_mark():
+    schema = json.loads((REPO / "prompts" / "review.schema.json").read_text(encoding="utf-8"))
+    assert "flow" in schema["required"]
 
 
 def test_review_rejects_a_planted_taboo_line(root, data):

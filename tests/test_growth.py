@@ -161,6 +161,7 @@ def test_changed_weights_and_bar_reach_the_model_and_the_score(root):
     answer = {
         "rules": [{"id": c, "ok": True, "why": "так"} for c in writers.RULES],
         "items": [{"id": k, "mark": m, "why": "так"} for k, m in marks.items()],
+        "flow": {"mark": 1, "why": "так"},
     }
     # 30 + 10 + 20 + 5 + 10 + 5 + 5 = 85 >= 75
     assert writers.score(answer, weight, bar, [])["total"] == 85

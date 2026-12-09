@@ -599,7 +599,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   test build (one line back to `classic`).
 - Tests: both styles pass `hivewood check`; a daily cycle in each style builds.
 
-### T50 — Smoother script language (F30) · size M · **OK**
+### T50 — Smoother script language (F30) · size M · **OK** (his word 2026-12-09: "бери т50"; code in progress, tuning and his reading of three episodes open)
 - Depends on: none (independent of the art).
 - Change: a `flow` criterion in the script-scoring job's rubric (versioned prompt, brain's
   voice stays law), tuned on episodes 001-010; a brief for the writer in `growth.yaml`

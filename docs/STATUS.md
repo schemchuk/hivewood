@@ -4,6 +4,14 @@ Handoff for the next session (updated 2026-12-09).
 
 ## Current handoff (2026-12-09)
 
+- **Track E, drawn art and a walking rig (his "так" to all four gates, 2026-12-09):** round 6
+  (`docs/00-interview.md`), spec 5.8 F21-F31, architecture 7, ADR 008 (style switch) and 009
+  (rig, scenes with times of day in the scene id), tasks T39-T50. Next: T39 (needs his OK: it
+  copies his sheets from `~/Desktop/тимчасова` into this public repo as `art/reference/`,
+  `ai_generated`) and T50 (smoother script language, his OK); then T40-T42, then the pilot T43
+  for his look. Assembly's side is its own tasks (assembly#16), the director only gets more
+  scene ids and movements (director#27). The daily release stays on `classic` until T49.
+
 - `main` equals `origin/main` after the sync of 2026-12-09 (his ask: every project's local `main` matches its origin). The daily service commits content on the checked-out branch and does not push it; push by hand or by PR.
 - The user service `hivewood.service` is enabled and active. Episode `010-20261209` is released (`reel/010-20261209`).
 - Its local MP4 and cover exist. `out/010-20261209/render.fallback.txt` records that the Assembly path fell back to Hivewood's own render because the Claude weekly limit was reached. The service log shows repeated retries of the Assembly path for this pending episode; do not restart the service or manually render/check this episode while the service is running, as those steps can contend for its output files.

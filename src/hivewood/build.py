@@ -4,8 +4,10 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 
 1. `hivewood beats` writes `out/<id>/script.v1.json` (script/v1.1, the brain's `beats` job);
 2. the director's `direct` turns it into `out/<id>/shotplan.json`, keeping out what
-   remotion-2d cannot shoot (`AVOID`) and planning only our sounds (`--sounds`, the ids of
-   `sounds/sounds.yaml`, director#22);
+   what assembly cannot render (`--avoid`, the director's vocabulary minus `assembly
+   capabilities --json`, T52), planning only our sounds (`--sounds`, the ids of
+   `sounds/sounds.yaml`, director#22) and, with the drawn style, only our movements
+   (`--moves`: the rig file's, as far as assembly renders them, director T17);
 3. `hivewood assets` writes `out/<id>/assets.yaml` for that plan;
 4. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
@@ -16,17 +18,22 @@ reason in `out/<id>/render.fallback.txt` (the preview tells him) and renders wit
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
+if TYPE_CHECKING:
+    from hivewood.assembly import Capabilities
+
 __all__ = [
-    "AVOID",
+    "AVOID_FIELDS",
     "FALLBACK",
     "StageError",
     "fallback_note",
@@ -44,7 +51,14 @@ RECORD = "video.mp4.render.json"  # assembly's record, next to the video
 STAMP = "video.mp4.hash"  # our own render's cache stamp
 FALLBACK = "render.fallback.txt"
 SOUNDS_YAML = Path("sounds/sounds.yaml")
-AVOID = ("angle:overhead,pov", "move:crane,orbit")  # what remotion-2d cannot shoot
+# A shot field of the director's plan and the capabilities list that says what assembly renders.
+AVOID_FIELDS = {
+    "size": "sizes",
+    "angle": "angles",
+    "move": "moves",
+    "transition": "transitions",
+}
+VOCABULARY = Path("schema/shotplan.v1.json")  # the director's: the values a shot may carry
 DIRECT_TIMEOUT = 900  # seconds; `direct` asks the model up to three times
 WAIT = 600  # seconds assembly waits for another render to finish
 RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait included
@@ -66,15 +80,72 @@ def sound_ids(root: Path) -> list[str]:
     return list(data.get("sounds") or {})
 
 
-def director_command(home: Path, uv: str, script: Path, plan: Path, sounds: list[str]) -> list[str]:
+def vocabulary(home: Path) -> dict[str, list[str]]:
+    """The values the director's plan schema allows for each field of `AVOID_FIELDS`."""
+    path = home / VOCABULARY
+    try:
+        shot = json.loads(path.read_text(encoding="utf-8"))["$defs"]["shot"]["properties"]
+        return {field: list(shot[field]["enum"]) for field in AVOID_FIELDS}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise StageError("director", f"{path}: no shot vocabulary ({type(e).__name__}: {e})") from e
+
+
+def avoid_args(caps: Capabilities, vocab: dict[str, list[str]]) -> list[str]:
+    """`field:v1,v2` for every field where the director knows values assembly does not render."""
+    found = []
+    for field, listing in AVOID_FIELDS.items():
+        rendered = getattr(caps, listing)
+        banned = [v for v in vocab[field] if v not in rendered]
+        if banned:
+            found.append(f"{field}:{','.join(banned)}")
+    return found
+
+
+def movement_ids(root: Path, style: str | None, caps: Capabilities) -> list[str]:
+    """The movement ids to tell the director: with the drawn style, every move of a drawn hero
+    in the rig file that assembly renders; with classic, none (`[]`). A drawn style that ends
+    with no movement is a stage error naming what is missing."""
+    from hivewood import heroes
+    from hivewood import style as style_mod
+
+    try:
+        if style_mod.load(root, style).heroes != "drawn":
+            return []
+        rig = heroes.load(root, drawn=True)
+    except (style_mod.StyleError, heroes.HeroError) as e:
+        raise StageError("director", f"movements: {e}") from None
+    owned = dict.fromkeys(m for hero in rig.heroes.values() for m in hero.poses)
+    ids = [m for m in owned if m in caps.movements]
+    if not ids:
+        have = ", ".join(caps.movements) or "none (assembly older than its T13?)"
+        raise StageError(
+            "assembly",
+            f"the drawn rig moves ({', '.join(owned)}) meet none of assembly's movements: {have}",
+        )
+    return ids
+
+
+def director_command(
+    home: Path,
+    uv: str,
+    script: Path,
+    plan: Path,
+    sounds: list[str],
+    avoid: list[str],
+    moves: list[str],
+) -> list[str]:
     cmd = [uv, "run", "--quiet", "--project", str(home), "director", "direct", str(script)]
-    for avoid in AVOID:
-        cmd += ["--avoid", avoid]
-    cmd += ["--sounds", ",".join(sounds), "--out", str(plan)]
-    return cmd
+    for item in avoid:
+        cmd += ["--avoid", item]
+    cmd += ["--sounds", ",".join(sounds)]
+    if moves:
+        cmd += ["--moves", ",".join(moves)]
+    return cmd + ["--out", str(plan)]
 
 
-def direct(root: Path, script: Path, plan: Path) -> None:
+def direct(
+    root: Path, script: Path, plan: Path, caps: Capabilities, style: str | None = None
+) -> None:
     """The director's `direct` from its live clone; StageError("director", ...) on failure."""
     from hivewood.beats import director_home
 
@@ -83,8 +154,12 @@ def direct(root: Path, script: Path, plan: Path) -> None:
         raise StageError("director", "uv is not on PATH")
     if not (home / "pyproject.toml").exists():
         raise StageError("director", f"no director clone at {home}")
+    avoid = avoid_args(caps, vocabulary(home))
+    moves = movement_ids(root, style, caps)
     plan.unlink(missing_ok=True)
-    cmd = director_command(home, uv, script.resolve(), plan.resolve(), sound_ids(root))
+    cmd = director_command(
+        home, uv, script.resolve(), plan.resolve(), sound_ids(root), avoid, moves
+    )
     try:
         done = subprocess.run(
             cmd, capture_output=True, text=True, timeout=DIRECT_TIMEOUT, check=False
@@ -129,8 +204,13 @@ def through_assembly(
     except Exception as e:
         raise StageError("beats", f"{type(e).__name__}: {e}") from None
 
+    try:  # assembly first: its capabilities decide what the director may plan
+        engine = (assembly or Assembly)()
+        caps = engine.capabilities()  # type: ignore[attr-defined]
+    except AssemblyError as e:
+        raise StageError("assembly", str(e)) from None
     plan = out / PLAN
-    direct(root, script, plan)
+    direct(root, script, plan, caps, style)
 
     try:
         yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
@@ -144,7 +224,6 @@ def through_assembly(
     # Our render's stamp must never vouch for assembly's video (or a half-written one).
     (out / STAMP).unlink(missing_ok=True)
     try:
-        engine = (assembly or Assembly)()
         engine.run(  # type: ignore[attr-defined]
             "render",
             str(plan.resolve()),

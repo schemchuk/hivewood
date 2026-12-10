@@ -634,7 +634,7 @@ and his ElevenLabs key.
   `to`, start and length: the v1.5 `act` has no such fields, they come with assembly T14; then
   this task's `acts` get them from the plan's shot.
 
-### T52 — What the director is told · size S
+### T52 — What the director is told · size S · **done**
 - Depends on: T51; director T17 (director#28, approved) and assembly T13 (capabilities).
 - Change: the build reads `assembly capabilities --json` to make `--avoid` (today a fixed
   list in `build.py`) and passes `--moves` (the active style's movement ids from the rig
@@ -644,6 +644,15 @@ and his ElevenLabs key.
   is from our list; with `classic`, the director's command line is what it is today.
 - Tests: the command line for each style; a capability dropped from assembly's list lands in
   `--avoid`.
+- Done 2026-12-10 (`tests/test_build.py`): `--avoid` is the director's shot vocabulary (its
+  `schema/shotplan.v1.json`, per field size/angle/move/transition) minus what `assembly
+  capabilities --json` lists; with today's assembly that is the old `angle:overhead,pov` and
+  `move:crane,orbit`, so the `classic` command line is unchanged. `--moves` (drawn only) is the
+  moves of the drawn rig that assembly lists in `movements` (today: `walk`); if assembly has no
+  `movements` (older than its T13) or none of them is in the rig, the build fails at stage
+  `assembly` by name before the director is asked. Assembly is now opened before the director.
+  `--sounds` as before. The live clones in `~/.local/share/{assembly,director}` must be on
+  assembly T13 and director T17 for `drawn`.
 
 ## Order of work, track E
 

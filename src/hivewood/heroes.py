@@ -60,7 +60,10 @@ LEGS = ("leg-front", "leg-back")
 JOINTS = ("hip", "knee")
 RIGHTS = ("source", "licence", "commercial", "ai_generated")
 HERO_KEYS = {"svg", "neck", "front", "back", "blink", "holds", "poses"}
-HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {"moves", "legs"}
+HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {"moves", "legs", "walk"}
+# The walk cycle (T41): four phases, each a turn per limb in degrees, a lift and a sway.
+WALK_PHASES = 4
+WALK_FIELDS = ("leg-front", "leg-back", "arm-front", "arm-back", "lift", "sway")
 SVG_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 
 
@@ -79,6 +82,7 @@ class Hero:
     holds: bool
     poses: tuple[str, ...]
     legs: dict[str, dict[str, tuple[float, float]]] | None = None  # drawn rigs only
+    walk: dict[str, Any] | None = None  # drawn rigs only: {"cycle": frames, "phases": [...]}
 
 
 @dataclass(frozen=True)
@@ -130,6 +134,39 @@ def _legs(file: Path, where: str, raw: Any) -> dict[str, dict[str, tuple[float, 
     return out
 
 
+def _walk(file: Path, where: str, raw: Any, moves: list[str]) -> dict[str, Any] | None:
+    """The walk cycle of a drawn hero; a hero that walks must give 4 distinct phases."""
+    if raw is None:
+        if "walk" in moves:
+            raise HeroError(f"{file}: {where}: moves has walk but there is no walk cycle")
+        return None
+    if "walk" not in moves:
+        raise HeroError(f"{file}: {where}: a walk cycle is given but moves lacks walk")
+    if not isinstance(raw, dict) or set(raw) - {"cycle", "phases"}:
+        raise HeroError(f"{file}: {where}: walk is {{cycle, phases}}")
+    cycle = raw.get("cycle")
+    if isinstance(cycle, bool) or not isinstance(cycle, int) or cycle < WALK_PHASES:
+        raise HeroError(f"{file}: {where}: walk.cycle must be a whole number of frames >= 4")
+    phases = raw.get("phases")
+    if not isinstance(phases, list) or len(phases) != WALK_PHASES:
+        raise HeroError(f"{file}: {where}: walk.phases must have {WALK_PHASES} phases")
+    rows: list[dict[str, float]] = []
+    for i, phase in enumerate(phases):
+        if not isinstance(phase, dict):
+            raise HeroError(f"{file}: {where}: walk.phases[{i}] must be a mapping")
+        for field in WALK_FIELDS:
+            value = phase.get(field)
+            if isinstance(value, bool) or not isinstance(value, int | float):
+                raise HeroError(f"{file}: {where}: walk.phases[{i}].{field} must be a number")
+        extra = sorted(set(phase) - set(WALK_FIELDS))
+        if extra:
+            raise HeroError(f"{file}: {where}: walk.phases[{i}]: unknown fields {', '.join(extra)}")
+        rows.append({field: phase[field] for field in WALK_FIELDS})
+    if len({tuple(r.values()) for r in rows}) != WALK_PHASES:
+        raise HeroError(f"{file}: {where}: the 4 walk phases must differ from each other")
+    return {"cycle": cycle, "phases": rows}
+
+
 def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> Hero:
     file = RIG_DRAWN_YAML if drawn else RIG_YAML
     where = f"hero {key}"
@@ -167,6 +204,7 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
         holds=holds,
         poses=tuple(dict.fromkeys(poses)),
         legs=_legs(file, where, raw.get("legs")) if drawn else None,
+        walk=_walk(file, where, raw.get("walk"), poses) if drawn else None,
     )
 
 
@@ -225,6 +263,8 @@ def rig_json(rig: Rig) -> str:
                 leg: {joint: list(point) for joint, point in joints.items()}
                 for leg, joints in hero.legs.items()
             }
+        if hero.walk is not None:
+            entry["walk"] = hero.walk
         rows.append(f"    {json.dumps(hero.id)}: {json.dumps(entry)}")
     flag = " --style drawn" if rig.drawn else ""
     note = json.dumps(

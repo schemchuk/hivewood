@@ -1,0 +1,37 @@
+# How each hero of the drawn style moves (T40, ADR 009). The one source of the drawn rig; the
+# own render reads it through animation/src/heroes/rig.drawn.json, written by
+# `hivewood heroes --style drawn --write` (a test fails when the two part). Points are in the
+# SVG's viewBox. Each SVG has the part ids leg-back, arm-back, body, head (holding eyes-open,
+# eyes-closed, mouth-closed, mouth-open, mouth-wide and the goggles), leg-front, arm-front.
+# Heroes join this file as their art is drawn (T40 Опанас, T44 the others, T45-T46 чорт, Гнідко).
+
+adapter: remotion-2d
+# `moves` of a hero start with the five of the classic rig; walk comes in T41.
+draws: [idle, talking, point, shrug, laugh]
+
+viewbox: [300, 400]
+
+rights:
+  source: redrawn as SVG over his sheets (art/reference/), for Hivewood
+  licence: own
+  commercial: true
+  ai_generated: true
+
+# neck: the head turns around it. front / back: shoulders of arm-front (viewer's right) and
+# arm-back. legs: hip and knee of each leg, a leg turns around its hip, the shin around the
+# knee. blink: frame offset of the blink.
+heroes:
+  opanas:
+    svg: art/drawn/heroes/opanas.svg
+    neck: [150, 150]
+    front: [184, 180]
+    back: [116, 180]
+    legs:
+      leg-front:
+        hip: [167, 276]
+        knee: [167, 326]
+      leg-back:
+        hip: [133, 276]
+        knee: [133, 326]
+    blink: 0
+    moves: [idle, talking, point, shrug, laugh]

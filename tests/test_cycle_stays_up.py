@@ -100,9 +100,7 @@ def test_a_missed_release_slot_is_released_now(tmp_path, monkeypatch):
 
     episode = tmp_path / "episodes" / "011-20261210"
     episode.mkdir(parents=True)
-    (episode / "episode.yaml").write_text(
-        yaml.safe_dump({"date": dt.date(2026, 12, 10)}), "utf-8"
-    )
+    (episode / "episode.yaml").write_text(yaml.safe_dump({"date": dt.date(2026, 12, 10)}), "utf-8")
     released = []
 
     class Telegram:

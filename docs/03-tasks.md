@@ -681,7 +681,18 @@ and his ElevenLabs key.
 - T44-T46: every new hero comes with its side and back views (the rig file requires `views`
   for a hero that walks across a frame: T54 refuses a crossing without them).
 
-### T54 — The walk has a direction, in both renders · size M
+### T54 — The walk has a direction, in both renders · size M · **done**
+- Done 2026-12-10 (`feat/T54-walk-direction`; assembly `392df42`, director `9b7f3cb`): `plan_acts` carries the
+  plan's `from`/`to` into `acts`; the own render draws the side view while a hero walks in and out
+  (`DrawnStage.tsx`, `WalkClip.tsx`, `walkOfView`), the front art standing. The pilot was built
+  again by both renders: the director now writes `moves` with `from`/`to` (`shotplan/v1.2`, a
+  `full` shot) and assembly draws the side view crossing left to right; frames in
+  `art/drawn/sheets/pilot-walk-compare.png` (assembly left, own right), clips replaced. Test:
+  both renders read the same walk numbers (assets.yaml = rig.drawn.json). **Not equal and
+  noted:** the two renders do not give pixel-equal frames (assembly frames the plan's shot size
+  and parallax, the own render the whole stage); the walk phases are the same numbers. The
+  director's plan also has a one-second last shot `left` to `center` (a walk-in where an exit
+  was meant): the director's craft, not worked around here.
 - Depends on: T53, director T19, assembly T20.
 - Change: the plan's `moves` entry `from`/`to` go to the assets `acts` (assembly T14); the
   own render draws the same views (side mirrored when it goes left, back going away, front

@@ -1,10 +1,11 @@
 import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
 import { useId } from "react";
 import { useSvg } from "./Hero";
-import { canWalk, walkOf } from "./heroes/walk";
+import { canWalk, walkOfView } from "./heroes/walk";
 import { poseOf } from "./heroes/pose";
 import drawn from "./heroes/rig.drawn.json";
 import opanasDrawn from "../../art/drawn/heroes/opanas.svg";
+import opanasSide from "../../art/drawn/heroes/opanas-side.svg";
 import { GROUND_Y, WIDTH } from "./theme";
 import type { Line, Mouth, Staging } from "./types";
 
@@ -52,9 +53,13 @@ type DrawnRig = {
   front: number[];
   back: number[];
   legs: Record<string, { hip: number[] }>;
+  views?: Record<string, DrawnRig>;
 };
 const RIGD = drawn.heroes as unknown as Record<string, DrawnRig>;
 const SVGS: Record<string, string> = { opanas: opanasDrawn };
+// The side view a hero walks across the frame in (T53/T54): it looks right, so a hero walking
+// left is drawn mirrored; standing, the hero turns to the viewer (the front art).
+const SIDE_SVGS: Record<string, string> = { opanas: opanasSide };
 const H = 640; // hero height on the canvas, feet on GROUND_Y like the classic heroes
 const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
 const K = H / drawn.viewbox[1]; // viewBox units to canvas px
@@ -75,14 +80,16 @@ const DrawnHero: React.FC<{
   mouth: Mouth;
   episodeFrame: number;
   left: number;
-}> = ({ who, move, frame, action, talking, mouth, episodeFrame, left }) => {
-  const markup = useSvg(SVGS[who]);
+  goingLeft?: boolean;
+}> = ({ who, move, frame, action, talking, mouth, episodeFrame, left, goingLeft = false }) => {
+  const walking = move === "walk";
+  // Crossing the frame the hero shows its side, never the front art sliding sideways.
+  const markup = useSvg(walking ? SIDE_SVGS[who] : SVGS[who]);
   const id = useId();
   const scope = `[data-d="${id}"]`;
-  const rig = RIGD[who];
-  const walking = move === "walk";
+  const rig = walking ? (RIGD[who].views?.side ?? RIGD[who]) : RIGD[who];
   const pose = poseOf(who, action, talking && !walking, mouth, episodeFrame);
-  const step = walking ? walkOf(who, frame) : null;
+  const step = walking ? walkOfView(who, "side", frame) : null;
   const css = [
     `${scope} svg{width:100%;height:100%;display:block;overflow:visible}`,
     show(scope, "mouth-closed", pose.mouth === 0),
@@ -120,7 +127,7 @@ const DrawnHero: React.FC<{
         style={{
           width: "100%",
           height: "100%",
-          transform: `translateY(${-lift}px) rotate(${sway}deg)`,
+          transform: `translateY(${-lift}px) rotate(${sway}deg)${walking && goingLeft ? " scaleX(-1)" : ""}`,
           transformOrigin: "50% 100%",
         }}
       >
@@ -145,7 +152,8 @@ export const DrawnStage: React.FC<{
   return (
     <AbsoluteFill>
       {cast.map((who, i) => {
-        if (!SVGS[who] || !canWalk(who)) throw new Error(`hero ${who} has no drawn art or no walk yet`);
+        if (!SVGS[who] || !SIDE_SVGS[who] || !canWalk(who))
+          throw new Error(`hero ${who} has no drawn art, no side view or no walk yet`);
         const mark = 40 + slot * i + (slot - W) / 2;
         let move: Move = "stand";
         let left = mark;

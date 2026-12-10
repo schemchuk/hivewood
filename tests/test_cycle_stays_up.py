@@ -90,3 +90,47 @@ def test_the_service_exits_idle_when_its_code_changes(tmp_path, monkeypatch):
         bot.run_service(tmp_path, Telegram(), 1)
     assert stop.value.code == bot.CODE_CHANGED_EXIT
     assert ticks
+
+
+def test_a_missed_release_slot_is_released_now(tmp_path, monkeypatch):
+    """The 18:00 slot passed more than an hour ago (machine offline): release now, not stop."""
+    import yaml
+
+    from hivewood import release
+
+    episode = tmp_path / "episodes" / "011-20261210"
+    episode.mkdir(parents=True)
+    (episode / "episode.yaml").write_text(
+        yaml.safe_dump({"date": dt.date(2026, 12, 10)}), "utf-8"
+    )
+    released = []
+
+    class Telegram:
+        def send_message(self, *args):
+            pass
+
+    class Queue(Store):
+        def all(self):
+            return [{"episode": "011-20261210", "state": "approved"}]
+
+        def released(self, episode_id, tag):
+            released.append((episode_id, tag))
+
+    bot_ = Bot(tmp_path)
+    bot_.store = Queue()
+    bot_.telegram = Telegram()
+    bot_.owner_id = 1
+    seen = {}
+
+    def prepare(path, root, *, release_at, now, queue):
+        seen["release_at"] = release_at
+        release._release_time(release_at, now)  # the real one-hour rule
+        return object()
+
+    monkeypatch.setattr(release, "prepare", prepare)
+    monkeypatch.setattr(release, "publish", lambda plan: "reel/011-20261210")
+    monkeypatch.setattr(release, "send_copy", lambda plan, root: None)
+    now = dt.datetime(2026, 12, 10, 21, 47, 1, tzinfo=BERLIN)
+    DailyCycle(bot_)._release(now, dt.time(18))
+    assert seen["release_at"].startswith("2026-12-10T21:47:01")
+    assert released == [("011-20261210", "reel/011-20261210")]

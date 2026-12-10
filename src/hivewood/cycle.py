@@ -267,7 +267,10 @@ class DailyCycle:
                 continue
             if episode.get("date") != now.date():
                 continue
-            release_at = dt.datetime.combine(now.date(), at, BERLIN).isoformat()
+            # A slot missed by more than the hour `prepare` allows (the machine or network was
+            # down) is released now: late beats a cycle that stops on it every tick.
+            slot = dt.datetime.combine(now.date(), at, BERLIN)
+            release_at = max(slot, now.astimezone(BERLIN).replace(microsecond=0)).isoformat()
             try:
                 plan = prepare(
                     path, self.root, release_at=release_at, now=now, queue=self.bot.store

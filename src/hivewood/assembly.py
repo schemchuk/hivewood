@@ -54,6 +54,8 @@ class Capabilities:
     moves: tuple[str, ...]
     transitions: tuple[str, ...]
     poses: tuple[str, ...]
+    # Movements a hero plays across a shot (assembly T13); empty for an assembly older than that.
+    movements: tuple[str, ...] = ()
 
 
 LISTS = ("sizes", "angles", "moves", "transitions", "poses")
@@ -124,5 +126,6 @@ class Assembly:
             raise AssemblyError(f"assembly capabilities --json: no {', '.join(missing)}")
         return Capabilities(
             adapter=str(data["adapter"]),
+            movements=tuple(str(v) for v in data.get("movements") or ()),
             **{k: tuple(str(v) for v in data[k]) for k in LISTS},
         )

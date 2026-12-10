@@ -89,6 +89,11 @@ def test_capabilities_read(tmp_path):
     assert args == ["run", "--quiet", "--project", str(home), "assembly", "capabilities", "--json"]
 
 
+def test_movements_are_read_when_assembly_lists_them(tmp_path):
+    uv = fake_uv(tmp_path, out=json.dumps({**CAPS, "movements": ["walk"]}))
+    assert Assembly(home=clone(tmp_path), uv=uv).capabilities().movements == ("walk",)
+
+
 def test_failing_cli_fails_by_name(tmp_path):
     uv = fake_uv(tmp_path, code=2, err="error: engine not installed")
     with pytest.raises(AssemblyError, match=r"assembly capabilities --json: exit 2: error: engine"):

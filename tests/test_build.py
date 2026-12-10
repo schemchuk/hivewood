@@ -1,5 +1,6 @@
 """T36: the video through assembly, our own render as the fallback (fakes; CI has no clones)."""
 
+import json
 import logging
 import os
 import shutil
@@ -9,10 +10,35 @@ import pytest
 import yaml
 
 from hivewood import assets, beats, build
-from hivewood.assembly import AssemblyError
+from hivewood.assembly import AssemblyError, Capabilities
 
 REPO = Path(__file__).resolve().parent.parent
 ID = "002-20261201"
+
+
+# The director's shot vocabulary, as its schema lists it (a fake clone has no real one).
+PLAN_SCHEMA = {
+    "$defs": {
+        "shot": {
+            "properties": {
+                "size": {"enum": ["wide", "medium", "close"]},
+                "angle": {"enum": ["eye", "high", "overhead", "pov"]},
+                "move": {"enum": ["static", "pan", "crane", "orbit"]},
+                "transition": {"enum": ["cut", "dissolve", "whip"]},
+            }
+        }
+    }
+}
+# What a remotion-2d assembly of cycle 3 says (`assembly capabilities --json`).
+CAPS = Capabilities(
+    adapter="remotion-2d",
+    sizes=("wide", "medium", "close"),
+    angles=("eye", "high"),
+    moves=("static", "pan"),
+    transitions=("cut", "dissolve", "whip"),
+    poses=("idle", "talking"),
+    movements=("walk",),
+)
 
 
 @pytest.fixture
@@ -43,6 +69,8 @@ def root(tmp_path, monkeypatch):
     director = tmp_path / "director"
     director.mkdir()
     (director / "pyproject.toml").write_text("[project]\nname = 'director'\n")
+    (director / "schema").mkdir()
+    (director / "schema" / "shotplan.v1.json").write_text(json.dumps(PLAN_SCHEMA), "utf-8")
     monkeypatch.setenv("DIRECTOR_HOME", str(director))
     fake_uv(tmp_path, monkeypatch)
     return tmp_path
@@ -66,12 +94,16 @@ def fake_uv(tmp_path, monkeypatch, code=0):
 class Engine:
     """A fake `Assembly`: writes the video, or raises what the real one would."""
 
-    def __init__(self, error=None):
+    def __init__(self, error=None, caps=CAPS):
         self.error = error
+        self.caps = caps
         self.calls = []
 
     def __call__(self):
         return self
+
+    def capabilities(self):
+        return self.caps
 
     def run(self, *args, timeout):
         self.calls.append((args, timeout))
@@ -175,7 +207,48 @@ def test_the_director_gets_exactly_our_sounds(root):
     assert args.count("--sounds") == 1
     avoid = [args[i + 1] for i, a in enumerate(args) if a == "--avoid"]
     assert avoid == ["angle:overhead,pov", "move:crane,orbit"]
+    assert "--moves" not in args  # classic: no movements to tell
     assert args[args.index("direct") + 1] == str((root / "out" / ID / "script.v1.json").resolve())
+
+
+def director_args(root):
+    return (root / "director-args.txt").read_text().splitlines()
+
+
+def drawn_root(root):
+    """The real drawn rig and a `drawn` switch in the fake repo."""
+    (root / "characters").mkdir()
+    shutil.copyfile(REPO / "characters" / "rig.drawn.yaml", root / "characters/rig.drawn.yaml")
+    (root / "characters" / "style.yaml").write_text("heroes: drawn\nscenes: classic\n")
+    return root
+
+
+def test_a_capability_dropped_from_assembly_lands_in_avoid(root):
+    caps = Capabilities(**{**CAPS.__dict__, "moves": ("static",), "sizes": ("wide", "close")})
+    build.make(root, episode(root), "assembly", lambda: None, Engine(caps=caps), own_render([]))
+    args = director_args(root)
+    avoid = [args[i + 1] for i, a in enumerate(args) if a == "--avoid"]
+    assert avoid == ["size:medium", "angle:overhead,pov", "move:pan,crane,orbit"]
+
+
+def test_drawn_tells_the_director_our_movements(root, monkeypatch):
+    drawn_root(root)
+    build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]), "drawn")
+    args = director_args(root)
+    assert args[args.index("--moves") + 1] == "walk"  # the rig's moves that assembly renders
+    assert args.index("--sounds") < args.index("--moves") < args.index("--out")
+
+
+def test_drawn_with_an_assembly_that_has_no_movements_fails_by_name(root, caplog):
+    drawn_root(root)
+    caps = Capabilities(**{**CAPS.__dict__, "movements": ()})
+    calls = []
+    _, failed = build.make(
+        root, episode(root), "assembly", lambda: None, Engine(caps=caps), own_render(calls), "drawn"
+    )
+    assert failed.stage == "assembly" and "meet none of assembly's movements" in failed.reason
+    assert not (root / "director-args.txt").exists()  # the director was never asked
+    assert len(calls) == 1  # the fallback render still ran
 
 
 def test_sound_ids_come_from_the_file(tmp_path):

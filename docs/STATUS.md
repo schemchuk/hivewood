@@ -4,6 +4,13 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **His word (2026-12-10): no crab walks.** Heroes walk forward, back, left and right, never sideways
+  facing the viewer. Done in order: director T19 (`from`/`to` in `moves`, merged), assembly T20 (`facing`
+  and `views` in `assets/v1.5`, merged `392df42`), here **T53** (Опанас side and back views,
+  `art/drawn/sheets/opanas-views.png`, awaits his look). **Next: T54** (the plan's direction into
+  `acts`, the own render draws the views, the pilot again through both renders, golden-frame
+  comparison). Other heroes (T44-T46) come with their views.
+
 - **T52 done (#77, 2026-12-10):** `--avoid` = the director's shot vocabulary minus `assembly
   capabilities --json`; `--moves` (drawn only) = the drawn rig's moves that assembly lists in
   `movements`; `classic` command line unchanged. Assembly is opened before the director; with

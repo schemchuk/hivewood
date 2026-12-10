@@ -666,6 +666,30 @@ and his ElevenLabs key.
   `--sounds` as before. The live clones in `~/.local/share/{assembly,director}` must be on
   assembly T13 and director T17 for `drawn`.
 
+### T53 — Views of a hero: Опанас from the side and from behind · size M · **his word 2026-12-10**
+- Why: the pilot crossed the frame with the front art only, so Опанас slid sideways like a crab.
+  His word: heroes walk forward, back, left and right. Depends on assembly T20 (`facing`, `views`,
+  merged `392df42`) and director T19 (`from`/`to`, merged).
+- Change: `art/drawn/heroes/opanas-side.svg` (looks right; assembly mirrors it to walk left) and
+  `opanas-back.svg`, redrawn over his turnaround (side profile, rear); same part ids and joints;
+  `characters/rig.drawn.yaml` gets `views: {side, back}` per hero (own svg, joints, `walk`);
+  `drawn_spec` writes `facing: front` and `views` into `assets/v1.5`; `rig.drawn.json` carries
+  them for the own render; each view is checked like the hero (a missing walk, an unknown
+  field, a missing body part fail by name). Sheet `art/drawn/sheets/opanas-views.png`.
+- Accept: **his look** at the sheet. Tests: the rig, the json, `assets/v1.5` against assembly's
+  schema; the classic rig untouched.
+- T44-T46: every new hero comes with its side and back views (the rig file requires `views`
+  for a hero that walks across a frame: T54 refuses a crossing without them).
+
+### T54 — The walk has a direction, in both renders · size M
+- Depends on: T53, director T19, assembly T20.
+- Change: the plan's `moves` entry `from`/`to` go to the assets `acts` (assembly T14); the
+  own render draws the same views (side mirrored when it goes left, back going away, front
+  coming near) with the same eased crossing; the pilot is built again through assembly and
+  by the own render; the golden-frame comparison of the two renders on the walk.
+- Accept: the pilot's Опанас walks in from `left`, stops, speaks, walks out to `right`, never
+  sideways with his face to the viewer; the two renders agree in golden frames.
+
 ## Order of work, track E
 
 1. T39 and T50 (independent), then T40, T41, T42 in parallel.

@@ -86,6 +86,12 @@ def test_the_drawn_file_is_v15_and_validates(root):
     assert (out.parent / hero["svg"]).is_file()
     assert hero["parts"] == ["leg-back", "arm-back", "body", "head", "leg-front", "arm-front"]
     assert set(hero["poses"]) == {"idle", "talking", "point", "shrug", "laugh"}
+    # T53: the hero faces the viewer and has a side and a back view, each with its own walk
+    assert hero["facing"] == "front" and set(hero["views"]) == {"side", "back"}
+    for name, view in hero["views"].items():
+        assert (out.parent / view["svg"]).is_file() and view["svg"].endswith(f"-{name}.svg")
+        assert view["parts"] == hero["parts"] and set(view["moves"]) == {"walk"}
+        assert view["rig"]["viewbox"] == hero["rig"]["viewbox"]
     scene = doc["scenes"][0]
     assert scene["id"] == "hata-morning"
     assert (out.parent / scene["image"]).is_file()

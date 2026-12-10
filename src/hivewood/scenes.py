@@ -18,6 +18,10 @@ from typing import Any
 import yaml
 
 SCENES_YAML = Path("scenes/scenes.yaml")
+SCENES_DRAWN_YAML = Path("scenes/scenes.drawn.yaml")
+DRAWN_DIR = Path("art/drawn/scenes")
+DRAWN_FINGERPRINT = DRAWN_DIR / "fingerprint"
+LAYER_NAMES = ("layer-1-sky", "layer-2-hut", "layer-3-trees-fence", "layer-4-road")
 IMAGES = Path("assets/scenes")
 FINGERPRINT = IMAGES / "fingerprint"
 ANIMATION = Path("animation")
@@ -37,6 +41,65 @@ def read(root: Path) -> dict[str, Any]:
 
 def scene_ids(root: Path) -> list[str]:
     return list(read(root)["scenes"])
+
+
+def read_drawn(root: Path) -> dict[str, Any]:
+    """`scenes/scenes.drawn.yaml` (T42): the scene ids of the drawn style, with their rights."""
+    try:
+        data = yaml.safe_load((root / SCENES_DRAWN_YAML).read_text(encoding="utf-8"))
+    except OSError as e:
+        raise SceneError(f"{SCENES_DRAWN_YAML}: {e}") from e
+    if not isinstance(data, dict) or not isinstance(data.get("scenes"), dict):
+        raise SceneError(f"{SCENES_DRAWN_YAML}: expected a mapping with `scenes`")
+    return data
+
+
+def scene_names(root: Path, drawn: bool = False) -> dict[str, str]:
+    """Scene id -> its name in the show, for the active style."""
+    block = read_drawn(root) if drawn else read(root)
+    return dict(block["scenes"])
+
+
+def drawn_fingerprint(root: Path) -> str:
+    """sha256 over every drawn scene's layers and still, by their path."""
+    base = root / DRAWN_DIR
+    h = hashlib.sha256()
+    for path in sorted(p for p in base.rglob("*") if p.is_file() and p.name != "fingerprint"):
+        h.update(path.relative_to(base).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def drawn_problems(root: Path) -> list[str]:
+    """Every reason the drawn scenes are not whole: an id without its layers or still, a folder
+    without an id, missing rights, or art changed after its fingerprint (T42)."""
+    try:
+        data = read_drawn(root)
+    except SceneError as e:
+        return [str(e)]
+    found = []
+    missing = [k for k in RIGHTS if k not in (data.get("rights") or {})]
+    if missing:
+        found.append(f"{SCENES_DRAWN_YAML}: rights miss {', '.join(missing)}")
+    ids = set(data["scenes"])
+    for scene in sorted(ids):
+        folder = root / DRAWN_DIR / scene
+        found += [
+            f"scene {scene}: {DRAWN_DIR / scene / (name + '.svg')} is missing"
+            for name in LAYER_NAMES
+            if not (folder / f"{name}.svg").is_file()
+        ]
+        if not (folder / "still.png").is_file():
+            found.append(f"scene {scene}: {DRAWN_DIR / scene / 'still.png'} is missing")
+    base = root / DRAWN_DIR
+    for folder in sorted(base.iterdir()) if base.is_dir() else []:
+        if folder.is_dir() and folder.name not in ids:
+            found.append(f"{DRAWN_DIR / folder.name}: not listed in {SCENES_DRAWN_YAML}")
+    stamp = root / DRAWN_FINGERPRINT
+    if not stamp.is_file():
+        found.append(f"{DRAWN_FINGERPRINT}: missing, run `uv run python tools/drawn_hata.py`")
+    elif stamp.read_text(encoding="utf-8").strip() != drawn_fingerprint(root):
+        found.append(f"{DRAWN_DIR}: the art changed after its fingerprint, run the drawing tool")
+    return found
 
 
 def image_path(root: Path, scene: str) -> Path:

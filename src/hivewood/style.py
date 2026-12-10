@@ -24,6 +24,18 @@ class StyleError(Exception):
     pass
 
 
+_pilot: str | None = None
+
+
+def set_pilot(value: str | None) -> None:
+    """A pilot build's `--style` for the whole run (every stage reads the same style), `None`
+    to clear it. The daily cycle never sets it."""
+    global _pilot
+    if value is not None and value not in STYLES:
+        raise StyleError(f"style {value!r}: must be one of {', '.join(STYLES)}")
+    _pilot = value
+
+
 @dataclass(frozen=True)
 class Style:
     heroes: str = "classic"
@@ -35,7 +47,9 @@ class Style:
 
 
 def load(root: Path, override: str | None = None) -> Style:
-    """The switch as set; `override` (a pilot build's `--style`) replaces both values."""
+    """The switch as set; `override` (a pilot build's `--style`, else the run's pilot style)
+    replaces both values."""
+    override = override if override is not None else _pilot
     if override is not None and override not in STYLES:
         raise StyleError(f"style {override!r}: must be one of {', '.join(STYLES)}")
     path = root / STYLE_YAML
@@ -70,8 +84,13 @@ def problems(root: Path, style: Style) -> list[str]:
             found.append(f"style heroes: drawn, but {DRAWN / 'heroes'} has no SVG yet")
         if not (root / DRAWN_RIG).is_file():
             found.append(f"style heroes: drawn, but {DRAWN_RIG} is missing")
-    if style.scenes == "drawn" and not any((root / DRAWN / "scenes").glob("*/layer-*.svg")):
-        found.append(f"style scenes: drawn, but {DRAWN / 'scenes'} has no scene layers yet")
+    if style.scenes == "drawn":
+        if not any((root / DRAWN / "scenes").glob("*/layer-*.svg")):
+            found.append(f"style scenes: drawn, but {DRAWN / 'scenes'} has no scene layers yet")
+        else:
+            from hivewood import scenes as scenes_mod
+
+            found += [f"style scenes: drawn, but {p}" for p in scenes_mod.drawn_problems(root)]
     return found
 
 

@@ -42,8 +42,15 @@ class World:
 
     @classmethod
     def load(cls, root: Path) -> World:
+        from hivewood import scenes as scenes_mod
+        from hivewood import style as style_mod
+
         cast = _read_yaml(root / CAST_PATH)
-        scenes = _read_yaml(root / SCENES_PATH)
+        try:
+            drawn = style_mod.load(root).scenes == "drawn"
+            scene_names = scenes_mod.scene_names(root, drawn)
+        except (style_mod.StyleError, scenes_mod.SceneError) as e:
+            raise ValueError(str(e)) from e
         sounds_path = root / SOUNDS_PATH
         sounds = _read_yaml(sounds_path) if sounds_path.exists() else {}
         hero_poses: dict[str, frozenset[str]] = {}
@@ -58,7 +65,7 @@ class World:
         return cls(
             heroes=frozenset((cast.get("heroes") or {}).keys()),
             poses=frozenset(cast.get("poses") or ()),
-            scenes=frozenset((scenes.get("scenes") or {}).keys()),
+            scenes=frozenset(scene_names),
             sounds=frozenset((sounds.get("sounds") or {}).keys()),
             hero_poses=hero_poses,
         )

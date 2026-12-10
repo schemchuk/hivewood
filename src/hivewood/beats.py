@@ -35,7 +35,6 @@ TIMELINE = "timeline.json"
 FILE = "script.v1.json"
 OUT = Path("out")
 CAST = Path("characters/cast.yaml")
-SCENES = Path("scenes/scenes.yaml")
 STYLE = "lively-comedy"  # the director's style for the show (its `director styles`)
 ASPECT = "9:16"
 LANGUAGE = "uk"
@@ -224,7 +223,12 @@ def write(brain: Brain, episode_path: Path) -> Path:
     answer = brain.ask_valid(
         BEATS, task(episode, cast), lambda a: problems(a, episode, set(world.heroes))
     )
-    place = (_yaml(root / SCENES).get("scenes") or {}).get(episode.get("scene"))
+    from hivewood import scenes as scenes_mod
+    from hivewood import style as style_mod
+
+    place = scenes_mod.scene_names(root, style_mod.load(root).scenes == "drawn").get(
+        episode.get("scene")
+    )
     out = root / OUT / str(episode["id"])
     timeline = None
     if (out / TIMELINE).exists():

@@ -524,7 +524,7 @@ def odarka(view: str) -> str:
             f'<path d="M126 100 Q136 95 145 99 M155 99 Q164 95 174 100" fill="none" stroke="{O_HAIR_SHADE}" stroke-width="3"/>'
             + eyes_front(150, 108, 14, lash=True)
             + f'<path d="M150 110 Q155 122 151 126 Q146 126 144 123" fill="{SKIN_SHADE}" stroke-width="1.5"/>'
-            + f'<ellipse cx="132" cy="124" rx="6" ry="4" fill="#e89a8a" stroke="none" opacity=".6"/><ellipse cx="168" cy="124" rx="6" ry="4" fill="#e89a8a" stroke="none" opacity=".6"/>'
+            + '<ellipse cx="132" cy="124" rx="6" ry="4" fill="#e89a8a" stroke="none" opacity=".6"/><ellipse cx="168" cy="124" rx="6" ry="4" fill="#e89a8a" stroke="none" opacity=".6"/>'
             + mouths(150, 136, lips=RED)
         )
     elif view == "side":

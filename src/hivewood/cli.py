@@ -75,6 +75,12 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument(
                 "--assembly", action="store_true", help="also run `assembly check` on them"
             )
+            step.add_argument(
+                "--style",
+                choices=("classic", "drawn"),
+                default="classic",
+                help="which rig to check: characters/rig.yaml or rig.drawn.yaml (T40)",
+            )
         if name == "assets":
             step.add_argument("--plan", type=Path, help="the director's shotplan/v1 for the reel")
             step.add_argument(
@@ -388,18 +394,21 @@ def run_assembly() -> int:
     return 0
 
 
-def run_heroes(root: Path, write: bool, with_assembly: bool) -> int:
+def run_heroes(root: Path, write: bool, with_assembly: bool, style: str = "classic") -> int:
     """T34: the rigs agree with the SVGs, the cast, rig.json and (asked) assembly."""
     from hivewood import heroes
     from hivewood.assembly import Assembly, AssemblyError
     from hivewood.episode import World
 
     try:
+        drawn = style == "drawn"
         if write:
-            print(heroes.write(root))
+            print(heroes.write(root, drawn))
         cast = set(World.load(root).heroes)
-        found = heroes.problems(root, cast)
-        if not found and with_assembly:
+        found = heroes.problems(root, cast, drawn)
+        if not found and with_assembly and drawn:
+            found = ["--assembly does not check the drawn rig yet (assembly#16)"]
+        elif not found and with_assembly:
             found = heroes.check_with_assembly(root, Assembly())
     except (heroes.HeroError, AssemblyError, OSError, ValueError, yaml.YAMLError) as e:
         found = [str(e)]
@@ -407,7 +416,7 @@ def run_heroes(root: Path, write: bool, with_assembly: bool) -> int:
         print(f"hivewood heroes: {problem}", file=sys.stderr)
     if found:
         return 1
-    rig = heroes.load(root)
+    rig = heroes.load(root, style == "drawn")
     checked = " and assembly check" if with_assembly else ""
     print(f"heroes ok{checked}: {', '.join(rig.heroes)} (adapter {rig.adapter})")
     return 0
@@ -497,7 +506,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "scenes":
         return run_scenes_export(args.root)
     if args.command == "heroes":
-        return run_heroes(args.root, args.write, args.assembly)
+        return run_heroes(args.root, args.write, args.assembly, args.style)
     if args.command == "assets":
         return run_assets(args.episode, args.root, args.plan, args.check)
     if args.command == "beats":

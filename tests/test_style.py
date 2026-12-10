@@ -75,6 +75,7 @@ def test_the_override_replaces_both_and_must_be_known(root):
 
 
 def test_drawn_with_no_drawn_art_fails_by_name(root):
+    (root / style.DRAWN_RIG).unlink(missing_ok=True)  # the repo ships Опанас's rig since T40
     set_style(root, "heroes: drawn\nscenes: drawn\n")
     with pytest.raises(style.StyleError) as e:
         style.require(root)

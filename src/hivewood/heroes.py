@@ -25,6 +25,9 @@ if TYPE_CHECKING:
 
 RIG_YAML = Path("characters/rig.yaml")
 RIG_JSON = Path("animation/src/heroes/rig.json")
+# The drawn style (T40, ADR 009): its own rig file and the json written from it.
+RIG_DRAWN_YAML = Path("characters/rig.drawn.yaml")
+RIG_DRAWN_JSON = Path("animation/src/heroes/rig.drawn.json")
 CHECK_DIR = Path("work/heroes-check")
 # The groups every hero SVG has (assets/v1 `hero`); assembly finds them by id.
 PARTS = (
@@ -39,8 +42,25 @@ PARTS = (
     "mouth-wide",
     "arm-front",
 )
+# The drawn human rig: two legs with hip and knee, back to front.
+PARTS_DRAWN = (
+    "leg-back",
+    "arm-back",
+    "body",
+    "head",
+    "eyes-open",
+    "eyes-closed",
+    "mouth-closed",
+    "mouth-open",
+    "mouth-wide",
+    "leg-front",
+    "arm-front",
+)
+LEGS = ("leg-front", "leg-back")
+JOINTS = ("hip", "knee")
 RIGHTS = ("source", "licence", "commercial", "ai_generated")
 HERO_KEYS = {"svg", "neck", "front", "back", "blink", "holds", "poses"}
+HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {"moves", "legs"}
 SVG_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 
 
@@ -58,6 +78,7 @@ class Hero:
     blink: int
     holds: bool
     poses: tuple[str, ...]
+    legs: dict[str, dict[str, tuple[float, float]]] | None = None  # drawn rigs only
 
 
 @dataclass(frozen=True)
@@ -67,86 +88,122 @@ class Rig:
     viewbox: tuple[float, float]
     rights: dict[str, Any]
     heroes: dict[str, Hero]
+    drawn: bool = False
+
+    @property
+    def parts(self) -> tuple[str, ...]:
+        return PARTS_DRAWN if self.drawn else PARTS
+
+    @property
+    def yaml_path(self) -> Path:
+        return RIG_DRAWN_YAML if self.drawn else RIG_YAML
+
+    @property
+    def json_path(self) -> Path:
+        return RIG_DRAWN_JSON if self.drawn else RIG_JSON
 
 
-def _point(where: str, value: Any) -> tuple[float, float]:
+def _point(where: str, value: Any, file: Path = RIG_YAML) -> tuple[float, float]:
     if (
         not isinstance(value, list)
         or len(value) != 2
         or not all(isinstance(v, int | float) and not isinstance(v, bool) for v in value)
     ):
-        raise HeroError(f"{RIG_YAML}: {where} must be [x, y]")
+        raise HeroError(f"{file}: {where} must be [x, y]")
     return (value[0], value[1])
 
 
-def _hero(key: str, raw: Any, draws: tuple[str, ...]) -> Hero:
+def _legs(file: Path, where: str, raw: Any) -> dict[str, dict[str, tuple[float, float]]]:
+    """The hip and knee of each leg of a drawn hero; a missing point fails by name."""
+    if not isinstance(raw, dict):
+        raise HeroError(f"{file}: {where}: legs must give hip and knee for {', '.join(LEGS)}")
+    out: dict[str, dict[str, tuple[float, float]]] = {}
+    for leg in LEGS:
+        joints = raw.get(leg)
+        if not isinstance(joints, dict):
+            raise HeroError(f"{file}: {where}: legs.{leg} is missing")
+        out[leg] = {}
+        for joint in JOINTS:
+            if joint not in joints:
+                raise HeroError(f"{file}: {where}: legs.{leg}.{joint} is missing")
+            out[leg][joint] = _point(f"{where}: legs.{leg}.{joint}", joints[joint], file)
+    return out
+
+
+def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> Hero:
+    file = RIG_DRAWN_YAML if drawn else RIG_YAML
     where = f"hero {key}"
     if not isinstance(raw, dict):
-        raise HeroError(f"{RIG_YAML}: {where} must be a mapping")
-    extra = sorted(set(raw) - HERO_KEYS)
+        raise HeroError(f"{file}: {where} must be a mapping")
+    extra = sorted(set(raw) - (HERO_KEYS_DRAWN if drawn else HERO_KEYS))
     if extra:
-        raise HeroError(f"{RIG_YAML}: {where}: unknown fields {', '.join(extra)}")
+        raise HeroError(f"{file}: {where}: unknown fields {', '.join(extra)}")
     svg = raw.get("svg")
     if not isinstance(svg, str) or not svg:
-        raise HeroError(f"{RIG_YAML}: {where}: svg is missing")
+        raise HeroError(f"{file}: {where}: svg is missing")
     blink = raw.get("blink", 0)
     if isinstance(blink, bool) or not isinstance(blink, int) or blink < 0:
-        raise HeroError(f"{RIG_YAML}: {where}: blink must be a whole number of frames >= 0")
+        raise HeroError(f"{file}: {where}: blink must be a whole number of frames >= 0")
     holds = raw.get("holds", False)
     if not isinstance(holds, bool):
-        raise HeroError(f"{RIG_YAML}: {where}: holds must be true or false")
-    poses = raw.get("poses")
+        raise HeroError(f"{file}: {where}: holds must be true or false")
+    names = "moves" if drawn else "poses"
+    poses = raw.get(names)
     if not isinstance(poses, list) or not poses or not all(isinstance(p, str) for p in poses):
-        raise HeroError(f"{RIG_YAML}: {where}: poses must be a list of pose names")
+        raise HeroError(f"{file}: {where}: {names} must be a list of pose names")
     undrawn = [p for p in poses if p not in draws]
     if undrawn:
         raise HeroError(
-            f"{RIG_YAML}: {where}: the adapter does not draw {', '.join(undrawn)}"
+            f"{file}: {where}: the adapter does not draw {', '.join(undrawn)}"
             f" (draws: {', '.join(draws)})"
         )
     return Hero(
         id=key,
         svg=svg,
-        neck=_point(f"{where}: neck", raw.get("neck")),
-        front=_point(f"{where}: front", raw.get("front")),
-        back=_point(f"{where}: back", raw.get("back")),
+        neck=_point(f"{where}: neck", raw.get("neck"), file),
+        front=_point(f"{where}: front", raw.get("front"), file),
+        back=_point(f"{where}: back", raw.get("back"), file),
         blink=blink,
         holds=holds,
         poses=tuple(dict.fromkeys(poses)),
+        legs=_legs(file, where, raw.get("legs")) if drawn else None,
     )
 
 
-def load(root: Path) -> Rig:
-    """The rig of every hero, checked; HeroError names what is wrong."""
-    path = root / RIG_YAML
+def load(root: Path, drawn: bool = False) -> Rig:
+    """The rig of every hero, checked; HeroError names what is wrong. `drawn` reads
+    `characters/rig.drawn.yaml` (ADR 009) instead of `characters/rig.yaml`."""
+    file = RIG_DRAWN_YAML if drawn else RIG_YAML
+    path = root / file
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except OSError as e:
-        raise HeroError(f"{RIG_YAML}: {e}") from e
+        raise HeroError(f"{file}: {e}") from e
     if not isinstance(data, dict):
-        raise HeroError(f"{RIG_YAML}: expected a mapping at the top level")
+        raise HeroError(f"{file}: expected a mapping at the top level")
     draws = data.get("draws")
     if not isinstance(draws, list) or not draws or not all(isinstance(p, str) for p in draws):
-        raise HeroError(f"{RIG_YAML}: draws must list the poses the adapter draws")
-    viewbox = _point("viewbox", data.get("viewbox"))
+        raise HeroError(f"{file}: draws must list the poses the adapter draws")
+    viewbox = _point("viewbox", data.get("viewbox"), file)
     if viewbox[0] <= 0 or viewbox[1] <= 0:
-        raise HeroError(f"{RIG_YAML}: viewbox must be positive")
+        raise HeroError(f"{file}: viewbox must be positive")
     rights = data.get("rights") or {}
     missing = [key for key in RIGHTS if key not in rights]
     if missing:
-        raise HeroError(f"{RIG_YAML}: rights miss {', '.join(missing)}")
+        raise HeroError(f"{file}: rights miss {', '.join(missing)}")
     if rights["commercial"] is not True:
-        raise HeroError(f"{RIG_YAML}: rights.commercial must be true (assembly refuses false)")
+        raise HeroError(f"{file}: rights.commercial must be true (assembly refuses false)")
     heroes = data.get("heroes")
     if not isinstance(heroes, dict) or not heroes:
-        raise HeroError(f"{RIG_YAML}: heroes is missing")
-    drawn = tuple(draws)
+        raise HeroError(f"{file}: heroes is missing")
+    chosen = tuple(draws)
     return Rig(
         adapter=str(data.get("adapter") or ""),
-        draws=drawn,
+        draws=chosen,
         viewbox=viewbox,
         rights={key: rights[key] for key in RIGHTS},
-        heroes={key: _hero(key, raw, drawn) for key, raw in heroes.items()},
+        heroes={key: _hero(key, raw, chosen, drawn) for key, raw in heroes.items()},
+        drawn=drawn,
     )
 
 
@@ -163,8 +220,16 @@ def rig_json(rig: Rig) -> str:
         }
         if hero.holds:
             entry["holds"] = True
+        if hero.legs is not None:
+            entry["legs"] = {
+                leg: {joint: list(point) for joint, point in joints.items()}
+                for leg, joints in hero.legs.items()
+            }
         rows.append(f"    {json.dumps(hero.id)}: {json.dumps(entry)}")
-    note = json.dumps(f"written from {RIG_YAML} by `hivewood heroes --write`; do not edit")
+    flag = " --style drawn" if rig.drawn else ""
+    note = json.dumps(
+        f"written from {rig.yaml_path} by `hivewood heroes{flag} --write`; do not edit"
+    )
     return (
         "{\n"
         f'  "_": {note},\n'
@@ -173,40 +238,46 @@ def rig_json(rig: Rig) -> str:
     )
 
 
-def write(root: Path) -> Path:
-    out = root / RIG_JSON
-    out.write_text(rig_json(load(root)), encoding="utf-8")
+def write(root: Path, drawn: bool = False) -> Path:
+    rig = load(root, drawn)
+    out = root / rig.json_path
+    out.write_text(rig_json(rig), encoding="utf-8")
     return out
 
 
-def svg_problems(root: Path, hero: Hero) -> list[str]:
+def svg_problems(root: Path, hero: Hero, parts: tuple[str, ...] = PARTS) -> list[str]:
     path = root / hero.svg
     if not path.is_file():
         return [f"hero {hero.id}: {hero.svg} not found"]
     ids = set(SVG_ID.findall(path.read_text(encoding="utf-8")))
-    missing = [part for part in PARTS if part not in ids]
+    missing = [part for part in parts if part not in ids]
     return [f"hero {hero.id}: {hero.svg} lacks part ids {', '.join(missing)}"] if missing else []
 
 
-def problems(root: Path, cast: set[str] | None = None) -> list[str]:
-    """Every reason the heroes are not ready for assembly; empty when they are."""
+def problems(root: Path, cast: set[str] | None = None, drawn: bool = False) -> list[str]:
+    """Every reason the heroes are not ready for assembly; empty when they are. `drawn` checks
+    the drawn rig; its heroes are a part of the cast while the art is made, so only an unknown
+    hero is named."""
     try:
-        rig = load(root)
+        rig = load(root, drawn)
     except HeroError as e:
         return [str(e)]
     found: list[str] = []
     for hero in rig.heroes.values():
-        found += svg_problems(root, hero)
+        found += svg_problems(root, hero, rig.parts)
     if cast is not None:
-        found += [
-            f"hero {key}: in the cast but not in {RIG_YAML}" for key in cast - set(rig.heroes)
-        ]
-        found += [
-            f"hero {key}: in {RIG_YAML} but not in the cast" for key in set(rig.heroes) - cast
-        ]
-    js = root / RIG_JSON
+        file = rig.yaml_path
+        if not drawn:
+            found += [
+                f"hero {key}: in the cast but not in {file}" for key in cast - set(rig.heroes)
+            ]
+        found += [f"hero {key}: in {file} but not in the cast" for key in set(rig.heroes) - cast]
+    js = root / rig.json_path
     if not js.is_file() or js.read_text(encoding="utf-8") != rig_json(rig):
-        found.append(f"{RIG_JSON}: differs from {RIG_YAML}, run `hivewood heroes --write`")
+        flag = " --style drawn" if drawn else ""
+        found.append(
+            f"{rig.json_path}: differs from {rig.yaml_path}, run `hivewood heroes{flag} --write`"
+        )
     return found
 
 

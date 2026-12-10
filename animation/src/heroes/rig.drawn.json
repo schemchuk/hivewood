@@ -1,0 +1,7 @@
+{
+  "_": "written from characters/rig.drawn.yaml by `hivewood heroes --style drawn --write`; do not edit",
+  "viewbox": [300, 400],
+  "heroes": {
+    "opanas": {"neck": [150, 150], "front": [184, 180], "back": [116, 180], "blink": 0, "legs": {"leg-front": {"hip": [167, 276], "knee": [167, 326]}, "leg-back": {"hip": [133, 276], "knee": [133, 326]}}}
+  }
+}

@@ -1,8 +1,18 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-09).
+Handoff for the next session (updated 2026-12-10).
 
-## Current handoff (2026-12-09)
+## Current handoff (2026-12-10)
+
+- **Track E, T39-T42 merged (2026-12-10):** T39 (#69) style page and switch, T40 (#70) drawn
+  Опанас and `rig.drawn.yaml`, T41 (#71) `walk` (4 phases, 24-frame cycle, `walk.ts`, sheet
+  `art/drawn/sheets/opanas-walk.png`, clip `opanas-walk.mp4`), T42 (#72) хата in four times of
+  day (`art/drawn/scenes/hata-*/`, 4 layers + still each, `scenes/scenes.drawn.yaml`, ids follow
+  the active style, `style.set_pilot` for `build --style drawn`, generator `tools/drawn_hata.py`).
+  Next: T43, the pilot reel (needs assembly T12/T13), for his look; T47 (other locations) and
+  T44 (other walkers) wait for his word on the pilot. The daily release stays `classic`.
+
+## Handoff (2026-12-09)
 
 - **T39 built (PR open, 2026-12-09):** `docs/art/drawn-style.md` (canvas, parts, joints, line,
   palette, layers, times of day), his six sheets and 20 pictures in `art/reference/` with

@@ -541,7 +541,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   `validate` by name; the layers fingerprint like T33.
 
 ### T43 — Pilot reel: Опанас у хаті · size M · **OK**
-- Depends on: T40, T41, T42, T39; for the main path assembly T12-T15 and our T51 (draft: assembly#31). The own render alone can show the pilot earlier: build it first with `--renderer own`, then through assembly when T12-T15 are in.
+- Depends on: T40, T41, T42, T39; for the main path assembly T12-T15 and our T51 (assembly#31, approved). The own render alone can show the pilot earlier: build it first with `--renderer own`, then through assembly when T12-T15 are in.
 - Change: a pilot episode (entry, walk, a gesture, a line, exit) built with `--style drawn`
   through assembly, and by the own render as the fallback; the same walk in both, compared
   by golden frames.
@@ -591,7 +591,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   refused by name.
 
 ### T49 — Switch the release to the new style · size S · **OK**
-- Depends on: T43-T48, T51, T52, assembly T12-T18 (draft: assembly#31), director T17 (draft: director#28).
+- Depends on: T43-T48, T51, T52, assembly T12-T18 (assembly#31, approved), director T17 (director#28, approved).
 - Change: `characters/style.yaml` `heroes: drawn`, `scenes: drawn` after his "так" that
   everything is ready for a full release; the next daily reel goes out in the drawn style;
   the classic files stay (their removal is a later task with his word).
@@ -614,8 +614,7 @@ Sound for the new movements (steps, hooves, tail) is not a task here: it waits f
 and his ElevenLabs key.
 
 ### T51 — The drawn style in `assets.yaml` · size M
-- Depends on: T40, T42; assembly T12 (the `assets/v1.5` schema). Draft: needs his "так" on
-  assembly cycle 3 (assembly#31).
+- Depends on: T40, T42; assembly T12 (the `assets/v1.5` schema). His "так" on assembly cycle 3 (assembly#31) given 2026-12-10.
 - Change: `hivewood assets` writes, for the active style, each hero's `parts`, `points` and
   `moves` (from `rig.drawn.yaml`) and each scene's `layers` and `still` (from
   `art/drawn/scenes/`) into `out/<id>/assets.yaml`; a walk across the frame (`from`, `to`,
@@ -626,7 +625,7 @@ and his ElevenLabs key.
   `classic` fingerprint unchanged; a hero listing a movement the rig lacks fails by name.
 
 ### T52 — What the director is told · size S
-- Depends on: T51; director T17 (draft: director#28) and assembly T13 (capabilities).
+- Depends on: T51; director T17 (director#28, approved) and assembly T13 (capabilities).
 - Change: the build reads `assembly capabilities --json` to make `--avoid` (today a fixed
   list in `build.py`) and passes `--moves` (the active style's movement ids from the rig
   file) and `--sounds` to `director`; so a new capability of assembly or a new movement of a

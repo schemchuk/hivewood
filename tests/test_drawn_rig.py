@@ -153,3 +153,49 @@ def test_a_hero_without_leg_parts_cannot_walk(tmp_path):
     svg = root / "art/drawn/heroes/opanas.svg"
     svg.write_text(svg.read_text().replace('id="leg-front"', 'id="x"'), encoding="utf-8")
     assert any("lacks part ids leg-front" in p for p in heroes.problems(root, drawn=True))
+
+
+# --- T53: the side and back views of a hero (no crab walks) ---
+
+
+def test_opanas_has_a_side_and_a_back_view_each_with_its_own_walk():
+    opanas = heroes.load(ROOT, drawn=True).heroes["opanas"]
+    assert opanas.views is not None and set(opanas.views) == {"side", "back"}
+    for view in opanas.views.values():
+        assert view.walk is not None and view.legs is not None
+        assert view.walk["phases"] != opanas.walk["phases"]
+    # the side view swings the legs wider than the front view does
+    side = opanas.views["side"].walk["phases"][0]
+    assert abs(side["leg-front"]) > abs(opanas.walk["phases"][0]["leg-front"])
+
+
+def test_the_views_reach_the_own_render_json():
+    text = (ROOT / heroes.RIG_DRAWN_JSON).read_text(encoding="utf-8")
+    assert '"views": {"side"' in text and '"back"' in text
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda v: v.pop("side"), None),  # one view alone is allowed
+        (lambda v: v["side"].pop("walk"), "view side: walk is missing"),
+        (lambda v: v["back"].update(wings=[1]), "view back: unknown fields wings"),
+        (lambda v: v.update(front={"svg": "x"}), "views is a mapping of side, back"),
+    ],
+)
+def test_a_bad_view_fails_by_name(tmp_path, change, message):
+    root = _copy(tmp_path)
+    _edit(root, lambda d: change(d["heroes"]["opanas"]["views"]))
+    if message is None:
+        heroes.load(root, drawn=True)
+        return
+    with pytest.raises(heroes.HeroError, match=message):
+        heroes.load(root, drawn=True)
+
+
+def test_a_view_svg_without_a_body_part_is_named(tmp_path):
+    root = _copy(tmp_path)
+    path = root / "art/drawn/heroes/opanas-side.svg"
+    path.write_text(path.read_text(encoding="utf-8").replace('id="leg-back"', 'id="x"'))
+    found = heroes.problems(root, drawn=True)
+    assert any("view side" in p and "lacks part ids leg-back" in p for p in found)

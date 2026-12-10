@@ -16,6 +16,10 @@ and says ok before T40 starts.
   `leg-back`, `arm-back`, `body`, `head`, `leg-front`, `arm-front`. `head` holds `eyes-open`,
   `eyes-closed`, `mouth-closed`, `mouth-open`, `mouth-wide` (and any hat or glasses, so they
   turn with the head). The front arm is the viewer's right.
+- **Views** (T53): a hero that walks across the frame has three looks: the front art above (toward
+  the viewer), `art/drawn/heroes/<id>-side.svg` (looks right; mirrored to walk left) and
+  `<id>-back.svg` (away from the viewer). Same canvas, part ids (the back view has no face parts)
+  and feet on y = 400; each has its own joints and `walk` in the rig file. Opanas first.
 - **Joint points** in the rig file, in canvas units: `neck` (the head turns round it), `hip`
   and `knee` for each of `leg-front` and `leg-back`, `front` and `back` (shoulders of the two
   arms). A part rotates round its own joint; a missing point fails by name (T40 test).

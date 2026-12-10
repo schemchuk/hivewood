@@ -15,7 +15,7 @@ export type WalkPhase = {
 
 export type WalkCycle = { cycle: number; phases: WalkPhase[] };
 
-type DrawnHero = { walk?: WalkCycle };
+type DrawnHero = { walk?: WalkCycle; views?: Record<string, { walk?: WalkCycle }> };
 
 const WALKERS = drawn.heroes as unknown as Record<string, DrawnHero>;
 
@@ -38,5 +38,13 @@ export const walkAt = (cycle: WalkCycle, frame: number): WalkPhase => {
 export const walkOf = (who: string, frame: number): WalkPhase => {
   const cycle = WALKERS[who]?.walk;
   if (!cycle) throw new Error(`hero ${who} has no walk in rig.drawn.yaml`);
+  return walkAt(cycle, frame);
+};
+
+// The walk of one view (T54): `side` when the hero crosses the frame, `back` going away; the
+// front walk above is the hero walking toward the viewer.
+export const walkOfView = (who: string, view: "side" | "back", frame: number): WalkPhase => {
+  const cycle = WALKERS[who]?.views?.[view]?.walk;
+  if (!cycle) throw new Error(`hero ${who} has no ${view} walk in rig.drawn.yaml`);
   return walkAt(cycle, frame);
 };

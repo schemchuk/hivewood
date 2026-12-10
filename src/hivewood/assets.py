@@ -114,9 +114,12 @@ def plan_heroes(plan: dict[str, Any] | None) -> list[str]:
 
 
 def plan_acts(plan: dict[str, Any] | None) -> list[dict[str, str]]:
-    """`acts` of assets/v1.5: every `{who, move}` of a shot, as the hero playing it in that shot."""
+    """`acts` of assets/v1.5: every `{who, move}` of a shot, as the hero playing it in that shot;
+    a walk that goes somewhere (`from`, `to` of shotplan/v1.2, T54) crosses the frame, and
+    assembly draws the view its direction shows."""
     return [
         {"hero": m["who"], "move": m["move"], "shot": shot["id"]}
+        | {key: m[key] for key in ("from", "to") if key in m}
         for shot in (plan or {}).get("shots") or ()
         for m in shot.get("moves") or ()
     ]

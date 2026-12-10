@@ -7,9 +7,13 @@ Handoff for the next session (updated 2026-12-10).
 - **His word (2026-12-10): no crab walks.** Heroes walk forward, back, left and right, never sideways
   facing the viewer. Done in order: director T19 (`from`/`to` in `moves`, merged), assembly T20 (`facing`
   and `views` in `assets/v1.5`, merged `392df42`), here **T53** (Опанас side and back views,
-  `art/drawn/sheets/opanas-views.png`, awaits his look). **Next: T54** (the plan's direction into
-  `acts`, the own render draws the views, the pilot again through both renders, golden-frame
-  comparison). Other heroes (T44-T46) come with their views.
+  `art/drawn/sheets/opanas-views.png`, awaits his look). **T54 done**: the plan's `from`/`to` go into
+  `acts`, the own render draws the side view when he walks in and out, the pilot built again
+  through both renders (clips and `pilot-walk-compare.png` in `art/drawn/sheets/`): no crab walk
+  in either. Open for his look: the three sheets (`opanas-views.png`, `opanas-walk.mp4`, the two
+  pilot clips). Noted: the renders are not pixel-equal (different framing), the walk numbers are
+  the same (test); the director's last pilot shot walks `left` to `center` in 1 s where an exit
+  was meant (director craft). Other heroes (T44-T46) come with their views.
 
 - **T52 done (#77, 2026-12-10):** `--avoid` = the director's shot vocabulary minus `assembly
   capabilities --json`; `--moves` (drawn only) = the drawn rig's moves that assembly lists in

@@ -3,7 +3,8 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { useSvg } from "./Hero";
 import { fontFamily } from "./fonts";
 import opanasDrawn from "../../art/drawn/heroes/opanas.svg";
-import { canWalk, walkOf, type WalkPhase } from "./heroes/walk";
+import opanasSide from "../../art/drawn/heroes/opanas-side.svg";
+import { canWalk, walkOf, walkOfView, type WalkPhase } from "./heroes/walk";
 import drawn from "./heroes/rig.drawn.json";
 
 // A look at the drawn walk (T41), never published: the four phases as a still and a short clip
@@ -14,9 +15,10 @@ import drawn from "./heroes/rig.drawn.json";
 
 const WHO = "opanas";
 const SVGS: Record<string, string> = { opanas: opanasDrawn };
+const SIDE: Record<string, string> = { opanas: opanasSide };
 const RIGD = drawn.heroes as unknown as Record<
   string,
-  { neck: number[]; front: number[]; back: number[]; legs: Record<string, { hip: number[] }> }
+  { neck: number[]; front: number[]; back: number[]; legs: Record<string, { hip: number[] }>; views?: Record<string, { neck: number[]; front: number[]; back: number[]; legs: Record<string, { hip: number[] }> }> }
 >;
 const H = 640; // hero height on the canvas
 const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
@@ -24,11 +26,12 @@ const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
 const turn = (scope: string, id: string, deg: number, [x, y]: number[]) =>
   `${scope} [id="${id}"]{transform:rotate(${deg.toFixed(2)}deg);transform-origin:${x}px ${y}px}`;
 
-const Walker: React.FC<{ phase: WalkPhase; left: number; top: number }> = ({ phase, left, top }) => {
-  const markup = useSvg(SVGS[WHO]);
+// `side`: the hero crossing the frame shows its side view (T53), never the front art sliding.
+const Walker: React.FC<{ phase: WalkPhase; left: number; top: number; side?: boolean }> = ({ phase, left, top, side = false }) => {
+  const markup = useSvg(side ? SIDE[WHO] : SVGS[WHO]);
   const id = useId();
   const scope = `[data-w="${id}"]`;
-  const rig = RIGD[WHO];
+  const rig = side ? (RIGD[WHO].views?.side ?? RIGD[WHO]) : RIGD[WHO];
   const css = [
     `${scope} svg{width:100%;height:100%;display:block;overflow:visible}`,
     turn(scope, "leg-front", phase["leg-front"], rig.legs["leg-front"].hip),
@@ -78,13 +81,14 @@ export const walkClipSize = { width: 1080, height: 800 };
 export const WalkClip: React.FC = () => {
   const frame = useCurrentFrame();
   if (!canWalk(WHO)) throw new Error(`${WHO} has no walk`);
-  const phase = walkOf(WHO, frame);
-  // in place for the first half, then across the frame
+  const across = frame >= 75;
+  const phase = across ? walkOfView(WHO, "side", frame) : walkOf(WHO, frame);
+  // in place (toward the viewer) for the first half, then across the frame in the side view
   const x = interpolate(frame, [75, 149], [(1080 - W) / 2, 1080 - W - 20], { extrapolateLeft: "clamp" });
   const startX = frame < 75 ? (1080 - W) / 2 : x;
   return (
     <AbsoluteFill style={{ fontFamily, backgroundColor: "#e9f1df" }}>
-      <Walker phase={phase} left={startX} top={20} />
+      <Walker phase={phase} left={startX} top={20} side={across} />
     </AbsoluteFill>
   );
 };

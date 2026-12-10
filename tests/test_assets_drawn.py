@@ -173,3 +173,41 @@ def test_classic_assets_are_byte_identical(root):
     out, _ = assets.write(root, path)
     assert hashlib.sha256(out.read_bytes()).hexdigest() == CLASSIC_SHA
     assert yaml.safe_load(out.read_text("utf-8"))["contract"] == "assets/v1.2"
+
+
+# --- T54: the walk has a direction ---
+
+
+def crossing_plan(**where: str) -> dict:
+    plan = walk_plan()
+    plan["shots"][0]["moves"][0].update(where)
+    return plan
+
+
+def test_a_walk_direction_reaches_the_act_and_validates(root):
+    _, doc = drawn(root, crossing_plan(**{"from": "left", "to": "right"}))
+    Draft202012Validator(SCHEMA).validate(doc)
+    assert doc["acts"] == [
+        {"hero": "opanas", "move": "walk", "shot": "s1", "from": "left", "to": "right"}
+    ]
+    assert doc["heroes"][0]["facing"] == "front"  # so assembly picks the side view for it
+
+
+def test_a_walk_in_place_has_no_direction_in_the_act(root):
+    _, doc = drawn(root, walk_plan())
+    assert doc["acts"] == [{"hero": "opanas", "move": "walk", "shot": "s1"}]
+
+
+def test_both_renders_read_the_same_walk_numbers(root):
+    """T43/T54: assembly (assets.yaml) and the own render (rig.drawn.json) walk the same:
+    every view's cycle and phases are the numbers of rig.drawn.yaml."""
+    _, doc = drawn(root, crossing_plan(**{"from": "left", "to": "right"}))
+    own = json.loads((REPO / heroes.RIG_DRAWN_JSON).read_text("utf-8"))["heroes"]["opanas"]
+    hero = doc["heroes"][0]
+    assert hero["moves"]["walk"] == own["walk"]
+    for name, view in hero["views"].items():
+        assert view["moves"]["walk"] == own["views"][name]["walk"]
+        assert (
+            view["rig"]["points"]["leg-front"]["pivot"]
+            == own["views"][name]["legs"]["leg-front"]["hip"]
+        )

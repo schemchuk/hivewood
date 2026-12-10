@@ -613,7 +613,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 Sound for the new movements (steps, hooves, tail) is not a task here: it waits for assembly#15
 and his ElevenLabs key.
 
-### T51 — The drawn style in `assets.yaml` · size M
+### T51 — The drawn style in `assets.yaml` · size M · **done**
 - Depends on: T40, T42; assembly T12 (the `assets/v1.5` schema). His "так" on assembly cycle 3 (assembly#31) given 2026-12-10.
 - Change: `hivewood assets` writes, for the active style, each hero's `parts`, `points` and
   `moves` (from `rig.drawn.yaml`) and each scene's `layers` and `still` (from
@@ -623,6 +623,16 @@ and his ElevenLabs key.
   byte-identical to before.
 - Tests: each field comes from the rig and scene files (change one, the output follows);
   `classic` fingerprint unchanged; a hero listing a movement the rig lacks fails by name.
+- Done 2026-12-10 (`tests/test_assets_drawn.py`, assembly `7632139`): the drawn file is
+  `assets/v1.5` (classic stays `assets/v1.2`, sha256 pinned from before). A hero's `parts`, `rig.points`
+  (a leg's `pivot` is its hip, plus `knee`) and `moves.walk` come from `rig.drawn.yaml`; a scene's
+  `image` (the still) and `layers` (far to near, equal depth steps) from `art/drawn/scenes/<id>/`,
+  rights from `scenes.drawn.yaml`; `acts` come from the plan's shot `moves` (`{who, move}`, whole
+  shot). A `moves` entry with no cycle in the rig fails by name; so does a plan movement the hero
+  lacks. `assembly check` passes on a pilot file (the plan there without `moves`: assembly's
+  `shotplan` schema has no `moves` until director T17 lands). **Not here:** the walk's `from` /
+  `to`, start and length: the v1.5 `act` has no such fields, they come with assembly T14; then
+  this task's `acts` get them from the plan's shot.
 
 ### T52 — What the director is told · size S
 - Depends on: T51; director T17 (director#28, approved) and assembly T13 (capabilities).

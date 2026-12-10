@@ -6,6 +6,10 @@ assembly reads only files inside the yaml's folder:
 
 - `heroes`: the episode's speakers and any hero the plan draws, with their rig (T34);
 - `scenes`: the episode's scene image (T33);
+- with the drawn style (T51, `assets/v1.5`): each hero's `parts`, `points` and `moves` from
+  `characters/rig.drawn.yaml`, each scene's `layers` and still from `art/drawn/scenes/`, and
+  `acts` (a hero plays a movement in a shot) from the plan's shot `moves`; the classic style
+  writes `assets/v1.2` as before. A walk across the frame (`from`, `to`) waits for assembly T14;
 - `voice`: one entry per line, id `l<index>` as in `script/v1`, `who`, `text` verbatim,
   `audio` (the voiced clip, refused when missing or stale), `pose` from the line's
   `action` and `mouth` (the same lip levels as our own render);
@@ -33,6 +37,7 @@ from hivewood.timing import FPS, TimingError, check_clips, frames, load_clips, m
 from hivewood.voices import WORK_DIR, CastError, Voice, clip_key, load_voices
 
 CONTRACT = "assets/v1.2"
+CONTRACT_DRAWN = "assets/v1.5"  # a drawn hero or scene needs parts, points, moves, layers (T51)
 PROJECT = "hivewood"
 PROFILES = {
     "9:16": {"aspect": "9:16", "width": 1080, "height": 1920, "fps": FPS, "captions": "line"}
@@ -108,6 +113,15 @@ def plan_heroes(plan: dict[str, Any] | None) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def plan_acts(plan: dict[str, Any] | None) -> list[dict[str, str]]:
+    """`acts` of assets/v1.5: every `{who, move}` of a shot, as the hero playing it in that shot."""
+    return [
+        {"hero": m["who"], "move": m["move"], "shot": shot["id"]}
+        for shot in (plan or {}).get("shots") or ()
+        for m in shot.get("moves") or ()
+    ]
+
+
 def voice_rights(root: Path, voice: Voice) -> dict[str, Any]:
     """Rights of a line voiced by HolosTTS: a clone needs the person's consent file."""
     base = voice.base
@@ -137,7 +151,7 @@ def build(
     if errors:
         raise AssetsError(["episode is not valid: " + "; ".join(errors)])
     try:
-        style.require(root, style_override)  # T40-T42 pick the drawn art here
+        chosen = style.require(root, style_override)
     except style.StyleError as e:
         raise AssetsError([str(e)]) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
@@ -161,9 +175,11 @@ def build(
     if stand_ins:
         raise AssetsError([f"stand-in voice for {', '.join(stand_ins)}: not for publishing"])
 
-    rig = heroes.load(root)
+    drawn_heroes = chosen.heroes == "drawn"
+    rig = heroes.load(root, drawn_heroes)
     speakers = list(dict.fromkeys(line["who"] for line in lines))
-    cast = list(dict.fromkeys(speakers + plan_heroes(plan)))
+    acts = plan_acts(plan) if drawn_heroes else []
+    cast = list(dict.fromkeys(speakers + plan_heroes(plan) + [a["hero"] for a in acts]))
     unrigged = [key for key in cast if key not in rig.heroes]
     if unrigged:
         raise AssetsError([f"hero {key}: not in {heroes.RIG_YAML}" for key in unrigged])
@@ -172,16 +188,29 @@ def build(
         pose = line.get("action") or DEFAULT_POSE
         if pose not in rig.heroes[line["who"]].poses:
             problems.append(f"lines[{i}] {line['who']}: unknown pose {pose!r}")
+    for act in acts:
+        if act["move"] not in rig.heroes[act["hero"]].poses:
+            problems.append(
+                f"plan shot {act['shot']}: {act['hero']} has no movement {act['move']!r}"
+                f" in {rig.yaml_path}"
+            )
     if problems:
         raise AssetsError(problems)
 
     scene = episode["scene"]
-    image = scenes.image_path(root, scene)
-    if not image.is_file():
-        rel = image.relative_to(root)
-        raise AssetsError([f"scene {scene}: {rel} missing, run `hivewood scenes export`"])
     (base / "scenes").mkdir(exist_ok=True)
-    shutil.copyfile(image, base / "scenes" / image.name)
+    if chosen.scenes == "drawn":
+        try:
+            scene_entry = scenes.drawn_entry(root, base, scene)
+        except scenes.SceneError as e:
+            raise AssetsError([str(e)]) from e
+    else:
+        image = scenes.image_path(root, scene)
+        if not image.is_file():
+            rel = image.relative_to(root)
+            raise AssetsError([f"scene {scene}: {rel} missing, run `hivewood scenes export`"])
+        shutil.copyfile(image, base / "scenes" / image.name)
+        scene_entry = {"id": scene, "image": f"scenes/{image.name}"} | scenes.rights(root)
 
     (base / "voices").mkdir(exist_ok=True)
     voice_entries = []
@@ -213,13 +242,15 @@ def build(
     ]
 
     doc: dict[str, Any] = {
-        "contract": CONTRACT,
+        "contract": CONTRACT_DRAWN if chosen.drawn else CONTRACT,
         "project": PROJECT,
         "profiles": PROFILES,
-        "heroes": heroes.entries(root, base, cast),
-        "scenes": [{"id": scene, "image": f"scenes/{image.name}"} | scenes.rights(root)],
+        "heroes": heroes.entries(root, base, cast, drawn_heroes),
+        "scenes": [scene_entry],
         "voice": voice_entries,
     }
+    if acts:
+        doc["acts"] = acts
     if sound_entries:
         doc["sounds"] = sound_entries
     return base / FILE, doc

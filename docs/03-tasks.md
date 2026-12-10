@@ -549,6 +549,18 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   track E starts before his word.
 - Tests: assembly and own render agree on the walk (golden frames); a daily build with
   `classic` is untouched.
+- Second half run 2026-12-10 (assembly `5401aba` = T12-T15, director `a4737af` = T17, our T51 and
+  T52): `hivewood build pilot/900-opanas-u-khati --style drawn --renderer assembly` goes through
+  beats, director (`--avoid` from capabilities, `--moves walk`), assets and `assembly render`
+  with no failure; clip `art/drawn/sheets/pilot-opanas-u-khati-assembly.mp4` (14.2 s, 1080 x 1920,
+  record `render/v1.1`, status ok). **Not done, and not worked around:** the walk does not cross
+  the frame (no entry, no exit): assembly T14 wants `from`/`to` on an `acts` entry, and nothing
+  upstream says them: the director's `moves` entry is `{who, move}` only (shotplan/v1.1) and the
+  episode's actions have no walk, so our `acts` cannot carry them without inventing. Needs: a
+  direction in the plan (director) or in the episode (ours), then T51 fills `from`/`to`. The golden-
+  frame comparison with the own render waits for it too: assembly's camera frames the plan's
+  shot sizes (the plan chose medium_close and close, the legs are not in frame) and the own
+  render shows the whole stage, so the two do not yet show the same walk.
 
 ### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **OK**
 - Depends on: T43 (his ok).

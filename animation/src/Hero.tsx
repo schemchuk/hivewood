@@ -24,7 +24,7 @@ const loadSvg = (url: string) => {
   return cache.get(url)!;
 };
 
-const useSvg = (url: string) => {
+export const useSvg = (url: string) => {
   const [markup, setMarkup] = useState<string | null>(null);
   const [handle] = useState(() => delayRender(`hero ${url}`));
   useEffect(() => {

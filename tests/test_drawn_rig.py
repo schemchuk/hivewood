@@ -98,3 +98,58 @@ def test_cli_checks_and_writes_the_drawn_rig(capsys, tmp_path):
     assert main(["heroes", "--root", str(root), "--style", "drawn"]) == 1
     assert main(["heroes", "--root", str(root), "--style", "drawn", "--write"]) == 0
     assert "heroes ok: opanas" in capsys.readouterr().out
+
+
+# --- T41: the walk cycle ---
+
+
+def test_opanas_walks_in_four_distinct_phases():
+    walk = heroes.load(ROOT, drawn=True).heroes["opanas"].walk
+    assert walk is not None and "walk" in heroes.load(ROOT, drawn=True).heroes["opanas"].poses
+    assert len(walk["phases"]) == 4
+    assert len({tuple(p.values()) for p in walk["phases"]}) == 4
+    assert walk["cycle"] % 4 == 0
+
+
+def test_the_walk_loops_and_legs_never_cross():
+    walk = heroes.load(ROOT, drawn=True).heroes["opanas"].walk
+    # the fifth phase is the first again: the render takes phase (i + 1) % 4, so the cycle
+    # closes; no phase has the front leg turned further left than the back leg
+    for p in walk["phases"]:
+        assert p["leg-front"] <= p["leg-back"]
+    # arms swing against the legs: where the front leg is out, the back arm is out
+    first, third = walk["phases"][0], walk["phases"][2]
+    assert first["leg-front"] < third["leg-front"] and first["arm-back"] > third["arm-back"]
+
+
+def test_walk_json_carries_the_cycle():
+    text = (ROOT / heroes.RIG_DRAWN_JSON).read_text(encoding="utf-8")
+    assert '"walk"' in text and '"phases"' in text
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        (lambda h: h.pop("walk"), "moves has walk but there is no walk cycle"),
+        (lambda h: h.update(moves=["idle"]), "a walk cycle is given but moves lacks walk"),
+        (lambda h: h["walk"]["phases"].pop(), "walk.phases must have 4 phases"),
+        (lambda h: h["walk"]["phases"][1].pop("lift"), r"walk.phases\[1\].lift must be a number"),
+        (
+            lambda h: h["walk"]["phases"].__setitem__(1, dict(h["walk"]["phases"][0])),
+            "the 4 walk phases must differ",
+        ),
+        (lambda h: h["walk"].update(cycle=2), "walk.cycle must be a whole number"),
+    ],
+)
+def test_a_bad_walk_fails_by_name(tmp_path, change, match):
+    root = _copy(tmp_path)
+    _edit(root, lambda d: change(d["heroes"]["opanas"]))
+    with pytest.raises(heroes.HeroError, match=match):
+        heroes.load(root, drawn=True)
+
+
+def test_a_hero_without_leg_parts_cannot_walk(tmp_path):
+    root = _copy(tmp_path)
+    svg = root / "art/drawn/heroes/opanas.svg"
+    svg.write_text(svg.read_text().replace('id="leg-front"', 'id="x"'), encoding="utf-8")
+    assert any("lacks part ids leg-front" in p for p in heroes.problems(root, drawn=True))

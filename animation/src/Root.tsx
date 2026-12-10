@@ -4,6 +4,7 @@ import { SceneSheet, sceneSheetSize } from "./SceneSheet";
 import { SceneStill } from "./SceneStill";
 import { Sheet, sheetSize, type SheetProps } from "./Sheet";
 import { HEIGHT, WIDTH } from "./theme";
+import { WALK_CLIP_FRAMES, WalkClip, WalkSheet, walkClipSize, walkSheetSize } from "./WalkClip";
 import type { Timeline } from "./types";
 
 // One composition for every episode: the episode is data (the timeline passed with --props),
@@ -59,5 +60,7 @@ export const RemotionRoot: React.FC = () => (
     height={HEIGHT}
     defaultProps={{ scene: "fence" }}
   />
+  <Still id="WalkSheet" component={WalkSheet} {...walkSheetSize} />
+  <Composition id="WalkClip" component={WalkClip} durationInFrames={WALK_CLIP_FRAMES} fps={30} {...walkClipSize} />
   </>
 );

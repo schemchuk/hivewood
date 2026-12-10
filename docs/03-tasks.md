@@ -521,7 +521,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   he looks at it.
 - Tests: every part id in the SVG; rig.drawn.yaml = rig.json; a missing point fails by name.
 
-### T41 — Walk cycle in the rig · size M
+### T41 — Walk cycle in the rig · size M · **built** (PR open)
 - Depends on: T40.
 - Change: `walk` in `rig.drawn.yaml` (4 phases, legs and arms in opposite phase, a small sway
   of `body`) and in the own render (`animation/src/heroes/pose.ts`, mirroring assembly's

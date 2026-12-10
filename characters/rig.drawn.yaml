@@ -6,8 +6,8 @@
 # Heroes join this file as their art is drawn (T40 Опанас, T44 the others, T45-T46 чорт, Гнідко).
 
 adapter: remotion-2d
-# `moves` of a hero start with the five of the classic rig; walk comes in T41.
-draws: [idle, talking, point, shrug, laugh]
+# `moves` of a hero start with the five of the classic rig; walk came in T41.
+draws: [idle, talking, point, shrug, laugh, walk]
 
 viewbox: [300, 400]
 
@@ -20,6 +20,11 @@ rights:
 # neck: the head turns around it. front / back: shoulders of arm-front (viewer's right) and
 # arm-back. legs: hip and knee of each leg, a leg turns around its hip, the shin around the
 # knee. blink: frame offset of the blink.
+# walk (T41): `cycle` frames for one full cycle (4 phases of cycle/4 frames, the render eases
+# between them and the fifth phase is the first again). Per phase: leg-front, leg-back, arm-front
+# and arm-back in degrees around their hip / shoulder, lift in viewBox px (the whole figure goes
+# up), sway in degrees (the whole figure leans around its feet). Legs step out and never
+# cross, arms swing against them; the knee points are kept for a bent leg (a split shin, later).
 heroes:
   opanas:
     svg: art/drawn/heroes/opanas.svg
@@ -34,4 +39,11 @@ heroes:
         hip: [133, 276]
         knee: [133, 326]
     blink: 0
-    moves: [idle, talking, point, shrug, laugh]
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -14, leg-back: 2, arm-front: 2, arm-back: 12, lift: 0, sway: 1}
+        - {leg-front: -6, leg-back: 2, arm-front: 0, arm-back: 5, lift: 5, sway: 0}
+        - {leg-front: -2, leg-back: 14, arm-front: -12, arm-back: -2, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 6, arm-front: -5, arm-back: 0, lift: 5, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk]

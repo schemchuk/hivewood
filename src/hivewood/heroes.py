@@ -56,6 +56,8 @@ PARTS_DRAWN = (
     "leg-front",
     "arm-front",
 )
+# Inside the head group, so not parts of their own in assets/v1.5.
+INSIDE_HEAD = ("eyes-open", "eyes-closed", "mouth-closed", "mouth-open", "mouth-wide")
 LEGS = ("leg-front", "leg-back")
 JOINTS = ("hip", "knee")
 RIGHTS = ("source", "licence", "commercial", "ai_generated")
@@ -64,6 +66,10 @@ HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {"moves", "legs", "walk"}
 # The walk cycle (T41): four phases, each a turn per limb in degrees, a lift and a sway.
 WALK_PHASES = 4
 WALK_FIELDS = ("leg-front", "leg-back", "arm-front", "arm-back", "lift", "sway")
+# What a drawn hero's `moves` may list: the five still poses, and the movements that have a
+# cycle in the rig file (T51: a movement without one fails by name).
+POSES_DRAWN = ("idle", "talking", "point", "shrug", "laugh")
+CYCLES = ("walk",)
 SVG_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 
 
@@ -194,6 +200,12 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
             f"{file}: {where}: the adapter does not draw {', '.join(undrawn)}"
             f" (draws: {', '.join(draws)})"
         )
+    if drawn:
+        bare = [p for p in poses if p not in POSES_DRAWN and p not in CYCLES]
+        if bare:
+            raise HeroError(
+                f"{file}: {where}: moves lists {', '.join(bare)} but the rig has no cycle for it"
+            )
     return Hero(
         id=key,
         svg=svg,
@@ -321,10 +333,39 @@ def problems(root: Path, cast: set[str] | None = None, drawn: bool = False) -> l
     return found
 
 
-def entries(root: Path, base: Path, ids: list[str] | None = None) -> list[dict[str, Any]]:
+def drawn_spec(rig: Rig, hero: Hero) -> dict[str, Any]:
+    """A drawn hero's `rig`, `parts`, `moves` and `poses` for assets/v1.5, all read from the rig
+    file: a leg turns around its hip (`pivot`), the knee is kept (T51)."""
+    assert hero.legs is not None
+    spec: dict[str, Any] = {
+        "viewbox": list(rig.viewbox),
+        "neck": list(hero.neck),
+        "front": list(hero.front),
+        "back": list(hero.back),
+        "blink": hero.blink,
+        "points": {
+            leg: {"pivot": list(joints["hip"]), "knee": list(joints["knee"])}
+            for leg, joints in hero.legs.items()
+        },
+    }
+    if hero.holds:
+        spec["holds"] = True
+    moves = {"walk": hero.walk} if hero.walk is not None else {}
+    return {
+        "rig": spec,
+        "parts": [p for p in rig.parts if p not in INSIDE_HEAD],
+        "moves": moves,
+        "poses": [p for p in hero.poses if p not in moves],
+    }
+
+
+def entries(
+    root: Path, base: Path, ids: list[str] | None = None, drawn: bool = False
+) -> list[dict[str, Any]]:
     """The `heroes` of an assets/v1 file kept in `base`. Assembly takes only files inside the
-    yaml's folder, so each SVG is copied to `base/heroes/<id>.svg`."""
-    rig = load(root)
+    yaml's folder, so each SVG is copied to `base/heroes/<id>.svg`. `drawn` reads the drawn rig
+    and writes assets/v1.5 heroes (parts, points, moves)."""
+    rig = load(root, drawn)
     chosen = rig.heroes if ids is None else {key: rig.heroes[key] for key in ids}
     (base / "heroes").mkdir(parents=True, exist_ok=True)
     out = []
@@ -339,6 +380,11 @@ def entries(root: Path, base: Path, ids: list[str] | None = None) -> list[dict[s
         if hero.holds:
             spec["holds"] = True
         shutil.copyfile(root / hero.svg, base / "heroes" / f"{hero.id}.svg")
+        if drawn:
+            out.append(
+                {"id": hero.id, "svg": f"heroes/{hero.id}.svg"} | drawn_spec(rig, hero) | rig.rights
+            )
+            continue
         out.append(
             {"id": hero.id, "svg": f"heroes/{hero.id}.svg", "rig": spec, "poses": list(hero.poses)}
             | rig.rights

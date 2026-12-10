@@ -4,6 +4,14 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **T51 done (PR open, 2026-12-10, branch `feat/T51-drawn-assets`):** with the drawn style
+  `hivewood assets` writes `assets/v1.5`: hero `parts`, `rig.points` (leg `pivot` = hip, `knee`)
+  and `moves.walk` from `rig.drawn.yaml`; scene `layers` and still from `art/drawn/scenes/`; `acts`
+  from the plan's shot `moves`. Classic is byte-identical (pinned sha). `assembly check` ok on
+  a pilot file. **Open:** the walk's `from`/`to`/start/length wait for assembly T14 (not in the v1.5
+  schema), and a plan with `moves` needs director T17 in assembly's plan schema. Next: T52, then
+  the pilot through assembly (T43's second half).
+
 - **T43 own-render half built (PR open, 2026-12-10, branch `feat/T43-pilot`):** the own render now
   draws the drawn style (`animation/src/DrawnStage.tsx`: four scene layers, drawn Опанас walking
   in with `walk`, standing for the lines, walking out; `hivewood render` writes `style` and

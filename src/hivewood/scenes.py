@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -102,6 +103,25 @@ def drawn_problems(root: Path) -> list[str]:
     return found
 
 
+def drawn_entry(root: Path, base: Path, scene: str) -> dict[str, Any]:
+    """A drawn scene for assets/v1.5: its still and its layers far to near, copied to
+    `base/scenes/` (assembly reads only files inside the yaml's folder). Equal depth steps."""
+    folder = root / DRAWN_DIR / scene
+    still = folder / "still.png"
+    layers = sorted(folder.glob("layer-*.svg"), key=lambda p: int(p.name.split("-")[1]))
+    if not still.is_file() or not layers:
+        raise SceneError(f"scene {scene}: {DRAWN_DIR / scene} lacks still.png or layer-<n>-*.svg")
+    out = base / "scenes" / scene
+    out.mkdir(parents=True, exist_ok=True)
+    for path in (still, *layers):
+        shutil.copyfile(path, out / path.name)
+    return {
+        "id": scene,
+        "image": f"scenes/{scene}/{still.name}",
+        "layers": [{"image": f"scenes/{scene}/{p.name}"} for p in layers],
+    } | rights(root, drawn=True)
+
+
 def image_path(root: Path, scene: str) -> Path:
     return root / IMAGES / f"{scene}.png"
 
@@ -121,14 +141,15 @@ def fingerprint(root: Path) -> str:
     return h.hexdigest()
 
 
-def rights(root: Path) -> dict[str, Any]:
+def rights(root: Path, drawn: bool = False) -> dict[str, Any]:
     """The rights every scene image carries (assets/v1 `rights`)."""
-    block = read(root).get("rights") or {}
+    file = SCENES_DRAWN_YAML if drawn else SCENES_YAML
+    block = (read_drawn(root) if drawn else read(root)).get("rights") or {}
     missing = [key for key in RIGHTS if key not in block]
     if missing:
-        raise SceneError(f"{SCENES_YAML}: rights miss {', '.join(missing)}")
+        raise SceneError(f"{file}: rights miss {', '.join(missing)}")
     if block["commercial"] is not True:
-        raise SceneError(f"{SCENES_YAML}: rights.commercial must be true (assembly refuses false)")
+        raise SceneError(f"{file}: rights.commercial must be true (assembly refuses false)")
     return {key: block[key] for key in RIGHTS}
 
 

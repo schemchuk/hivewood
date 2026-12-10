@@ -25,7 +25,17 @@
     "stills": { "type": "array", "items": { "$ref": "#/$defs/still" } },
     "clips": { "type": "array", "items": { "$ref": "#/$defs/clip" } },
     "voice": { "type": "array", "items": { "$ref": "#/$defs/voice_line" } },
-    "sounds": { "type": "array", "items": { "$ref": "#/$defs/sound" } }
+    "sounds": { "type": "array", "items": { "$ref": "#/$defs/sound" } },
+    "music": {
+      "description": "Music beds. Added in assets/v1.4.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/music" }
+    },
+    "acts": {
+      "description": "A hero plays one of its movements during a shot (assets/v1.5). The plan is unchanged: the entry names the plan's shot id.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/act" }
+    }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
@@ -83,11 +93,16 @@
           "description": "How the lines' own text is shown: line (each line whole while it plays, the default), words (word by word where a line has word timings, else whole) or none. Added in assets/v1.2.",
           "type": "string",
           "enum": ["line", "words", "none"]
+        },
+        "captions_at": {
+          "description": "Where captions sit, inside the frame's safe area: top (the upper band, clear of faces and of a phone's controls, the default) or bottom (just above the controls). Added in assets/v1.3.",
+          "type": "string",
+          "enum": ["top", "bottom"]
         }
       }
     },
     "hero": {
-      "description": "One SVG with the fixed part ids: legs, arm-back, body, head (with eyes-open, eyes-closed, mouth-closed, mouth-open, mouth-wide inside) and arm-front.",
+      "description": "One SVG with part ids: by default legs, arm-back, body, head (with eyes-open, eyes-closed, mouth-closed, mouth-open, mouth-wide inside) and arm-front; a rig lists its own ids in `parts` (assets/v1.5).",
       "allOf": [{ "$ref": "#/$defs/rights" }],
       "type": "object",
       "unevaluatedProperties": false,
@@ -121,8 +136,36 @@
             "holds": {
               "description": "The back hand holds a prop: arm-back stays put.",
               "type": "boolean"
+            },
+            "head_width": {
+              "description": "Width of the head with ears and hat, centred on the neck, in viewBox units; the camera keeps it whole in frame. Default 0.7 of the neck height. Added in assets/v1.3.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "points": {
+              "description": "Extra points per part id, in viewBox units: `pivot` is what a part turns around when a movement turns it (head, arm-front and arm-back use neck, front and back), `knee` and other joints are kept for the movements that bend. Added in assets/v1.5.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/id" },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/id" },
+                "additionalProperties": { "$ref": "#/$defs/point" }
+              }
             }
           }
+        },
+        "parts": {
+          "description": "The part ids of this hero's SVG, back to front. Default: the five-pose list of assets/v1 (legs, arm-back, body, head, eyes and mouths, arm-front). Added in assets/v1.5.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "moves": {
+          "description": "Movements as data, by movement id (walk, wave, ...). Added in assets/v1.5.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/movement" }
         },
         "poses": {
           "description": "Poses the hero may take; the engine adapter declares which it can draw.",
@@ -130,6 +173,38 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "act": {
+      "description": "Hero `hero` plays movement `move` in shot `shot`, from `at` seconds into the shot for `length` seconds (default: to the end of the shot). A movement runs its own cycle over and over (a looping one) or once and holds its last phase.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hero", "move", "shot"],
+      "properties": {
+        "hero": { "$ref": "#/$defs/id" },
+        "move": { "$ref": "#/$defs/id" },
+        "shot": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/seconds" },
+        "length": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "movement": {
+      "description": "A movement as data (assets/v1.5): `cycle` frames, a few `phases` the render blends one into the next; a looping movement blends its last phase into its first. A phase turns parts, by part id, in degrees around their pivot, and may give `lift` (viewBox units, the whole figure goes up) and `sway` (degrees, the whole figure leans around its feet).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cycle", "phases"],
+      "properties": {
+        "cycle": { "type": "integer", "minimum": 2 },
+        "loop": { "description": "Default true; false plays once and holds the last phase.", "type": "boolean" },
+        "phases": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "type": "number" }
+          }
         }
       }
     },
@@ -147,11 +222,11 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["image", "depth"],
+            "required": ["image"],
             "properties": {
               "image": { "$ref": "#/$defs/path" },
               "depth": {
-                "description": "0 at the camera, 1 at the horizon.",
+                "description": "0 at the camera, 1 at the horizon. All layers give it or none does (equal steps then); assets/v1.5.",
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
@@ -234,7 +309,39 @@
       "required": ["id", "audio"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "audio": { "$ref": "#/$defs/path" }
+        "audio": {
+          "description": "A WAV, 16-bit PCM, when generated (ADR 012: it then has <name>.gen.json next to it).",
+          "$ref": "#/$defs/path"
+        },
+        "fallback": {
+          "description": "Id of another of the project's sounds played when this one is missing at render time (ADR 011). Added in assets/v1.4.",
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "music": {
+      "description": "A music bed mixed under the voice and sounds; the plan does not name it (ADR 013). Defaults: gain_db -18, duck_db -10, fade_s 0.5, start_s 0, end_s the video's end. Added in assets/v1.4.",
+      "allOf": [{ "$ref": "#/$defs/rights" }],
+      "type": "object",
+      "unevaluatedProperties": false,
+      "required": ["id", "audio"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "audio": { "$ref": "#/$defs/path" },
+        "gain_db": { "description": "Level of the bed in dB.", "type": "number", "minimum": -80, "maximum": 0 },
+        "duck_db": {
+          "description": "A further drop in dB while a voice line plays.",
+          "type": "number",
+          "minimum": -60,
+          "maximum": 0
+        },
+        "fade_s": { "description": "Fade in at the start and out at the end.", "$ref": "#/$defs/seconds" },
+        "start_s": { "description": "Where in the video the bed starts.", "$ref": "#/$defs/seconds" },
+        "end_s": { "description": "Where in the video the bed ends; after start_s.", "$ref": "#/$defs/seconds" },
+        "fallback": {
+          "description": "Id of one of the project's sounds played when the bed is missing; absent: no music.",
+          "$ref": "#/$defs/id"
+        }
       }
     }
   }

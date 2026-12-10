@@ -4,9 +4,17 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
-- **Next (his "так" 2026-12-10 on T51/T52 and on assembly cycle 3 / director T17):** T43 pilot with
-  `--renderer own` first (own window, `feat/T43-pilot`), for his look; T51 after assembly T12 is
-  merged; T52 after director T17 and assembly T13. One task, one window.
+- **T43 own-render half built (PR open, 2026-12-10, branch `feat/T43-pilot`):** the own render now
+  draws the drawn style (`animation/src/DrawnStage.tsx`: four scene layers, drawn Опанас walking
+  in with `walk`, standing for the lines, walking out; `hivewood render` writes `style` and
+  `staging` into the props, lines move 2 s later, 2 s added at the end). Pilot episode
+  `pilot/900-opanas-u-khati/` (kept out of `episodes/` so the cycle, mix and weekly never see it;
+  3 lines: point, shrug, laugh); clip `art/drawn/sheets/pilot-opanas-u-khati.mp4` (13 s + 4 s).
+  Make it again: voices and timing with `style.set_pilot("drawn")` (the CLI has `--style` only on
+  `build`), then `hivewood build pilot/900-opanas-u-khati --style drawn --renderer own`.
+  **Waits for his look** (does the movement suit him); nothing else of track E starts before his
+  word. **Still open in T43:** the same pilot through assembly and the golden-frame comparison
+  (needs assembly T12-T15, T51); then T51 after assembly T12, T52 after director T17 and assembly T13.
 
 - **Track E, T39-T42 merged (2026-12-10):** T39 (#69) style page and switch, T40 (#70) drawn
   Опанас and `rig.drawn.yaml`, T41 (#71) `walk` (4 phases, 24-frame cycle, `walk.ts`, sheet

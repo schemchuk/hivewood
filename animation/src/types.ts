@@ -20,6 +20,12 @@ export type Line = {
   mouth: string; // one digit per frame of the line: 0 closed, 1 open, 2 wide
 };
 
+// Set by `hivewood render` for the drawn heroes (T43): frames the hero walks in, where the walk
+// out begins, and the whole length (the lines are already moved by `enter`).
+export type Staging = { enter: number; exit_from: number; duration: number };
+
+export type Style = { heroes: "classic" | "drawn"; scenes: "classic" | "drawn" };
+
 export type Timeline = {
   format: 1;
   episode: string;
@@ -31,4 +37,6 @@ export type Timeline = {
   stand_in: string[];
   lines: Line[];
   heroes: Record<string, { name: string }>;
+  style?: Style; // absent: classic
+  staging?: Staging; // present when the heroes are drawn
 };

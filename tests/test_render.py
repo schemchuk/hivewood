@@ -10,8 +10,9 @@ from pathlib import Path
 import pytest
 
 from hivewood import render
-from hivewood.render import RenderError, load_timeline, stage
+from hivewood.render import ENTER, EXIT, RenderError, fingerprint, load_timeline, stage, staged
 from hivewood.sfx import write_sfx
+from hivewood.style import Style
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -99,6 +100,63 @@ def test_stage_copies_clips_and_adds_names(tmp_path):
     assert props["lines"][1]["sfx"][0]["audio"] == "sfx-pop.wav"
     assert props["heroes"]["opanas"] == {"name": "кум Опанас"}
     assert props["lines"][0]["text"] == "Добрий день, куме!"
+
+
+def props_of(root, timeline, style=None):
+    props_path, _ = stage(root, timeline, style)
+    return json.loads(props_path.read_text("utf-8"))
+
+
+def test_classic_props_are_untouched_by_the_drawn_staging(tmp_path):
+    root, timeline = make_root(tmp_path)
+    plain = props_of(root, timeline)
+    assert props_of(root, timeline, Style()) == plain  # classic style: same props
+    assert "style" not in plain and "staging" not in plain
+    assert plain["duration"] == 60 and plain["lines"][0]["start"] == 0
+
+
+def test_drawn_heroes_walk_in_first_and_out_last(tmp_path):
+    root, timeline = make_root(tmp_path)
+    props = props_of(root, timeline, Style(heroes="drawn", scenes="drawn"))
+    assert props["style"] == {"heroes": "drawn", "scenes": "drawn"}
+    assert [(ln["start"], ln["end"]) for ln in props["lines"]] == [
+        (ENTER, 27 + ENTER),
+        (33 + ENTER, 60 + ENTER),
+    ]
+    assert props["lines"][1]["sfx"][0]["start"] == 33 + ENTER  # the sound moves with its line
+    assert props["duration"] == 60 + ENTER + EXIT
+    assert props["staging"] == {
+        "enter": ENTER,
+        "exit_from": 60 + ENTER,
+        "duration": 60 + ENTER + EXIT,
+    }
+    assert timeline["duration"] == 60 and timeline["lines"][0]["start"] == 0  # the input stays
+
+
+def test_drawn_scenes_alone_do_not_stage_the_heroes(tmp_path):
+    root, timeline = make_root(tmp_path)
+    props = props_of(root, timeline, Style(heroes="classic", scenes="drawn"))
+    assert props["style"] == {"heroes": "classic", "scenes": "drawn"}
+    assert "staging" not in props and props["duration"] == 60
+
+
+def test_staged_without_lines_keeps_a_length():
+    timeline = {"fps": 30, "lines": [], "duration": 0, "seconds": 0}
+    assert staged(timeline)["duration"] == ENTER + EXIT
+
+
+def test_fingerprint_sees_the_drawn_art(tmp_path):
+    root, timeline = make_root(tmp_path)
+    props_path, public = stage(root, timeline)
+    animation = root / "animation"
+    (animation / "src").mkdir(parents=True)
+    art = root / "art" / "drawn"
+    (art / "heroes").mkdir(parents=True)
+    (art / "heroes" / "opanas.svg").write_text("<svg/>")
+    before = fingerprint(props_path, public, animation, art)
+    (art / "heroes" / "opanas.svg").write_text("<svg><g/></svg>")
+    assert fingerprint(props_path, public, animation, art) != before
+    assert fingerprint(props_path, public, animation) == fingerprint(props_path, public, animation)
 
 
 def test_stage_refuses_missing_audio(tmp_path):

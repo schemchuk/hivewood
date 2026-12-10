@@ -1,0 +1,21 @@
+# Pilot for the drawn style (T43), kept out of episodes/ so the daily cycle, mix and weekly never see it:
+# for his look only, never released. `hivewood build pilot/900-opanas-u-khati --style drawn --renderer own`.
+id: 900-opanas-u-khati
+title: Опанас у хаті
+date: 2026-12-10
+source: pilot of the drawn style, no research item
+scene: hata-morning
+political: false
+hook: Опанас іде до хати з великою новиною.
+loop: Опанас знову заходить у кадр.
+post: Опанас іде до хати. Дорога коротка, а новина довга.
+lines:
+  - who: opanas
+    ua: Одарко, виходь! Я такого винайшов, що аж сам злякався.
+    action: point
+  - who: opanas
+    ua: Тільки обіцяй не сміятися, поки не запрацює.
+    action: shrug
+  - who: opanas
+    ua: А якщо не запрацює, то я скажу, що так і було задумано, і всі повірять.
+    action: laugh

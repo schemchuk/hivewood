@@ -8,6 +8,7 @@ import {
 } from "remotion";
 import { fontFamily } from "./fonts";
 import { HERO_ASPECT, Hero } from "./Hero";
+import { DrawnScene, DrawnStage } from "./DrawnStage";
 import { Scene } from "./Scene";
 import { GROUND_Y, SAFE, WIDTH } from "./theme";
 import type { Line, Mouth, Timeline } from "./types";
@@ -94,12 +95,16 @@ const Caption: React.FC<{ line: Line; name: string }> = ({ line, name }) => (
 
 export const Episode: React.FC<Timeline> = (timeline) => (
   <AbsoluteFill style={{ fontFamily, backgroundColor: "#000" }}>
-    <Scene name={timeline.scene} />
-    <Stage timeline={timeline} />
+    {timeline.style?.scenes === "drawn" ? <DrawnScene name={timeline.scene} /> : <Scene name={timeline.scene} />}
+    {timeline.style?.heroes === "drawn" && timeline.staging ? (
+      <DrawnStage lines={timeline.lines} staging={timeline.staging} mouthAt={mouthAt} />
+    ) : (
+      <Stage timeline={timeline} />
+    )}
     {timeline.lines.map((line, i) => {
       // The caption stays up through the breath after the line, until the next one starts.
       const next = timeline.lines[i + 1];
-      const until = next ? next.start : timeline.duration;
+      const until = next ? next.start : timeline.staging ? line.end + 20 : timeline.duration;
       return (
         <Sequence
           key={line.index}

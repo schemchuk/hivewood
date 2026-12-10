@@ -1,0 +1,178 @@
+import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
+import { useId } from "react";
+import { useSvg } from "./Hero";
+import { canWalk, walkOf } from "./heroes/walk";
+import { poseOf } from "./heroes/pose";
+import drawn from "./heroes/rig.drawn.json";
+import opanasDrawn from "../../art/drawn/heroes/opanas.svg";
+import { GROUND_Y, WIDTH } from "./theme";
+import type { Line, Mouth, Staging } from "./types";
+
+import hata_dawn_layer_1_sky from "../../art/drawn/scenes/hata-dawn/layer-1-sky.svg";
+import hata_dawn_layer_2_hut from "../../art/drawn/scenes/hata-dawn/layer-2-hut.svg";
+import hata_dawn_layer_3_trees_fence from "../../art/drawn/scenes/hata-dawn/layer-3-trees-fence.svg";
+import hata_dawn_layer_4_road from "../../art/drawn/scenes/hata-dawn/layer-4-road.svg";
+import hata_morning_layer_1_sky from "../../art/drawn/scenes/hata-morning/layer-1-sky.svg";
+import hata_morning_layer_2_hut from "../../art/drawn/scenes/hata-morning/layer-2-hut.svg";
+import hata_morning_layer_3_trees_fence from "../../art/drawn/scenes/hata-morning/layer-3-trees-fence.svg";
+import hata_morning_layer_4_road from "../../art/drawn/scenes/hata-morning/layer-4-road.svg";
+import hata_golden_evening_layer_1_sky from "../../art/drawn/scenes/hata-golden-evening/layer-1-sky.svg";
+import hata_golden_evening_layer_2_hut from "../../art/drawn/scenes/hata-golden-evening/layer-2-hut.svg";
+import hata_golden_evening_layer_3_trees_fence from "../../art/drawn/scenes/hata-golden-evening/layer-3-trees-fence.svg";
+import hata_golden_evening_layer_4_road from "../../art/drawn/scenes/hata-golden-evening/layer-4-road.svg";
+import hata_starry_night_layer_1_sky from "../../art/drawn/scenes/hata-starry-night/layer-1-sky.svg";
+import hata_starry_night_layer_2_hut from "../../art/drawn/scenes/hata-starry-night/layer-2-hut.svg";
+import hata_starry_night_layer_3_trees_fence from "../../art/drawn/scenes/hata-starry-night/layer-3-trees-fence.svg";
+import hata_starry_night_layer_4_road from "../../art/drawn/scenes/hata-starry-night/layer-4-road.svg";
+
+// The drawn style in the own render (T43, ADR 008/009): the layered scene and the drawn heroes.
+// Heroes walk in, stand and speak, walk out; the walk is the same numbers assembly reads
+// (characters/rig.drawn.yaml -> rig.drawn.json).
+export const DRAWN_SCENES: Record<string, string[]> = {
+  "hata-dawn": [hata_dawn_layer_1_sky, hata_dawn_layer_2_hut, hata_dawn_layer_3_trees_fence, hata_dawn_layer_4_road],
+  "hata-morning": [hata_morning_layer_1_sky, hata_morning_layer_2_hut, hata_morning_layer_3_trees_fence, hata_morning_layer_4_road],
+  "hata-golden-evening": [hata_golden_evening_layer_1_sky, hata_golden_evening_layer_2_hut, hata_golden_evening_layer_3_trees_fence, hata_golden_evening_layer_4_road],
+  "hata-starry-night": [hata_starry_night_layer_1_sky, hata_starry_night_layer_2_hut, hata_starry_night_layer_3_trees_fence, hata_starry_night_layer_4_road],
+};
+
+export const DrawnScene: React.FC<{ name: string }> = ({ name }) => {
+  const layers = DRAWN_SCENES[name];
+  if (!layers) throw new Error(`unknown drawn scene ${JSON.stringify(name)}`);
+  return (
+    <AbsoluteFill>
+      {layers.map((src, i) => (
+        <Img key={i} src={src} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+type DrawnRig = {
+  neck: number[];
+  front: number[];
+  back: number[];
+  legs: Record<string, { hip: number[] }>;
+};
+const RIGD = drawn.heroes as unknown as Record<string, DrawnRig>;
+const SVGS: Record<string, string> = { opanas: opanasDrawn };
+const H = 640; // hero height on the canvas, feet on GROUND_Y like the classic heroes
+const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
+const K = H / drawn.viewbox[1]; // viewBox units to canvas px
+
+const turn = (scope: string, id: string, deg: number, [x, y]: number[]) =>
+  `${scope} [id="${id}"]{transform:rotate(${deg.toFixed(2)}deg);transform-origin:${x}px ${y}px}`;
+const show = (scope: string, id: string, on: boolean) =>
+  `${scope} [id="${id}"]{display:${on ? "inline" : "none"} !important}`;
+
+export type Move = "walk" | "stand";
+
+const DrawnHero: React.FC<{
+  who: string;
+  move: Move;
+  frame: number; // frames since the hero began to walk (or the episode frame while standing)
+  action: string | null;
+  talking: boolean;
+  mouth: Mouth;
+  episodeFrame: number;
+  left: number;
+}> = ({ who, move, frame, action, talking, mouth, episodeFrame, left }) => {
+  const markup = useSvg(SVGS[who]);
+  const id = useId();
+  const scope = `[data-d="${id}"]`;
+  const rig = RIGD[who];
+  const walking = move === "walk";
+  const pose = poseOf(who, action, talking && !walking, mouth, episodeFrame);
+  const step = walking ? walkOf(who, frame) : null;
+  const css = [
+    `${scope} svg{width:100%;height:100%;display:block;overflow:visible}`,
+    show(scope, "mouth-closed", pose.mouth === 0),
+    show(scope, "mouth-open", pose.mouth === 1),
+    show(scope, "mouth-wide", pose.mouth === 2),
+    show(scope, "eyes-open", !pose.eyesClosed),
+    show(scope, "eyes-closed", pose.eyesClosed),
+    turn(scope, "head", pose.head, rig.neck),
+    turn(scope, "arm-front", step ? step["arm-front"] : pose.front, rig.front),
+    turn(scope, "arm-back", step ? step["arm-back"] : pose.back, rig.back),
+    ...(step
+      ? [
+          turn(scope, "leg-front", step["leg-front"], rig.legs["leg-front"].hip),
+          turn(scope, "leg-back", step["leg-back"], rig.legs["leg-back"].hip),
+        ]
+      : []),
+  ].join("\n");
+  const lift = (step ? step.lift : 0) * K + pose.lift;
+  const sway = step ? step.sway : 0;
+  return (
+    <div style={{ position: "absolute", left, top: GROUND_Y - H + 20, width: W, height: H }}>
+      <div
+        style={{
+          position: "absolute",
+          left: W * 0.18,
+          right: W * 0.18,
+          bottom: 6,
+          height: 26,
+          borderRadius: "50%",
+          background: "rgba(40, 24, 12, 0.28)",
+        }}
+      />
+      <div
+        data-d={id}
+        style={{
+          width: "100%",
+          height: "100%",
+          transform: `translateY(${-lift}px) rotate(${sway}deg)`,
+          transformOrigin: "50% 100%",
+        }}
+      >
+        <style>{css}</style>
+        {markup ? <div style={{ width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: markup }} /> : null}
+      </div>
+    </div>
+  );
+};
+
+// Heroes with a line, in order of the first line. Each walks in from the left, stands on its
+// mark while the lines play, and walks out to the right (staging: frames set by `hivewood render`).
+export const DrawnStage: React.FC<{
+  lines: Line[];
+  staging: Staging;
+  mouthAt: (line: Line, frame: number) => Mouth;
+}> = ({ lines, staging, mouthAt }) => {
+  const frame = useCurrentFrame();
+  const cast = [...new Set(lines.map((l) => l.who))];
+  const current = lines.find((l) => l.start <= frame && frame < l.end);
+  const slot = (WIDTH - 2 * 40) / cast.length;
+  return (
+    <AbsoluteFill>
+      {cast.map((who, i) => {
+        if (!SVGS[who] || !canWalk(who)) throw new Error(`hero ${who} has no drawn art or no walk yet`);
+        const mark = 40 + slot * i + (slot - W) / 2;
+        let move: Move = "stand";
+        let left = mark;
+        let walked = frame;
+        if (frame < staging.enter) {
+          move = "walk";
+          left = interpolate(frame, [0, staging.enter], [-W - 20, mark]);
+        } else if (frame >= staging.exit_from) {
+          move = "walk";
+          walked = frame - staging.exit_from;
+          left = interpolate(frame, [staging.exit_from, staging.duration], [mark, WIDTH + 20]);
+        }
+        const talking = current?.who === who;
+        return (
+          <DrawnHero
+            key={who}
+            who={who}
+            move={move}
+            frame={walked}
+            action={talking && current ? current.action : null}
+            talking={talking}
+            mouth={talking && current ? mouthAt(current, frame) : 0}
+            episodeFrame={frame}
+            left={left}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

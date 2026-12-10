@@ -31,8 +31,32 @@ COMPOSITION = "Episode"
 ANIMATION_FILES = ("package-lock.json", "remotion.config.ts")
 
 
+ENTER = 60  # frames a drawn hero walks in before the first line (T43)
+EXIT = 60  # frames it walks out after the last line
+
+
 class RenderError(Exception):
     pass
+
+
+def staged(timeline: dict[str, Any], enter: int = ENTER, leave: int = EXIT) -> dict[str, Any]:
+    """The timeline of drawn heroes (T43): every line moves `enter` frames later so the heroes
+    walk in first, and `leave` frames are added at the end for the walk out. The input stays."""
+    lines = [
+        {**line, "start": line["start"] + enter, "end": line["end"] + enter}
+        for line in timeline["lines"]
+    ]
+    for line in lines:
+        line["sfx"] = [{**ev, "start": ev["start"] + enter} for ev in line["sfx"]]
+    last = lines[-1]["end"] if lines else enter
+    duration = last + leave
+    return {
+        **timeline,
+        "lines": lines,
+        "duration": duration,
+        "seconds": round(duration / timeline["fps"], 2),
+        "staging": {"enter": enter, "exit_from": last, "duration": duration},
+    }
 
 
 def video_path(root: Path, episode_id: str) -> Path:
@@ -59,8 +83,9 @@ def hero_names(root: Path) -> dict[str, dict[str, str]]:
     return {key: {"name": hero["name"]} for key, hero in cast["heroes"].items()}
 
 
-def stage(root: Path, timeline: dict[str, Any]) -> tuple[Path, Path]:
-    """Copy the clips into the public dir and write the props; returns (props, public dir)."""
+def stage(root: Path, timeline: dict[str, Any], style: Any = None) -> tuple[Path, Path]:
+    """Copy the clips into the public dir and write the props; returns (props, public dir).
+    `style` (hivewood.style.Style) is written into the props; drawn heroes get the staging."""
     render_dir = root / WORK_DIR / timeline["episode"] / "render"
     public = render_dir / "public"
     if public.exists():
@@ -86,12 +111,16 @@ def stage(root: Path, timeline: dict[str, Any]) -> tuple[Path, Path]:
             {**line, "audio": copy(line["audio"], Path(line["audio"]).name, "voices"), "sfx": sfx}
         )
     props = {**timeline, "lines": lines, "heroes": hero_names(root)}
+    if style is not None and style.drawn:
+        props["style"] = {"heroes": style.heroes, "scenes": style.scenes}
+        if style.heroes == "drawn":
+            props = staged(props)
     props_path = render_dir / "props.json"
     props_path.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\n", "utf-8")
     return props_path, public
 
 
-def fingerprint(props: Path, public: Path, animation: Path) -> str:
+def fingerprint(props: Path, public: Path, animation: Path, art: Path | None = None) -> str:
     h = hashlib.sha256()
 
     def add(path: Path, name: str) -> None:
@@ -106,6 +135,9 @@ def fingerprint(props: Path, public: Path, animation: Path) -> str:
         add(animation / name, f"animation:{name}")
     for path in sorted(p for p in (animation / "src").rglob("*") if p.is_file()):
         add(path, f"animation:{path.relative_to(animation).as_posix()}")
+    if art is not None:  # the drawn art the bundle takes from outside animation/ (T43)
+        for path in sorted(p for p in art.rglob("*") if p.is_file()):
+            add(path, f"art:{path.relative_to(art).as_posix()}")
     return h.hexdigest()
 
 
@@ -126,16 +158,19 @@ def command(props: Path, public: Path, video: Path) -> list[str]:
     ]
 
 
-def render(timeline: dict[str, Any], root: Path, force: bool = False) -> tuple[Path, bool]:
+def render(
+    timeline: dict[str, Any], root: Path, force: bool = False, style: Any = None
+) -> tuple[Path, bool]:
     """Render one timeline; returns the video path and whether it was rendered (not cached)."""
     animation = root / ANIMATION
     if not (animation / "node_modules").is_dir():
         raise RenderError(f"{animation}/node_modules missing, run `npm ci` in {animation}")
-    props, public = stage(root, timeline)
+    props, public = stage(root, timeline, style)
     video = video_path(root, timeline["episode"])
     video.parent.mkdir(parents=True, exist_ok=True)
     stamp = video.with_suffix(".mp4.hash")
-    digest = fingerprint(props, public, animation)
+    art = root / "art" / "drawn" if style is not None and style.drawn else None
+    digest = fingerprint(props, public, animation, art)
     if not force and video.is_file() and stamp.is_file() and stamp.read_text().strip() == digest:
         return video, False
 
@@ -161,10 +196,10 @@ def run(
     if errors:
         raise RenderError("episode is not valid: " + "; ".join(errors))
     try:
-        style.require(root, style_override)  # T40-T42 pick the drawn art here
+        chosen = style.require(root, style_override)
     except style.StyleError as e:
         raise RenderError(str(e)) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     timeline = load_timeline(root, episode)
-    video, rendered = render(timeline, root, force)
+    video, rendered = render(timeline, root, force, chosen)
     return video, rendered, timeline

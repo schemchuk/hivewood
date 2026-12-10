@@ -530,7 +530,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Tests: the 4 phases are distinct and loop (first = fifth); a hero without `leg-*` parts
   refused for `walk` by name.
 
-### T42 — Location хата, 9:16 layers, four times of day · size M
+### T42 — Location хата, 9:16 layers, four times of day · size M · **built** (PR open)
 - Depends on: T39.
 - Change: `art/drawn/scenes/hata-{dawn,morning,golden-evening,starry-night}/layer-*.svg`
   (sky / hut / trees and fence / road) and a flattened still each; ids in

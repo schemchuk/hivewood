@@ -65,3 +65,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# the art generator is long SVG strings, not logic
+"tools/drawn_hata.py" = ["E501"]

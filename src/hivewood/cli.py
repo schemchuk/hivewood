@@ -224,12 +224,15 @@ def run_build(episode: Path, root: Path, renderer: str | None, style: str | None
     from hivewood.render import RenderError
 
     try:
+        style_mod.set_pilot(style)  # every stage of this run reads the same style
         chosen = renderer or growth.load(root).render
         style_mod.require(root, style)  # a pilot with no drawn art fails now, not after `direct`
         video, failed = make(root, episode, chosen, style=style)
     except (growth.GrowthError, RenderError, style_mod.StyleError) as e:
         print(f"hivewood build: {e}", file=sys.stderr)
         return 1
+    finally:
+        style_mod.set_pilot(None)
     if failed is not None:
         print(f"assembly failed at {failed}; rendered by our own render", file=sys.stderr)
     print(f"{video} ({'own' if failed or chosen == 'own' else 'assembly'})")

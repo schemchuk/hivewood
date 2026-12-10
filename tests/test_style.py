@@ -29,8 +29,7 @@ def set_style(root: Path, text: str) -> None:
 def add_drawn_art(root: Path) -> None:
     (root / "art/drawn/heroes").mkdir(parents=True)
     (root / "art/drawn/heroes/opanas.svg").write_text("<svg/>")
-    (root / "art/drawn/scenes/hata-dawn").mkdir(parents=True)
-    (root / "art/drawn/scenes/hata-dawn/layer-1-sky.svg").write_text("<svg/>")
+    shutil.copytree(REPO / "art/drawn/scenes", root / "art/drawn/scenes")
     (root / style.DRAWN_RIG).write_text("heroes: {}\n")
 
 

@@ -1,0 +1,17 @@
+# The scene ids of the drawn style (T42, ADR 009, spec F22-F24): `scenes.yaml` is the classic
+# list. The time of day is part of the id. Each id has its layers and a flattened still in
+# art/drawn/scenes/<id>/ (far to near: sky, hut, trees and fence, road). The writer's list of
+# scene ids and `validate` read this file while `characters/style.yaml` says `scenes: drawn`
+# (or a pilot build says `--style drawn`). The other locations join as they are drawn (T47).
+scenes:
+  hata-dawn: хата, світанок
+  hata-morning: хата, ранок
+  hata-golden-evening: хата, золотий вечір
+  hata-starry-night: хата, зоряна ніч
+
+# Rights of every drawn scene (assets/v1): redrawn as SVG over his pictures (art/reference/).
+rights:
+  source: redrawn as SVG over his pictures (art/reference/scenes/), for Hivewood
+  licence: own
+  commercial: true
+  ai_generated: true

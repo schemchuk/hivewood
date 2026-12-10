@@ -39,7 +39,6 @@ from hivewood.episode import EPISODE_FILE, World, validate
 SPEC = Path("docs/01-spec.md")
 MODEL = Path("docs/virality-model.md")
 CAST = Path("characters/cast.yaml")
-SCENES = Path("scenes/scenes.yaml")
 SOUNDS = Path("sounds/sounds.yaml")
 EPISODES = Path("episodes")
 REVIEW_FILE = "review.yaml"
@@ -109,7 +108,10 @@ def weights(root: Path) -> tuple[dict[str, int], int]:
 def world_block(root: Path) -> str:
     cast = (root / CAST).read_text(encoding="utf-8")
     # Only the scene keys and names: the image rights (T33) are no business of the writer.
-    scenes_map = yaml.safe_load((root / SCENES).read_text(encoding="utf-8"))["scenes"]
+    from hivewood import scenes as scenes_mod
+    from hivewood import style as style_mod
+
+    scenes_map = scenes_mod.scene_names(root, style_mod.load(root).scenes == "drawn")
     scenes = yaml.safe_dump({"scenes": scenes_map}, allow_unicode=True, sort_keys=False)
     sounds = (root / SOUNDS).read_text(encoding="utf-8")
     return (

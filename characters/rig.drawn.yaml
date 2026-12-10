@@ -271,3 +271,157 @@ heroes:
             - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: 0, lift: 5, sway: 0}
             - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 0, lift: 5, sway: 0}
+  chort:
+    svg: art/drawn/heroes/chort.svg
+    neck: [150, 152]
+    front: [184, 182]
+    back: [116, 182]
+    parts: [tail, leg-back, arm-back, trident, body, head, leg-front, arm-front]
+    points:
+      tail:
+        pivot: [156, 272]
+    legs:
+      leg-front:
+        hip: [166, 278]
+        knee: [166, 328]
+      leg-back:
+        hip: [134, 278]
+        knee: [134, 328]
+    blink: 6
+    holds: true
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -10, leg-back: 2, arm-front: 2, arm-back: 0, lift: 0, sway: 1}
+        - {leg-front: -4, leg-back: 2, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
+        - {leg-front: -2, leg-back: 10, arm-front: -8, arm-back: 0, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 4, arm-front: -3, arm-back: 0, lift: 4, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk]
+    views:
+      side:
+        svg: art/drawn/heroes/chort-side.svg
+        neck: [150, 152]
+        front: [150, 182]
+        back: [150, 182]
+        points:
+          tail:
+            pivot: [128, 270]
+        legs:
+          leg-front:
+            hip: [159, 278]
+            knee: [159, 328]
+          leg-back:
+            hip: [147, 278]
+            knee: [147, 328]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -22, leg-back: 18, arm-front: 18, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: -5, leg-back: 5, arm-front: 3, arm-back: 0, lift: 5, sway: 0}
+            - {leg-front: 18, leg-back: -22, arm-front: -18, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 5, sway: 0}
+      back:
+        svg: art/drawn/heroes/chort-back.svg
+        neck: [150, 152]
+        front: [184, 182]
+        back: [116, 182]
+        points:
+          tail:
+            pivot: [150, 272]
+        legs:
+          leg-front:
+            hip: [166, 278]
+            knee: [166, 328]
+          leg-back:
+            hip: [134, 278]
+            knee: [134, 328]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -5, leg-back: 5, arm-front: 3, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: 0, lift: 5, sway: 0}
+            - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 0, lift: 5, sway: 0}
+  hnidko:
+    kind: quadruped
+    svg: art/drawn/heroes/hnidko.svg
+    neck: [150, 112]
+    parts: [tail, leg-front-b, leg-back-b, body, leg-front-a, leg-back-a, mane, head]
+    points:
+      tail:
+        pivot: [150, 236]
+    legs:
+      leg-front-a:
+        hip: [176, 236]
+        knee: [176, 316]
+      leg-front-b:
+        hip: [124, 236]
+        knee: [124, 316]
+      leg-back-a:
+        hip: [196, 226]
+        knee: [196, 308]
+      leg-back-b:
+        hip: [104, 226]
+        knee: [104, 308]
+    blink: 9
+    walk:
+      cycle: 28
+      phases:
+        - {leg-front-a: -3, leg-front-b: 3, leg-back-a: 3, leg-back-b: -3, head: 2, lift: 0, sway: 1}
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
+        - {leg-front-a: 3, leg-front-b: -3, leg-back-a: -3, leg-back-b: 3, head: -2, lift: 0, sway: -1}
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
+    moves: [idle, talking, walk]
+    views:
+      side:
+        svg: art/drawn/heroes/hnidko-side.svg
+        neck: [214, 104]
+        points:
+          tail:
+            pivot: [72, 188]
+        legs:
+          leg-front-a:
+            hip: [196, 258]
+            knee: [196, 326]
+          leg-front-b:
+            hip: [178, 258]
+            knee: [178, 326]
+          leg-back-a:
+            hip: [90, 250]
+            knee: [90, 322]
+          leg-back-b:
+            hip: [108, 250]
+            knee: [108, 322]
+        walk:
+          cycle: 28
+          phases:
+            - {leg-front-a: -24, leg-front-b: 20, leg-back-a: 20, leg-back-b: -24, head: 4, lift: 0, sway: 1}
+            - {leg-front-a: -6, leg-front-b: 6, leg-back-a: 6, leg-back-b: -6, head: 1, lift: 4, sway: 0}
+            - {leg-front-a: 20, leg-front-b: -24, leg-back-a: -24, leg-back-b: 20, head: -4, lift: 0, sway: 1}
+            - {leg-front-a: 6, leg-front-b: -6, leg-back-a: -6, leg-back-b: 6, head: -1, lift: 4, sway: 0}
+      back:
+        svg: art/drawn/heroes/hnidko-back.svg
+        neck: [150, 112]
+        points:
+          tail:
+            pivot: [150, 188]
+        legs:
+          leg-front-a:
+            hip: [170, 240]
+            knee: [170, 316]
+          leg-front-b:
+            hip: [130, 240]
+            knee: [130, 316]
+          leg-back-a:
+            hip: [184, 244]
+            knee: [184, 322]
+          leg-back-b:
+            hip: [116, 244]
+            knee: [116, 322]
+        walk:
+          cycle: 28
+          phases:
+            - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 4, leg-back-b: -4, head: 2, lift: 0, sway: 1}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
+            - {leg-front-a: 4, leg-front-b: -4, leg-back-a: -4, leg-back-b: 4, head: -2, lift: 0, sway: -1}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}

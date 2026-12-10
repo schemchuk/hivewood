@@ -23,7 +23,7 @@ and says ok before T40 starts.
 - **Joint points** in the rig file, in canvas units: `neck` (the head turns round it), `hip`
   and `knee` for each of `leg-front` and `leg-back`, `front` and `back` (shoulders of the two
   arms). A part rotates round its own joint; a missing point fails by name (T40 test).
-- **Special rigs** (later tasks): чорт adds `tail` and `trident` (horns inside `head`);
+- **Special rigs** (T45, T46, drawn): чорт adds `tail` and `trident` (horns inside `head`);
   Гнідко is a quadruped: `leg-front-a/b`, `leg-back-a/b` with knees, `mane`, `tail`, `head`
   with `muzzle`.
 - **Poses and movements** start with the five of today (`idle talking point shrug laugh`),

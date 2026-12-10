@@ -12,6 +12,10 @@ import odarkaDrawn from "../../art/drawn/heroes/odarka.svg";
 import odarkaSide from "../../art/drawn/heroes/odarka-side.svg";
 import hrytsDrawn from "../../art/drawn/heroes/hryts.svg";
 import hrytsSide from "../../art/drawn/heroes/hryts-side.svg";
+import chortDrawn from "../../art/drawn/heroes/chort.svg";
+import chortSide from "../../art/drawn/heroes/chort-side.svg";
+import hnidkoDrawn from "../../art/drawn/heroes/hnidko.svg";
+import hnidkoSide from "../../art/drawn/heroes/hnidko-side.svg";
 import { GROUND_Y, WIDTH } from "./theme";
 import type { Line, Mouth, Staging } from "./types";
 
@@ -59,6 +63,8 @@ type DrawnRig = {
   front: number[];
   back: number[];
   legs: Record<string, { hip: number[] }>;
+  points?: Record<string, number[]>;
+  kind?: string;
   views?: Record<string, DrawnRig>;
 };
 const RIGD = drawn.heroes as unknown as Record<string, DrawnRig>;
@@ -67,6 +73,8 @@ const SVGS: Record<string, string> = {
   stepan: stepanDrawn,
   odarka: odarkaDrawn,
   hryts: hrytsDrawn,
+  chort: chortDrawn,
+  hnidko: hnidkoDrawn,
 };
 // The side view a hero walks across the frame in (T53/T54): it looks right, so a hero walking
 // left is drawn mirrored; standing, the hero turns to the viewer (the front art).
@@ -75,6 +83,8 @@ const SIDE_SVGS: Record<string, string> = {
   stepan: stepanSide,
   odarka: odarkaSide,
   hryts: hrytsSide,
+  chort: chortSide,
+  hnidko: hnidkoSide,
 };
 const H = 640; // hero height on the canvas, feet on GROUND_Y like the classic heroes
 const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
@@ -106,6 +116,7 @@ const DrawnHero: React.FC<{
   const rig = walking ? (RIGD[who].views?.side ?? RIGD[who]) : RIGD[who];
   const pose = poseOf(who, action, talking && !walking, mouth, episodeFrame);
   const step = walking ? walkOfView(who, "side", frame) : null;
+  const quad = RIGD[who].kind === "quadruped";
   const css = [
     `${scope} svg{width:100%;height:100%;display:block;overflow:visible}`,
     show(scope, "mouth-closed", pose.mouth === 0),
@@ -113,15 +124,18 @@ const DrawnHero: React.FC<{
     show(scope, "mouth-wide", pose.mouth === 2),
     show(scope, "eyes-open", !pose.eyesClosed),
     show(scope, "eyes-closed", pose.eyesClosed),
-    turn(scope, "head", pose.head, rig.neck),
-    turn(scope, "arm-front", step ? step["arm-front"] : pose.front, rig.front),
-    turn(scope, "arm-back", step ? step["arm-back"] : pose.back, rig.back),
-    ...(step
-      ? [
-          turn(scope, "leg-front", step["leg-front"], rig.legs["leg-front"].hip),
-          turn(scope, "leg-back", step["leg-back"], rig.legs["leg-back"].hip),
-        ]
-      : []),
+    turn(scope, "head", pose.head + (step && quad ? step.head : 0), rig.neck),
+    // a quadruped has no arms and its head bobs with the step
+    ...(quad
+      ? []
+      : [
+          turn(scope, "arm-front", step ? step["arm-front"] : pose.front, rig.front),
+          turn(scope, "arm-back", step ? step["arm-back"] : pose.back, rig.back),
+        ]),
+    // every leg of the rig turns around its hip (two for a human, four for a quadruped)
+    ...(step ? Object.entries(rig.legs).map(([leg, p]) => turn(scope, leg, step[leg] ?? 0, p.hip)) : []),
+    // the tail swings against the body around its root
+    ...(rig.points?.tail ? [turn(scope, "tail", (step ? -step.sway * 4 : Math.sin(episodeFrame / 18) * 3), rig.points.tail)] : []),
   ].join("\n");
   const lift = (step ? step.lift : 0) * K + pose.lift;
   const sway = step ? step.sway : 0;

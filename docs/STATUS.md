@@ -7,7 +7,14 @@ Handoff for the next session (updated 2026-12-10).
 - **T44 built (his word 2026-12-10: draw them in every view for walking):** Степан, Одарка and Гриць Якович
   in front, side and back views (`tools/drawn_humans.py`, sheets `art/drawn/sheets/<id>-views.png` and
   `<id>.png`), rigged with a walk per view, Гриць with `holds` (his stick). Awaits his look at the six sheets
-  (T44's accept). T45 (чорт) and T46 (Гнідко) are next and come with their views too.
+  (T44's accept).
+
+- **T45 and T46 built (his word 2026-12-10: draw чорт and Гнідко in every view):** `tools/drawn_creatures.py`,
+  sheets `art/drawn/sheets/chort-views.png`, `hnidko-views.png`. The rig now knows `kind: quadruped`, a
+  hero's own `parts` and `points` (a tail's pivot). Weak spots, honest: Гнідко's body is boxy and his
+  front view is stiff; чорт's trident stands planted (does not swing with the walk); the tail has no
+  animation of its own while standing (assembly T17); `assembly check` passes but drawing a quadruped
+  waits for assembly T18. Awaits his look at the two sheets.
 
 - **His word (2026-12-10): no crab walks.** Heroes walk forward, back, left and right, never sideways
   facing the viewer. Done in order: director T19 (`from`/`to` in `moves`, merged), assembly T20 (`facing`

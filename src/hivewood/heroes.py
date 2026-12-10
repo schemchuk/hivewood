@@ -62,13 +62,44 @@ LEGS = ("leg-front", "leg-back")
 JOINTS = ("hip", "knee")
 RIGHTS = ("source", "licence", "commercial", "ai_generated")
 HERO_KEYS = {"svg", "neck", "front", "back", "blink", "holds", "poses"}
-HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {"moves", "legs", "walk", "views"}
+HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {
+    "moves",
+    "legs",
+    "walk",
+    "views",
+    "kind",
+    "parts",
+    "points",
+}
 # A view of a drawn hero (T53): its own art, joints and walk; the blink is the hero's.
-VIEW_KEYS = {"svg", "neck", "front", "back", "legs", "walk"}
+VIEW_KEYS = {"svg", "neck", "front", "back", "legs", "walk", "parts", "points"}
+# The two builds of a drawn hero (T45, T46): a human (two legs, two arms) and a quadruped (four
+# legs, a mane, no arms). A hero may list its own `parts` back to front (a tail, a held
+# trident): the ones its kind needs must be in it. `points` gives the pivot of a part that
+# turns around a point of its own (a tail).
+QUAD_LEGS = ("leg-front-a", "leg-front-b", "leg-back-a", "leg-back-b")
+KIND_LEGS = {"human": LEGS, "quadruped": QUAD_LEGS}
+KIND_PARTS = {
+    "human": ("leg-back", "arm-back", "body", "head", "leg-front", "arm-front"),
+    "quadruped": (
+        "tail",
+        "leg-front-b",
+        "leg-back-b",
+        "body",
+        "leg-front-a",
+        "leg-back-a",
+        "mane",
+        "head",
+    ),
+}
 VIEWS = ("side", "back")  # besides the front: the hero's own art
 # The walk cycle (T41): four phases, each a turn per limb in degrees, a lift and a sway.
 WALK_PHASES = 4
 WALK_FIELDS = ("leg-front", "leg-back", "arm-front", "arm-back", "lift", "sway")
+KIND_WALK = {
+    "human": WALK_FIELDS,
+    "quadruped": (*QUAD_LEGS, "head", "lift", "sway"),
+}
 # What a drawn hero's `moves` may list: the five still poses, and the movements that have a
 # cycle in the rig file (T51: a movement without one fails by name).
 POSES_DRAWN = ("idle", "talking", "point", "shrug", "laugh")
@@ -93,6 +124,9 @@ class Hero:
     legs: dict[str, dict[str, tuple[float, float]]] | None = None  # drawn rigs only
     walk: dict[str, Any] | None = None  # drawn rigs only: {"cycle": frames, "phases": [...]}
     views: dict[str, Hero] | None = None  # drawn rigs only: `side` and `back`, each a Hero
+    kind: str = "human"  # drawn rigs only: human or quadruped
+    parts: tuple[str, ...] = ()  # drawn rigs only: the part ids back to front (not the face)
+    points: dict[str, tuple[float, float]] | None = None  # drawn rigs only: part -> pivot
 
 
 @dataclass(frozen=True)
@@ -127,12 +161,14 @@ def _point(where: str, value: Any, file: Path = RIG_YAML) -> tuple[float, float]
     return (value[0], value[1])
 
 
-def _legs(file: Path, where: str, raw: Any) -> dict[str, dict[str, tuple[float, float]]]:
+def _legs(
+    file: Path, where: str, raw: Any, legs: tuple[str, ...] = LEGS
+) -> dict[str, dict[str, tuple[float, float]]]:
     """The hip and knee of each leg of a drawn hero; a missing point fails by name."""
     if not isinstance(raw, dict):
-        raise HeroError(f"{file}: {where}: legs must give hip and knee for {', '.join(LEGS)}")
+        raise HeroError(f"{file}: {where}: legs must give hip and knee for {', '.join(legs)}")
     out: dict[str, dict[str, tuple[float, float]]] = {}
-    for leg in LEGS:
+    for leg in legs:
         joints = raw.get(leg)
         if not isinstance(joints, dict):
             raise HeroError(f"{file}: {where}: legs.{leg} is missing")
@@ -144,7 +180,9 @@ def _legs(file: Path, where: str, raw: Any) -> dict[str, dict[str, tuple[float, 
     return out
 
 
-def _walk(file: Path, where: str, raw: Any, moves: list[str]) -> dict[str, Any] | None:
+def _walk(
+    file: Path, where: str, raw: Any, moves: list[str], fields: tuple[str, ...] = WALK_FIELDS
+) -> dict[str, Any] | None:
     """The walk cycle of a drawn hero; a hero that walks must give 4 distinct phases."""
     if raw is None:
         if "walk" in moves:
@@ -164,17 +202,50 @@ def _walk(file: Path, where: str, raw: Any, moves: list[str]) -> dict[str, Any] 
     for i, phase in enumerate(phases):
         if not isinstance(phase, dict):
             raise HeroError(f"{file}: {where}: walk.phases[{i}] must be a mapping")
-        for field in WALK_FIELDS:
+        for field in fields:
             value = phase.get(field)
             if isinstance(value, bool) or not isinstance(value, int | float):
                 raise HeroError(f"{file}: {where}: walk.phases[{i}].{field} must be a number")
-        extra = sorted(set(phase) - set(WALK_FIELDS))
+        extra = sorted(set(phase) - set(fields))
         if extra:
             raise HeroError(f"{file}: {where}: walk.phases[{i}]: unknown fields {', '.join(extra)}")
-        rows.append({field: phase[field] for field in WALK_FIELDS})
+        rows.append({field: phase[field] for field in fields})
     if len({tuple(r.values()) for r in rows}) != WALK_PHASES:
         raise HeroError(f"{file}: {where}: the 4 walk phases must differ from each other")
     return {"cycle": cycle, "phases": rows}
+
+
+def _parts(file: Path, where: str, raw: Any, kind: str) -> tuple[str, ...]:
+    """The part ids of a drawn hero, back to front: its own list or its kind's; every part the
+    kind needs must be there."""
+    if raw is None:
+        return KIND_PARTS[kind]
+    if not isinstance(raw, list) or not all(isinstance(p, str) for p in raw):
+        raise HeroError(f"{file}: {where}: parts must be a list of part ids")
+    if len(set(raw)) != len(raw):
+        raise HeroError(f"{file}: {where}: parts lists a part twice")
+    lacking = [p for p in KIND_PARTS[kind] if p not in raw]
+    if lacking:
+        raise HeroError(f"{file}: {where}: parts lacks {', '.join(lacking)} (a {kind} needs them)")
+    return tuple(raw)
+
+
+def _pivots(
+    file: Path, where: str, raw: Any, parts: tuple[str, ...]
+) -> dict[str, tuple[float, float]] | None:
+    """`points: {part: {pivot: [x, y]}}`: the point a part turns around."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise HeroError(f"{file}: {where}: points is a mapping of part to {{pivot: [x, y]}}")
+    out: dict[str, tuple[float, float]] = {}
+    for part, spec in raw.items():
+        if part not in parts:
+            raise HeroError(f"{file}: {where}: points names {part!r}, which is not a part")
+        if not isinstance(spec, dict) or "pivot" not in spec:
+            raise HeroError(f"{file}: {where}: points.{part}.pivot is missing")
+        out[part] = _point(f"{where}: points.{part}.pivot", spec["pivot"], file)
+    return out
 
 
 def _views(
@@ -196,9 +267,11 @@ def _views(
             raise HeroError(f"{file}: {here}: unknown fields {', '.join(extra)}")
         if "walk" not in view:
             raise HeroError(f"{file}: {here}: walk is missing (a view exists to walk)")
+        inherited = {key: hero[key] for key in ("kind", "parts") if key in hero and key not in view}
         out[name] = _hero(
             f"{where.removeprefix('hero ')}-{name}",
-            view
+            inherited
+            | view
             | {"moves": ["walk"], "blink": hero.get("blink", 0), "holds": hero.get("holds", False)},
             draws,
             True,
@@ -233,24 +306,33 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
             f"{file}: {where}: the adapter does not draw {', '.join(undrawn)}"
             f" (draws: {', '.join(draws)})"
         )
+    kind = raw.get("kind", "human") if drawn else "human"
+    if kind not in KIND_PARTS:
+        raise HeroError(f"{file}: {where}: kind must be one of {', '.join(KIND_PARTS)}")
+    parts = _parts(file, where, raw.get("parts"), kind) if drawn else ()
     if drawn:
         bare = [p for p in poses if p not in POSES_DRAWN and p not in CYCLES]
         if bare:
             raise HeroError(
                 f"{file}: {where}: moves lists {', '.join(bare)} but the rig has no cycle for it"
             )
+    # a quadruped has no arms, so no shoulders: the neck stands in for them
+    neck_default = raw.get("neck") if kind == "quadruped" else None
     return Hero(
         id=key,
         svg=svg,
         neck=_point(f"{where}: neck", raw.get("neck"), file),
-        front=_point(f"{where}: front", raw.get("front"), file),
-        back=_point(f"{where}: back", raw.get("back"), file),
+        front=_point(f"{where}: front", raw.get("front", neck_default), file),
+        back=_point(f"{where}: back", raw.get("back", neck_default), file),
         blink=blink,
         holds=holds,
         poses=tuple(dict.fromkeys(poses)),
-        legs=_legs(file, where, raw.get("legs")) if drawn else None,
-        walk=_walk(file, where, raw.get("walk"), poses) if drawn else None,
+        legs=_legs(file, where, raw.get("legs"), KIND_LEGS[kind]) if drawn else None,
+        walk=_walk(file, where, raw.get("walk"), poses, KIND_WALK[kind]) if drawn else None,
         views=_views(file, where, raw.get("views"), raw, draws) if drawn else None,
+        kind=kind,
+        parts=parts,
+        points=_pivots(file, where, raw.get("points"), parts) if drawn else None,
     )
 
 
@@ -308,6 +390,10 @@ def _json_entry(hero: Hero) -> dict[str, Any]:
         }
     if hero.walk is not None:
         entry["walk"] = hero.walk
+    if hero.kind != "human":
+        entry["kind"] = hero.kind
+    if hero.points:
+        entry["points"] = {part: list(point) for part, point in hero.points.items()}
     if hero.views:
         entry["views"] = {name: _json_entry(view) for name, view in hero.views.items()}
     return entry
@@ -358,11 +444,11 @@ def problems(root: Path, cast: set[str] | None = None, drawn: bool = False) -> l
         return [str(e)]
     found: list[str] = []
     for hero in rig.heroes.values():
-        found += svg_problems(root, hero, rig.parts)
+        wanted = (*hero.parts, *INSIDE_HEAD) if drawn else rig.parts
+        found += svg_problems(root, hero, wanted)
         for name, view in (hero.views or {}).items():
             # a view needs the body parts; the face is only in the views that show it
-            body = tuple(p for p in rig.parts if p not in INSIDE_HEAD)
-            found += [f"view {name}: {p}" for p in svg_problems(root, view, body)]
+            found += [f"view {name}: {p}" for p in svg_problems(root, view, view.parts)]
     if cast is not None:
         file = rig.yaml_path
         if not drawn:
@@ -391,7 +477,8 @@ def _drawn_rig(rig: Rig, hero: Hero) -> dict[str, Any]:
         "points": {
             leg: {"pivot": list(joints["hip"]), "knee": list(joints["knee"])}
             for leg, joints in hero.legs.items()
-        },
+        }
+        | {part: {"pivot": list(point)} for part, point in (hero.points or {}).items()},
     }
     if hero.holds:
         spec["holds"] = True
@@ -402,7 +489,7 @@ def drawn_spec(rig: Rig, hero: Hero) -> dict[str, Any]:
     """A drawn hero's `rig`, `parts`, `moves` and `poses` for assets/v1.5, all read from the rig
     file: a leg turns around its hip (`pivot`), the knee is kept (T51). With views (T53) the hero
     says `facing: front` and lists `views` (`svg` is the copy under `heroes/`, see `entries`)."""
-    parts = [p for p in rig.parts if p not in INSIDE_HEAD]
+    parts = list(hero.parts)
     moves = {"walk": hero.walk} if hero.walk is not None else {}
     spec: dict[str, Any] = {
         "rig": _drawn_rig(rig, hero),
@@ -416,7 +503,7 @@ def drawn_spec(rig: Rig, hero: Hero) -> dict[str, Any]:
             name: {
                 "svg": f"heroes/{hero.id}-{name}.svg",
                 "rig": _drawn_rig(rig, view),
-                "parts": parts,
+                "parts": list(view.parts),
                 "moves": {"walk": view.walk},
             }
             for name, view in hero.views.items()

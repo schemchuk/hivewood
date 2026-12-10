@@ -6,6 +6,12 @@ import { poseOf } from "./heroes/pose";
 import drawn from "./heroes/rig.drawn.json";
 import opanasDrawn from "../../art/drawn/heroes/opanas.svg";
 import opanasSide from "../../art/drawn/heroes/opanas-side.svg";
+import stepanDrawn from "../../art/drawn/heroes/stepan.svg";
+import stepanSide from "../../art/drawn/heroes/stepan-side.svg";
+import odarkaDrawn from "../../art/drawn/heroes/odarka.svg";
+import odarkaSide from "../../art/drawn/heroes/odarka-side.svg";
+import hrytsDrawn from "../../art/drawn/heroes/hryts.svg";
+import hrytsSide from "../../art/drawn/heroes/hryts-side.svg";
 import { GROUND_Y, WIDTH } from "./theme";
 import type { Line, Mouth, Staging } from "./types";
 
@@ -56,10 +62,20 @@ type DrawnRig = {
   views?: Record<string, DrawnRig>;
 };
 const RIGD = drawn.heroes as unknown as Record<string, DrawnRig>;
-const SVGS: Record<string, string> = { opanas: opanasDrawn };
+const SVGS: Record<string, string> = {
+  opanas: opanasDrawn,
+  stepan: stepanDrawn,
+  odarka: odarkaDrawn,
+  hryts: hrytsDrawn,
+};
 // The side view a hero walks across the frame in (T53/T54): it looks right, so a hero walking
 // left is drawn mirrored; standing, the hero turns to the viewer (the front art).
-const SIDE_SVGS: Record<string, string> = { opanas: opanasSide };
+const SIDE_SVGS: Record<string, string> = {
+  opanas: opanasSide,
+  stepan: stepanSide,
+  odarka: odarkaSide,
+  hryts: hrytsSide,
+};
 const H = 640; // hero height on the canvas, feet on GROUND_Y like the classic heroes
 const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
 const K = H / drawn.viewbox[1]; // viewBox units to canvas px

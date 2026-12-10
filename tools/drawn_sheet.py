@@ -41,6 +41,8 @@ def _turn(svg: str, part: str, deg: float, around: list[float]) -> str:
 
 def figure(svg: str, rig: dict, pose: str) -> str:
     mouth, closed, head, front, back, lift = POSES[pose]
+    if rig.get("holds"):  # the back hand holds a prop: the arm stays put
+        back = 0
     svg = _turn(svg, "head", head, rig["neck"])
     svg = _turn(svg, "arm-front", front, rig["front"])
     svg = _turn(svg, "arm-back", back, rig["back"])

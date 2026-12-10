@@ -198,7 +198,8 @@ def _views(
             raise HeroError(f"{file}: {here}: walk is missing (a view exists to walk)")
         out[name] = _hero(
             f"{where.removeprefix('hero ')}-{name}",
-            view | {"moves": ["walk"], "blink": hero.get("blink", 0)},
+            view
+            | {"moves": ["walk"], "blink": hero.get("blink", 0), "holds": hero.get("holds", False)},
             draws,
             True,
         )

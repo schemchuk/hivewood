@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E731, F841
 """The other walkers of the drawn style in every view (T44, ADR 009): Степан, Одарка, Гриць Якович.
 
     uv run python tools/drawn_humans.py            # writes art/drawn/heroes/<id>[-side|-back].svg
@@ -231,27 +232,26 @@ def group(gid: str, content: str) -> str:
 
 
 def eyes_front(cx: float, y: float, gap: float, lash: bool = False) -> str:
-    l, r = cx - gap, cx + gap
+    lx, r = cx - gap, cx + gap
     open_ = (
-        f'<ellipse cx="{f(l)}" cy="{f(y)}" rx="7" ry="6" fill="#fff"/>'
+        f'<ellipse cx="{f(lx)}" cy="{f(y)}" rx="7" ry="6" fill="#fff"/>'
         f'<ellipse cx="{f(r)}" cy="{f(y)}" rx="7" ry="6" fill="#fff"/>'
-        f'<circle cx="{f(l + 1)}" cy="{f(y + 1)}" r="3.4" fill="{LINE}" stroke="none"/>'
+        f'<circle cx="{f(lx + 1)}" cy="{f(y + 1)}" r="3.4" fill="{LINE}" stroke="none"/>'
         f'<circle cx="{f(r + 1)}" cy="{f(y + 1)}" r="3.4" fill="{LINE}" stroke="none"/>'
     )
     if lash:
         open_ += (
-            f'<path d="M{f(l - 8)} {f(y - 3)} L{f(l - 11)} {f(y - 6)} M{f(r + 8)} {f(y - 3)} L{f(r + 11)} {f(y - 6)}" '
+            f'<path d="M{f(lx - 8)} {f(y - 3)} L{f(lx - 11)} {f(y - 6)} M{f(r + 8)} {f(y - 3)} L{f(r + 11)} {f(y - 6)}" '
             f'fill="none" stroke-width="2"/>'
         )
     closed = (
-        f'<path d="M{f(l - 7)} {f(y + 1)} Q{f(l)} {f(y + 7)} {f(l + 7)} {f(y + 1)}"/>'
+        f'<path d="M{f(lx - 7)} {f(y + 1)} Q{f(lx)} {f(y + 7)} {f(lx + 7)} {f(y + 1)}"/>'
         f'<path d="M{f(r - 7)} {f(y + 1)} Q{f(r)} {f(y + 7)} {f(r + 7)} {f(y + 1)}"/>'
     )
     return f'<g id="eyes-open">{open_}</g>\n  <g id="eyes-closed" style="display:none" fill="none" stroke-width="3">{closed}</g>'
 
 
-def mouths(cx: float, y: float, lips: str | None = None, hidden: bool = False) -> str:
-    fill = lips or "none"
+def mouths(cx: float, y: float, lips: str | None = None) -> str:
     closed_stroke = f' stroke="{lips}"' if lips else ""
     return (
         f'<g id="mouth-closed"><path d="M{f(cx - 10)} {f(y)} Q{f(cx)} {f(y + 5)} {f(cx + 10)} {f(y)}" '

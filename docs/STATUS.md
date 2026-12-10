@@ -4,6 +4,30 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **T52 done (#77, 2026-12-10):** `--avoid` = the director's shot vocabulary minus `assembly
+  capabilities --json`; `--moves` (drawn only) = the drawn rig's moves that assembly lists in
+  `movements`; `classic` command line unchanged. Assembly is opened before the director; with
+  `drawn` and an assembly with no matching movement the build fails at stage `assembly` by name.
+- **T43 second half run through assembly (2026-12-10, PR for `feat/T43-via-assembly`):** the
+  whole path works (beats, director with `--moves walk`, assets v1.5, `assembly render`, status
+  ok); clip `art/drawn/sheets/pilot-opanas-u-khati-assembly.mp4`. **What is missing, written, not
+  worked around:** (1) the walk does not cross the frame: assembly T14 (merged) takes `from`/`to`
+  on an `acts` entry, but the director's `moves` entry is `{who, move}` only and the episode has
+  no walk action, so T51's `acts` have no direction to carry (it would be invented). Needs a
+  direction from the director (a field in `moves`, a director task) or from our episode, then
+  T51 fills it; (2) the golden-frame comparison with the own render waits for (1), and for a
+  plan that shoots the walk in a wide or full shot (director T18 craft note is meant for that;
+  this plan chose medium_close). Run it with `ASSEMBLY_HOME`, `DIRECTOR_HOME` and
+  `ASSEMBLY_DIRECTOR` on the clones in `studio/team`: the live clones in `~/.local/share/` are
+  on assembly a4f0a2a and director 2f733a4 (before T12-T17): `drawn` fails there at once, by
+  name (no `movements`).
+- **Broken, not mine to fix silently:** the shared `.venv` of this checkout was installed
+  editable from the removed worktree `hivewood-wt-t50` (`.venv/bin/hivewood` points to its python,
+  `.pth` to its `src`). `hivewood.service` (`hivewood bot run`) has failed with 203/EXEC since
+  about noon and restarts every 5 s. Fix: `uv pip install -e . --python .venv/bin/python` in the
+  main checkout (waits for his word, because the service then starts again and retries
+  episode 010's assembly path). Worktrees must not install into the shared venv.
+
 - **T51 done (PR open, 2026-12-10, branch `feat/T51-drawn-assets`):** with the drawn style
   `hivewood assets` writes `assets/v1.5`: hero `parts`, `rig.points` (leg `pivot` = hip, `knee`)
   and `moves.walk` from `rig.drawn.yaml`; scene `layers` and still from `art/drawn/scenes/`; `acts`

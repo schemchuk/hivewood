@@ -562,7 +562,16 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   shot sizes (the plan chose medium_close and close, the legs are not in frame) and the own
   render shows the whole stage, so the two do not yet show the same walk.
 
-### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **OK**
+### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **built, awaits his look**
+- Built 2026-12-10 (`feat/T44-walkers`, his word: draw them in every view for walking): `tools/drawn_humans.py`
+  writes `art/drawn/heroes/<id>.svg`, `<id>-side.svg`, `<id>-back.svg` for the three (own skeleton
+  and costume each, over his turnarounds), `characters/rig.drawn.yaml` has them with views, a walk
+  per view and `holds: true` for Гриць Якович (his stick is part of `arm-back`, also in the views);
+  the own render knows their art. Sheets: `art/drawn/sheets/<id>-views.png` (the three views) and
+  `<id>.png` (the five poses). Tests: `tests/test_drawn_walkers.py` (parts and faces per view,
+  head and hips agree between views, scale band, `holds`, assets with views, a missing view walk
+  fails by name). The heroes of one episode agree in scale: one canvas, feet on y = 398, Гриць
+  the lowest.
 - Depends on: T43 (his ok).
 - Change: three SVGs and their rig entries (Гриць Якович holds a stick: `holds`), each with
   the whole movement set that exists; a sheet per hero.

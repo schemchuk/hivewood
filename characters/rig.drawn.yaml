@@ -90,3 +90,184 @@ heroes:
             - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: -2, lift: 6, sway: 0}
             - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 6, sway: 0}
+  stepan:
+    svg: art/drawn/heroes/stepan.svg
+    neck: [150, 148]
+    front: [183, 178]
+    back: [117, 178]
+    legs:
+      leg-front:
+        hip: [166, 276]
+        knee: [166, 326]
+      leg-back:
+        hip: [134, 276]
+        knee: [134, 326]
+    blink: 0
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -14, leg-back: 2, arm-front: 2, arm-back: 12, lift: 0, sway: 1}
+        - {leg-front: -6, leg-back: 2, arm-front: 0, arm-back: 5, lift: 5, sway: 0}
+        - {leg-front: -2, leg-back: 14, arm-front: -12, arm-back: -2, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 6, arm-front: -5, arm-back: 0, lift: 5, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk]
+    views:
+      side:
+        svg: art/drawn/heroes/stepan-side.svg
+        neck: [150, 148]
+        front: [150, 178]
+        back: [150, 178]
+        legs:
+          leg-front:
+            hip: [159, 276]
+            knee: [159, 326]
+          leg-back:
+            hip: [147, 276]
+            knee: [147, 326]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -30, leg-back: 24, arm-front: 24, arm-back: -24, lift: 0, sway: 1}
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -4, lift: 6, sway: 0}
+            - {leg-front: 24, leg-back: -30, arm-front: -24, arm-back: 24, lift: 0, sway: 1}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 6, sway: 0}
+      back:
+        svg: art/drawn/heroes/stepan-back.svg
+        neck: [150, 148]
+        front: [183, 178]
+        back: [117, 178]
+        legs:
+          leg-front:
+            hip: [166, 276]
+            knee: [166, 326]
+          leg-back:
+            hip: [134, 276]
+            knee: [134, 326]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -4, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: -2, lift: 6, sway: 0}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 6, sway: 0}
+  odarka:
+    svg: art/drawn/heroes/odarka.svg
+    neck: [150, 158]
+    front: [184, 186]
+    back: [116, 186]
+    legs:
+      leg-front:
+        hip: [168, 280]
+        knee: [168, 330]
+      leg-back:
+        hip: [132, 280]
+        knee: [132, 330]
+    blink: 0
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -11, leg-back: 2, arm-front: 2, arm-back: 10, lift: 0, sway: 1}
+        - {leg-front: -5, leg-back: 2, arm-front: 0, arm-back: 4, lift: 4, sway: 0}
+        - {leg-front: -2, leg-back: 11, arm-front: -10, arm-back: -2, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 5, arm-front: -4, arm-back: 0, lift: 4, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk]
+    views:
+      side:
+        svg: art/drawn/heroes/odarka-side.svg
+        neck: [150, 158]
+        front: [150, 186]
+        back: [150, 186]
+        legs:
+          leg-front:
+            hip: [159, 280]
+            knee: [159, 330]
+          leg-back:
+            hip: [147, 280]
+            knee: [147, 330]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -26, leg-back: 20, arm-front: 20, arm-back: -20, lift: 0, sway: 1}
+            - {leg-front: -5, leg-back: 5, arm-front: 4, arm-back: -4, lift: 5, sway: 0}
+            - {leg-front: 20, leg-back: -26, arm-front: -20, arm-back: 20, lift: 0, sway: 1}
+            - {leg-front: 5, leg-back: -5, arm-front: -4, arm-back: 4, lift: 5, sway: 0}
+      back:
+        svg: art/drawn/heroes/odarka-back.svg
+        neck: [150, 158]
+        front: [184, 186]
+        back: [116, 186]
+        legs:
+          leg-front:
+            hip: [168, 280]
+            knee: [168, 330]
+          leg-back:
+            hip: [132, 280]
+            knee: [132, 330]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -5, leg-back: 5, arm-front: 3, arm-back: -3, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: -2, lift: 5, sway: 0}
+            - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 3, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 5, sway: 0}
+  hryts:
+    svg: art/drawn/heroes/hryts.svg
+    neck: [150, 172]
+    front: [192, 200]
+    back: [108, 200]
+    legs:
+      leg-front:
+        hip: [172, 292]
+        knee: [172, 338]
+      leg-back:
+        hip: [128, 292]
+        knee: [128, 338]
+    blink: 0
+    holds: true
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -10, leg-back: 2, arm-front: 2, arm-back: 0, lift: 0, sway: 1}
+        - {leg-front: -4, leg-back: 2, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
+        - {leg-front: -2, leg-back: 10, arm-front: -8, arm-back: 0, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 4, arm-front: -3, arm-back: 0, lift: 4, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk]
+    views:
+      side:
+        svg: art/drawn/heroes/hryts-side.svg
+        neck: [150, 172]
+        front: [150, 200]
+        back: [150, 200]
+        legs:
+          leg-front:
+            hip: [159, 292]
+            knee: [159, 338]
+          leg-back:
+            hip: [147, 292]
+            knee: [147, 338]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -22, leg-back: 18, arm-front: 18, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: -5, leg-back: 5, arm-front: 3, arm-back: 0, lift: 5, sway: 0}
+            - {leg-front: 18, leg-back: -22, arm-front: -18, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 5, sway: 0}
+      back:
+        svg: art/drawn/heroes/hryts-back.svg
+        neck: [150, 172]
+        front: [192, 200]
+        back: [108, 200]
+        legs:
+          leg-front:
+            hip: [172, 292]
+            knee: [172, 338]
+          leg-back:
+            hip: [128, 292]
+            knee: [128, 338]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -5, leg-back: 5, arm-front: 3, arm-back: 0, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: 0, lift: 5, sway: 0}
+            - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 0, lift: 5, sway: 0}

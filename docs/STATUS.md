@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **T44 built (his word 2026-12-10: draw them in every view for walking):** Степан, Одарка and Гриць Якович
+  in front, side and back views (`tools/drawn_humans.py`, sheets `art/drawn/sheets/<id>-views.png` and
+  `<id>.png`), rigged with a walk per view, Гриць with `holds` (his stick). Awaits his look at the six sheets
+  (T44's accept). T45 (чорт) and T46 (Гнідко) are next and come with their views too.
+
 - **His word (2026-12-10): no crab walks.** Heroes walk forward, back, left and right, never sideways
   facing the viewer. Done in order: director T19 (`from`/`to` in `moves`, merged), assembly T20 (`facing`
   and `views` in `assets/v1.5`, merged `392df42`), here **T53** (Опанас side and back views,

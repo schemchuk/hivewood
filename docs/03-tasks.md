@@ -541,7 +541,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   `validate` by name; the layers fingerprint like T33.
 
 ### T43 — Pilot reel: Опанас у хаті · size M · **OK**
-- Depends on: T40, T41, T42, assembly T12 and T13 (the main path), T39.
+- Depends on: T40, T41, T42, T39; for the main path assembly T12-T15 and our T51 (assembly#31, approved). The own render alone can show the pilot earlier: build it first with `--renderer own`, then through assembly when T12-T15 are in.
 - Change: a pilot episode (entry, walk, a gesture, a line, exit) built with `--style drawn`
   through assembly, and by the own render as the fallback; the same walk in both, compared
   by golden frames.
@@ -565,7 +565,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Tests: part ids; the tail animates while the walk stands still and while it runs.
 
 ### T46 — Гнідко: a four-legged rig · size L · **OK**
-- Depends on: T44, assembly T12 (quadruped parts).
+- Depends on: T44, assembly T18 (quadruped rig) and T17 (held / own-animation parts).
 - Change: `hnidko.svg` with `leg-front-a/b`, `leg-back-a/b` (knees), `mane`, `tail`, `head`
   with `muzzle`; a horse's 4-beat walk; rig entry.
 - Accept: he looks at a clip of Гнідко walking beside a walker.
@@ -591,7 +591,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   refused by name.
 
 ### T49 — Switch the release to the new style · size S · **OK**
-- Depends on: T43-T48, assembly T12-T13.
+- Depends on: T43-T48, T51, T52, assembly T12-T18 (assembly#31, approved), director T17 (director#28, approved).
 - Change: `characters/style.yaml` `heroes: drawn`, `scenes: drawn` after his "так" that
   everything is ready for a full release; the next daily reel goes out in the drawn style;
   the classic files stay (their removal is a later task with his word).
@@ -613,10 +613,32 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 Sound for the new movements (steps, hooves, tail) is not a task here: it waits for assembly#15
 and his ElevenLabs key.
 
+### T51 — The drawn style in `assets.yaml` · size M
+- Depends on: T40, T42; assembly T12 (the `assets/v1.5` schema). His "так" on assembly cycle 3 (assembly#31) given 2026-12-10.
+- Change: `hivewood assets` writes, for the active style, each hero's `parts`, `points` and
+  `moves` (from `rig.drawn.yaml`) and each scene's `layers` and `still` (from
+  `art/drawn/scenes/`) into `out/<id>/assets.yaml`; a walk across the frame (`from`, `to`,
+  start, length) from the episode's actions; rights as today. `classic` writes what it writes now.
+- Accept: `assembly check` passes on a pilot's `assets.yaml`; a classic `assets.yaml` is
+  byte-identical to before.
+- Tests: each field comes from the rig and scene files (change one, the output follows);
+  `classic` fingerprint unchanged; a hero listing a movement the rig lacks fails by name.
+
+### T52 — What the director is told · size S
+- Depends on: T51; director T17 (director#28, approved) and assembly T13 (capabilities).
+- Change: the build reads `assembly capabilities --json` to make `--avoid` (today a fixed
+  list in `build.py`) and passes `--moves` (the active style's movement ids from the rig
+  file) and `--sounds` to `director`; so a new capability of assembly or a new movement of a
+  hero reaches the director with no code change here.
+- Accept: with `drawn`, the plan for the pilot script may use `walk` and every `moves` entry
+  is from our list; with `classic`, the director's command line is what it is today.
+- Tests: the command line for each style; a capability dropped from assembly's list lands in
+  `--avoid`.
+
 ## Order of work, track E
 
 1. T39 and T50 (independent), then T40, T41, T42 in parallel.
-2. T43 pilot: his look. Nothing past it before his word.
+2. T51 and T52 (with assembly T12-T15 and director T17), then T43 pilot: his look. Nothing past it before his word.
 3. T44, then T45, T46, T47, T48.
 4. T49 when all is ready and he says "так".
 

@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **Next (his "так" 2026-12-10 on T51/T52 and on assembly cycle 3 / director T17):** T43 pilot with
+  `--renderer own` first (own window, `feat/T43-pilot`), for his look; T51 after assembly T12 is
+  merged; T52 after director T17 and assembly T13. One task, one window.
+
 - **Track E, T39-T42 merged (2026-12-10):** T39 (#69) style page and switch, T40 (#70) drawn
   Опанас and `rig.drawn.yaml`, T41 (#71) `walk` (4 phases, 24-frame cycle, `walk.ts`, sheet
   `art/drawn/sheets/opanas-walk.png`, clip `opanas-walk.mp4`), T42 (#72) хата in four times of

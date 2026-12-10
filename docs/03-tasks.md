@@ -578,14 +578,26 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: he looks at the three sheets.
 - Tests: as T40 for each; the heroes of one episode agree in scale.
 
-### T45 — чорт: tail, horns, trident · size M · **OK**
+### T45 — чорт: tail, horns, trident · size M · **built, awaits his look**
+- Built 2026-12-10 (`feat/T45-T46-chort-hnidko`, with T46): `tools/drawn_creatures.py` draws `chort`,
+  `chort-side`, `chort-back` (suit version; horns inside `head`; `tail` with its pivot in `points`;
+  `trident` its own part, planted, held in the back hand: `holds: true`), rig entry with a walk per
+  view; the own render swings the tail with the step. Sheet `art/drawn/sheets/chort-views.png`.
+  Not yet: the tail's own animation while he stands (assembly T17); the trident does not
+  travel with the walk, it stands planted.
 - Depends on: T44.
 - Change: `chort.svg` with `tail` (own animation, independent of the walk), `trident` (held),
   horns inside `head`; rig entry; his sheet is the basis.
 - Accept: he looks at the sheet and a walk clip with the tail swaying.
 - Tests: part ids; the tail animates while the walk stands still and while it runs.
 
-### T46 — Гнідко: a four-legged rig · size L · **OK**
+### T46 — Гнідко: a four-legged rig · size L · **built, awaits his look**
+- Built 2026-12-10 (same branch): `kind: quadruped` in the rig file (parts `tail`, `leg-front-b`,
+  `leg-back-b`, `body`, `leg-front-a`, `leg-back-a`, `mane`, `head`; walk fields the four legs, `head`
+  bob, `lift`, `sway`), diagonal gait, front / side / back art (glasses, embroidered white shirt, red
+  sash, red spiky tail), own render turns every leg round its hip. No `muzzle` part: the muzzle
+  is part of `head`. `assembly check` accepts the assets; assembly's own quadruped rig (its T18) is
+  what draws him there. Sheet `art/drawn/sheets/hnidko-views.png`. Tests `tests/test_drawn_creatures.py`.
 - Depends on: T44, assembly T18 (quadruped rig) and T17 (held / own-animation parts).
 - Change: `hnidko.svg` with `leg-front-a/b`, `leg-back-a/b` (knees), `mane`, `tail`, `head`
   with `muzzle`; a horse's 4-beat walk; rig entry.

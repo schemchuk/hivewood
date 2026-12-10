@@ -521,7 +521,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   he looks at it.
 - Tests: every part id in the SVG; rig.drawn.yaml = rig.json; a missing point fails by name.
 
-### T41 — Walk cycle in the rig · size M · **built** (PR open)
+### T41 — Walk cycle in the rig · size M · **done** (PR #71)
 - Depends on: T40.
 - Change: `walk` in `rig.drawn.yaml` (4 phases, legs and arms in opposite phase, a small sway
   of `body`) and in the own render (`animation/src/heroes/pose.ts`, mirroring assembly's
@@ -530,7 +530,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Tests: the 4 phases are distinct and loop (first = fifth); a hero without `leg-*` parts
   refused for `walk` by name.
 
-### T42 — Location хата, 9:16 layers, four times of day · size M · **built** (PR open)
+### T42 — Location хата, 9:16 layers, four times of day · size M · **done** (PR #72)
 - Depends on: T39.
 - Change: `art/drawn/scenes/hata-{dawn,morning,golden-evening,starry-night}/layer-*.svg`
   (sky / hut / trees and fence / road) and a flattened still each; ids in

@@ -61,9 +61,9 @@ def test_the_movements_do_what_their_names_say(rig):
     wave = [p["arm-front"] for p in c["wave"]["phases"]]
     assert max(wave) < -100 and len(set(wave)) > 1  # the arm is up and swings
     assert all(p["lift"] < 0 for p in c["sit"]["phases"])  # the figure is lower
-    looks = [p["head"] for p in c["look_around"]["phases"]]
+    looks = [p["turn"] for p in c["look_around"]["phases"]]
     assert min(looks) < 0 < max(looks)  # both sides
-    shakes = [p["head"] for p in c["head_shake"]["phases"]]
+    shakes = [p["turn"] for p in c["head_shake"]["phases"]]
     assert min(shakes) < 0 < max(shakes)
     assert all(p["arm-front"] < 0 < p["arm-back"] for p in c["hands_on_hips"]["phases"])
     assert all(p["arm-front"] > 0 > p["arm-back"] for p in c["carry"]["phases"])
@@ -177,3 +177,15 @@ def test_the_assembly_check_asks_about_every_movement_of_every_hero(rig, tmp_pat
     assert asked["assets"]["contract"] == "assets/v1.5"
     assert ("hnidko", "wave") not in acts
     assert len(asked["plan"]["shots"]) == len(acts)
+
+
+def test_every_drawn_svg_keeps_its_ground_shadow_apart_from_the_figure():
+    """T48: the shadow is a group of its own, so a lowered figure (sit) leaves it on the ground."""
+    for svg in (ROOT / "art/drawn/heroes").glob("*.svg"):
+        assert 'id="shadow"' in svg.read_text(encoding="utf-8"), svg.name
+
+
+def test_a_head_turn_is_a_field_a_movement_may_give(rig):
+    c = rig.heroes["opanas"].cycles
+    assert c is not None and "turn" in c["look_around"]["phases"][0]
+    assert "turn" in (rig.heroes["hnidko"].cycles or {})["head_shake"]["phases"][0]

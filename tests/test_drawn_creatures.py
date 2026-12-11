@@ -29,7 +29,9 @@ def test_each_creature_has_three_views_and_every_view_has_its_parts(rig, who):
     assert hero.views is not None and set(hero.views) == {"side", "back"}
     assert set(hero.parts) <= ids(hero.svg)
     for view in hero.views.values():
-        assert view.kind == hero.kind and view.parts == hero.parts
+        # T48: the front art has its legs cut at the knee, the side and back views walk whole
+        flat = tuple(q for q in hero.parts if q not in heroes.SHINS.values())
+        assert view.kind == hero.kind and view.parts == flat
         assert set(view.parts) <= ids(view.svg)
         assert len({tuple(p.values()) for p in view.walk["phases"]}) == 4
         assert view.points and "tail" in view.points

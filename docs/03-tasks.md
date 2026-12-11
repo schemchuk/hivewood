@@ -632,20 +632,18 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   Own render: `animation/src/heroes/moves.ts`, sheet `art/drawn/sheets/opanas-moves.png` (six rows,
   four moments) and clip `opanas-moves.mp4` (`MoveSheet`, `MoveClip`). `hivewood heroes --style
   drawn --assembly` now checks every movement of every hero (assets/v1.5, one act each).
-  Weak spots, honest: a head turns by tilting (no 3/4 view of the face), so `look_around` and
-  `head_shake` read as a wobble; `sit` is legs spread on the floor, the ground shadow is part of
-  the art and sinks with the figure; `carry` holds the arms against the belly, no prop;
-  the side and back views walk only. **Assembly does not render them yet**: its check names all
-  eight movement acts "not rendered by remotion-2d" until assembly T16 lists them.
-- Depends on: T44.
-- Change: `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`, `head_shake` for every
-  hero that can do them (a quadruped: only `walk`, `idle`, `head_shake`; recorded in its rig),
-  in `rig.drawn.yaml` and the own render; the writer's list of poses and `hivewood validate`
-  take them; the director's and assembly's lists get them through assets (director#27,
-  assembly#16).
-- Accept: a clip per movement on one hero; `assembly check` names no movement problem.
-- Tests: each movement defined for each rig that lists it; an action a rig does not list is
-  refused by name.
+  Reworked on his word 2026-12-11 (`feat/T48-sit-and-turn`): the legs of the five humans are cut at
+  the knee (`knees: true`, parts `shin-back` / `shin-front`, `tools/drawn_knees.py`), a shin follows
+  its leg and bends about the knee point (`parent` in the assets points), so `sit` has bent knees;
+  a head turn is a phase field `turn` (-1..1: the head narrows and shifts, eyes and mouth go
+  further, a small tilt besides) for `look_around` and `head_shake`; the ground shadow is its own
+  group `shadow` in every drawn SVG and stays on the ground. Assembly T16 (schemchuk/assembly#38)
+  draws the same from the same data; `hivewood heroes --style drawn --assembly` passes for every
+  movement of every hero (run it against a checkout of assembly at `95903b6` or later; the live
+  clone `~/.local/share/assembly` must be pulled first).
+  Weak spots, honest: the nose and brows do not shift with the eyes; чорт's face is a picture, so
+  his turn only narrows it; `carry` holds the arms against the belly, no prop; the cut shows a
+  raw edge at the bent knee; the side and back views walk only.
 
 ### T49 — Switch the release to the new style · size S · **OK**
 - Depends on: T43-T48, T51, T52, assembly T12-T18 (assembly#31, approved), director T17 (director#28, approved).

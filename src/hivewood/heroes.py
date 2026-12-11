@@ -71,6 +71,7 @@ HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {
     "parts",
     "points",
     "cycles",
+    "knees",
 }
 # A view of a drawn hero (T53): its own art, joints and walk; the blink is the hero's.
 VIEW_KEYS = {"svg", "neck", "front", "back", "legs", "walk", "parts", "points"}
@@ -110,9 +111,23 @@ POSES_DRAWN = ("idle", "talking", "point", "shrug", "laugh")
 MOVES_T48 = ("wave", "sit", "carry", "look_around", "hands_on_hips", "head_shake")
 CYCLES = ("walk", *MOVES_T48)
 CYCLE_FIELDS = {
-    "human": ("leg-front", "leg-back", "arm-front", "arm-back", "head", "lift", "sway"),
-    "quadruped": ("head", "lift", "sway"),
+    "human": (
+        "leg-front",
+        "leg-back",
+        "shin-front",
+        "shin-back",
+        "arm-front",
+        "arm-back",
+        "head",
+        "turn",
+        "lift",
+        "sway",
+    ),
+    "quadruped": ("head", "turn", "lift", "sway"),
 }
+# A hero with `knees: true` has its legs cut at the knee (T48, tools/drawn_knees.py): the parts
+# `shin-back` / `shin-front` follow their leg and bend around its `knee` point.
+SHINS = {"leg-back": "shin-back", "leg-front": "shin-front"}
 KIND_MOVES = {"human": MOVES_T48, "quadruped": ("head_shake",)}
 SVG_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 
@@ -137,6 +152,7 @@ class Hero:
     kind: str = "human"  # drawn rigs only: human or quadruped
     parts: tuple[str, ...] = ()  # drawn rigs only: the part ids back to front (not the face)
     cycles: dict[str, dict[str, Any]] | None = None  # drawn rigs only (T48): name -> cycle
+    knees: bool = False  # drawn rigs only (T48): the legs are cut at the knee (shin parts)
     points: dict[str, tuple[float, float]] | None = None  # drawn rigs only: part -> pivot
 
 
@@ -291,7 +307,7 @@ def _views(
 
 
 def _cycles(
-    file: Path, where: str, raw: Any, moves: list[str], kind: str, holds: bool
+    file: Path, where: str, raw: Any, moves: list[str], kind: str, holds: bool, knees: bool
 ) -> dict[str, dict[str, Any]]:
     """The movements after walk (T48): each listed in `moves` has a cycle, each cycle is listed."""
     raw = {} if raw is None else raw
@@ -318,6 +334,8 @@ def _cycles(
         if isinstance(frames, bool) or not isinstance(frames, int) or frames < len(phases):
             raise HeroError(f"{file}: {at}: cycle must be a whole number of frames >= the phases")
         allowed = set(CYCLE_FIELDS[kind]) - ({"arm-back"} if holds else set())
+        if not knees:
+            allowed -= set(SHINS.values())
         fields = sorted(phases[0]) if isinstance(phases[0], dict) else []
         if not fields:
             raise HeroError(f"{file}: {at}: phases[0] must be a mapping with a field")
@@ -328,6 +346,11 @@ def _cycles(
             for field, value in phase.items():
                 if field not in allowed:
                     why = " (it holds a prop)" if holds and field == "arm-back" else ""
+                    why = (
+                        " (the legs are not cut at the knee)"
+                        if field in SHINS.values() and not knees
+                        else why
+                    )
                     raise HeroError(f"{file}: {at}: phases[{i}]: {field} cannot turn here{why}")
                 if isinstance(value, bool) or not isinstance(value, int | float):
                     raise HeroError(f"{file}: {at}: phases[{i}].{field} must be a number")
@@ -369,6 +392,11 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
     if kind not in KIND_PARTS:
         raise HeroError(f"{file}: {where}: kind must be one of {', '.join(KIND_PARTS)}")
     parts = _parts(file, where, raw.get("parts"), kind) if drawn else ()
+    knees = raw.get("knees", False) if drawn else False
+    if not isinstance(knees, bool) or (knees and kind != "human"):
+        raise HeroError(f"{file}: {where}: knees must be true or false (a human only)")
+    if knees:
+        parts = tuple(q for p in parts for q in ((p, SHINS[p]) if p in SHINS else (p,)))
     if drawn:
         bare = [p for p in poses if p not in POSES_DRAWN and p not in CYCLES]
         if bare:
@@ -392,7 +420,10 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
         kind=kind,
         parts=parts,
         points=_pivots(file, where, raw.get("points"), parts) if drawn else None,
-        cycles=_cycles(file, where, raw.get("cycles"), poses, kind, holds) if drawn else None,
+        cycles=_cycles(file, where, raw.get("cycles"), poses, kind, holds, knees)
+        if drawn
+        else None,
+        knees=knees,
     )
 
 
@@ -452,6 +483,8 @@ def _json_entry(hero: Hero) -> dict[str, Any]:
         entry["walk"] = hero.walk
     if hero.cycles:
         entry["cycles"] = hero.cycles
+    if hero.knees:
+        entry["knees"] = True
     if hero.kind != "human":
         entry["kind"] = hero.kind
     if hero.points:
@@ -540,7 +573,12 @@ def _drawn_rig(rig: Rig, hero: Hero) -> dict[str, Any]:
             leg: {"pivot": list(joints["hip"]), "knee": list(joints["knee"])}
             for leg, joints in hero.legs.items()
         }
-        | {part: {"pivot": list(point)} for part, point in (hero.points or {}).items()},
+        | {part: {"pivot": list(point)} for part, point in (hero.points or {}).items()}
+        | {
+            SHINS[leg]: {"pivot": list(joints["knee"]), "parent": leg}
+            for leg, joints in hero.legs.items()
+            if hero.knees and leg in SHINS
+        },
     }
     if hero.holds:
         spec["holds"] = True

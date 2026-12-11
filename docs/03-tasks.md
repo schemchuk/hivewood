@@ -621,7 +621,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: a sheet of all eight locations (all times of day); he looks at it.
 - Tests: as T42 for every id; the count of ids is 4 x 4 + 4 = 20.
 
-### T48 — Extended movements · size M · **built, awaits his look**
+### T48 — Extended movements · size M · **done, accepted by him 2026-12-11**
 - Built 2026-12-11 (`feat/T48-movements`): `cycles` in `characters/rig.drawn.yaml` (one looped cycle
   of a few phases per movement, any of leg-front, leg-back, arm-front, arm-back, head, lift, sway,
   same fields in every phase), checked in `heroes.py` (`_cycles`) and written to `rig.drawn.json`,

@@ -9,7 +9,7 @@ Handoff for the next session (updated 2026-12-10).
   every hero (Гнідко too); чорт's trident follows `arm-back`, both tails `own: swish` in `assets.yaml`
   and the own render; a `--style classic` build of 004 through assembly passes `hivewood check`.
   His "так" came (Telegram 12:49): Гнідко now walks four-beat in all three views (each leg a quarter
-  cycle after the one before; `assembly check` ok). **Accepted by him 2026-12-11 ("ок", watched 013): T55 done.** Next: T44 (Степан, Одарка, Гриць: his look at their six sheets).
+  cycle after the one before; `assembly check` ok). **Accepted by him 2026-12-11 ("ок", watched 013): T55 done.** T44 accepted too.
 
 - **T49 built (his word 2026-12-11: "бери т49"):** `characters/style.yaml` now `drawn` for heroes and
   scenes; rollback = one word. 519 tests green. Next: the live checkout takes it on merge, the next
@@ -33,8 +33,7 @@ Handoff for the next session (updated 2026-12-10).
 
 - **T44 built (his word 2026-12-10: draw them in every view for walking):** Степан, Одарка and Гриць Якович
   in front, side and back views (`tools/drawn_humans.py`, sheets `art/drawn/sheets/<id>-views.png` and
-  `<id>.png`), rigged with a walk per view, Гриць with `holds` (his stick). Awaits his look at the six sheets
-  (T44's accept).
+  `<id>.png`), rigged with a walk per view, Гриць with `holds` (his stick). Accepted by him 2026-12-11 (he looked at the six sheets).
 
 - **T45 and T46 done, accepted by him 2026-12-11 (чорт and the horse; the backs of the heads are still drawn by me, no sheet has them)** — built (his word 2026-12-10: draw чорт and Гнідко in every view):** `tools/drawn_creatures.py`,
   sheets `art/drawn/sheets/chort-views.png`, `hnidko-views.png`. The rig now knows `kind: quadruped`, a

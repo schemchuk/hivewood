@@ -562,7 +562,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   shot sizes (the plan chose medium_close and close, the legs are not in frame) and the own
   render shows the whole stage, so the two do not yet show the same walk.
 
-### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **built, awaits his look**
+### T44 — The other walkers: Степан, Одарка, Гриць Якович · size M · **done, accepted by him 2026-12-11**
 - Built 2026-12-10 (`feat/T44-walkers`, his word: draw them in every view for walking): `tools/drawn_humans.py`
   writes `art/drawn/heroes/<id>.svg`, `<id>-side.svg`, `<id>-back.svg` for the three (own skeleton
   and costume each, over his turnarounds), `characters/rig.drawn.yaml` has them with views, a walk

@@ -752,7 +752,7 @@ and his ElevenLabs key.
 - Accept: the pilot's Опанас walks in from `left`, stops, speaks, walks out to `right`, never
   sideways with his face to the viewer; the two renders agree in golden frames.
 
-### T55 — What assembly T18 asks of us: walks in the assets, held and own-animation parts · size M · **open**
+### T55 — What assembly T18 asks of us: walks in the assets, held and own-animation parts · size M · **done, awaits his look at the clip**
 - Source: assembly T18 (PR #40, `349a0e2`, 2026-12-11), its acceptance on episode 013-20261211
   (read only). Assembly draws the quadruped from our rig data and passes `assembly check`; what it
   found is on our side.
@@ -770,6 +770,17 @@ and his ElevenLabs key.
      before changing the gait.
   4. **Classic daily path.** `characters/style.yaml` is drawn since T49, so the classic path is not
      a daily build any more; keep one test build with `--style classic` through assembly.
+- Done 2026-12-11 (`feat/T55-acts-parents`; assembly `349a0e2`, director `9b7f3cb`): (1) the drawn
+  script's `context` asks the director for a walk in and a walk out for every hero, Гнідко too
+  (`beats.STAGING`); `acts` come from its `moves` with `from`/`to` (`plan_acts`, T54); a hero the plan
+  never walks is logged (`assets.standing_heroes`). Episode 013 built again through assembly, no
+  `render.fallback.txt`: six `acts`, all four heroes walk. (2) `characters/rig.drawn.yaml` `points`
+  take `parent` and `own`: чорт's `trident` follows `arm-back` (the back hand), both tails have
+  `own: swish`, a looped `cycles.swish` that no `moves` list names (the director is never offered
+  it), every view the same; `assets.yaml` writes them, `rig.drawn.json` carries `links` and the cycle,
+  `DrawnStage.tsx` draws the same numbers (the old invented tail sway is gone). (3) **Not done, his
+  word first:** Гнідко's four-beat gait; asked through the producer's bot. (4) `--style classic`
+  test build of episode 004 through assembly passes `hivewood check`. Tests: `tests/test_drawn_parts.py`.
 - Accept: a rebuilt 013 through assembly with no fallback, where Гнідко and the others walk in and
   out; the trident stays in the hand and the tails swish standing; his look at the clip.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`

@@ -1,7 +1,7 @@
 import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
 import { useId } from "react";
 import { useSvg } from "./Hero";
-import { canWalk, walkOfView } from "./heroes/walk";
+import { canWalk, walkAt, walkOfView, type WalkCycle } from "./heroes/walk";
 import { poseOf } from "./heroes/pose";
 import drawn from "./heroes/rig.drawn.json";
 import opanasDrawn from "../../art/drawn/heroes/opanas.svg";
@@ -84,6 +84,8 @@ type DrawnRig = {
   back: number[];
   legs: Record<string, { hip: number[] }>;
   points?: Record<string, number[]>;
+  links?: Record<string, { parent?: string; own?: string }>; // T55: a held part, a part's own movement
+  cycles?: Record<string, WalkCycle>;
   kind?: string;
   views?: Record<string, DrawnRig>;
 };
@@ -105,6 +107,20 @@ const SIDE_SVGS: Record<string, string> = {
   hryts: hrytsSide,
   chort: chortSide,
   hnidko: hnidkoSide,
+};
+// The turn and pivot of the part a held part follows: an arm or the head (their pivots are the
+// rig's shoulders and neck), or a leg. Null for a part nothing here turns.
+const parentTurn = (
+  parent: string,
+  rig: DrawnRig,
+  step: Record<string, number> | null,
+  pose: { head: number; front: number; back: number },
+): { deg: number; pivot: number[] } | null => {
+  if (parent === "arm-front") return { deg: step ? (step["arm-front"] ?? 0) : pose.front, pivot: rig.front };
+  if (parent === "arm-back") return { deg: step ? (step["arm-back"] ?? 0) : pose.back, pivot: rig.back };
+  if (parent === "head") return { deg: pose.head, pivot: rig.neck };
+  const leg = rig.legs[parent];
+  return leg && step ? { deg: step[parent] ?? 0, pivot: leg.hip } : null;
 };
 const H = 640; // hero height on the canvas, feet on GROUND_Y like the classic heroes
 const W = (H * drawn.viewbox[0]) / drawn.viewbox[1];
@@ -154,8 +170,17 @@ const DrawnHero: React.FC<{
         ]),
     // every leg of the rig turns around its hip (two for a human, four for a quadruped)
     ...(step ? Object.entries(rig.legs).map(([leg, p]) => turn(scope, leg, step[leg] ?? 0, p.hip)) : []),
-    // the tail swings against the body around its root
-    ...(rig.points?.tail ? [turn(scope, "tail", (step ? -step.sway * 4 : Math.sin(episodeFrame / 18) * 3), rig.points.tail)] : []),
+    // a part with its own movement (the tail's swish) plays it all the time, standing or walking;
+    // the same numbers as `moves` of assets.yaml, driven by the episode frame
+    ...Object.entries(rig.links ?? {}).flatMap(([part, { own }]) => {
+      const cycle = own ? RIGD[who].cycles?.[own] : undefined;
+      return cycle && rig.points?.[part] ? [turn(scope, part, walkAt(cycle, episodeFrame)[part] ?? 0, rig.points[part])] : [];
+    }),
+    // a held part (the trident) follows the turn of its parent (the hand that holds it)
+    ...Object.entries(rig.links ?? {}).flatMap(([part, { parent }]) => {
+      const at = parent ? parentTurn(parent, rig, step, pose) : null;
+      return at ? [turn(scope, part, at.deg, at.pivot)] : [];
+    }),
   ].join("\n");
   const lift = (step ? step.lift : 0) * K + pose.lift;
   const sway = step ? step.sway : 0;

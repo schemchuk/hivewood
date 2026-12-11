@@ -9,7 +9,7 @@ Handoff for the next session (updated 2026-12-10).
   every hero (Гнідко too); чорт's trident follows `arm-back`, both tails `own: swish` in `assets.yaml`
   and the own render; a `--style classic` build of 004 through assembly passes `hivewood check`.
   His "так" came (Telegram 12:49): Гнідко now walks four-beat in all three views (each leg a quarter
-  cycle after the one before; `assembly check` ok). **Open:** his look at the 013 clip and the gait.
+  cycle after the one before; `assembly check` ok). **Accepted by him 2026-12-11 ("ок", watched 013): T55 done.** Next: T43 pilot look, T44.
 
 - **T49 built (his word 2026-12-11: "бери т49"):** `characters/style.yaml` now `drawn` for heroes and
   scenes; rollback = one word. 519 tests green. Next: the live checkout takes it on merge, the next

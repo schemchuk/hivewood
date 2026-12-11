@@ -752,7 +752,7 @@ and his ElevenLabs key.
 - Accept: the pilot's Опанас walks in from `left`, stops, speaks, walks out to `right`, never
   sideways with his face to the viewer; the two renders agree in golden frames.
 
-### T55 — What assembly T18 asks of us: walks in the assets, held and own-animation parts · size M · **done, awaits his look at the clip**
+### T55 — What assembly T18 asks of us: walks in the assets, held and own-animation parts · size M · **done, accepted 2026-12-11 (his "ок")**
 - Source: assembly T18 (PR #40, `349a0e2`, 2026-12-11), its acceptance on episode 013-20261211
   (read only). Assembly draws the quadruped from our rig data and passes `assembly check`; what it
   found is on our side.

@@ -4,6 +4,7 @@ import { SceneSheet, sceneSheetSize } from "./SceneSheet";
 import { SceneStill } from "./SceneStill";
 import { Sheet, sheetSize, type SheetProps } from "./Sheet";
 import { HEIGHT, WIDTH } from "./theme";
+import { MOVE_CLIP_FRAMES, MoveClip, MoveSheet, moveClipSize, moveSheetSize } from "./MoveClip";
 import { WALK_CLIP_FRAMES, WalkClip, WalkSheet, walkClipSize, walkSheetSize } from "./WalkClip";
 import type { Timeline } from "./types";
 
@@ -61,6 +62,8 @@ export const RemotionRoot: React.FC = () => (
     defaultProps={{ scene: "fence" }}
   />
   <Still id="WalkSheet" component={WalkSheet} {...walkSheetSize} />
+  <Still id="MoveSheet" component={MoveSheet} {...moveSheetSize} />
+  <Composition id="MoveClip" component={MoveClip} durationInFrames={MOVE_CLIP_FRAMES} fps={30} {...moveClipSize} />
   <Composition id="WalkClip" component={WalkClip} durationInFrames={WALK_CLIP_FRAMES} fps={30} {...walkClipSize} />
   </>
 );

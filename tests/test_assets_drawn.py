@@ -142,19 +142,28 @@ def test_changing_a_scene_layer_changes_the_output(root):
 
 
 def test_a_movement_the_rig_lacks_fails_by_name(root):
-    rig_edit(root, lambda d: d["heroes"]["opanas"]["moves"].append("wave"))
-    rig = yaml.safe_load((root / heroes.RIG_DRAWN_YAML).read_text("utf-8"))
-    rig["draws"].append("wave")
-    (root / heroes.RIG_DRAWN_YAML).write_text(yaml.safe_dump(rig), encoding="utf-8")
-    with pytest.raises(heroes.HeroError, match="moves lists wave but the rig has no cycle"):
+    rig_edit(root, lambda d: d["heroes"]["opanas"]["cycles"].pop("wave"))
+    with pytest.raises(heroes.HeroError, match="moves has wave but there is no cycle"):
         heroes.load(root, drawn=True)
-    with pytest.raises(heroes.HeroError, match="moves lists wave"):
+    with pytest.raises(heroes.HeroError, match="moves has wave"):
         drawn(root)
 
 
 def test_a_plan_movement_the_hero_lacks_is_named(root):
-    with pytest.raises(AssetsError, match="shot s1: opanas has no movement 'wave'"):
-        drawn(root, walk_plan("wave"))
+    with pytest.raises(AssetsError, match="shot s1: opanas has no movement 'moonwalk'"):
+        drawn(root, walk_plan("moonwalk"))
+
+
+@pytest.mark.parametrize("move", heroes.MOVES_T48)
+def test_every_movement_of_t48_reaches_assembly_and_matches_the_own_render(root, move):
+    """T48: a plan asks for the movement, the act and the hero's `moves` carry the cycle, and it
+    is the very cycle the own render reads from rig.drawn.json."""
+    _, doc = drawn(root, walk_plan(move))
+    Draft202012Validator(SCHEMA).validate(doc)
+    assert doc["acts"] == [{"hero": "opanas", "move": move, "shot": "s1"}]
+    own = json.loads((REPO / heroes.RIG_DRAWN_JSON).read_text("utf-8"))["heroes"]["opanas"]
+    assert doc["heroes"][0]["moves"][move] == own["cycles"][move]
+    assert move not in doc["heroes"][0]["poses"]
 
 
 def test_no_plan_no_acts(root):

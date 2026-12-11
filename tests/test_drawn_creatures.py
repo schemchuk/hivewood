@@ -52,7 +52,7 @@ def test_hnidko_is_a_quadruped_that_walks_on_a_diagonal(rig):
             assert phase["leg-front-a"] == phase["leg-back-b"] or abs(phase["leg-front-a"]) <= 3
             assert phase["leg-front-a"] * phase["leg-front-b"] <= 0
         assert "head" in view.walk["phases"][0]
-    assert hero.poses == ("idle", "talking", "walk")
+    assert hero.poses == ("idle", "talking", "walk", "head_shake")  # T48 added the last
 
 
 def test_a_quadruped_without_a_leg_is_refused_by_name(tmp_path):

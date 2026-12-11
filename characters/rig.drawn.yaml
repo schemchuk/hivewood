@@ -6,8 +6,8 @@
 # Heroes join this file as their art is drawn (T40 Опанас, T44 the others, T45-T46 чорт, Гнідко).
 
 adapter: remotion-2d
-# `moves` of a hero start with the five of the classic rig; walk came in T41.
-draws: [idle, talking, point, shrug, laugh, walk]
+# `moves` of a hero start with the five of the classic rig; walk came in T41, the other six in T48.
+draws: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
 
 viewbox: [300, 400]
 
@@ -46,7 +46,52 @@ heroes:
         - {leg-front: -6, leg-back: 2, arm-front: 0, arm-back: 5, lift: 5, sway: 0}
         - {leg-front: -2, leg-back: 14, arm-front: -12, arm-back: -2, lift: 0, sway: -1}
         - {leg-front: -2, leg-back: 6, arm-front: -5, arm-back: 0, lift: 5, sway: 0}
-    moves: [idle, talking, point, shrug, laugh, walk]
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+    # The movements after walk (T48): looped, the phases blended one into the next like the
+    # walk. Any of leg-front, leg-back, arm-front, arm-back (degrees around hip / shoulder),
+    # head (around the neck), lift (px up) and sway (degrees); every phase gives the same fields.
+    # A negative arm-front raises it outward (to the viewer's right), a positive arm-back raises
+    # it outward (to the left); a positive leg-front turns the foot inward. The side and back
+    # views walk only. A hero that holds a prop never turns arm-back (no two-handed carry).
+    cycles:
+      wave: &wave
+        cycle: 24
+        phases:
+          - {arm-front: -140, head: 3, sway: 0}
+          - {arm-front: -160, head: 4, sway: 1}
+          - {arm-front: -140, head: 3, sway: 0}
+          - {arm-front: -118, head: 2, sway: -1}
+      sit: &sit
+        cycle: 48
+        phases:
+          - {leg-front: -64, leg-back: 64, lift: -56, head: 0}
+          - {leg-front: -64, leg-back: 64, lift: -55, head: 2}
+      carry: &carry
+        cycle: 24
+        phases:
+          - {arm-front: 38, arm-back: -38, lift: 0, sway: 0}
+          - {arm-front: 40, arm-back: -40, lift: 2, sway: 1}
+          - {arm-front: 38, arm-back: -38, lift: 0, sway: 0}
+          - {arm-front: 36, arm-back: -36, lift: 2, sway: -1}
+      look_around: &look
+        cycle: 72
+        phases:
+          - {head: -22, sway: 1}
+          - {head: 0, sway: 0}
+          - {head: 22, sway: -1}
+          - {head: 0, sway: 0}
+      hands_on_hips: &hips
+        cycle: 48
+        phases:
+          - {arm-front: -34, arm-back: 34, head: 0, lift: 0}
+          - {arm-front: -33, arm-back: 33, head: 2, lift: 1}
+      head_shake: &shake
+        cycle: 16
+        phases:
+          - {head: 0}
+          - {head: -14}
+          - {head: 0}
+          - {head: 14}
     # views (T53): how the hero looks from the side and from behind, so it never slides sideways
     # facing the viewer. `side` looks to the right (a hero walking left is drawn mirrored);
     # `back` is a hero walking away. Each has its own SVG with the same part ids, its own
@@ -110,7 +155,14 @@ heroes:
         - {leg-front: -6, leg-back: 2, arm-front: 0, arm-back: 5, lift: 5, sway: 0}
         - {leg-front: -2, leg-back: 14, arm-front: -12, arm-back: -2, lift: 0, sway: -1}
         - {leg-front: -2, leg-back: 6, arm-front: -5, arm-back: 0, lift: 5, sway: 0}
-    moves: [idle, talking, point, shrug, laugh, walk]
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      wave: *wave
+      sit: *sit
+      carry: *carry
+      look_around: *look
+      hands_on_hips: *hips
+      head_shake: *shake
     views:
       side:
         svg: art/drawn/heroes/stepan-side.svg
@@ -170,7 +222,14 @@ heroes:
         - {leg-front: -5, leg-back: 2, arm-front: 0, arm-back: 4, lift: 4, sway: 0}
         - {leg-front: -2, leg-back: 11, arm-front: -10, arm-back: -2, lift: 0, sway: -1}
         - {leg-front: -2, leg-back: 5, arm-front: -4, arm-back: 0, lift: 4, sway: 0}
-    moves: [idle, talking, point, shrug, laugh, walk]
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      wave: *wave
+      sit: *sit
+      carry: *carry
+      look_around: *look
+      hands_on_hips: *hips
+      head_shake: *shake
     views:
       side:
         svg: art/drawn/heroes/odarka-side.svg
@@ -231,7 +290,24 @@ heroes:
         - {leg-front: -4, leg-back: 2, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
         - {leg-front: -2, leg-back: 10, arm-front: -8, arm-back: 0, lift: 0, sway: -1}
         - {leg-front: -2, leg-back: 4, arm-front: -3, arm-back: 0, lift: 4, sway: 0}
-    moves: [idle, talking, point, shrug, laugh, walk]
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      wave: *wave
+      sit: *sit
+      carry:
+        cycle: 24
+        phases:
+          - {arm-front: 38, lift: 0, sway: 0}
+          - {arm-front: 40, lift: 2, sway: 1}
+          - {arm-front: 38, lift: 0, sway: 0}
+          - {arm-front: 36, lift: 2, sway: -1}
+      look_around: *look
+      hands_on_hips:
+        cycle: 48
+        phases:
+          - {arm-front: -34, head: 0, lift: 0}
+          - {arm-front: -33, head: 2, lift: 1}
+      head_shake: *shake
     views:
       side:
         svg: art/drawn/heroes/hryts-side.svg
@@ -296,7 +372,24 @@ heroes:
         - {leg-front: -4, leg-back: 2, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
         - {leg-front: -2, leg-back: 10, arm-front: -8, arm-back: 0, lift: 0, sway: -1}
         - {leg-front: -2, leg-back: 4, arm-front: -3, arm-back: 0, lift: 4, sway: 0}
-    moves: [idle, talking, point, shrug, laugh, walk]
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      wave: *wave
+      sit: *sit
+      carry:
+        cycle: 24
+        phases:
+          - {arm-front: 38, lift: 0, sway: 0}
+          - {arm-front: 40, lift: 2, sway: 1}
+          - {arm-front: 38, lift: 0, sway: 0}
+          - {arm-front: 36, lift: 2, sway: -1}
+      look_around: *look
+      hands_on_hips:
+        cycle: 48
+        phases:
+          - {arm-front: -34, head: 0, lift: 0}
+          - {arm-front: -33, head: 2, lift: 1}
+      head_shake: *shake
     views:
       side:
         svg: art/drawn/heroes/chort-side.svg
@@ -371,7 +464,10 @@ heroes:
         - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
         - {leg-front-a: 3, leg-front-b: -3, leg-back-a: -3, leg-back-b: 3, head: -2, lift: 0, sway: -1}
         - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
-    moves: [idle, talking, walk]
+    moves: [idle, talking, walk, head_shake]
+    # a horse: walk, idle and head_shake only (T48)
+    cycles:
+      head_shake: *shake
     views:
       side:
         svg: art/drawn/heroes/hnidko-side.svg

@@ -4,6 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **T47 closed (his word 2026-12-11), T48 built:** `wave`, `sit`, `carry`, `look_around`,
+  `hands_on_hips`, `head_shake` as `cycles` in `rig.drawn.yaml` for all humans (Гнідко: only
+  `head_shake`), own render `moves.ts`, sheet and clip `art/drawn/sheets/opanas-moves.*`, and
+  `hivewood heroes --style drawn --assembly`. Awaits his look. Assembly names the new movements
+  "not rendered" until its T16 (next); weak spots in `docs/03-tasks.md` T48.
+
 - **T47 done, accepted 2026-12-11 (his word: make the locations):** sixteen new scene ids (river, well, fence in four
   times of day; tavern, garage, forge, fair) made from his own pictures, `tools/drawn_locations.py`, sheet
   `art/drawn/sheets/locations.png`, twenty ids in `scenes/scenes.drawn.yaml`. One layer each (no

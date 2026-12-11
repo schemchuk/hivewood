@@ -130,6 +130,149 @@ def trident(x: float, hand_y: float, tilt: float = 0.0) -> str:
     )
 
 
+BROW = "#6f6a60"
+IRIS = "#7ea6ae"
+
+
+def c_eyes(lx: float, rx_: float, y: float) -> str:
+    """Чорт's narrow pale eyes with heavy lids and bags; an almond white, a pale iris."""
+
+    def one(x: float, d: int) -> str:
+        return (
+            f'<path d="M{f(x - 11)} {f(y)} Q{f(x)} {f(y - 8)} {f(x + 11)} {f(y)} Q{f(x)} {f(y + 6)} {f(x - 11)} {f(y)} Z" fill="#fff" stroke-width="1.6"/>'
+            f'<circle cx="{f(x + d)}" cy="{f(y - 0.5)}" r="4.4" fill="{IRIS}" stroke-width="1"/>'
+            f'<circle cx="{f(x + d)}" cy="{f(y - 0.5)}" r="1.8" fill="{LINE}" stroke="none"/>'
+            f'<path d="M{f(x - 12)} {f(y - 1)} Q{f(x)} {f(y - 11)} {f(x + 12)} {f(y - 1)}" fill="none" stroke-width="1.8"/>'
+            f'<path d="M{f(x - 8)} {f(y + 7)} Q{f(x)} {f(y + 10)} {f(x + 8)} {f(y + 7)}" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.5"/>'
+        )
+
+    closed = "".join(
+        f'<path d="M{f(x - 10)} {f(y)} Q{f(x)} {f(y + 6)} {f(x + 10)} {f(y)}"/>' for x in (lx, rx_)
+    )
+    return (
+        f'<g id="eyes-open">{one(lx, 1)}{one(rx_, 1)}</g>\n  '
+        f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3">{closed}</g>'
+    )
+
+
+def chort_head(view: str, cx: float, cy: float, ear, horn) -> str:
+    skin = SKIN
+    if view == "front":
+        face = (
+            # a broad face: high forehead, cheekbones, a firm jaw
+            f'<path d="M114 96 Q112 66 150 60 Q188 66 186 96 Q188 118 182 134 Q174 154 150 158 Q126 154 118 134 Q112 118 114 96 Z" fill="{skin}"/>'
+            # the hair is a low rim at the sides and a thin line over a bare, high forehead
+            f'<path d="M114 98 Q108 70 130 60 Q150 54 170 60 Q192 70 186 98 Q184 82 178 76 Q150 64 122 76 Q116 82 114 98 Z" fill="{HAIR}"/>'
+            f'<path d="M126 78 Q150 66 174 78" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.2"/>'
+        )
+        wrinkles = f'<path d="M132 82 Q150 78 168 82 M136 88 Q150 85 164 88" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.3"/>'
+        brows = f'<path d="M121 99 Q133 92 146 98 M154 98 Q167 92 179 99" fill="none" stroke="{BROW}" stroke-width="5"/>'
+        nose = (
+            f'<path d="M146 106 Q145 120 138 129 Q140 137 150 137 Q160 137 162 129 Q155 120 154 106" fill="{SKIN_SHADE}" fill-opacity=".35" stroke-width="1.6"/>'
+            f'<path d="M141 132 Q150 139 159 132" fill="none" stroke-width="1.8"/>'
+            f'<ellipse cx="145" cy="133" rx="2.2" ry="1.6" fill="{LINE}" stroke="none"/><ellipse cx="155" cy="133" rx="2.2" ry="1.6" fill="{LINE}" stroke="none"/>'
+        )
+        folds = f'<path d="M138 132 Q132 142 133 152 M162 132 Q168 142 167 152" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.5"/>'
+        mole = f'<circle cx="172" cy="126" r="3" fill="{HORN}" stroke="none"/>'
+        return (
+            ear(cx - 36, -1)
+            + ear(cx + 36, 1)
+            + face
+            + wrinkles
+            + horn(126, -1)
+            + horn(174, 1)
+            + c_eyes(134, 166, 107)
+            + brows
+            + nose
+            + folds
+            + mole
+            + dh.mouths(150, 144, lips="#9a5a4a")
+        )
+    # side: a long nose, a heavy brow, a flat thin mouth, the hair a low rim at the back
+    return (
+        f'<path d="M136 {f(cy - 4)} L124 {f(cy - 24)} L148 {f(cy + 10)} Z" fill="{skin}"/>'
+        f'<path d="M118 100 Q116 66 150 60 Q180 60 186 86 L188 100 L190 106 Q203 121 201 133 Q198 140 191 139 L188 146 Q186 156 180 156 L170 158 Q150 164 136 150 Q120 134 118 100 Z" fill="{skin}"/>'
+        f'<path d="M116 104 Q108 70 136 60 Q150 56 164 60 Q142 70 130 84 Q124 94 126 108 Z" fill="{HAIR}"/>'
+        + horn(146, -1)
+        + f'<ellipse cx="140" cy="{f(cy + 4)}" rx="7" ry="11" fill="{skin}"/>'
+        f'<path d="M168 82 Q176 79 186 84 M170 90 Q178 88 186 92" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.2"/>'
+        f'<path d="M164 99 Q175 94 186 100" fill="none" stroke="{BROW}" stroke-width="5"/>'
+        f'<g id="eyes-open"><path d="M166 108 Q176 99 186 108 Q176 115 166 108 Z" fill="#fff" stroke-width="1.6"/><circle cx="178" cy="107.5" r="4.2" fill="{IRIS}" stroke-width="1"/><circle cx="178.8" cy="107.5" r="1.8" fill="{LINE}" stroke="none"/><path d="M165 106 Q176 97 187 106" fill="none" stroke-width="1.8"/></g>\n  '
+        f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3"><path d="M168 108 Q176 114 184 108"/></g>\n  '
+        f'<path d="M168 116 Q176 119 184 116" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.4"/>'
+        f'<path d="M191 133 Q197 135 193 139" fill="none" stroke-width="1.8"/>'
+        f'<path d="M176 138 Q172 148 176 154" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.4"/>'
+        f'<circle cx="170" cy="130" r="3" fill="{HORN}" stroke="none"/>'
+        + dh.side_mouth(180, 148, lips="#9a5a4a")
+    )
+
+
+FRAME = "#4a4a50"
+GLOW = "#b8b8bc"
+
+
+def g_glass(x: float, y: float, w: float = 26, h: float = 18) -> str:
+    return f'<rect x="{f(x - w / 2)}" y="{f(y - h / 2)}" width="{w}" height="{h}" rx="3" fill="#e8f0f0" fill-opacity=".35" stroke="{FRAME}" stroke-width="2.2"/>'
+
+
+def g_eyes(lx: float, rx_: float, y: float) -> str:
+    def one(x: float) -> str:
+        return (
+            f'<path d="M{f(x - 8)} {f(y)} Q{f(x)} {f(y - 6)} {f(x + 8)} {f(y)} Q{f(x)} {f(y + 5)} {f(x - 8)} {f(y)} Z" fill="#fff" stroke-width="1.6"/>'
+            f'<circle cx="{f(x)}" cy="{f(y)}" r="3.4" fill="#7e98a6" stroke-width="1"/><circle cx="{f(x)}" cy="{f(y)}" r="1.5" fill="{LINE}" stroke="none"/>'
+        )
+
+    closed = "".join(
+        f'<path d="M{f(x - 8)} {f(y)} Q{f(x)} {f(y + 5)} {f(x + 8)} {f(y)}"/>' for x in (lx, rx_)
+    )
+    return (
+        f'<g id="eyes-open">{one(lx)}{one(rx_)}</g>\n  '
+        f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3">{closed}</g>'
+    )
+
+
+def gnidko_head(view: str, grey: str, shade: str, mane: str) -> str:
+    if view == "front":
+        # a long, narrow horse face with a man's heavy brows, wire glasses, a big muzzle
+        return (
+            f'<path d="M122 62 L110 16 L140 50 Z M178 62 L190 16 L160 50 Z" fill="{grey}"/>'
+            f'<path d="M123 54 L115 26 L134 48 Z M177 54 L185 26 L166 48 Z" fill="{shade}" stroke="none"/>'
+            f'<path d="M124 60 Q150 40 176 60 Q184 86 176 112 Q170 130 168 142 Q166 156 150 158 Q134 156 132 142 Q130 130 124 112 Q116 86 124 60 Z" fill="{grey}"/>'
+            f'<path d="M134 52 Q150 44 166 52 Q150 58 134 52 Z" fill="{mane}" stroke-width="1.5"/>'
+            f'<path d="M132 66 Q150 60 168 66 M134 72 Q150 68 166 72" fill="none" stroke="{shade}" stroke-width="1.5"/>'
+            f'<path d="M126 92 Q130 78 134 70 M174 92 Q170 78 166 70" fill="none" stroke="#c9c9cd" stroke-width="3" stroke-linecap="round"/>'
+            + g_eyes(134, 166, 92)
+            + g_glass(134, 92)
+            + g_glass(166, 92)
+            + f'<path d="M147 90 L153 90" fill="none" stroke="{FRAME}" stroke-width="2.2"/>'
+            f'<path d="M121 90 L116 88 M179 90 L184 88" fill="none" stroke="{FRAME}" stroke-width="2"/>'
+            f'<path d="M121 82 Q134 74 146 82 M154 82 Q166 74 179 82" fill="none" stroke="{mane}" stroke-width="4.5"/>'
+            f'<path d="M142 104 Q140 128 138 140 M158 104 Q160 128 162 140" fill="none" stroke="#c0c0c4" stroke-width="3" stroke-linecap="round"/>'
+            f'<path d="M136 138 Q150 132 164 138 Q168 150 150 154 Q132 150 136 138 Z" fill="{shade}" stroke-width="2"/>'
+            f'<ellipse cx="142" cy="140" rx="4" ry="5" fill="{LINE}" stroke="none"/><ellipse cx="158" cy="140" rx="4" ry="5" fill="{LINE}" stroke="none"/>'
+            + dh.mouths(150, 152, lips="#a8706a")
+        )
+    # side, looks right: the long head, a convex nose line, wire glasses over a human eye
+    return (
+        f'<path d="M206 76 L198 32 L222 62 Z M224 68 L232 26 L242 72 Z" fill="{grey}"/>'
+        f'<path d="M205 64 L201 40 L216 62 Z M227 62 L232 36 L237 62 Z" fill="{shade}" stroke="none"/>'
+        f'<path d="M204 72 Q214 54 234 60 Q248 68 252 84 Q262 104 272 122 Q282 136 278 148 Q272 156 262 154 L246 152 Q232 156 224 140 Q214 124 206 108 Z" fill="{grey}"/>'
+        f'<path d="M228 66 Q244 66 248 82" fill="none" stroke="{mane}" stroke-width="4"/>'
+        f'<path d="M232 72 Q242 70 250 76 M232 78 Q240 76 248 80" fill="none" stroke="{shade}" stroke-width="1.3"/>'
+        f'<path d="M244 108 Q252 124 250 142" fill="none" stroke="{shade}" stroke-width="1.8"/>'
+        f'<path d="M260 100 Q270 116 274 130" fill="none" stroke="#c9c9cd" stroke-width="3" stroke-linecap="round"/>'
+        f'<g id="eyes-open"><path d="M236 92 Q244 85 252 92 Q244 98 236 92 Z" fill="#fff" stroke-width="1.6"/><circle cx="246" cy="91.5" r="3.4" fill="#7e98a6" stroke-width="1"/><circle cx="246.6" cy="91.5" r="1.5" fill="{LINE}" stroke="none"/></g>\n  '
+        f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3"><path d="M236 92 Q244 98 252 92"/></g>\n  '
+        f'<path d="M234 83 Q244 78 254 85" fill="none" stroke="{mane}" stroke-width="4.5"/>'
+        f'<rect x="234" y="82" width="24" height="18" rx="3" fill="#e8f0f0" fill-opacity=".35" stroke="{FRAME}" stroke-width="2.2"/>'
+        f'<path d="M234 88 L208 86" fill="none" stroke="{FRAME}" stroke-width="2.2"/>'
+        f'<path d="M266 134 Q274 132 276 138" fill="none" stroke-width="2"/>'
+        f'<ellipse cx="271" cy="140" rx="3.2" ry="4.4" fill="{LINE}" stroke="none"/>'
+        f'<path d="M248 152 Q264 148 276 150 Q278 156 262 156 Z" fill="#a8706a" fill-opacity=".5" stroke="none"/>'
+        + dh.side_mouth(262, 150, lips="#a8706a")
+    )
+
+
 def chort(view: str) -> str:
     s = dh.SPECS["chort"]
     cx, cy, rx, ry = s["head"]
@@ -154,17 +297,11 @@ def chort(view: str) -> str:
     )
     # tail: red, from the root behind the belt, curling out, a spade at the tip
     if front:
-        tail = tail_path(
-            [(162, 272), (200, 300), (206, 336), (196, 360), (222, 350)], (222, 350)
-        )
+        tail = tail_path([(162, 272), (200, 300), (206, 336), (196, 360), (222, 350)], (222, 350))
     elif side:
-        tail = tail_path(
-            [(128, 270), (92, 290), (72, 326), (66, 350), (46, 340)], (46, 340), -1
-        )
+        tail = tail_path([(128, 270), (92, 290), (72, 326), (66, 350), (46, 340)], (46, 340), -1)
     else:
-        tail = tail_path(
-            [(150, 272), (186, 300), (190, 340), (178, 360), (198, 352)], (198, 352)
-        )
+        tail = tail_path([(150, 272), (186, 300), (190, 340), (178, 360), (198, 352)], (198, 352))
     tail_g = f'<g id="tail" {ST}>\n  {tail}\n</g>\n'
     hold_x = (sb[0] - 12) if not side else 190
     hold_y = sb[1] + s["arm"] + 14
@@ -207,33 +344,7 @@ def chort(view: str) -> str:
         f'<path d="M{f(x)} 76 Q{f(x + d * 4)} 50 {f(x + d * 20)} 44 Q{f(x + d * 10)} 56 {f(x + d * 12)} 80 Z" fill="{HORN}"/>'
         f'<path d="M{f(x + d * 2)} 72 Q{f(x + d * 8)} 56 {f(x + d * 16)} 48" fill="none" stroke="{HORN_SHADE}" stroke-width="1.5"/>'
     )
-    if front:
-        head = (
-            ear(cx - rx, -1)
-            + ear(cx + rx, 1)
-            + f'<path d="M{f(cx - rx)} {f(cy)} Q{f(cx - rx - 1)} 64 150 62 Q{f(cx + rx + 1)} 64 {f(cx + rx)} {f(cy)} Q{f(cx + rx)} {f(cy + ry + 4)} 150 {f(cy + ry + 8)} Q{f(cx - rx)} {f(cy + ry + 4)} {f(cx - rx)} {f(cy)} Z" fill="{SKIN}"/>'
-            f'<path d="M{f(cx - rx + 1)} {f(cy - 14)} Q{f(cx - rx - 2)} 70 150 64 Q{f(cx + rx + 2)} 70 {f(cx + rx - 1)} {f(cy - 14)} Q{f(cx + rx - 6)} 74 150 70 Q{f(cx - rx + 6)} 74 {f(cx - rx + 1)} {f(cy - 14)} Z" fill="{HAIR}"/>'
-            + horn(128, -1)
-            + horn(172, 1)
-            + dh.eyes_front(150, 106, 13)
-            + f'<path d="M122 96 Q134 91 145 96 M155 96 Q166 91 178 96" fill="none" stroke="{HAIR}" stroke-width="4"/>'
-            + f'<path d="M150 108 Q156 120 151 124 Q146 124 144 121" fill="{SKIN_SHADE}" stroke-width="1.5"/>'
-            + f'<circle cx="170" cy="122" r="3" fill="{HORN}" stroke="none"/>'
-            + dh.mouths(150, 136)
-        )
-    elif side:
-        head = (
-            f'<path d="M140 {f(cy - 4)} L128 {f(cy - 24)} L150 {f(cy + 10)} Z" fill="{SKIN}"/>'
-            f'<path d="M120 {f(cy - 8)} Q118 62 152 62 Q184 64 186 {f(cy - 14)} L188 {f(cy - 2)} Q200 {f(cy + 4)} 196 {f(cy + 14)} Q192 {f(cy + 18)} 187 {f(cy + 17)} L187 {f(cy + 24)} Q184 {f(cy + 40)} 158 {f(cy + 40)} Q128 {f(cy + 38)} 122 {f(cy + 18)} Q118 {f(cy + 8)} 120 {f(cy - 8)} Z" fill="{SKIN}"/>'
-            f'<path d="M118 {f(cy - 6)} Q112 70 140 58 Q170 52 186 {f(cy - 18)} Q176 72 150 70 Q128 74 124 {f(cy + 6)} Z" fill="{HAIR}"/>'
-            + horn(150, -1)
-            + f'<ellipse cx="143" cy="{f(cy + 2)}" rx="8" ry="11" fill="{SKIN}"/>'
-            f'<g id="eyes-open"><ellipse cx="174" cy="{f(cy - 4)}" rx="6" ry="6" fill="#fff"/><circle cx="177" cy="{f(cy - 3)}" r="3.4" fill="{LINE}" stroke="none"/></g>\n  '
-            f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3"><path d="M168 {f(cy - 3)} Q175 {f(cy + 3)} 182 {f(cy - 3)}"/></g>\n  '
-            f'<path d="M164 {f(cy - 14)} Q174 {f(cy - 19)} 184 {f(cy - 14)}" fill="none" stroke="{HAIR}" stroke-width="4"/>'
-            + dh.side_mouth(182, cy + 27)
-        )
-    else:
+    if view == "back":
         head = (
             ear(cx - rx, -1)
             + ear(cx + rx, 1)
@@ -242,6 +353,8 @@ def chort(view: str) -> str:
             + horn(128, -1)
             + horn(172, 1)
         )
+    else:
+        head = chort_head(view, cx, cy, ear, horn)
     head = f'<g id="head" {ST}>\n  {head}\n</g>\n'
     out = (
         tail_g
@@ -370,17 +483,7 @@ def gnidko(view: str) -> str:
                 f'<path d="M200 90 l-8 4 M194 112 l-8 6 M188 134 l-8 8" fill="none" stroke="{LINE}" stroke-width="2"/>'
             ),
         )
-        head = (
-            f'<path d="M208 76 L206 38 L222 62 Z M226 66 L236 30 L242 70 Z" fill="{GREY}"/>'
-            f'<path d="M206 70 Q226 56 244 80 L268 124 Q274 140 258 142 L246 138 Q238 146 226 128 L206 100 Z" fill="{GREY}"/>'
-            f'<path d="M246 136 L258 138" fill="none" stroke-width="3"/>'
-            f'<ellipse cx="262" cy="128" rx="3" ry="4" fill="{GREY_SHADE}" stroke-width="1.5"/>'
-            f'<g id="eyes-open"><ellipse cx="238" cy="94" rx="6" ry="6" fill="#fff"/><circle cx="241" cy="95" r="3.4" fill="{LINE}" stroke="none"/></g>\n  '
-            f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3"><path d="M232 95 Q239 101 246 95"/></g>\n  '
-            f'<path d="M229 84 Q238 79 248 84" fill="none" stroke="{MANE}" stroke-width="4"/>'
-            + glasses_side(240, 94)
-            + dh.side_mouth(256, 136)
-        )
+        head = gnidko_head("side", GREY, GREY_SHADE, MANE)
         head = f'<g id="head" {ST}>\n  {head}\n</g>\n'
         order = tail + legs_far + body + legs_near + mane + head
     elif view == "front":
@@ -418,15 +521,7 @@ def gnidko(view: str) -> str:
                 f'<path d="M128 108 Q126 84 138 70 M172 108 Q174 84 162 70" fill="none" stroke="{MANE}" stroke-width="7"/>'
             ),
         )
-        head = (
-            f'<path d="M126 52 L118 14 L142 46 Z M174 52 L182 14 L158 46 Z" fill="{GREY}"/>'
-            f'<path d="M130 56 Q150 44 170 56 L174 96 Q176 124 160 142 Q150 148 140 142 Q124 124 126 96 Z" fill="{GREY}"/>'
-            f'<ellipse cx="143" cy="132" rx="3" ry="4" fill="{GREY_SHADE}" stroke-width="1.5"/><ellipse cx="157" cy="132" rx="3" ry="4" fill="{GREY_SHADE}" stroke-width="1.5"/>'
-            + dh.eyes_front(150, 84, 15)
-            + f'<path d="M130 74 Q140 69 148 74 M152 74 Q160 69 170 74" fill="none" stroke="{MANE}" stroke-width="4"/>'
-            + f'<circle cx="135" cy="84" r="12" fill="#e8f0f0" fill-opacity=".5" stroke="{GLASS}" stroke-width="2.5"/><circle cx="165" cy="84" r="12" fill="#e8f0f0" fill-opacity=".5" stroke="{GLASS}" stroke-width="2.5"/><path d="M147 84 L153 84" stroke="{GLASS}" stroke-width="2.5"/>'
-            + dh.mouths(150, 124)
-        )
+        head = gnidko_head("front", GREY, GREY_SHADE, MANE)
         head = f'<g id="head" {ST}>\n  {head}\n</g>\n'
         order = tail + hind + body + legs_front + mane + head
     else:

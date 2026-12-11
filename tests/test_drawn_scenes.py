@@ -34,10 +34,42 @@ def set_scene(root: Path, scene: str) -> None:
     path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
-def test_the_four_times_are_listed_with_rights():
+PLACES = ("hata", "river", "well", "fence")
+SINGLES = ("tavern", "garage", "forge", "fair")
+
+
+def test_twenty_ids_are_listed_with_rights():
+    """T47: four places in four times of day, and four places with one picture."""
     names = scenes.scene_names(ROOT, drawn=True)
-    assert set(names) == {f"hata-{t}" for t in TIMES}
+    assert set(names) == {f"{p}-{t}" for p in PLACES for t in TIMES} | set(SINGLES)
+    assert len(names) == 4 * 4 + 4
     assert scenes.drawn_problems(ROOT) == []
+
+
+@pytest.mark.parametrize("scene", [f"{p}-{t}" for p in PLACES[1:] for t in TIMES] + list(SINGLES))
+def test_each_new_location_is_one_layer_and_a_still_of_his_picture(scene):
+    folder = ROOT / "art/drawn/scenes" / scene
+    assert [p.name for p in folder.glob("layer-*.svg")] == ["layer-1-back.svg"]
+    text = (folder / "layer-1-back.svg").read_text(encoding="utf-8")
+    assert 'viewBox="0 0 1080 1920"' in text and "data:image/jpeg;base64," in text
+    png = (folder / "still.png").read_bytes()
+    assert struct.unpack(">II", png[16:24]) == (1080, 1920)
+
+
+def test_the_times_of_one_place_differ():
+    for place in PLACES[1:]:
+        stills = {
+            (ROOT / "art/drawn/scenes" / f"{place}-{t}" / "still.png").read_bytes() for t in TIMES
+        }
+        assert len(stills) == 4
+
+
+def test_a_new_location_without_its_layer_is_named(root):
+    folder = root / "art/drawn/scenes/well-dawn"
+    (folder / "layer-1-back.svg").unlink()
+    assert any(
+        "well-dawn" in p and "layer-1-back.svg is missing" in p for p in scenes.drawn_problems(root)
+    )
 
 
 @pytest.mark.parametrize("time", TIMES)

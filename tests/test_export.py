@@ -1,4 +1,4 @@
-"""stats/v1.1 export (T23, T24) from recorded API answers; no live tokens or network."""
+"""stats/v1.2 export (T23, T24, T56) from recorded API answers; no live tokens or network."""
 
 import datetime as dt
 import json
@@ -9,30 +9,42 @@ import jsonschema
 import pytest
 
 from hivewood.export import export
-from hivewood.stats import AnalyticsError, YouTubeAnalytics
+from hivewood.stats import (
+    CHANNEL_ID,
+    AnalyticsError,
+    WrongChannelError,
+    YouTubeAnalytics,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures/stats"
 ANSWERS = json.loads((FIXTURES / "answers.json").read_text("utf-8"))
-# Copy of the producer's contract (schemchuk/producer schema/stats.v1.1.json at 9b2c329,
-# see README there).
-SCHEMA = json.loads((FIXTURES / "stats.v1.1.json").read_text("utf-8"))
+# Copy of the producer's contract (schemchuk/producer schema/stats.v1.2.json at 5008e2f).
+SCHEMA = json.loads((FIXTURES / "stats.v1.2.json").read_text("utf-8"))
 NOW = dt.datetime(2026, 12, 4, 7, 0, tzinfo=dt.UTC)
 
 
 class Recorded:
-    def __init__(self, fail_videos: bool = False):
+    def __init__(self, fail_videos: bool = False, mine: str = CHANNEL_ID, no_public: bool = False):
         self.requests: list[httpx.Request] = []
         self.fail_videos = fail_videos
+        self.mine = mine
+        self.no_public = no_public
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         path, params = request.url.path, request.url.params
         if request.url.host == "oauth2.googleapis.com":
             return httpx.Response(200, json=ANSWERS["token"])
+        if path.endswith("/channels") and params.get("mine") == "true":
+            return httpx.Response(200, json={"items": [{"id": self.mine}]})
         if path.endswith("/channels"):
             return httpx.Response(200, json=ANSWERS["channel"])
         if path.endswith("/playlistItems"):
             return httpx.Response(200, json=ANSWERS["uploads"])
+        if path.endswith("/videos") and params.get("part") == "statistics":
+            return httpx.Response(
+                200, json={"items": []} if self.no_public else ANSWERS["public"][params["id"]]
+            )
         if path.endswith("/videos"):
             if self.fail_videos:
                 return httpx.Response(500)
@@ -110,8 +122,10 @@ def test_recorded_answer_becomes_a_valid_file(root):
         "comments": 4,
         "shares": 6,
         "subscribers_gained": 2,
+        "source": "analytics",
     }
-    assert doc["contract"] == "stats/v1.1"
+    assert doc["contract"] == "stats/v1.2"
+    assert doc["totals"]["source"] == "analytics"
     assert doc["traffic"] == {"SHORTS": 380, "YT_CHANNEL": 21, "YT_SEARCH": 11}
     ratios = [p["elapsedVideoTimeRatio"] for p in doc["retention"]["points"]]
     assert doc["retention"]["status"] == "ok" and ratios == [0.01, 0.5, 1.0]
@@ -128,16 +142,47 @@ def test_no_line_text_and_no_token_in_files(root):
     assert "fixture-" not in text and "recorded-access-token" not in text
 
 
-def test_video_without_enough_views_is_not_enough_data_not_zeros(root):
+def test_video_without_analytics_takes_the_public_counters_and_says_so(root):
     export(_api(root, Recorded()), root, NOW)
     doc = _read(root, "vidPoor0001")
     assert doc["retention"] == {"status": "not_enough_data"}
-    assert doc["totals"]["average_view_percentage"] is None
-    assert doc["totals"]["average_view_duration_s"] is None
-    # No counts and no traffic from YouTube: left out, never written as zeros.
-    assert "likes" not in doc["totals"] and "traffic" not in doc
+    assert doc["totals"] == {
+        "views": 6,
+        "engaged_views": None,
+        "average_view_percentage": None,
+        "average_view_duration_s": None,
+        "likes": 1,
+        "source": "public",
+    }
+    # No comments counter, no traffic: left out, never written as zeros.
+    assert "comments" not in doc["totals"] and "traffic" not in doc
     # No timeline on this machine: the length comes from the Data API, lines stay empty.
     assert doc["duration_s"] == 17.0 and doc["timeline"] == []
+
+
+def test_video_unknown_to_both_is_skipped_not_zeroed(root):
+    result = export(_api(root, Recorded(no_public=True)), root, NOW)
+    assert result.skipped == {"002-20261201": "YouTube has no numbers for it yet"}
+    assert not (root / "stats" / "vidPoor0001.json").exists()
+
+
+def test_another_channels_token_stops_the_export_before_any_file(root):
+    recorded = Recorded(mine="UCsomeoneelse000000000000")
+    with pytest.raises(WrongChannelError, match="another channel"):
+        export(_api(root, recorded), root, NOW)
+    assert not list((root / "stats").glob("*.json"))
+    assert not [r for r in recorded.requests if r.url.path.endswith("/reports")]
+
+
+def test_a_token_without_the_check_scope_stops_with_its_reason(root):
+    def refused(request):
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json=ANSWERS["token"])
+        return httpx.Response(403, json={"error": {"message": "insufficient scope"}})
+
+    api = YouTubeAnalytics(root, httpx.Client(transport=httpx.MockTransport(refused)))
+    with pytest.raises(WrongChannelError, match="youtube.readonly"):
+        export(api, root, NOW)
 
 
 def test_episode_without_its_upload_is_skipped_and_named(root):

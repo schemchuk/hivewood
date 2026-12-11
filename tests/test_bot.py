@@ -187,6 +187,23 @@ def test_daily_report_sends_once_after_eight_in_berlin(tmp_path, monkeypatch):
     assert (tmp_path / "work/telegram/daily-report-date").read_text("utf-8") == "2026-11-30\n"
 
 
+def test_wrong_channel_token_stops_the_report_and_tells_him_once_a_day(tmp_path, monkeypatch):
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+
+    def wrong(_api, now):
+        raise stats.WrongChannelError("the token belongs to another channel")
+
+    monkeypatch.setattr(stats, "build_report", wrong)
+    zone = ZoneInfo("Europe/Berlin")
+    bot.tick(dt.datetime(2026, 11, 30, 8, 0, tzinfo=zone))
+    bot.tick(dt.datetime(2026, 11, 30, 8, 15, tzinfo=zone))
+
+    assert len(telegram.messages) == 1
+    assert "another channel" in telegram.messages[0][1]
+    assert not (tmp_path / "work/telegram/daily-report-date").exists()
+
+
 def test_weekly_note_is_sent_and_kept_for_the_producer(tmp_path, monkeypatch):
     telegram = FakeTelegram()
     bot = BotController(tmp_path, telegram, OWNER)

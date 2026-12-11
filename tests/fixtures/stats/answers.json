@@ -209,5 +209,18 @@
         }
       ]
     }
+  },
+  "public": {
+    "vidPoor0001": {
+      "items": [
+        {
+          "id": "vidPoor0001",
+          "statistics": {
+            "viewCount": "6",
+            "likeCount": "1"
+          }
+        }
+      ]
+    }
   }
 }

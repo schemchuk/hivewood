@@ -1,7 +1,7 @@
-"""Daily `stats/v1.1` export of released episodes for the producer and the director (T23, T24).
+"""Daily `stats/v1.2` export of released episodes for the producer and the director (T23, T24).
 
 One file per published video, `stats/<video_id>.json`, in the producer's contract
-`stats/v1.1` (schemchuk/producer, ADR 011, its T20): ids, totals with likes, comments,
+`stats/v1.2` (schemchuk/producer, ADR 011, its T20): ids, totals with likes, comments,
 shares and subscribers gained, views by traffic source, the retention curve and the
 timeline of lines by id. Never the text of a line or a title, never a token. Read-only:
 the same YouTube Analytics token as the daily report (H7, T18).
@@ -22,7 +22,7 @@ import yaml
 
 from hivewood.stats import DATA_API, PACIFIC, REPORT_ZONE, AnalyticsError, YouTubeAnalytics
 
-CONTRACT = "stats/v1.1"
+CONTRACT = "stats/v1.2"
 PROJECT = "hivewood"
 STATS_DIR = Path("stats")
 TOTALS = (
@@ -128,14 +128,22 @@ def build_stats(
     duration_s: float,
     timeline: list[dict[str, Any]],
     now: dt.datetime,
-) -> dict[str, Any]:
-    """One `stats/v1.1` document. No rows from YouTube means not enough data, never zeros."""
+) -> dict[str, Any] | None:
+    """One `stats/v1.2` document, or None when YouTube has no numbers for the video.
+
+    Analytics first. With no Analytics row for the video (it is young, or too small), the totals
+    are the public counters (views, likes, comments) and `totals.source` says `public`; the
+    numbers Analytics alone has are null or left out, never zeros (T56).
+    """
     video = upload["id"]
     published = dt.datetime.fromisoformat(upload["published_at"].replace("Z", "+00:00"))
     start = published.astimezone(PACIFIC).date()
     end = max(now.astimezone(PACIFIC).date(), start)
     rows = api.query(start, end, TOTALS, dimensions="video", filters=f"video=={video}")
-    totals = rows[0] if rows else {}
+    totals = rows[0] if rows and rows[0].get("views") is not None else {}
+    public = None if totals else api.public_statistics(video)
+    if not totals and public is None:
+        return None
     curve = api.query(
         start, end, RETENTION, dimensions="elapsedVideoTimeRatio", filters=f"video=={video}"
     )
@@ -156,11 +164,15 @@ def build_stats(
     traffic = {
         str(row["insightTrafficSourceType"]): int(_number(row, "views") or 0) for row in sources
     }
-    counts = {
-        field: int(value)
-        for field, metric in COUNTS.items()
-        if (value := _number(totals, metric)) is not None
-    }
+    counts = (
+        {key: value for key, value in public.items() if key != "views"}
+        if public is not None
+        else {
+            field: int(value)
+            for field, metric in COUNTS.items()
+            if (value := _number(totals, metric)) is not None
+        }
+    )
     doc: dict[str, Any] = {
         "contract": CONTRACT,
         "made_at": now.astimezone(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
@@ -174,11 +186,14 @@ def build_stats(
         "period": {"start": start.isoformat(), "end": end.isoformat()},
         "duration_s": duration_s,
         "totals": {
-            "views": int(_number(totals, "views") or 0),
-            "engaged_views": int(_number(totals, "engagedViews") or 0),
+            "views": public["views"] if public is not None else int(_number(totals, "views") or 0),
+            "engaged_views": (
+                None if public is not None else int(_number(totals, "engagedViews") or 0)
+            ),
             "average_view_percentage": _number(totals, "averageViewPercentage"),
             "average_view_duration_s": _number(totals, "averageViewDuration"),
             **counts,
+            "source": "public" if public is not None else "analytics",
         },
         "retention": (
             {"status": "ok", "points": points} if points else {"status": "not_enough_data"}
@@ -197,6 +212,7 @@ def export(api: YouTubeAnalytics, root: Path, now: dt.datetime | None = None) ->
     episodes = _released(root)
     if not episodes:
         return result
+    api.verify_channel()
     first = min(e["date"] for e in episodes)
     uploads = api.recent_uploads(first, current.astimezone(REPORT_ZONE).date())
     matched = []
@@ -216,6 +232,9 @@ def export(api: YouTubeAnalytics, root: Path, now: dt.datetime | None = None) ->
             result.skipped[episode["id"]] = "length unknown"
             continue
         doc = build_stats(api, episode, upload, duration, timeline, current)
+        if doc is None:
+            result.skipped[episode["id"]] = "YouTube has no numbers for it yet"
+            continue
         path = out / f"{upload['id']}.json"
         temp = path.with_suffix(".tmp")
         temp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

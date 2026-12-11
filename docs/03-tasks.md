@@ -752,6 +752,29 @@ and his ElevenLabs key.
 - Accept: the pilot's Опанас walks in from `left`, stops, speaks, walks out to `right`, never
   sideways with his face to the viewer; the two renders agree in golden frames.
 
+### T55 — What assembly T18 asks of us: walks in the assets, held and own-animation parts · size M · **open**
+- Source: assembly T18 (PR #40, `349a0e2`, 2026-12-11), its acceptance on episode 013-20261211
+  (read only). Assembly draws the quadruped from our rig data and passes `assembly check`; what it
+  found is on our side.
+- Depends on: T51, T52, T54 (done); assembly T14, T17, T18 (done), director `moves` with `from`/`to`.
+- Change:
+  1. **Walks in the shipped episode.** Episode 013's `assets.yaml` has no `acts` and its plan no
+     `moves`, so nobody walks in the assembly render (the own render walks everyone in and out).
+     Make the daily build write `acts` for the heroes that enter and leave (Гнідко included), from
+     the director's `moves` with `from`/`to` (T54), and make sure the director is asked for them.
+  2. **Held and own-animation parts.** Write `rig.points[part].parent` (the trident follows the
+     hand) and `rig.points[part].own` with a looped movement (the tail of чорт and Гнідко swishes
+     while they stand) into `assets.yaml`; the own render draws the same.
+  3. **Optional, art decision for him:** Гнідко walks in diagonal pairs (four phases, two leg
+     patterns). A true four-beat walk is one set of numbers per leg in `rig.drawn.yaml`; ask him
+     before changing the gait.
+  4. **Classic daily path.** `characters/style.yaml` is drawn since T49, so the classic path is not
+     a daily build any more; keep one test build with `--style classic` through assembly.
+- Accept: a rebuilt 013 through assembly with no fallback, where Гнідко and the others walk in and
+  out; the trident stays in the hand and the tails swish standing; his look at the clip.
+- Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
+  are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
+
 ## Order of work, track E
 
 1. T39 and T50 (independent), then T40, T41, T42 in parallel.

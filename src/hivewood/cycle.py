@@ -19,6 +19,7 @@ IDEAS_DIR = Path("ideas")
 EPISODES_DIR = Path("episodes")
 RESEARCH_DIR = Path("research")
 log = logging.getLogger("hivewood.cycle")
+AUTO_REWORKS = 2  # rewrites from a failed review before the day's slot is given up
 
 
 class CycleError(RuntimeError):
@@ -135,6 +136,16 @@ class DailyCycle:
         paths = [episode_path, review_path]
         if ideas_path is not None:
             paths.insert(0, ideas_path)
+        for _ in range(AUTO_REWORKS):
+            if verdict.get("pass"):
+                break
+            # A failed review is not the end of the slot: the script is rewritten from the
+            # review's own findings and judged again, before anything is dropped.
+            try:
+                writers.rework(brain, episode_path, self._review_note(verdict))
+                verdict = writers.review(brain, episode_path)
+            except Exception as exc:
+                raise CycleError(f"script rework failed ({type(exc).__name__})") from None
         if not verdict.get("pass"):
             episode_id = episode_path.parent.name
             self._commit(paths, f"episode {episode_id}")
@@ -146,6 +157,25 @@ class DailyCycle:
             return None
         self._commit(paths, f"episode {episode_path.parent.name}")
         return episode_path
+
+    @staticmethod
+    def _review_note(verdict: dict) -> str:
+        """The rework note from a failed review: what broke, and the weakest items' reasons."""
+        lines = [
+            f"The review failed the script: {verdict.get('total')} of {verdict.get('bar')} needed."
+        ]
+        for rule in verdict.get("rules") or ():
+            if not rule.get("ok"):
+                lines.append(f"Broken rule {rule.get('id')}: {rule.get('why')}")
+        weakest = set(verdict.get("weakest") or ())
+        for item in verdict.get("items") or ():
+            if item.get("id") in weakest:
+                lines.append(f"Weak {item.get('id')}: {item.get('why')}")
+        flow = (verdict.get("flow") or {}).get("why")
+        if flow:
+            lines.append(f"Flow: {flow}")
+        lines.append("Fix exactly these, keep what already works, keep the same source.")
+        return "\n".join(lines)
 
     def _preview(self, episode_path: Path) -> None:
         item = self.bot.store.get(episode_path.parent.name)

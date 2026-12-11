@@ -147,6 +147,7 @@ def build(
     cast: dict[str, str],
     place: str = "",
     timeline: dict[str, Any] | None = None,
+    walking: bool = False,
 ) -> dict[str, Any]:
     """The `script/v1` document; line text from the episode, never from the answer.
     `place`: the scene's name in the show (`scenes/scenes.yaml`). With a fresh `timeline`
@@ -199,20 +200,30 @@ def build(
         "language": LANGUAGE,
         "style": STYLE,
         "target": {"length_s": length, "format": {"aspect": ASPECT}},
-        "context": context(place or str(episode.get("scene", ""))),
+        "context": context(place or str(episode.get("scene", "")), walking),
         "cast": [{"id": key, "description": cast[key]} for key in order],
         "beats": beats,
     }
 
 
-def context(place: str) -> str:
-    """The world in a few words: the village, the place, a flat 2D cartoon."""
+# What the director is asked for when the heroes walk (T55): each hero comes into the frame on
+# foot and leaves on foot, so the plan's `moves` carry `from` and `to` for assets' `acts`.
+STAGING = (
+    " Герої ходять: кожен виходить у кадр ходою (walk з from і to) у першому кадрі, де він є,"
+    " і йде з кадру ходою в останньому кадрі, де він є, кінь Гнідко теж."
+)
+
+
+def context(place: str, walking: bool = False) -> str:
+    """The world in a few words: the village, the place, a flat 2D cartoon; with `walking`
+    (the drawn style) also that the heroes walk in and out."""
     text = f"Плітківці, українське село. Місце: {place}. Мультфільм 2D, вертикальне відео."
-    return text[:CONTEXT_MAX]
+    return (text + (STAGING if walking else ""))[:CONTEXT_MAX]
 
 
-def write(brain: Brain, episode_path: Path) -> Path:
-    """`out/<id>/script.v1.json` for one episode; raises ValueError on a bad episode."""
+def write(brain: Brain, episode_path: Path, style: str | None = None) -> Path:
+    """`out/<id>/script.v1.json` for one episode; raises ValueError on a bad episode. `style`
+    is a pilot build's override of `characters/style.yaml`: the drawn heroes are asked to walk."""
     root = brain.root
     episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
     world = World.load(root)
@@ -226,14 +237,13 @@ def write(brain: Brain, episode_path: Path) -> Path:
     from hivewood import scenes as scenes_mod
     from hivewood import style as style_mod
 
-    place = scenes_mod.scene_names(root, style_mod.load(root).scenes == "drawn").get(
-        episode.get("scene")
-    )
+    chosen = style_mod.load(root, style)
+    place = scenes_mod.scene_names(root, chosen.scenes == "drawn").get(episode.get("scene"))
     out = root / OUT / str(episode["id"])
     timeline = None
     if (out / TIMELINE).exists():
         timeline = json.loads((out / TIMELINE).read_text(encoding="utf-8"))
-    doc = build(answer, episode, cast, str(place or ""), timeline)
+    doc = build(answer, episode, cast, str(place or ""), timeline, chosen.heroes == "drawn")
     path = out / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

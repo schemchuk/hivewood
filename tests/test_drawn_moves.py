@@ -36,7 +36,8 @@ def _edit(root: Path, change) -> None:
 def test_every_human_has_a_cycle_for_each_movement_it_lists(rig, who):
     hero = rig.heroes[who]
     assert set(heroes.MOVES_T48) <= set(hero.poses)
-    assert hero.cycles is not None and set(hero.cycles) == set(heroes.MOVES_T48)
+    assert hero.cycles is not None
+    assert set(hero.cycles) - set(heroes.OWN_MOVES) == set(heroes.MOVES_T48)
     for name, cycle in hero.cycles.items():
         assert cycle["cycle"] >= len(cycle["phases"]) >= 2, name
         assert len({tuple(p.values()) for p in cycle["phases"]}) >= 2, name  # it moves
@@ -45,7 +46,7 @@ def test_every_human_has_a_cycle_for_each_movement_it_lists(rig, who):
 def test_a_horse_walks_idles_and_shakes_its_head_only(rig):
     hnidko = rig.heroes["hnidko"]
     assert set(hnidko.poses) == {"idle", "talking", "walk", "head_shake"}
-    assert hnidko.cycles is not None and set(hnidko.cycles) == {"head_shake"}
+    assert hnidko.cycles is not None and set(hnidko.cycles) == {"head_shake", "swish"}
 
 
 @pytest.mark.parametrize("who", HOLDERS)

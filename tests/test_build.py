@@ -52,7 +52,7 @@ def root(tmp_path, monkeypatch):
     out = tmp_path / "out" / ID
     out.mkdir(parents=True)
 
-    def write_script(brain, episode_path):
+    def write_script(brain, episode_path, style=None):
         assert episode_path.name == "episode.yaml"  # beats.write reads the file itself
         path = out / "script.v1.json"
         path.write_text("{}", "utf-8")
@@ -180,7 +180,7 @@ def test_a_failing_director_falls_back_naming_the_stage(root, monkeypatch):
 
 
 def test_a_failing_beats_job_falls_back(root, monkeypatch):
-    def broken(brain, episode_path):
+    def broken(brain, episode_path, style=None):
         raise ValueError("beats answer has no payoff")
 
     monkeypatch.setattr(beats, "write", broken)

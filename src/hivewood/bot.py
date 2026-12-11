@@ -18,7 +18,7 @@ import yaml
 
 from hivewood.build import fallback_note
 from hivewood.episode import episode_file, validate_path
-from hivewood.stats import AnalyticsError
+from hivewood.stats import AnalyticsError, WrongChannelError
 from hivewood.telegram import Telegram, TelegramError, Update
 
 log = logging.getLogger("hivewood.bot")
@@ -27,6 +27,7 @@ OFFSET_FILE = Path("work/telegram/offset")
 NOTE_DIR = Path("work/queue-notes")
 REPORT_DATE = Path("work/telegram/daily-report-date")
 WEEKLY_NOTE_WEEK = Path("work/telegram/weekly-note-week")
+CHANNEL_ALERT_DATE = Path("work/telegram/channel-alert-date")
 # The note is also kept for the producer's weekly plan (T25); stats/ stays local.
 WEEKLY_NOTES = Path("stats/notes")
 REPORT_TIMEZONE = ZoneInfo("Europe/Berlin")
@@ -237,6 +238,8 @@ class BotController:
                     except AnalyticsError as exc:
                         log.warning("daily report failed: %s", exc)
                         report = None
+                        if isinstance(exc, WrongChannelError):
+                            self._channel_alert(day, str(exc))
                     if report is not None:
                         self._export_stats(api, current)
                 finally:
@@ -258,6 +261,19 @@ class BotController:
         if not (self.root / "research/queries.yaml").is_file():
             return
         DailyCycle(self).tick(current)
+
+    def _channel_alert(self, day: str, reason: str) -> None:
+        """Tell him once a day that the numbers stopped because the token is not the channel's."""
+        marker = self.root / CHANNEL_ALERT_DATE
+        if marker.is_file() and marker.read_text(encoding="utf-8").strip() == day:
+            return
+        self.telegram.send_message(
+            self.owner_id, f"📊 Звіт і експорт цифр зупинено: {reason}. Нулі не пишу."
+        )
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        temp = marker.with_suffix(".tmp")
+        temp.write_text(day + "\n", encoding="utf-8")
+        temp.replace(marker)
 
     def _edits(self, current: datetime) -> None:
         """The producer's title and description edits (T27); never stops the day."""

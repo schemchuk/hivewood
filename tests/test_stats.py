@@ -8,7 +8,9 @@ import httpx
 import pytest
 
 from hivewood.stats import (
+    CHANNEL_ID,
     AnalyticsError,
+    WrongChannelError,
     YouTubeAnalytics,
     build_report,
     format_report,
@@ -28,6 +30,8 @@ class Recorded:
         self.requests.append(request)
         if request.url.host == "oauth2.googleapis.com":
             return httpx.Response(200, json=ANSWERS["token"])
+        if request.url.path.endswith("/channels") and request.url.params.get("mine") == "true":
+            return httpx.Response(200, json={"items": [{"id": CHANNEL_ID}]})
         if request.url.path.endswith("/channels"):
             return httpx.Response(200, json=ANSWERS["channel"])
         if request.url.path.endswith("/playlistItems"):
@@ -76,6 +80,21 @@ def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
     assert "переглянули / гортнули" in text.lower()
     assert "1 234 / 20 000 000" in text
     assert "Найкращий: Епізод тижня" in text
+
+
+def test_report_stops_when_the_token_is_another_channels(api):
+    client, recorded = api
+    original = recorded.__call__
+
+    def other(request):
+        if request.url.params.get("mine") == "true":
+            return httpx.Response(200, json={"items": [{"id": "UCsomeoneelse000000000000"}]})
+        return original(request)
+
+    client.client = httpx.Client(transport=httpx.MockTransport(other))
+    with pytest.raises(WrongChannelError, match="another channel"):
+        build_report(client, NOW)
+    assert not [r for r in recorded.requests if r.url.path.endswith("/reports")]
 
 
 def test_empty_channel_without_uploads_playlist_still_reports(api):

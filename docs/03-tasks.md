@@ -799,3 +799,23 @@ and his ElevenLabs key.
 3. T08 (after H5), T06, T13, T12 (after H6), then **T15 pilot**.
 4. T05, T16, then T00 and T17 (after H1, H2 and postpilot), T18, T19.
 5. T20 and T21 when there is data.
+
+### T56 — Own numbers must be the channel's own (the producer's finding, his word 2026-12-11) · size M
+- **Why:** the stats export wrote zeros for @plitkivtsi: the Analytics token in `.env` was
+  granted on the channel "shemchuk", and `ids=channel==MINE` answers for whoever the token
+  belongs to. For 1-8 December Analytics gave 384 views (shemchuk's 402) while the public
+  counters of Плітківці show 6 358 on ten videos.
+- **Change:** (1) `YouTubeAnalytics.verify_channel()`: `channels.list?mine=true` must return
+  `UCN2eJhawT5VpakXUYizN_Kg`, run before every Analytics query (so before the export, the daily
+  report and the weekly note); otherwise a `WrongChannelError` names the reason, nothing is
+  written, and he gets one Telegram line a day. (2) `hivewood consent`: a new read-only consent
+  (`yt-analytics.readonly` plus `youtube.readonly`, which the check needs), PKCE and a loopback
+  page; he picks Плітківці in the account chooser; the refresh token is written to `.env`
+  (0600) only after the same check passes, and is never printed. (3) With no Analytics row for
+  a video, `stats/v1.2` totals come from the public `statistics` (views, likes, comments) with
+  `totals.source: public`, `engaged_views` null; nothing is written as 0.
+- **Accept:** `hivewood stats` stops with the reason while the token is another channel's; after
+  `hivewood consent` it rebuilds `stats/` for 002-011 and `producer numbers --project hivewood`
+  shows the real views.
+- **Tests:** `tests/test_export.py`, `tests/test_stats.py`, `tests/test_consent_oauth.py`,
+  `tests/test_bot.py` (recorded answers, no network).

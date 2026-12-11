@@ -17,6 +17,8 @@ TOKEN_API = "https://oauth2.googleapis.com/token"
 CHANNEL_ID = "UCN2eJhawT5VpakXUYizN_Kg"  # Плітківці, H1
 HANDLE = "@plitkivtsi"
 SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
+# `channels.list?mine=true`, the check of whose token it is, needs a read scope of the Data API.
+CHECK_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
 PACIFIC = ZoneInfo("America/Los_Angeles")
 REPORT_ZONE = ZoneInfo("Europe/Berlin")
 GOAL = 20_000_000
@@ -24,6 +26,10 @@ GOAL = 20_000_000
 
 class AnalyticsError(RuntimeError):
     """Configuration or API error, with credentials and response bodies kept private."""
+
+
+class WrongChannelError(AnalyticsError):
+    """The token does not belong to the channel Hivewood reports on (T56)."""
 
 
 def _env(root: Path) -> dict[str, str]:
@@ -45,6 +51,7 @@ class YouTubeAnalytics:
     client: httpx.Client = field(default_factory=lambda: httpx.Client(timeout=30))
     env: dict[str, str] = field(init=False)
     token: str = field(init=False, default="")
+    verified: bool = field(init=False, default=False)
 
     def __post_init__(self) -> None:
         self.env = _env(self.root)
@@ -77,6 +84,67 @@ class YouTubeAnalytics:
             raise AnalyticsError("OAuth refresh returned no access token")
         return self.token
 
+    def verify_channel(self) -> None:
+        """Stop unless the token's own channel (`mine=true`) is @plitkivtsi (T56).
+
+        `ids=channel==MINE` answers for whichever channel the token was granted on, so a token
+        of another channel yields that channel's numbers: valid-looking and wrong.
+        """
+        if self.verified:
+            return
+        try:
+            response = self.client.get(
+                f"{DATA_API}/channels",
+                params={"part": "id", "mine": "true"},
+                headers={"Authorization": f"Bearer {self._access_token()}"},
+            )
+        except httpx.HTTPError as exc:
+            raise AnalyticsError(f"channel check failed ({type(exc).__name__})") from None
+        if response.status_code in (401, 403):
+            raise WrongChannelError(
+                f"channel check refused (HTTP {response.status_code}): the token lacks the "
+                f"youtube.readonly scope or is revoked; run `hivewood consent`"
+            )
+        if response.status_code != 200:
+            raise AnalyticsError(f"channel check failed (HTTP {response.status_code})")
+        owned = [str(item.get("id")) for item in response.json().get("items", [])]
+        if CHANNEL_ID not in owned:
+            raise WrongChannelError(
+                f"the token belongs to another channel, not {HANDLE}: numbers would be "
+                f"that channel's; run `hivewood consent` and choose Плітківці"
+            )
+        self.verified = True
+
+    def public_statistics(self, video: str) -> dict[str, int] | None:
+        """Public counters of one video (views, likes, comments), or None if YouTube has none.
+
+        A counter the video hides (comments off) is left out, never 0.
+        """
+        try:
+            response = self.client.get(
+                f"{DATA_API}/videos",
+                params={
+                    "part": "statistics",
+                    "id": video,
+                    "key": self._required("YOUTUBE_API_KEY"),
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise AnalyticsError(
+                f"YouTube Data API request failed ({type(exc).__name__})"
+            ) from None
+        if response.status_code != 200:
+            raise AnalyticsError(
+                f"YouTube Data API statistics lookup failed (HTTP {response.status_code})"
+            )
+        items = response.json().get("items", [])
+        if not items:
+            return None
+        stats = items[0].get("statistics", {})
+        names = {"views": "viewCount", "likes": "likeCount", "comments": "commentCount"}
+        found = {key: int(stats[name]) for key, name in names.items() if name in stats}
+        return found if "views" in found else None
+
     def query(
         self,
         start: dt.date,
@@ -86,6 +154,7 @@ class YouTubeAnalytics:
         dimensions: str = "",
         filters: str = "",
     ) -> list[dict[str, Any]]:
+        self.verify_channel()  # no query can reach another channel's numbers (T56)
         params = {
             "ids": "channel==MINE",
             "startDate": start.isoformat(),
@@ -187,6 +256,7 @@ def build_report(api: YouTubeAnalytics, now: dt.datetime | None = None) -> Daily
     YouTube interprets the requested Analytics dates as Pacific calendar days; the report names
     that boundary so the date is not mistaken for a precise Berlin-time interval.
     """
+    api.verify_channel()
     current = now or dt.datetime.now(PACIFIC)
     day = current.astimezone(REPORT_ZONE).date() - dt.timedelta(days=1)
     week_start = day - dt.timedelta(days=6)

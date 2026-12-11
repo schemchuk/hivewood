@@ -85,12 +85,11 @@ class DailyCycle:
         from hivewood.brain import Brain
 
         day = now.date()
-        path = self._episode_for(day)
+        path = self._episode_for(day)  # the live one: dropped episodes are skipped
         if path is not None:
-            queued = self.bot.store.get(path.parent.name)
-            if queued and queued.get("state") == "dropped":
-                return None
-            return self._assess_episode(path)
+            kept = self._assess_episode(path)
+            if kept is not None:
+                return kept
         snapshot = self.root / RESEARCH_DIR / f"{day.isoformat()}.yaml"
         if not snapshot.is_file():
             raise CycleError("today's research snapshot is missing")
@@ -109,13 +108,30 @@ class DailyCycle:
         if not isinstance(ideas, list) or not ideas:
             raise CycleError("ideas file has no usable ideas")
 
-        episode_id = self._next_id(day)
+        # The day's slot is always filled: an idea that fails review (after its reworks)
+        # is dropped and the next idea of the day is written, until one passes.
         brain = Brain(self.root)
-        try:
-            episode_path = writers.script(brain, ideas[0], episode_id, day)
-        except Exception as exc:
-            raise CycleError(f"script failed ({type(exc).__name__})") from None
-        return self._assess_episode(episode_path, ideas_path)
+        for idea in ideas[self._tried_today(day) :]:
+            episode_id = self._next_id(day)
+            try:
+                episode_path = writers.script(brain, idea, episode_id, day)
+            except Exception as exc:
+                raise CycleError(f"script failed ({type(exc).__name__})") from None
+            kept = self._assess_episode(episode_path, ideas_path)
+            if kept is not None:
+                return kept
+        raise CycleError("no idea of today passed the script review; the slot is empty")
+
+    def _tried_today(self, day: dt.date) -> int:
+        """How many episodes of the day were already written (each took one idea)."""
+        count = 0
+        for path in (self.root / EPISODES_DIR).glob(f"*/{EPISODE_FILE}"):
+            try:
+                data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            count += data.get("date") == day
+        return count
 
     def _assess_episode(self, episode_path: Path, ideas_path: Path | None = None) -> Path | None:
         from hivewood import writers
@@ -152,7 +168,7 @@ class DailyCycle:
             self.bot.store.record_dropped(episode_id)
             self.bot.telegram.send_message(
                 self.bot.owner_id,
-                f"⛔ {episode_id}: перевірка сценарію не пройдена; слот порожній.",
+                f"⛔ {episode_id}: перевірка сценарію не пройдена; беру наступну ідею.",
             )
             return None
         self._commit(paths, f"episode {episode_path.parent.name}")
@@ -323,6 +339,9 @@ class DailyCycle:
             except (OSError, yaml.YAMLError):
                 continue
             if data.get("date") == day:
+                queued = self.bot.store.get(path.parent.name)
+                if queued and queued.get("state") == "dropped":
+                    continue  # its slot went to the next idea
                 return path
         return None
 

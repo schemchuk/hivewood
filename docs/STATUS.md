@@ -4,12 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
-- **T47 closed (his word 2026-12-11), T48 built (sit and head turn reworked the same day):** `wave`, `sit`, `carry`, `look_around`,
+- **T47 and T48 closed (his word 2026-12-11; T48's sit and head turn reworked the same day):** `wave`, `sit`, `carry`, `look_around`,
   `hands_on_hips`, `head_shake` as `cycles` in `rig.drawn.yaml` for all humans (Гнідко: only
   `head_shake`), own render `moves.ts`, sheet and clip `art/drawn/sheets/opanas-moves.*`, and
   `hivewood heroes --style drawn --assembly`. On his word: `sit` bends at the knees (legs cut at the
   knee), the head really turns (`turn`), the shadow stays on the ground. Assembly T16 (#38) merged,
-  draws the same; its check passes. Awaits his look at the sheet. Pull the live assembly clone.
+  draws the same; its check passes. Accepted by him 2026-12-11. Pull the live assembly clone. Next: T43 pilot look, then T49.
 
 - **T47 done, accepted 2026-12-11 (his word: make the locations):** sixteen new scene ids (river, well, fence in four
   times of day; tavern, garage, forge, fair) made from his own pictures, `tools/drawn_locations.py`, sheet

@@ -443,7 +443,7 @@ heroes:
   hnidko:
     kind: quadruped
     svg: art/drawn/heroes/hnidko.svg
-    neck: [150, 112]
+    neck: [150, 160]
     parts: [tail, leg-front-b, leg-back-b, body, leg-front-a, leg-back-a, mane, head]
     points:
       tail:
@@ -502,7 +502,7 @@ heroes:
             - {leg-front-a: 6, leg-front-b: -6, leg-back-a: -6, leg-back-b: 6, head: -1, lift: 4, sway: 0}
       back:
         svg: art/drawn/heroes/hnidko-back.svg
-        neck: [150, 112]
+        neck: [150, 128]
         points:
           tail:
             pivot: [150, 188]

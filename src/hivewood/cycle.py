@@ -215,10 +215,14 @@ class DailyCycle:
         try:
             voices(episode_path, self.root)
             timing(episode_path, self.root)
-            make(self.root, episode_path, renderer)  # assembly, or our render as fallback (T36)
+            # assembly, or our render as fallback (T36)
+            _, failed = make(self.root, episode_path, renderer)
             failures = [item.name for item in check(episode_path, self.root) if not item.ok]
         except Exception as exc:
             raise CycleError(f"build failed ({type(exc).__name__})") from None
+        if failed is not None and failed.blocked:
+            # T57: the fallback keeps the day going, but he must hear that Claude is down
+            self._alert_once(dt.datetime.now(BERLIN).date(), failed.blocked, kind="claude-blocked")
         if failures:
             raise CycleError("output checks failed: " + ", ".join(failures))
 
@@ -379,13 +383,17 @@ class DailyCycle:
             log.error("git: %s", getattr(exc, "stderr", None) or exc)
             raise CycleError("could not commit generated content") from None
 
-    def _alert_once(self, day: dt.date, message: str) -> None:
-        marker = self.root / "work/telegram" / f"cycle-error-{day.isoformat()}"
+    def _alert_once(self, day: dt.date, message: str, kind: str = "cycle-error") -> None:
+        marker = self.root / "work/telegram" / f"{kind}-{day.isoformat()}"
         if marker.is_file() and marker.read_text(encoding="utf-8") == message:
             return
-        self.bot.telegram.send_message(
-            self.bot.owner_id,
-            f"⚠️ Щоденний цикл зупинився: {message}\nПричина: journalctl --user -u hivewood -n 80",
-        )
+        if kind == "claude-blocked":
+            text = f"⚠️ {message}\nДо того ролик збирається запасним рендером, не через assembly."
+        else:
+            text = (
+                f"⚠️ Щоденний цикл зупинився: {message}\n"
+                "Причина: journalctl --user -u hivewood -n 80"
+            )
+        self.bot.telegram.send_message(self.bot.owner_id, text)
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(message, encoding="utf-8")

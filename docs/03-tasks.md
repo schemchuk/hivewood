@@ -817,3 +817,15 @@ and his ElevenLabs key.
   hivewood` shows the real views.
 - **Tests:** `tests/test_export.py`, `tests/test_stats.py`, `tests/test_bot.py` (recorded
   answers, no network).
+
+### T57 — A logged-out Claude reaches him, not only the journal (the producer's finding, his word 2026-12-11) · size S
+- **Why:** on 2026-12-11 Claude Code was logged out from 16:04 on; every 15 minutes the cycle
+  logged `assembly path failed ... BrainAuthError` and rendered with our own render, and he
+  heard nothing until he asked why the day's reel was late.
+- **Change:** a `StageError` carries `blocked`, the line for him, when beats failed because Claude
+  is logged out or out of its usage limit. The daily cycle sends it once a day (marker
+  `work/telegram/claude-blocked-<day>`), saying that the reel is made by our fallback render.
+  An ordinary fallback stays as before: a note in the preview, no extra message.
+- **Accept:** a logged-out Claude during the build gives exactly one Telegram message that day;
+  the build still goes on with our render.
+- **Tests:** `tests/test_build.py`, `tests/test_cycle_stays_up.py` (no network).

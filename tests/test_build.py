@@ -267,3 +267,27 @@ def test_the_reason_is_taken_from_assemblys_record():
         "timing, shot s3: the voice makes the reel 20.27 s against the plan's 17.5 s"
     )
     assert build.failures("exit 4: busy") == ""
+
+
+def test_a_logged_out_claude_is_named_for_him(root, monkeypatch):
+    """T57: the fallback still renders, and the failure carries the line for Volodymyr."""
+    from hivewood.brain import AUTH_MESSAGE, BrainAuthError
+
+    def logged_out(brain, episode_path, style=None):
+        raise BrainAuthError()
+
+    monkeypatch.setattr(beats, "write", logged_out)
+    calls = []
+    _, failed = build.make(
+        root, episode(root), "assembly", lambda: None, Engine(), own_render(calls)
+    )
+    assert failed.stage == "beats" and failed.blocked == AUTH_MESSAGE and len(calls) == 1
+
+
+def test_an_ordinary_failure_is_not_blocked(root, monkeypatch):
+    def broken(brain, episode_path, style=None):
+        raise ValueError("beats answer has no payoff")
+
+    monkeypatch.setattr(beats, "write", broken)
+    _, failed = build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]))
+    assert failed.blocked == ""

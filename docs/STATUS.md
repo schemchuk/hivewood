@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-10)
 
+- **T47 built (his word 2026-12-11: make the locations):** sixteen new scene ids (river, well, fence in four
+  times of day; tavern, garage, forge, fair) made from his own pictures, `tools/drawn_locations.py`, sheet
+  `art/drawn/sheets/locations.png`, twenty ids in `scenes/scenes.drawn.yaml`. One layer each (no
+  parallax yet); the хата is still my own drawing and looks poorer next to them. Awaits his look.
+
 - **T44 built (his word 2026-12-10: draw them in every view for walking):** Степан, Одарка and Гриць Якович
   in front, side and back views (`tools/drawn_humans.py`, sheets `art/drawn/sheets/<id>-views.png` and
   `<id>.png`), rigged with a walk per view, Гриць with `holds` (his stick). Awaits his look at the six sheets

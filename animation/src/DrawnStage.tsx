@@ -35,6 +35,22 @@ import hata_starry_night_layer_1_sky from "../../art/drawn/scenes/hata-starry-ni
 import hata_starry_night_layer_2_hut from "../../art/drawn/scenes/hata-starry-night/layer-2-hut.svg";
 import hata_starry_night_layer_3_trees_fence from "../../art/drawn/scenes/hata-starry-night/layer-3-trees-fence.svg";
 import hata_starry_night_layer_4_road from "../../art/drawn/scenes/hata-starry-night/layer-4-road.svg";
+import river_dawn_layer_1_back from "../../art/drawn/scenes/river-dawn/layer-1-back.svg";
+import river_morning_layer_1_back from "../../art/drawn/scenes/river-morning/layer-1-back.svg";
+import river_golden_evening_layer_1_back from "../../art/drawn/scenes/river-golden-evening/layer-1-back.svg";
+import river_starry_night_layer_1_back from "../../art/drawn/scenes/river-starry-night/layer-1-back.svg";
+import well_dawn_layer_1_back from "../../art/drawn/scenes/well-dawn/layer-1-back.svg";
+import well_morning_layer_1_back from "../../art/drawn/scenes/well-morning/layer-1-back.svg";
+import well_golden_evening_layer_1_back from "../../art/drawn/scenes/well-golden-evening/layer-1-back.svg";
+import well_starry_night_layer_1_back from "../../art/drawn/scenes/well-starry-night/layer-1-back.svg";
+import fence_dawn_layer_1_back from "../../art/drawn/scenes/fence-dawn/layer-1-back.svg";
+import fence_morning_layer_1_back from "../../art/drawn/scenes/fence-morning/layer-1-back.svg";
+import fence_golden_evening_layer_1_back from "../../art/drawn/scenes/fence-golden-evening/layer-1-back.svg";
+import fence_starry_night_layer_1_back from "../../art/drawn/scenes/fence-starry-night/layer-1-back.svg";
+import tavern_layer_1_back from "../../art/drawn/scenes/tavern/layer-1-back.svg";
+import garage_layer_1_back from "../../art/drawn/scenes/garage/layer-1-back.svg";
+import forge_layer_1_back from "../../art/drawn/scenes/forge/layer-1-back.svg";
+import fair_layer_1_back from "../../art/drawn/scenes/fair/layer-1-back.svg";
 
 // The drawn style in the own render (T43, ADR 008/009): the layered scene and the drawn heroes.
 // Heroes walk in, stand and speak, walk out; the walk is the same numbers assembly reads
@@ -44,6 +60,22 @@ export const DRAWN_SCENES: Record<string, string[]> = {
   "hata-morning": [hata_morning_layer_1_sky, hata_morning_layer_2_hut, hata_morning_layer_3_trees_fence, hata_morning_layer_4_road],
   "hata-golden-evening": [hata_golden_evening_layer_1_sky, hata_golden_evening_layer_2_hut, hata_golden_evening_layer_3_trees_fence, hata_golden_evening_layer_4_road],
   "hata-starry-night": [hata_starry_night_layer_1_sky, hata_starry_night_layer_2_hut, hata_starry_night_layer_3_trees_fence, hata_starry_night_layer_4_road],
+  "river-dawn": [river_dawn_layer_1_back],
+  "river-morning": [river_morning_layer_1_back],
+  "river-golden-evening": [river_golden_evening_layer_1_back],
+  "river-starry-night": [river_starry_night_layer_1_back],
+  "well-dawn": [well_dawn_layer_1_back],
+  "well-morning": [well_morning_layer_1_back],
+  "well-golden-evening": [well_golden_evening_layer_1_back],
+  "well-starry-night": [well_starry_night_layer_1_back],
+  "fence-dawn": [fence_dawn_layer_1_back],
+  "fence-morning": [fence_morning_layer_1_back],
+  "fence-golden-evening": [fence_golden_evening_layer_1_back],
+  "fence-starry-night": [fence_starry_night_layer_1_back],
+  "tavern": [tavern_layer_1_back],
+  "garage": [garage_layer_1_back],
+  "forge": [forge_layer_1_back],
+  "fair": [fair_layer_1_back],
 };
 
 export const DrawnScene: React.FC<{ name: string }> = ({ name }) => {

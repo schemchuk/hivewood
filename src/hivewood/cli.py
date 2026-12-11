@@ -27,7 +27,6 @@ STEPS: dict[str, str] = {
     "bot": "send private previews and handle approval buttons (T16)",
     "release": "hand the episode to postpilot as a GitHub release (T17)",
     "stats": "write stats/<video>.json for the producer and the director (T23)",
-    "consent": "give the channel's own numbers a new read-only Google consent (T56)",
     "repack": "ask for a new YouTube title and description of a released episode (T27)",
     "reply": "ask for his reply to a viewer's comment under a released episode (T28)",
     "beats": "write the episode as the director's script/v1 into out/<id>/ (T29)",
@@ -55,8 +54,6 @@ def build_parser() -> argparse.ArgumentParser:
             bot_actions.add_parser("run", help="poll Telegram and process decisions")
             preview = bot_actions.add_parser("preview", help="send one episode to the owner")
             preview.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
-        if name == "consent":
-            step.add_argument("--no-browser", action="store_true", help="print the link instead")
         if name == "release":
             step.add_argument("episode", type=Path, help="approved episode folder or episode.yaml")
             step.add_argument(
@@ -485,19 +482,6 @@ def run_stats(root: Path) -> int:
     return 0
 
 
-def run_consent(root: Path, no_browser: bool) -> int:
-    from hivewood import consent_oauth
-    from hivewood.stats import AnalyticsError
-
-    try:
-        handle = consent_oauth.run(root, open_browser=not no_browser)
-    except AnalyticsError as e:
-        print(f"hivewood consent: {e}", file=sys.stderr)
-        return 1
-    print(f"saved the read-only token of {handle} to {root / '.env'} (mode 0600)")
-    return 0
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -512,8 +496,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_bot(args)
     if args.command == "stats":
         return run_stats(args.root)
-    if args.command == "consent":
-        return run_consent(args.root, args.no_browser)
     if args.command == "release":
         return run_release(args)
     if args.command == "repack":

@@ -24,10 +24,10 @@ NOW = dt.datetime(2026, 12, 4, 7, 0, tzinfo=dt.UTC)
 
 
 class Recorded:
-    def __init__(self, fail_videos: bool = False, mine: str = CHANNEL_ID, no_public: bool = False):
+    def __init__(self, fail_videos: bool = False, deny: bool = False, no_public: bool = False):
         self.requests: list[httpx.Request] = []
         self.fail_videos = fail_videos
-        self.mine = mine
+        self.deny = deny
         self.no_public = no_public
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -35,8 +35,6 @@ class Recorded:
         path, params = request.url.path, request.url.params
         if request.url.host == "oauth2.googleapis.com":
             return httpx.Response(200, json=ANSWERS["token"])
-        if path.endswith("/channels") and params.get("mine") == "true":
-            return httpx.Response(200, json={"items": [{"id": self.mine}]})
         if path.endswith("/channels"):
             return httpx.Response(200, json=ANSWERS["channel"])
         if path.endswith("/playlistItems"):
@@ -49,6 +47,11 @@ class Recorded:
             if self.fail_videos:
                 return httpx.Response(500)
             return httpx.Response(200, json=ANSWERS["videos"])
+        assert params["ids"] == f"channel=={CHANNEL_ID}"  # never MINE: that is another channel
+        if self.deny:
+            return httpx.Response(403, json={"error": {"message": "no access"}})
+        if "filters" not in params:  # the channel check
+            return httpx.Response(200, json={"rows": [[1]]})
         video = params["filters"].removeprefix("video==")
         kind = {
             "elapsedVideoTimeRatio": "retention",
@@ -166,23 +169,12 @@ def test_video_unknown_to_both_is_skipped_not_zeroed(root):
     assert not (root / "stats" / "vidPoor0001.json").exists()
 
 
-def test_another_channels_token_stops_the_export_before_any_file(root):
-    recorded = Recorded(mine="UCsomeoneelse000000000000")
-    with pytest.raises(WrongChannelError, match="another channel"):
+def test_a_token_with_no_access_to_the_channel_stops_before_any_file(root):
+    recorded = Recorded(deny=True)
+    with pytest.raises(WrongChannelError, match="cannot read @plitkivtsi"):
         export(_api(root, recorded), root, NOW)
     assert not list((root / "stats").glob("*.json"))
-    assert not [r for r in recorded.requests if r.url.path.endswith("/reports")]
-
-
-def test_a_token_without_the_check_scope_stops_with_its_reason(root):
-    def refused(request):
-        if request.url.host == "oauth2.googleapis.com":
-            return httpx.Response(200, json=ANSWERS["token"])
-        return httpx.Response(403, json={"error": {"message": "insufficient scope"}})
-
-    api = YouTubeAnalytics(root, httpx.Client(transport=httpx.MockTransport(refused)))
-    with pytest.raises(WrongChannelError, match="youtube.readonly"):
-        export(api, root, NOW)
+    assert len([r for r in recorded.requests if r.url.path.endswith("/reports")]) == 1
 
 
 def test_episode_without_its_upload_is_skipped_and_named(root):

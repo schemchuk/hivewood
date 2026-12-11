@@ -30,8 +30,6 @@ class Recorded:
         self.requests.append(request)
         if request.url.host == "oauth2.googleapis.com":
             return httpx.Response(200, json=ANSWERS["token"])
-        if request.url.path.endswith("/channels") and request.url.params.get("mine") == "true":
-            return httpx.Response(200, json={"items": [{"id": CHANNEL_ID}]})
         if request.url.path.endswith("/channels"):
             return httpx.Response(200, json=ANSWERS["channel"])
         if request.url.path.endswith("/playlistItems"):
@@ -70,7 +68,7 @@ def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
     assert report.subscribers_gained == 4
     assert report.week[0]["title"] == "Епізод тижня"
     queries = [r for r in recorded.requests if r.url.path.endswith("/reports")]
-    assert len(queries) == 4
+    assert len(queries) == 5  # the channel check, then four
     assert all(r.headers["Authorization"] == "Bearer recorded-access-token" for r in queries)
     assert any(r.url.params.get("filters") == "video==yesterday-id,week-id" for r in queries)
     assert any(r.url.params.get("dimensions") == "creatorContentType" for r in queries)
@@ -82,19 +80,24 @@ def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
     assert "Найкращий: Епізод тижня" in text
 
 
-def test_report_stops_when_the_token_is_another_channels(api):
+def test_every_query_names_the_channel_not_mine(api):
     client, recorded = api
-    original = recorded.__call__
+    build_report(client, NOW)
+    queries = [r for r in recorded.requests if r.url.path.endswith("/reports")]
+    assert queries and all(r.url.params["ids"] == f"channel=={CHANNEL_ID}" for r in queries)
 
-    def other(request):
-        if request.url.params.get("mine") == "true":
-            return httpx.Response(200, json={"items": [{"id": "UCsomeoneelse000000000000"}]})
-        return original(request)
 
-    client.client = httpx.Client(transport=httpx.MockTransport(other))
-    with pytest.raises(WrongChannelError, match="another channel"):
+def test_report_stops_when_youtube_refuses_the_channel(api):
+    client, recorded = api
+
+    def refused(request):
+        if request.url.path.endswith("/reports"):
+            return httpx.Response(403, json={"error": {"message": "no access"}})
+        return recorded(request)
+
+    client.client = httpx.Client(transport=httpx.MockTransport(refused))
+    with pytest.raises(WrongChannelError, match="cannot read @plitkivtsi"):
         build_report(client, NOW)
-    assert not [r for r in recorded.requests if r.url.path.endswith("/reports")]
 
 
 def test_empty_channel_without_uploads_playlist_still_reports(api):

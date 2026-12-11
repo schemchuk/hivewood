@@ -17,8 +17,6 @@ TOKEN_API = "https://oauth2.googleapis.com/token"
 CHANNEL_ID = "UCN2eJhawT5VpakXUYizN_Kg"  # Плітківці, H1
 HANDLE = "@plitkivtsi"
 SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
-# `channels.list?mine=true`, the check of whose token it is, needs a read scope of the Data API.
-CHECK_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
 PACIFIC = ZoneInfo("America/Los_Angeles")
 REPORT_ZONE = ZoneInfo("Europe/Berlin")
 GOAL = 20_000_000
@@ -85,35 +83,42 @@ class YouTubeAnalytics:
         return self.token
 
     def verify_channel(self) -> None:
-        """Stop unless the token's own channel (`mine=true`) is @plitkivtsi (T56).
+        """Stop unless the token may read @plitkivtsi's Analytics (T56).
 
-        `ids=channel==MINE` answers for whichever channel the token was granted on, so a token
-        of another channel yields that channel's numbers: valid-looking and wrong.
+        The token belongs to the Google account that owns both his channels. `channel==MINE`
+        answers for that account's own channel "shemchuk", which looks valid and is wrong, so
+        every query names the channel id, and YouTube refuses the query when the token has no
+        access to that channel. `channels.list?mine=true` cannot be the check: it would need
+        the extra `youtube.readonly` scope, and for this token it names "shemchuk" anyway.
         """
         if self.verified:
             return
+        day = dt.datetime.now(PACIFIC).date() - dt.timedelta(days=3)
         try:
             response = self.client.get(
-                f"{DATA_API}/channels",
-                params={"part": "id", "mine": "true"},
+                f"{ANALYTICS_API}/reports",
+                params=self._params(day, day, "views"),
                 headers={"Authorization": f"Bearer {self._access_token()}"},
             )
         except httpx.HTTPError as exc:
             raise AnalyticsError(f"channel check failed ({type(exc).__name__})") from None
         if response.status_code in (401, 403):
             raise WrongChannelError(
-                f"channel check refused (HTTP {response.status_code}): the token lacks the "
-                f"youtube.readonly scope or is revoked; run `hivewood consent`"
+                f"the token cannot read {HANDLE} (HTTP {response.status_code}): it belongs to "
+                f"an account with no access to that channel, or is revoked; the numbers "
+                f"would be another channel's"
             )
         if response.status_code != 200:
             raise AnalyticsError(f"channel check failed (HTTP {response.status_code})")
-        owned = [str(item.get("id")) for item in response.json().get("items", [])]
-        if CHANNEL_ID not in owned:
-            raise WrongChannelError(
-                f"the token belongs to another channel, not {HANDLE}: numbers would be "
-                f"that channel's; run `hivewood consent` and choose Плітківці"
-            )
         self.verified = True
+
+    def _params(self, start: dt.date, end: dt.date, metrics: str) -> dict[str, str]:
+        return {
+            "ids": f"channel=={CHANNEL_ID}",
+            "startDate": start.isoformat(),
+            "endDate": end.isoformat(),
+            "metrics": metrics,
+        }
 
     def public_statistics(self, video: str) -> dict[str, int] | None:
         """Public counters of one video (views, likes, comments), or None if YouTube has none.
@@ -155,12 +160,7 @@ class YouTubeAnalytics:
         filters: str = "",
     ) -> list[dict[str, Any]]:
         self.verify_channel()  # no query can reach another channel's numbers (T56)
-        params = {
-            "ids": "channel==MINE",
-            "startDate": start.isoformat(),
-            "endDate": end.isoformat(),
-            "metrics": metrics,
-        }
+        params = self._params(start, end, metrics)
         if dimensions:
             params["dimensions"] = dimensions
         if filters:

@@ -4,6 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T57 done (#105, 2026-12-11, his word "бери усі три"):** when Claude Code is logged out or out of
+  its limit, the daily cycle sends him one Telegram line a day (marker `work/telegram/claude-blocked-<day>`)
+  and goes on with our fallback render. Found 2026-12-11: logged out 16:04-20:18, nothing reached him.
+  The same evening 013 released on time (18:04 Berlin) but postpilot failed it on one GitHub read;
+  fixed there (postpilot T37, T38).
+
 - **T55 built (assembly `349a0e2`, director `9b7f3cb`):** episode 013 built again through assembly with
   no fallback; the drawn script asks the director for walks in and out, `acts` carry `from`/`to` for
   every hero (Гнідко too); чорт's trident follows `arm-back`, both tails `own: swish` in `assets.yaml`

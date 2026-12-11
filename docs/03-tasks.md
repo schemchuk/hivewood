@@ -621,7 +621,22 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: a sheet of all eight locations (all times of day); he looks at it.
 - Tests: as T42 for every id; the count of ids is 4 x 4 + 4 = 20.
 
-### T48 — Extended movements · size M
+### T48 — Extended movements · size M · **built, awaits his look**
+- Built 2026-12-11 (`feat/T48-movements`): `cycles` in `characters/rig.drawn.yaml` (one looped cycle
+  of a few phases per movement, any of leg-front, leg-back, arm-front, arm-back, head, lift, sway,
+  same fields in every phase), checked in `heroes.py` (`_cycles`) and written to `rig.drawn.json`,
+  and into `moves` of `assets/v1.5` through `drawn_spec`. All five humans do `wave`, `sit`,
+  `carry`, `look_around`, `hands_on_hips`, `head_shake`; Гриць Якович and чорт hold a prop in the
+  back hand, so their `carry` and `hands_on_hips` use one arm and `arm-back` is refused by name;
+  Гнідко does `walk`, `idle`, `head_shake` (any other is refused: "a quadruped cannot wave").
+  Own render: `animation/src/heroes/moves.ts`, sheet `art/drawn/sheets/opanas-moves.png` (six rows,
+  four moments) and clip `opanas-moves.mp4` (`MoveSheet`, `MoveClip`). `hivewood heroes --style
+  drawn --assembly` now checks every movement of every hero (assets/v1.5, one act each).
+  Weak spots, honest: a head turns by tilting (no 3/4 view of the face), so `look_around` and
+  `head_shake` read as a wobble; `sit` is legs spread on the floor, the ground shadow is part of
+  the art and sinks with the figure; `carry` holds the arms against the belly, no prop;
+  the side and back views walk only. **Assembly does not render them yet**: its check names all
+  eight movement acts "not rendered by remotion-2d" until assembly T16 lists them.
 - Depends on: T44.
 - Change: `wave`, `sit`, `carry`, `look_around`, `hands_on_hips`, `head_shake` for every
   hero that can do them (a quadruped: only `walk`, `idle`, `head_shake`; recorded in its rig),

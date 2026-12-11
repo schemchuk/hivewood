@@ -409,10 +409,8 @@ def run_heroes(root: Path, write: bool, with_assembly: bool, style: str = "class
             print(heroes.write(root, drawn))
         cast = set(World.load(root).heroes)
         found = heroes.problems(root, cast, drawn)
-        if not found and with_assembly and drawn:
-            found = ["--assembly does not check the drawn rig yet (assembly#16)"]
-        elif not found and with_assembly:
-            found = heroes.check_with_assembly(root, Assembly())
+        if not found and with_assembly:
+            found = heroes.check_with_assembly(root, Assembly(), drawn)
     except (heroes.HeroError, AssemblyError, OSError, ValueError, yaml.YAMLError) as e:
         found = [str(e)]
     for problem in found:

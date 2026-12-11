@@ -44,3 +44,6 @@ items:
   release_tag: reel/011-20261210
 - episode: 012-20261211
   state: dropped
+- episode: 013-20261211
+  state: approved
+  message_id: 56

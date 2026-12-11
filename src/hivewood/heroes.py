@@ -70,6 +70,7 @@ HERO_KEYS_DRAWN = (HERO_KEYS - {"poses"}) | {
     "kind",
     "parts",
     "points",
+    "cycles",
 }
 # A view of a drawn hero (T53): its own art, joints and walk; the blink is the hero's.
 VIEW_KEYS = {"svg", "neck", "front", "back", "legs", "walk", "parts", "points"}
@@ -103,7 +104,16 @@ KIND_WALK = {
 # What a drawn hero's `moves` may list: the five still poses, and the movements that have a
 # cycle in the rig file (T51: a movement without one fails by name).
 POSES_DRAWN = ("idle", "talking", "point", "shrug", "laugh")
-CYCLES = ("walk",)
+# The movements after walk (T48) are `cycles` in the rig file: looped, a few phases each, any
+# subset of the fields below turned, the same fields in every phase. A quadruped does only
+# `walk`, `idle` and `head_shake`; a hero that holds a prop never turns `arm-back`.
+MOVES_T48 = ("wave", "sit", "carry", "look_around", "hands_on_hips", "head_shake")
+CYCLES = ("walk", *MOVES_T48)
+CYCLE_FIELDS = {
+    "human": ("leg-front", "leg-back", "arm-front", "arm-back", "head", "lift", "sway"),
+    "quadruped": ("head", "lift", "sway"),
+}
+KIND_MOVES = {"human": MOVES_T48, "quadruped": ("head_shake",)}
 SVG_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 
 
@@ -126,6 +136,7 @@ class Hero:
     views: dict[str, Hero] | None = None  # drawn rigs only: `side` and `back`, each a Hero
     kind: str = "human"  # drawn rigs only: human or quadruped
     parts: tuple[str, ...] = ()  # drawn rigs only: the part ids back to front (not the face)
+    cycles: dict[str, dict[str, Any]] | None = None  # drawn rigs only (T48): name -> cycle
     points: dict[str, tuple[float, float]] | None = None  # drawn rigs only: part -> pivot
 
 
@@ -279,6 +290,54 @@ def _views(
     return out
 
 
+def _cycles(
+    file: Path, where: str, raw: Any, moves: list[str], kind: str, holds: bool
+) -> dict[str, dict[str, Any]]:
+    """The movements after walk (T48): each listed in `moves` has a cycle, each cycle is listed."""
+    raw = {} if raw is None else raw
+    if not isinstance(raw, dict):
+        raise HeroError(f"{file}: {where}: cycles is a mapping of movement name to cycle")
+    listed = [m for m in moves if m in MOVES_T48]
+    for name in listed:
+        if name not in KIND_MOVES[kind]:
+            raise HeroError(f"{file}: {where}: a {kind} cannot {name}")
+        if name not in raw:
+            raise HeroError(f"{file}: {where}: moves has {name} but there is no cycle for it")
+    out: dict[str, dict[str, Any]] = {}
+    for name, cyc in raw.items():
+        at = f"{where}: cycles.{name}"
+        if name not in MOVES_T48:
+            raise HeroError(f"{file}: {at}: not a movement (known: {', '.join(MOVES_T48)})")
+        if name not in listed:
+            raise HeroError(f"{file}: {at}: a cycle is given but moves lacks {name}")
+        if not isinstance(cyc, dict) or set(cyc) - {"cycle", "phases"}:
+            raise HeroError(f"{file}: {at}: is {{cycle, phases}}")
+        frames, phases = cyc.get("cycle"), cyc.get("phases")
+        if not isinstance(phases, list) or len(phases) < 2:
+            raise HeroError(f"{file}: {at}: phases must be a list of at least 2")
+        if isinstance(frames, bool) or not isinstance(frames, int) or frames < len(phases):
+            raise HeroError(f"{file}: {at}: cycle must be a whole number of frames >= the phases")
+        allowed = set(CYCLE_FIELDS[kind]) - ({"arm-back"} if holds else set())
+        fields = sorted(phases[0]) if isinstance(phases[0], dict) else []
+        if not fields:
+            raise HeroError(f"{file}: {at}: phases[0] must be a mapping with a field")
+        rows: list[dict[str, float]] = []
+        for i, phase in enumerate(phases):
+            if not isinstance(phase, dict) or sorted(phase) != fields:
+                raise HeroError(f"{file}: {at}: phases[{i}] must give the same fields as phases[0]")
+            for field, value in phase.items():
+                if field not in allowed:
+                    why = " (it holds a prop)" if holds and field == "arm-back" else ""
+                    raise HeroError(f"{file}: {at}: phases[{i}]: {field} cannot turn here{why}")
+                if isinstance(value, bool) or not isinstance(value, int | float):
+                    raise HeroError(f"{file}: {at}: phases[{i}].{field} must be a number")
+            rows.append({f: phase[f] for f in fields})
+        if len({tuple(r.values()) for r in rows}) < 2:
+            raise HeroError(f"{file}: {at}: the phases must differ from each other")
+        out[name] = {"cycle": frames, "phases": rows}
+    return out
+
+
 def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> Hero:
     file = RIG_DRAWN_YAML if drawn else RIG_YAML
     where = f"hero {key}"
@@ -333,6 +392,7 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
         kind=kind,
         parts=parts,
         points=_pivots(file, where, raw.get("points"), parts) if drawn else None,
+        cycles=_cycles(file, where, raw.get("cycles"), poses, kind, holds) if drawn else None,
     )
 
 
@@ -390,6 +450,8 @@ def _json_entry(hero: Hero) -> dict[str, Any]:
         }
     if hero.walk is not None:
         entry["walk"] = hero.walk
+    if hero.cycles:
+        entry["cycles"] = hero.cycles
     if hero.kind != "human":
         entry["kind"] = hero.kind
     if hero.points:
@@ -491,6 +553,7 @@ def drawn_spec(rig: Rig, hero: Hero) -> dict[str, Any]:
     says `facing: front` and lists `views` (`svg` is the copy under `heroes/`, see `entries`)."""
     parts = list(hero.parts)
     moves = {"walk": hero.walk} if hero.walk is not None else {}
+    moves |= hero.cycles or {}
     spec: dict[str, Any] = {
         "rig": _drawn_rig(rig, hero),
         "parts": parts,
@@ -576,33 +639,52 @@ def check_plan(ids: list[str], aspect: str = "9:16") -> dict[str, Any]:
     }
 
 
-def check_with_assembly(root: Path, found: Assembly) -> list[str]:
-    """`assembly check` on every hero; returns the problems it names (empty: none)."""
+def drawn_check_plan(rig: Rig) -> dict[str, Any]:
+    """A shotplan/v1 with one shot per movement of each hero (every cycle, walk included), so
+    `assembly check` looks at every movement the rig lists (T48)."""
+    pairs = [
+        (key, move) for key, hero in rig.heroes.items() for move in hero.poses if move in CYCLES
+    ]
+    plan = check_plan([key for key, _ in pairs])
+    for shot, (key, move) in zip(plan["shots"], pairs, strict=True):
+        shot["moves"] = [{"who": key, "move": move}]
+    return plan
+
+
+def check_with_assembly(root: Path, found: Assembly, drawn: bool = False) -> list[str]:
+    """`assembly check` on every hero; returns the problems it names (empty: none). `drawn` asks
+    for every movement of the drawn rig too (assets/v1.5, T48)."""
     from hivewood.assembly import AssemblyError
 
-    rig = load(root)
+    rig = load(root, drawn)
     folder = root / CHECK_DIR
     folder.mkdir(parents=True, exist_ok=True)
     caps = found.capabilities()
-    lost = [p for p in rig.draws if p not in caps.poses]
+    lost = [p for p in rig.draws if p not in caps.poses and not (drawn and p in CYCLES)]
     if lost or caps.adapter != rig.adapter:
         return [
-            f"{RIG_YAML}: adapter {rig.adapter} draws {', '.join(rig.draws)}; assembly has"
+            f"{rig.yaml_path}: adapter {rig.adapter} draws {', '.join(rig.draws)}; assembly has"
             f" {caps.adapter} drawing {', '.join(caps.poses)}"
         ]
-    assets = {
-        "contract": "assets/v1.2",
+    plan_doc = drawn_check_plan(rig) if drawn else check_plan(list(rig.heroes))
+    assets: dict[str, Any] = {
+        "contract": "assets/v1.5" if drawn else "assets/v1.2",
         "project": "hivewood",
         "profiles": {
             "9:16": {"aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "captions": "line"}
         },
-        "heroes": entries(root, folder),
+        "heroes": entries(root, folder, drawn=drawn),
     }
+    if drawn:
+        assets["acts"] = [
+            {"hero": shot["moves"][0]["who"], "move": shot["moves"][0]["move"], "shot": shot["id"]}
+            for shot in plan_doc["shots"]
+        ]
     (folder / "assets.yaml").write_text(
         yaml.safe_dump(assets, allow_unicode=True, sort_keys=False), encoding="utf-8"
     )
     plan = folder / "plan.json"
-    plan.write_text(json.dumps(check_plan(list(rig.heroes)), indent=2), encoding="utf-8")
+    plan.write_text(json.dumps(plan_doc, indent=2), encoding="utf-8")
     try:
         found.run("check", str(plan.resolve()), str((folder / "assets.yaml").resolve()))
     except AssemblyError as e:

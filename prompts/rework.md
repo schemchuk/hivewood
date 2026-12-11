@@ -8,6 +8,9 @@ library, the episode and what to change. Do not read files.
 - Every rule of a new script still holds: one scene, 3-6 lines, 10-20 s spoken (30 s is the
   hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
   pays it off and loops, poses from the cast.
+- Staging as in a feature film: heroes come in (`enter: true` on the first line) and leave
+  (`exit: true` on the last) only when the story needs it, never all at once; keep the
+  intrigue: a question in the hook, its answer held back until the turn.
 - Wording: кум Опанас speaks for Volodymyr, built on his words; the others take his tone
   and mostly the folk library. A flavoured line names its one source in `flavour`: `his` or
   `folk:<id>`. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the

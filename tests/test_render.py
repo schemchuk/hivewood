@@ -115,22 +115,40 @@ def test_classic_props_are_untouched_by_the_drawn_staging(tmp_path):
     assert plain["duration"] == 60 and plain["lines"][0]["start"] == 0
 
 
-def test_drawn_heroes_walk_in_first_and_out_last(tmp_path):
+def test_drawn_heroes_without_marks_stand_from_first_to_last_frame(tmp_path):
     root, timeline = make_root(tmp_path)
     props = props_of(root, timeline, Style(heroes="drawn", scenes="drawn"))
     assert props["style"] == {"heroes": "drawn", "scenes": "drawn"}
-    assert [(ln["start"], ln["end"]) for ln in props["lines"]] == [
-        (ENTER, 27 + ENTER),
-        (33 + ENTER, 60 + ENTER),
-    ]
-    assert props["lines"][1]["sfx"][0]["start"] == 33 + ENTER  # the sound moves with its line
-    assert props["duration"] == 60 + ENTER + EXIT
-    assert props["staging"] == {
-        "enter": ENTER,
-        "exit_from": 60 + ENTER,
-        "duration": 60 + ENTER + EXIT,
+    assert [(ln["start"], ln["end"]) for ln in props["lines"]] == [(0, 27), (33, 60)]
+    assert props["staging"] == {"duration": 60, "heroes": {}}  # nobody marches in or out
+    assert props["duration"] == 60
+
+
+def test_a_hero_walks_in_and_another_walks_out_each_at_his_time(tmp_path):
+    root, timeline = make_root(tmp_path)
+    marked = {
+        **timeline,
+        "lines": [{**timeline["lines"][0], "exit": True}, {**timeline["lines"][1], "enter": True}],
     }
+    props = props_of(root, marked, Style(heroes="drawn", scenes="drawn"))
+    first, second = props["lines"]
+    assert (first["start"], first["end"]) == (0, 27)  # the hook is not held back by a walk
+    assert (second["start"], second["end"]) == (33 + ENTER, 60 + ENTER)
+    assert second["sfx"][0]["start"] == 33 + ENTER  # the sound moves with its line
+    assert props["staging"]["heroes"] == {
+        first["who"]: {"out": [27, 27 + EXIT]},
+        second["who"]: {"in": [33, 33 + ENTER]},
+    }
+    assert props["duration"] == 60 + ENTER
     assert timeline["duration"] == 60 and timeline["lines"][0]["start"] == 0  # the input stays
+
+
+def test_with_comings_copies_the_episode_marks():
+    from hivewood.render import with_comings
+
+    timeline = {"lines": [{"who": "a"}, {"who": "b"}]}
+    episode = {"lines": [{"who": "a", "exit": True}, {"who": "b"}]}
+    assert with_comings(timeline, episode)["lines"] == [{"who": "a", "exit": True}, {"who": "b"}]
 
 
 def test_drawn_scenes_alone_do_not_stage_the_heroes(tmp_path):
@@ -140,9 +158,9 @@ def test_drawn_scenes_alone_do_not_stage_the_heroes(tmp_path):
     assert "staging" not in props and props["duration"] == 60
 
 
-def test_staged_without_lines_keeps_a_length():
-    timeline = {"fps": 30, "lines": [], "duration": 0, "seconds": 0}
-    assert staged(timeline)["duration"] == ENTER + EXIT
+def test_staged_without_lines_keeps_the_length():
+    timeline = {"fps": 30, "lines": [], "duration": 12, "seconds": 0.4}
+    assert staged(timeline)["duration"] == 12
 
 
 def test_fingerprint_sees_the_drawn_art(tmp_path):

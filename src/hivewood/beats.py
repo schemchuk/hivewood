@@ -60,11 +60,21 @@ def _lines(episode: dict[str, Any]) -> list[dict[str, Any]]:
     return list(episode.get("lines") or [])
 
 
+def _marks(line: dict[str, Any]) -> str:
+    """` [walks in first]`, ` [walks out after]`: the comings and goings (T58), so the job
+    does not stage them again; the studio writes them as actions itself."""
+    marks = [
+        m for key, m in (("enter", "walks in first"), ("exit", "walks out after")) if line.get(key)
+    ]
+    return "".join(f" [{m}]" for m in marks)
+
+
 def task(episode: dict[str, Any], cast: dict[str, str]) -> str:
     """What the job is told: the cast and the episode, lines numbered from 0."""
     heroes = "\n".join(f"- {key}: {name}" for key, name in cast.items())
     lines = "\n".join(
-        f"{i}. {line['who']} ({line.get('action', 'talking')}): {str(line['ua']).strip()}"
+        f"{i}. {line['who']} ({line.get('action', 'talking')}){_marks(line)}:"
+        f" {str(line['ua']).strip()}"
         for i, line in enumerate(_lines(episode))
     )
     parts = {
@@ -162,6 +172,10 @@ def build(
             if event["kind"] == "line":
                 i = event["line"]
                 line = lines[i]
+                if line.get("enter"):
+                    actions += 1
+                    events.append(_coming(actions, line["who"], cast, "enter"))
+                    seen.append(line["who"])
                 out: dict[str, Any] = {
                     "kind": "line",
                     "id": f"l{i}",
@@ -183,6 +197,9 @@ def build(
                 if event.get("payoff"):
                     out["payoff"] = True
             events.append(out)
+            if event["kind"] == "line" and lines[event["line"]].get("exit"):
+                actions += 1
+                events.append(_coming(actions, lines[event["line"]]["who"], cast, "exit"))
         beats.append(
             {
                 "id": f"b{n}",
@@ -206,17 +223,31 @@ def build(
     }
 
 
-# What the director is asked for when the heroes walk (T55): each hero comes into the frame on
-# foot and leaves on foot, so the plan's `moves` carry `from` and `to` for assets' `acts`.
+# What the director is asked for when the heroes walk (T55, T58): only the heroes the script
+# brings in or sends off walk (`moves` walk with `from` and `to` for assets' `acts`), in the
+# shot of that action; the others stand on their marks from the first frame. Never in step.
 STAGING = (
-    " Герої ходять: кожен виходить у кадр ходою (walk з from і to) у першому кадрі, де він є,"
-    " і йде з кадру ходою в останньому кадрі, де він є, кінь Гнідко теж."
+    " Мізансцена як в ігровому кіно: хто є на місці від початку, той стоїть там з першого кадру"
+    " і не ходить. Ходою (walk з from і to) рухаються лише ті, хто за сценарієм заходить чи йде"
+    " геть (дії «заходить», «іде геть»), у кадрі цієї дії, кожен своїм боком. Ніколи всі разом."
 )
+
+COMING = {"enter": "{name} заходить.", "exit": "{name} іде геть."}
+
+
+def _coming(n: int, who: str, cast: dict[str, str], kind: str) -> dict[str, Any]:
+    """The seen action of a hero coming in or going off (T58), from the episode's marks."""
+    return {
+        "kind": "action",
+        "id": f"a{n}",
+        "who": [who],
+        "text": COMING[kind].format(name=cast.get(who, who)),
+    }
 
 
 def context(place: str, walking: bool = False) -> str:
     """The world in a few words: the village, the place, a flat 2D cartoon; with `walking`
-    (the drawn style) also that the heroes walk in and out."""
+    (the drawn style) also that only the heroes the script brings in or sends off walk."""
     text = f"Плітківці, українське село. Місце: {place}. Мультфільм 2D, вертикальне відео."
     return (text + (STAGING if walking else ""))[:CONTEXT_MAX]
 

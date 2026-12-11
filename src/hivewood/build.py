@@ -223,10 +223,14 @@ def through_assembly(
         raise StageError("assets", "; ".join(e.problems)) from None
     except Exception as e:
         raise StageError("assets", f"{type(e).__name__}: {e}") from None
-    if movement_ids(root, style, caps):  # the drawn style asked for walks in and out (T55)
-        standing = assets_mod.standing_heroes(json.loads(plan.read_text(encoding="utf-8")))
-        if standing:
-            log.warning("%s: the plan never walks %s", episode["id"], ", ".join(standing))
+    if movement_ids(root, style, caps):  # the drawn style walks who comes and goes (T55, T58)
+        movers = [
+            ln["who"] for ln in episode.get("lines") or () if ln.get("enter") or ln.get("exit")
+        ]
+        plan_doc = json.loads(plan.read_text(encoding="utf-8"))
+        unwalked = assets_mod.unwalked(plan_doc, list(dict.fromkeys(movers)))
+        if unwalked:
+            log.warning("%s: the plan never walks %s", episode["id"], ", ".join(unwalked))
     if lost:
         log.warning("%s: plan sounds that fit none of ours: %s", episode["id"], ", ".join(lost))
 

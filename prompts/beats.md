@@ -20,3 +20,5 @@ is heard.
      from `hook`, `situation` and `loop`; invent nothing.
 3. Mark the action that is the silent payoff with `"payoff": true` (at least one). It is
    what the viewer must see to get the joke, usually from `situation` or `loop`.
+4. A line marked `[walks in first]` or `[walks out after]` is a hero coming or going: the
+   studio adds that action itself, do not write it again. Nobody else comes or goes.

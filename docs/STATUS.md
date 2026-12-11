@@ -4,6 +4,15 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T49 accepted (his word 2026-12-11, "приймай"):** the drawn style is the release. The released
+  013 came from our own render (Claude logged out), so the assembly path's first daily reel is
+  still to come.
+
+- **T58 built (his word 2026-12-11):** heroes come and go when the story needs it, never in step;
+  the writer is told to stage like a feature film and keep a question open till the turn. Lines
+  take `enter` / `exit`; the director walks only those heroes; our own render does the same.
+  Next: his look at the next daily reel.
+
 - **T57 done (#105, 2026-12-11, his word "бери усі три"):** when Claude Code is logged out or out of
   its limit, the daily cycle sends him one Telegram line a day (marker `work/telegram/claude-blocked-<day>`)
   and goes on with our fallback render. Found 2026-12-11: logged out 16:04-20:18, nothing reached him.

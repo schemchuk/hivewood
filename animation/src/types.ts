@@ -18,11 +18,15 @@ export type Line = {
   onscreen: string | null;
   sfx: Sfx[];
   mouth: string; // one digit per frame of the line: 0 closed, 1 open, 2 wide
+  enter?: boolean; // the speaker walks in just before this line (T58)
+  exit?: boolean; // the speaker walks out right after it
 };
 
-// Set by `hivewood render` for the drawn heroes (T43): frames the hero walks in, where the walk
-// out begins, and the whole length (the lines are already moved by `enter`).
-export type Staging = { enter: number; exit_from: number; duration: number };
+// Set by `hivewood render` for the drawn heroes (T43, T58): per hero, the frames he walks in
+// (`in`) and walks out (`out`), only for those the script brings in or sends off; the others
+// stand from the first frame to the last. `duration`: the whole length.
+export type Span = [number, number];
+export type Staging = { duration: number; heroes: Record<string, { in?: Span; out?: Span }> };
 
 export type Style = { heroes: "classic" | "drawn"; scenes: "classic" | "drawn" };
 

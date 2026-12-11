@@ -125,11 +125,11 @@ def plan_acts(plan: dict[str, Any] | None) -> list[dict[str, str]]:
     ]
 
 
-def standing_heroes(plan: dict[str, Any] | None) -> list[str]:
-    """Heroes the plan shows that never walk anywhere (no `moves` walk with `from` and `to`):
-    the director was asked to bring each in and out on foot (T55), these it did not."""
+def unwalked(plan: dict[str, Any] | None, movers: list[str]) -> list[str]:
+    """Heroes the script brings in or sends off (T58) that the plan never walks anywhere (no
+    `moves` walk with `from` and `to`); the others are meant to stand (his word 2026-12-11)."""
     walkers = {a["hero"] for a in plan_acts(plan) if a["move"] == "walk" and "to" in a}
-    return [who for who in plan_heroes(plan) if who not in walkers]
+    return [who for who in movers if who not in walkers]
 
 
 def voice_rights(root: Path, voice: Voice) -> dict[str, Any]:

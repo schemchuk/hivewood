@@ -214,3 +214,23 @@ def test_a_stale_timeline_is_ignored(root):
     assert doc["contract"] == "script/v1"
     assert doc["target"]["length_s"] == 14.0
     assert all("length_s" not in ln for ln in all_lines(doc))
+
+
+def test_comings_and_goings_become_actions_around_their_lines(root):
+    path = root / "episodes/002-20261201/episode.yaml"
+    ep = episode()
+    ep["lines"][3]["exit"] = True  # odarka's last line: she leaves after it
+    ep["lines"][4]["enter"] = True  # stepan's only line: he comes in before it
+    path.write_text(yaml.safe_dump(ep, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    out, fake = run(root, RECORDED)
+    assert "3. odarka (" in fake.stdins[0] and "[walks out after]" in fake.stdins[0]
+    assert "[walks in first]" in fake.stdins[0]
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    jsonschema.validate(doc, SCHEMA)
+    events = [e for b in doc["beats"] for e in b["events"]]
+    ids = [e.get("id") for e in events]
+    gone = events[ids.index("l3") + 1]
+    came = events[ids.index("l4") - 1]
+    assert gone["kind"] == "action" and gone["who"] == ["odarka"] and "іде геть" in gone["text"]
+    assert came["kind"] == "action" and came["who"] == ["stepan"] and "заходить" in came["text"]
+    assert len(set(ids)) == len(ids)  # action ids stay unique

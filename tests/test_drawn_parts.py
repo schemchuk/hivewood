@@ -142,16 +142,17 @@ def test_a_bad_link_fails_by_name(tmp_path, who, change, match):
         heroes.load(root, drawn=True)
 
 
-def test_the_drawn_script_asks_every_hero_to_walk_in_and_out():
+def test_the_drawn_script_walks_only_who_comes_and_goes():
     from hivewood import beats
 
-    assert "walk" in beats.context("шинок", True) and "Гнідко" in beats.context("шинок", True)
+    told = beats.context("шинок", True)
+    assert "walk" in told and "Ніколи всі разом" in told and "кожен виходить у кадр" not in told
     assert beats.context("шинок") == (
         "Плітківці, українське село. Місце: шинок. Мультфільм 2D, вертикальне відео."
     )
 
 
-def test_a_hero_that_never_walks_is_named():
+def test_a_hero_the_script_moves_but_the_plan_never_walks_is_named():
     from hivewood import assets
 
     def shot(sid, who, moves):
@@ -164,5 +165,6 @@ def test_a_hero_that_never_walks_is_named():
             shot("s3", "odarka", [{"who": "odarka", "move": "walk"}]),  # on the spot
         ]
     }
-    assert assets.standing_heroes(plan) == ["hnidko", "odarka"]
+    assert assets.unwalked(plan, ["chort", "odarka"]) == ["odarka"]
+    assert assets.unwalked(plan, []) == []  # standing heroes are meant to stand (T58)
     assert [a["to"] for a in assets.plan_acts(plan) if "to" in a] == ["center"]

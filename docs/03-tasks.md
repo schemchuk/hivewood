@@ -778,8 +778,7 @@ and his ElevenLabs key.
   take `parent` and `own`: чорт's `trident` follows `arm-back` (the back hand), both tails have
   `own: swish`, a looped `cycles.swish` that no `moves` list names (the director is never offered
   it), every view the same; `assets.yaml` writes them, `rig.drawn.json` carries `links` and the cycle,
-  `DrawnStage.tsx` draws the same numbers (the old invented tail sway is gone). (3) **Not done, his
-  word first:** Гнідко's four-beat gait; asked through the producer's bot. (4) `--style classic`
+  `DrawnStage.tsx` draws the same numbers (the old invented tail sway is gone). (3) Гнідко's four-beat gait: his "так" (Telegram, 2026-12-11 12:49), built in `feat/T55-hnidko-gait`. (4) `--style classic`
   test build of episode 004 through assembly passes `hivewood check`. Tests: `tests/test_drawn_parts.py`.
 - Accept: a rebuilt 013 through assembly with no fallback, where Гнідко and the others walk in and
   out; the trident stays in the hand and the tails swish standing; his look at the clip.

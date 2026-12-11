@@ -8,8 +8,8 @@ Handoff for the next session (updated 2026-12-10).
   no fallback; the drawn script asks the director for walks in and out, `acts` carry `from`/`to` for
   every hero (Гнідко too); чорт's trident follows `arm-back`, both tails `own: swish` in `assets.yaml`
   and the own render; a `--style classic` build of 004 through assembly passes `hivewood check`.
-  **Open:** his look at the 013 clip; the four-beat gait of Гнідко waits for his "так" (asked through
-  the producer's bot 2026-12-11, no answer yet).
+  His "так" came (Telegram 12:49): Гнідко now walks four-beat in all three views (each leg a quarter
+  cycle after the one before; `assembly check` ok). **Open:** his look at the 013 clip and the gait.
 
 - **T49 built (his word 2026-12-11: "бери т49"):** `characters/style.yaml` now `drawn` for heroes and
   scenes; rollback = one word. 519 tests green. Next: the live checkout takes it on merge, the next

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import assets, beats, build
+from hivewood import assets, beats, build, style
 from hivewood.assembly import AssemblyError, Capabilities
 
 REPO = Path(__file__).resolve().parent.parent
@@ -219,7 +219,7 @@ def drawn_root(root):
     """The real drawn rig and a `drawn` switch in the fake repo."""
     (root / "characters").mkdir()
     shutil.copyfile(REPO / "characters" / "rig.drawn.yaml", root / "characters/rig.drawn.yaml")
-    (root / "characters" / "style.yaml").write_text("heroes: drawn\nscenes: classic\n")
+    (root / style.STYLE_YAML).write_text("heroes: drawn\nscenes: classic\n")
     return root
 
 

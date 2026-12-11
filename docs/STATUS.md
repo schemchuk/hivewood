@@ -2,7 +2,14 @@
 
 Handoff for the next session (updated 2026-12-10).
 
-## Current handoff (2026-12-10)
+## Current handoff (2026-12-11)
+
+- **T49 built (his word 2026-12-11: "бери т49"):** `characters/style.yaml` now `drawn` for heroes and
+  scenes; rollback = one word. 519 tests green. Next: the live checkout takes it on merge, the next
+  daily reel is the first in the drawn style (watch for `render.fallback.txt`), then his look.
+  Episode 013 (approved, `tavern`) validates under drawn; old released ones with `fence`/`hut` do not.
+
+## Earlier handoff (2026-12-10)
 
 - **T47 and T48 closed (his word 2026-12-11; T48's sit and head turn reworked the same day):** `wave`, `sit`, `carry`, `look_around`,
   `hands_on_hips`, `head_shake` as `cycles` in `rig.drawn.yaml` for all humans (Гнідко: only

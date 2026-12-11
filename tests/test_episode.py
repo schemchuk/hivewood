@@ -126,3 +126,29 @@ def test_non_text_keys_do_not_crash(world, episode):
     episode["lines"][0]["who"] = {"x": 1}
     episode["lines"][0]["action"] = ["point"]
     assert len(validate(episode, world)) == 3
+
+
+def test_a_hero_comes_in_on_his_first_line(world, episode):
+    episode["lines"][1]["enter"] = True
+    episode["lines"][3]["exit"] = True
+    assert validate(episode, world) == []
+
+
+def test_comings_and_goings_sit_on_the_first_and_last_line(world, episode):
+    episode["lines"].append({**episode["lines"][0], "enter": True})
+    episode["lines"][0]["exit"] = True
+    errors = validate(episode, world)
+    assert any("enter goes on opanas's first line" in e for e in errors)
+    assert any("exit goes on opanas's last line" in e for e in errors)
+
+
+@pytest.mark.parametrize("key", ["enter", "exit"])
+def test_never_all_in_step(world, episode, key):
+    for line in episode["lines"]:
+        line[key] = True
+    assert any("not every hero" in e for e in validate(episode, world))
+
+
+def test_enter_must_be_true_or_false(world, episode):
+    episode["lines"][0]["enter"] = "yes"
+    assert "line 1: enter must be true or false" in validate(episode, world)

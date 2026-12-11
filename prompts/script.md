@@ -18,6 +18,22 @@ The episode:
 - `action`: one of the cast's poses; `pause`: seconds of silence before a line, only where
   the timing needs it; `sfx`: one of the sound effects, only where it adds to the joke.
 - `post`: one or two Ukrainian sentences for the description, no hashtags.
+
+Staging, as in a feature film (his word 2026-12-11: never a troupe marching on for a bow):
+- Decide who is already at the place when it starts: they stand there from the first frame.
+- A hero comes in only when the story needs it: he brings news, trouble or the thing the
+  others talk about. Mark his first line `enter: true`; he walks in just before it.
+- A hero leaves only when the story needs it: he storms off, sneaks away with the prize, runs
+  from the truth. Mark his last line `exit: true`; he walks out right after it, and the others
+  can still speak behind his back.
+- Most episodes have one or two comings and goings, some none. Never all heroes in at once,
+  never all out at once. `situation` says who is there and who comes or goes.
+
+Intrigue and life:
+- The hook opens a question the viewer wants answered: a secret, a catch, a thing hidden,
+  a plan going wrong. Hold the answer back until the turn, near the end.
+- Someone knows or wants something the others do not; let it show in a look or a move.
+- Every hero does something while others speak (in `situation`), nobody just stands and waits.
 - `political`: true only if the чорт or Гнідко carry satire.
 
 Wording (the lines):

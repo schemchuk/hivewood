@@ -26,7 +26,7 @@ EPISODE_FILE = "episode.yaml"
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQUIRED_TEXT = ("title", "source", "hook", "loop", "post")
 # flavour: the source of a flavoured line, "his" or "folk:<id>" (checked in writers.py)
-LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour"}
+LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour", "enter", "exit"}
 
 
 @dataclass(frozen=True)
@@ -121,6 +121,41 @@ def validate(episode: Any, world: World) -> list[str]:
         return errors
     for n, line in enumerate(lines, start=1):
         errors.extend(_validate_line(n, line, world))
+    if not errors:
+        errors.extend(comings_and_goings(lines))
+    return errors
+
+
+def comings_and_goings(lines: list[dict[str, Any]]) -> list[str]:
+    """The heroes come and go as the story needs (T58, his word 2026-12-11), never in step:
+    `enter` only on a hero's first line (he walks in just before it), `exit` only on his last
+    (he walks out right after it); with two heroes or more, not all come in, not all go out."""
+    errors: list[str] = []
+    first: dict[str, int] = {}
+    last: dict[str, int] = {}
+    for n, line in enumerate(lines, start=1):
+        first.setdefault(line["who"], n)
+        last[line["who"]] = n
+    entering: set[str] = set()
+    leaving: set[str] = set()
+    for n, line in enumerate(lines, start=1):
+        who = line["who"]
+        for key, where, seen in (("enter", first, entering), ("exit", last, leaving)):
+            value = line.get(key)
+            if value is None:
+                continue
+            if not isinstance(value, bool):
+                errors.append(f"line {n}: {key} must be true or false")
+            elif value:
+                if where[who] != n:
+                    side = "first" if key == "enter" else "last"
+                    errors.append(f"line {n}: {key} goes on {who}'s {side} line ({where[who]})")
+                seen.add(who)
+    if len(first) > 1:
+        if entering == set(first):
+            errors.append("enter: not every hero walks in, someone is there when it starts")
+        if leaving == set(first):
+            errors.append("exit: not every hero walks out, nobody leaves in step")
     return errors
 
 

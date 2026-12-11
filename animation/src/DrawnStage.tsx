@@ -213,8 +213,10 @@ const DrawnHero: React.FC<{
   );
 };
 
-// Heroes with a line, in order of the first line. Each walks in from the left, stands on its
-// mark while the lines play, and walks out to the right (staging: frames set by `hivewood render`).
+// Heroes with a line, in order of the first line, each on its own mark. Who is there when it
+// starts stands from the first frame; who the script brings in walks from the nearer side to his
+// mark, who it sends off walks out to the nearer side, each at his own time (T58: as in a
+// feature film, never in step; frames set by `hivewood render`).
 export const DrawnStage: React.FC<{
   lines: Line[];
   staging: Staging;
@@ -230,16 +232,26 @@ export const DrawnStage: React.FC<{
         if (!SVGS[who] || !SIDE_SVGS[who] || !canWalk(who))
           throw new Error(`hero ${who} has no drawn art, no side view or no walk yet`);
         const mark = 40 + slot * i + (slot - W) / 2;
+        const leftSide = mark + W / 2 < WIDTH / 2; // the nearer edge of the frame
+        const offLeft = -W - 20;
+        const offRight = WIDTH + 20;
+        const { in: walkIn, out: walkOut } = staging.heroes[who] ?? {};
+        if (walkIn && frame < walkIn[0]) return null; // not here yet
+        if (walkOut && frame >= walkOut[1]) return null; // gone
         let move: Move = "stand";
         let left = mark;
         let walked = frame;
-        if (frame < staging.enter) {
+        let goingLeft = false;
+        if (walkIn && frame < walkIn[1]) {
           move = "walk";
-          left = interpolate(frame, [0, staging.enter], [-W - 20, mark]);
-        } else if (frame >= staging.exit_from) {
+          walked = frame - walkIn[0];
+          goingLeft = !leftSide;
+          left = interpolate(frame, walkIn, [leftSide ? offLeft : offRight, mark]);
+        } else if (walkOut && frame >= walkOut[0]) {
           move = "walk";
-          walked = frame - staging.exit_from;
-          left = interpolate(frame, [staging.exit_from, staging.duration], [mark, WIDTH + 20]);
+          walked = frame - walkOut[0];
+          goingLeft = leftSide;
+          left = interpolate(frame, walkOut, [mark, leftSide ? offLeft : offRight]);
         }
         const talking = current?.who === who;
         return (
@@ -253,6 +265,7 @@ export const DrawnStage: React.FC<{
             mouth={talking && current ? mouthAt(current, frame) : 0}
             episodeFrame={frame}
             left={left}
+            goingLeft={goingLeft}
           />
         );
       })}

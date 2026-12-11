@@ -645,7 +645,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   his turn only narrows it; `carry` holds the arms against the belly, no prop; the cut shows a
   raw edge at the bent knee; the side and back views walk only.
 
-### T49 — Switch the release to the new style · size S · **built 2026-12-11, awaits the first drawn reel**
+### T49 — Switch the release to the new style · size S · **done, accepted 2026-12-11 (his "приймай")**
 - Depends on: T43-T48, T51, T52, assembly T12-T18 (assembly#31, approved), director T17 (director#28, approved).
 - Change: `characters/style.yaml` `heroes: drawn`, `scenes: drawn` after his "так" that
   everything is ready for a full release; the next daily reel goes out in the drawn style;
@@ -659,8 +659,11 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   runs every test on classic unless it is marked `shipped_style` (the shipped file is drawn, the
   sample episode and the tests' partial copies are classic); the shipped switch has its own test.
   Note: released episodes with classic scene ids (`fence`, `hut`) no longer validate under drawn,
-  a new episode takes the drawn ids from the writer's list. Open: the first daily reel in drawn
-  without a fallback (the accept), then his look.
+  a new episode takes the drawn ids from the writer's list.
+- Accepted 2026-12-11 by his word ("щодо релізу. він мені сподобався, приймай") on the released
+  013. Note: that reel came from our own render (Claude was logged out at 16:04, `beats` failed,
+  `render.fallback.txt`), so the assembly path's first daily reel is still to come; his word
+  closes the task. What he saw there (every hero marching in and out together) is T58.
 
 ### T50 — Smoother script language (F30) · size M · **done** (PR #67, his word 2026-12-09 "бери т50", closed by him 2026-12-09)
 - Depends on: none (independent of the art).
@@ -784,6 +787,39 @@ and his ElevenLabs key.
   out; the trident stays in the hand and the tails swish standing; his look at the clip.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
+
+### T58 — Heroes come and go as the story needs, more life and intrigue (his word 2026-12-11) · size M · **built 2026-12-11, awaits his look**
+- Source: his word on the first drawn release (013): "получається дуже смішно, коли герої
+  ходять як за тим вуйком що на сопілці грає для мишей. наші сценарії повинні бути в дусі
+  ігрового кіно: ... герої можуть підходити і йти з локації коли того вимагає сценарій, а не
+  ходити строєм ... додати більше живості і інтриги в сценаріях." (saved to the brain).
+- Cause: T55 asked the director to walk every hero in on his first shot and out on his last
+  (`beats.STAGING`), and our own render walked the whole cast in from the left and out to the
+  right together (`render.staged`).
+- Change:
+  1. **The script decides.** A line takes `enter: true` (the speaker walks in just before it,
+     only on his first line) and `exit: true` (he walks out right after it, only on his last);
+     with two heroes or more, not all come in and not all go out (`episode.comings_and_goings`).
+     Everyone else stands at the place from the first frame.
+  2. **The writer is told** (`prompts/script.md`, `rework.md` and their schemas): staging as in
+     a feature film (who is there when it starts, who comes in with news or trouble, who storms
+     off or sneaks away; one or two comings and goings, some episodes none, never all at once),
+     and intrigue (the hook opens a question, the answer held back until the turn, someone
+     knows or wants what the others do not, nobody just stands and waits).
+  3. **The director is told** only those: `beats` writes the action "<name> заходить." before an
+     entering line and "<name> іде геть." after a leaving one; the context asks for walks only
+     there, each from his own side, never all together. A hero the script moves but the plan
+     never walks is logged (`assets.unwalked`).
+  4. **Our own render** (the fallback) does the same: per hero `staging.heroes[who].in/out`
+     frames; an entering hero walks in from the nearer edge during 60 frames put before his line,
+     a leaving one walks out to the nearer edge while the others go on; the hook is no longer
+     held back two seconds by a walk-in.
+- Accept: his look at the next daily reel: the heroes are there or come and go when the story
+  needs it, never in step; the scripts feel alive and hold a question.
+- Tests: `tests/test_episode.py` (marks on the first and last line, never all in step),
+  `tests/test_beats.py` (the actions around the lines), `tests/test_render.py` (per-hero frames,
+  the hook not held back), `tests/test_drawn_parts.py` (context, `unwalked`). Stills of 013
+  re-staged by hand (чорт leaves, Гнідко comes in) checked by eye.
 
 ## Order of work, track E
 

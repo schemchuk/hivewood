@@ -31,8 +31,8 @@ COMPOSITION = "Episode"
 ANIMATION_FILES = ("package-lock.json", "remotion.config.ts")
 
 
-ENTER = 60  # frames a drawn hero walks in before the first line (T43)
-EXIT = 60  # frames it walks out after the last line
+ENTER = 60  # frames a drawn hero takes to walk in before his entering line (T43, T58)
+EXIT = 60  # frames he takes to walk out after his leaving line
 
 
 class RenderError(Exception):
@@ -40,22 +40,44 @@ class RenderError(Exception):
 
 
 def staged(timeline: dict[str, Any], enter: int = ENTER, leave: int = EXIT) -> dict[str, Any]:
-    """The timeline of drawn heroes (T43): every line moves `enter` frames later so the heroes
-    walk in first, and `leave` frames are added at the end for the walk out. The input stays."""
-    lines = [
-        {**line, "start": line["start"] + enter, "end": line["end"] + enter}
-        for line in timeline["lines"]
-    ]
-    for line in lines:
-        line["sfx"] = [{**ev, "start": ev["start"] + enter} for ev in line["sfx"]]
-    last = lines[-1]["end"] if lines else enter
-    duration = last + leave
+    """The timeline of drawn heroes (T58, his word 2026-12-11: as in a feature film, never in
+    step). A hero whose line is marked `enter` walks in during `enter` frames put just before
+    that line (the lines after it move later); one marked `exit` walks out during `leave` frames
+    right after his line while the others go on; everyone else stands from the first frame to
+    the last. The input stays."""
+    lines: list[dict[str, Any]] = []
+    heroes: dict[str, dict[str, list[int]]] = {}
+    shift = 0
+    for line in timeline["lines"]:
+        if line.get("enter"):
+            heroes.setdefault(line["who"], {})["in"] = [
+                line["start"] + shift,
+                line["start"] + shift + enter,
+            ]
+            shift += enter
+        moved = {**line, "start": line["start"] + shift, "end": line["end"] + shift}
+        moved["sfx"] = [{**ev, "start": ev["start"] + shift} for ev in line["sfx"]]
+        if line.get("exit"):
+            heroes.setdefault(line["who"], {})["out"] = [moved["end"], moved["end"] + leave]
+        lines.append(moved)
+    ends = [lines[-1]["end"]] if lines else [timeline.get("duration", 0) + shift]
+    ends += [h["out"][1] for h in heroes.values() if "out" in h]
+    duration = max(ends)
     return {
         **timeline,
         "lines": lines,
         "duration": duration,
         "seconds": round(duration / timeline["fps"], 2),
-        "staging": {"enter": enter, "exit_from": last, "duration": duration},
+        "staging": {"duration": duration, "heroes": heroes},
+    }
+
+
+def with_comings(timeline: dict[str, Any], episode: dict[str, Any]) -> dict[str, Any]:
+    """The timeline's lines with the episode's `enter` and `exit` marks (T58)."""
+    marks = [{k: True for k in ("enter", "exit") if ln.get(k)} for ln in episode["lines"]]
+    return {
+        **timeline,
+        "lines": [{**ln, **m} for ln, m in zip(timeline["lines"], marks, strict=True)],
     }
 
 
@@ -200,6 +222,6 @@ def run(
     except style.StyleError as e:
         raise RenderError(str(e)) from e
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
-    timeline = load_timeline(root, episode)
+    timeline = with_comings(load_timeline(root, episode), episode)
     video, rendered = render(timeline, root, force, chosen)
     return video, rendered, timeline

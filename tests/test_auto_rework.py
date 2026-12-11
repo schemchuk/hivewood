@@ -71,4 +71,96 @@ def test_the_slot_is_dropped_after_the_reworks_fail(tmp_path, monkeypatch):
     assert cycle._assess_episode(episode) is None
     assert len(notes) == AUTO_REWORKS
     assert bot.store.dropped == ["012-x"]
-    assert "слот порожній" in bot.telegram.sent[0]
+    assert "наступну ідею" in bot.telegram.sent[0]
+
+
+# --- the next idea takes the slot ---------------------------------------------------------
+
+
+import datetime as dt  # noqa: E402
+
+import pytest  # noqa: E402
+
+from hivewood.cycle import BERLIN, CycleError  # noqa: E402
+
+
+class StoreWithGet(Store):
+    def __init__(self):
+        super().__init__()
+        self.items = {}
+
+    def get(self, episode_id):
+        return {"state": "dropped"} if episode_id in self.dropped else None
+
+    def all(self):
+        return []
+
+
+def day_setup(tmp_path, monkeypatch, ideas, verdicts):
+    (tmp_path / "episodes").mkdir()
+    (tmp_path / "research").mkdir()
+    (tmp_path / "ideas").mkdir()
+    (tmp_path / "research" / "2026-12-11.yaml").write_text("x: 1\n", "utf-8")
+    (tmp_path / "ideas" / "2026-12-11.yaml").write_text(
+        yaml.safe_dump(ideas, allow_unicode=True), "utf-8"
+    )
+    bot = Bot(tmp_path)
+    bot.store = StoreWithGet()
+    cycle = DailyCycle(bot)
+    written = []
+
+    def script(brain, idea, ep_id, date):
+        path = tmp_path / "episodes" / ep_id / "episode.yaml"
+        path.parent.mkdir()
+        path.write_text(yaml.safe_dump({"id": ep_id, "date": date}), "utf-8")
+        written.append((ep_id, idea["title"]))
+        return path
+
+    def review(brain, path):
+        verdict = verdicts.pop(0)
+        (path.parent / "review.yaml").write_text(yaml.safe_dump(verdict), "utf-8")
+        return verdict
+
+    monkeypatch.setattr(cycle, "_commit", lambda paths, msg: None)
+    monkeypatch.setattr(writers, "script", script)
+    monkeypatch.setattr(writers, "review", review)
+    monkeypatch.setattr(writers, "rework", lambda brain, path, note: path)
+    monkeypatch.setattr("hivewood.brain.Brain", lambda root: object())
+    return cycle, bot, written
+
+
+NOW = dt.datetime(2026, 12, 11, 9, 0, tzinfo=BERLIN)
+
+
+def test_a_dropped_idea_gives_the_slot_to_the_next(tmp_path, monkeypatch):
+    ideas = [{"title": "a"}, {"title": "b"}, {"title": "c"}]
+    verdicts = [FAIL] * (1 + AUTO_REWORKS) + [{"pass": True}]
+    cycle, bot, written = day_setup(tmp_path, monkeypatch, ideas, verdicts)
+    kept = cycle._write_episode(NOW)
+    assert kept.parent.name == "002-20261211"
+    assert written == [("001-20261211", "a"), ("002-20261211", "b")]
+    assert bot.store.dropped == ["001-20261211"]
+    # the next tick sees the live episode and writes nothing more
+    assert cycle._write_episode(NOW).parent.name == "002-20261211"
+    assert len(written) == 2
+
+
+def test_a_restart_after_a_drop_continues_with_the_next_idea(tmp_path, monkeypatch):
+    ideas = [{"title": "a"}, {"title": "b"}]
+    cycle, bot, written = day_setup(tmp_path, monkeypatch, ideas, [{"pass": True}])
+    old = tmp_path / "episodes" / "001-20261211" / "episode.yaml"
+    old.parent.mkdir()
+    old.write_text(yaml.safe_dump({"id": "001-20261211", "date": dt.date(2026, 12, 11)}), "utf-8")
+    bot.store.dropped.append("001-20261211")
+    assert cycle._write_episode(NOW).parent.name == "002-20261211"
+    assert written == [("002-20261211", "b")]
+
+
+def test_every_idea_failing_is_one_alert_not_a_loop(tmp_path, monkeypatch):
+    ideas = [{"title": "a"}, {"title": "b"}]
+    cycle, bot, written = day_setup(tmp_path, monkeypatch, ideas, [FAIL] * (2 * (1 + AUTO_REWORKS)))
+    with pytest.raises(CycleError, match="slot is empty"):
+        cycle._write_episode(NOW)
+    with pytest.raises(CycleError):
+        cycle._write_episode(NOW)
+    assert len(written) == 2

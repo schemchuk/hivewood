@@ -33,12 +33,15 @@ def add_drawn_art(root: Path) -> None:
     (root / style.DRAWN_RIG).write_text("heroes: {}\n")
 
 
-def test_the_shipped_switch_is_classic_for_both():
-    assert style.load(REPO) == style.Style("classic", "classic")
+@pytest.mark.shipped_style
+def test_the_shipped_switch_is_drawn_for_both():
+    """T49: the daily release is drawn; going back is one word in the file."""
+    assert style.load(REPO) == style.Style("drawn", "drawn")
+    style.require(REPO)  # the art it names is all there
 
 
 def test_a_missing_file_means_classic(root):
-    (root / style.STYLE_YAML).unlink()
+    (root / style.STYLE_YAML).unlink(missing_ok=True)
     assert style.load(root) == style.Style("classic", "classic")
     assert style.require(root) == style.Style()
 

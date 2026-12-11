@@ -645,7 +645,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   his turn only narrows it; `carry` holds the arms against the belly, no prop; the cut shows a
   raw edge at the bent knee; the side and back views walk only.
 
-### T49 — Switch the release to the new style · size S · **OK**
+### T49 — Switch the release to the new style · size S · **built 2026-12-11, awaits the first drawn reel**
 - Depends on: T43-T48, T51, T52, assembly T12-T18 (assembly#31, approved), director T17 (director#28, approved).
 - Change: `characters/style.yaml` `heroes: drawn`, `scenes: drawn` after his "так" that
   everything is ready for a full release; the next daily reel goes out in the drawn style;
@@ -653,6 +653,14 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: one reel released in the new style without a fallback; rollback tried once on a
   test build (one line back to `classic`).
 - Tests: both styles pass `hivewood check`; a daily cycle in each style builds.
+- Built 2026-12-11 (`feat/T49-switch-release`, his word: "бери т49" after accepting T43-T48):
+  `characters/style.yaml` is `heroes: drawn`, `scenes: drawn`; the classic files stay. Rollback is
+  one word in that file, or `hivewood build --style classic` for a one-off. `tests/conftest.py`
+  runs every test on classic unless it is marked `shipped_style` (the shipped file is drawn, the
+  sample episode and the tests' partial copies are classic); the shipped switch has its own test.
+  Note: released episodes with classic scene ids (`fence`, `hut`) no longer validate under drawn,
+  a new episode takes the drawn ids from the writer's list. Open: the first daily reel in drawn
+  without a fallback (the accept), then his look.
 
 ### T50 — Smoother script language (F30) · size M · **done** (PR #67, his word 2026-12-09 "бери т50", closed by him 2026-12-09)
 - Depends on: none (independent of the art).

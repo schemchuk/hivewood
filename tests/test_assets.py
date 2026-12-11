@@ -8,7 +8,7 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
-from hivewood import assets, audio
+from hivewood import assets, audio, style
 from hivewood.assets import AssetsError, nearest, sound_id
 from hivewood.cli import main
 from hivewood.voices import load_voices, voice_episode
@@ -168,10 +168,10 @@ def test_cli_writes_and_reports_problems(root, capsys):
 def test_classic_output_does_not_depend_on_the_switch(root):
     """T39: no style.yaml, `classic` and an explicit classic override build the same reel."""
     voice(root)
-    (root / "characters/style.yaml").unlink()
+    (root / style.STYLE_YAML).unlink(missing_ok=True)
     path, _, _ = written(root)
     bare = path.read_bytes()
-    (root / "characters/style.yaml").write_text("heroes: classic\nscenes: classic\n")
+    (root / style.STYLE_YAML).write_text("heroes: classic\nscenes: classic\n")
     assets.write(root, root / EP)
     assert path.read_bytes() == bare
     assets.write(root, root / EP, style_override="classic")

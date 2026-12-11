@@ -1,7 +1,7 @@
 # Which art the show is drawn in (spec F26, ADR 008). Read on every run of `hivewood assets`,
 # the own render, `validate` and the build; a missing file means classic for both. Heroes and
-# scenes switch on their own. `drawn` goes here only when all six heroes and all eight
-# locations are done and he says "так"; until then `hivewood build --style drawn` makes pilot
-# builds and the daily release stays classic. Going back is changing one word here.
-heroes: classic   # classic | drawn
-scenes: classic   # classic | drawn
+# scenes switch on their own. Both are `drawn` since T49 (his "так" 2026-12-11: all six heroes
+# and all eight locations done); the classic files stay. Going back is changing one word here
+# (`hivewood build --style classic` makes a one-off classic build).
+heroes: drawn     # classic | drawn
+scenes: drawn     # classic | drawn

@@ -192,7 +192,7 @@ def test_wrong_channel_token_stops_the_report_and_tells_him_once_a_day(tmp_path,
     bot = BotController(tmp_path, telegram, OWNER)
 
     def wrong(_api, now):
-        raise stats.WrongChannelError("the token belongs to another channel")
+        raise stats.WrongChannelError("the token cannot read the channel")
 
     monkeypatch.setattr(stats, "build_report", wrong)
     zone = ZoneInfo("Europe/Berlin")
@@ -200,7 +200,7 @@ def test_wrong_channel_token_stops_the_report_and_tells_him_once_a_day(tmp_path,
     bot.tick(dt.datetime(2026, 11, 30, 8, 15, tzinfo=zone))
 
     assert len(telegram.messages) == 1
-    assert "another channel" in telegram.messages[0][1]
+    assert "cannot read" in telegram.messages[0][1]
     assert not (tmp_path / "work/telegram/daily-report-date").exists()
 
 

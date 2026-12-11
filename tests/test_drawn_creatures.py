@@ -44,16 +44,21 @@ def test_chort_is_a_human_with_a_tail_and_a_trident_held_in_the_back_hand(rig):
     assert set(FACE) <= ids(hero.svg)
 
 
-def test_hnidko_is_a_quadruped_that_walks_on_a_diagonal(rig):
+def test_hnidko_is_a_quadruped_that_walks_a_four_beat_gait(rig):
+    """T55, his word: each leg a quarter cycle after the one before, so the four legs never
+    step together in pairs and every leg's series differs."""
     hero = rig.heroes["hnidko"]
     assert hero.kind == "quadruped"
     assert set(hero.legs) == set(heroes.QUAD_LEGS)
+    order = ("leg-back-a", "leg-front-a", "leg-back-b", "leg-front-b")
     for view in (hero, *hero.views.values()):
-        for phase in view.walk["phases"]:
-            # the near front leg steps with the far hind leg
-            assert phase["leg-front-a"] == phase["leg-back-b"] or abs(phase["leg-front-a"]) <= 3
-            assert phase["leg-front-a"] * phase["leg-front-b"] <= 0
-        assert "head" in view.walk["phases"][0]
+        phases = view.walk["phases"]
+        assert len(phases) == 4
+        series = [[p[leg] for p in phases] for leg in order]
+        assert len({tuple(s) for s in series}) == 4
+        for before, after in zip(series, series[1:], strict=False):
+            assert after == [before[-1], *before[:-1]]  # one phase (a quarter cycle) later
+        assert "head" in phases[0]
     assert hero.poses == ("idle", "talking", "walk", "head_shake")  # T48 added the last
 
 

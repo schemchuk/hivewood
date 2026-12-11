@@ -481,12 +481,13 @@ heroes:
     walk:
       cycle: 28
       phases:
-        - {leg-front-a: -3, leg-front-b: 3, leg-back-a: 3, leg-back-b: -3, head: 2, lift: 0, sway: 1}
-        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
-        - {leg-front-a: 3, leg-front-b: -3, leg-back-a: -3, leg-back-b: 3, head: -2, lift: 0, sway: -1}
-        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 3, leg-back-b: -3, head: 2, lift: 0, sway: 1}
+        - {leg-front-a: 3, leg-front-b: -3, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -3, leg-back-b: 3, head: -2, lift: 0, sway: -1}
+        - {leg-front-a: -3, leg-front-b: 3, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
     moves: [idle, talking, walk, head_shake]
-    # a horse: walk, idle and head_shake only (T48)
+    # a horse: walk, idle and head_shake only (T48). The walk is four-beat (T55, his word): each leg
+    # a quarter cycle after the one before (back-a, front-a, back-b, front-b).
     cycles:
       # a looped movement of a part's own (T55), named by the part's `own` in points; not in `moves`
       swish:
@@ -519,10 +520,10 @@ heroes:
         walk:
           cycle: 28
           phases:
-            - {leg-front-a: -24, leg-front-b: 20, leg-back-a: 20, leg-back-b: -24, head: 4, lift: 0, sway: 1}
-            - {leg-front-a: -6, leg-front-b: 6, leg-back-a: 6, leg-back-b: -6, head: 1, lift: 4, sway: 0}
-            - {leg-front-a: 20, leg-front-b: -24, leg-back-a: -24, leg-back-b: 20, head: -4, lift: 0, sway: 1}
-            - {leg-front-a: 6, leg-front-b: -6, leg-back-a: -6, leg-back-b: 6, head: -1, lift: 4, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 22, leg-back-b: -22, head: 4, lift: 0, sway: 1}
+            - {leg-front-a: 22, leg-front-b: -22, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -22, leg-back-b: 22, head: -4, lift: 0, sway: 1}
+            - {leg-front-a: -22, leg-front-b: 22, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
       back:
         svg: art/drawn/heroes/hnidko-back.svg
         neck: [150, 128]
@@ -546,7 +547,7 @@ heroes:
         walk:
           cycle: 28
           phases:
-            - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 4, leg-back-b: -4, head: 2, lift: 0, sway: 1}
-            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
-            - {leg-front-a: 4, leg-front-b: -4, leg-back-a: -4, leg-back-b: 4, head: -2, lift: 0, sway: -1}
-            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 4, leg-back-b: -4, head: 2, lift: 0, sway: 1}
+            - {leg-front-a: 4, leg-front-b: -4, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -4, leg-back-b: 4, head: -2, lift: 0, sway: -1}
+            - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}

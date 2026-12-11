@@ -44,7 +44,8 @@ and says ok before T40 starts.
   scene is redrawn tall, not cropped: the action sits in the middle two thirds.
 - **Made from his pictures** (T47): river, well, fence, tavern, garage, forge, fair are his own
   pictures carried on above and below to 9:16 (`tools/drawn_locations.py`), one layer
-  `layer-1-back.svg`; only the хата is drawn in four layers.
+  `layer-1-back.svg`. The хата too since 2026-12-11 (his word: replace it); my hand-drawn four layers
+  (sky, hut, trees and fence, road) are gone.
 - **Layers** `art/drawn/scenes/<scene-id>/layer-<n>-<name>.svg`, far to near, for example
   `layer-1-sky`, `layer-2-hut`, `layer-3-trees-fence`, `layer-4-road`; each layer is its own
   SVG on the same 1080 x 1920 canvas, so assembly can move them for parallax. A flattened

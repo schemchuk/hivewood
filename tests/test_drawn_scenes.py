@@ -1,4 +1,4 @@
-"""T42: the drawn location хата in four times of day, its layers, ids and rights."""
+"""T42, T47: the drawn locations (хата first), in times of day, their layers, ids and rights."""
 
 import shutil
 import struct
@@ -73,11 +73,10 @@ def test_a_new_location_without_its_layer_is_named(root):
 
 
 @pytest.mark.parametrize("time", TIMES)
-def test_each_id_has_its_layers_and_a_1080_x_1920_still(time):
+def test_each_hata_id_has_its_layer_and_a_1080_x_1920_still(time):
     folder = ROOT / "art/drawn/scenes" / f"hata-{time}"
-    for name in scenes.LAYER_NAMES:
-        text = (folder / f"{name}.svg").read_text(encoding="utf-8")
-        assert 'viewBox="0 0 1080 1920"' in text
+    text = (folder / "layer-1-back.svg").read_text(encoding="utf-8")
+    assert 'viewBox="0 0 1080 1920"' in text
     png = (folder / "still.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert struct.unpack(">II", png[16:24]) == (1080, 1920)
@@ -85,22 +84,22 @@ def test_each_id_has_its_layers_and_a_1080_x_1920_still(time):
 
 def test_the_four_times_differ():
     skies = {
-        (ROOT / "art/drawn/scenes" / f"hata-{t}" / "layer-1-sky.svg").read_text() for t in TIMES
+        (ROOT / "art/drawn/scenes" / f"hata-{t}" / "layer-1-back.svg").read_text() for t in TIMES
     }
     assert len(skies) == 4
 
 
 def test_a_missing_layer_or_still_is_named(root):
     folder = root / "art/drawn/scenes/hata-dawn"
-    (folder / "layer-3-trees-fence.svg").unlink()
+    (folder / "layer-1-back.svg").unlink()
     (folder / "still.png").unlink()
     found = scenes.drawn_problems(root)
-    assert any("hata-dawn" in p and "layer-3-trees-fence.svg is missing" in p for p in found)
+    assert any("hata-dawn" in p and "layer-1-back.svg is missing" in p for p in found)
     assert any("hata-dawn" in p and "still.png is missing" in p for p in found)
 
 
 def test_art_changed_after_the_fingerprint_is_named(root):
-    path = root / "art/drawn/scenes/hata-morning/layer-1-sky.svg"
+    path = root / "art/drawn/scenes/hata-morning/layer-1-back.svg"
     path.write_text(path.read_text() + "<!-- edit -->", encoding="utf-8")
     assert any("changed after its fingerprint" in p for p in scenes.drawn_problems(root))
 

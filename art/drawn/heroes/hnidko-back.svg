@@ -17,7 +17,7 @@
   <path d="M170 244 Q168 322 176.92 332 L173.92 384 L194.08 384 L197.08 332 Q200 322 198 244 Z" fill="#9c9ca0"/><path d="M170.92 378 L197.08 378 L199.08 392 Q199.08 398 194.08 398 L168.92 398 Q167.92 396 169.92 382 Z" fill="#2e2a2a"/>
 </g>
 <g id="body" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M110 150 Q104 120 126 110 L174 110 Q196 120 190 150 Q204 200 192 250 Q150 272 108 250 Q96 200 110 150 Z" fill="#9c9ca0"/><path d="M122 112 L178 112 L184 160 Q150 172 116 160 Z" fill="#f7f4ee"/><path d="M124 150 L176 150" fill="none" stroke="#b13a35" stroke-width="3"/><path d="M150 170 L150 250" fill="none" stroke="#7c7c82" stroke-width="2"/><path d="M108 168 Q150 182 192 168" fill="none" stroke="#a82f3a" stroke-width="12"/>
+  <path d="M110 150 Q104 120 126 110 L174 110 Q196 120 190 150 Q204 200 192 250 Q150 272 108 250 Q96 200 110 150 Z" fill="#9c9ca0"/><path d="M150 170 L150 250" fill="none" stroke="#7c7c82" stroke-width="2"/>
 </g>
 <g id="tail" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M150 186 Q144 230 150 290 Q154 330 140 346" fill="none" stroke="#3a2a1e" stroke-width="14"/><path d="M150 186 Q144 230 150 290 Q154 330 140 346" fill="none" stroke="#b13a35" stroke-width="9"/><path d="M140 346 L132 332 L142 336 L146 322 L150 338 Z" fill="#b13a35" stroke-width="2.5"/><path d="M138 220 l-6 0 M138 260 l-6 2 M158 240 l6 0 M158 280 l6 2" fill="none" stroke="#8a2a27" stroke-width="3"/>

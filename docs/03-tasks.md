@@ -609,12 +609,11 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
   (Pillow, run with `python3`) makes the sixteen new ids from his own pictures instead of
   redrawing them: the picture is scaled to the canvas, cropped around its centre of interest, set
   in the middle of 1080 x 1920 and carried on above and below from its own edges. One layer each
-  (`layer-1-back.svg`, the picture inside) and a `still.png`; the хата keeps its four layers.
+  (`layer-1-back.svg`, the picture inside) and a `still.png`; the хата was replaced the same way on 2026-12-11 (his word), its hand-drawn four layers removed.
   `scenes/scenes.drawn.yaml` lists twenty ids, the own render knows them. Sheet
   `art/drawn/sheets/locations.png`. Not done: no parallax in the new ones (one layer; splitting
   his picture into sky / middle / ground needs a cut by hand or a segmentation pass), the
-  carried-on sky and ground are plain washes, and the хата (my drawing) looks poorer than his
-  pictures next to the others.
+  carried-on sky and ground are plain washes, and 
 - Depends on: T42.
 - Change: річка, колодязь-журавель, тин (each in four times of day), корчма, гараж
   винахідників, кузня, ярмарок (one picture each), in layers like T42; ids and rights in

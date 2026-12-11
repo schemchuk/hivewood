@@ -95,12 +95,7 @@ def test_the_drawn_file_is_v15_and_validates(root):
     scene = doc["scenes"][0]
     assert scene["id"] == "hata-morning"
     assert (out.parent / scene["image"]).is_file()
-    assert [Path(layer["image"]).name for layer in scene["layers"]] == [
-        "layer-1-sky.svg",
-        "layer-2-hut.svg",
-        "layer-3-trees-fence.svg",
-        "layer-4-road.svg",
-    ]
+    assert [Path(layer["image"]).name for layer in scene["layers"]] == ["layer-1-back.svg"]
     assert all((out.parent / layer["image"]).is_file() for layer in scene["layers"])
     assert scene["ai_generated"] is True
 
@@ -136,14 +131,14 @@ def test_changing_the_rig_changes_the_output(root):
 
 def test_changing_a_scene_layer_changes_the_output(root):
     folder = root / "art/drawn/scenes/hata-morning"
-    shutil.copy(folder / "layer-4-road.svg", folder / "layer-5-fog.svg")
+    shutil.copy(folder / "layer-1-back.svg", folder / "layer-2-fog.svg")
     stamp = root / scenes.DRAWN_FINGERPRINT  # the art changed on purpose: stamp it again
     stamp.write_text(scenes.drawn_fingerprint(root) + "\n", encoding="utf-8")
     out, doc = drawn(root)
     names = [Path(x["image"]).name for x in doc["scenes"][0]["layers"]]
-    assert names[-1] == "layer-5-fog.svg"
-    assert len(names) == 5
-    assert (out.parent / "scenes/hata-morning/layer-5-fog.svg").is_file()
+    assert names[-1] == "layer-2-fog.svg"
+    assert len(names) == 2
+    assert (out.parent / "scenes/hata-morning/layer-2-fog.svg").is_file()
 
 
 def test_a_movement_the_rig_lacks_fails_by_name(root):

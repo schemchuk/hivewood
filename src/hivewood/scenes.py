@@ -22,16 +22,8 @@ SCENES_YAML = Path("scenes/scenes.yaml")
 SCENES_DRAWN_YAML = Path("scenes/scenes.drawn.yaml")
 DRAWN_DIR = Path("art/drawn/scenes")
 DRAWN_FINGERPRINT = DRAWN_DIR / "fingerprint"
-LAYER_NAMES = ("layer-1-sky", "layer-2-hut", "layer-3-trees-fence", "layer-4-road")  # the хата
-# The other locations (T47) are his picture carried on above and below: one layer.
-BACK_LAYER_NAMES = ("layer-1-back",)
-
-
-def layer_names(scene: str) -> tuple[str, ...]:
-    """The layers a drawn scene must have: the хата is drawn in four, the rest in one."""
-    return LAYER_NAMES if scene.startswith("hata-") else BACK_LAYER_NAMES
-
-
+# Every drawn scene is his picture carried on above and below: one layer (T47, the хата too).
+BACK_LAYER = "layer-1-back"
 IMAGES = Path("assets/scenes")
 FINGERPRINT = IMAGES / "fingerprint"
 ANIMATION = Path("animation")
@@ -95,7 +87,7 @@ def drawn_problems(root: Path) -> list[str]:
         folder = root / DRAWN_DIR / scene
         found += [
             f"scene {scene}: {DRAWN_DIR / scene / (name + '.svg')} is missing"
-            for name in layer_names(scene)
+            for name in (BACK_LAYER,)
             if not (folder / f"{name}.svg").is_file()
         ]
         if not (folder / "still.png").is_file():
@@ -106,9 +98,7 @@ def drawn_problems(root: Path) -> list[str]:
             found.append(f"{DRAWN_DIR / folder.name}: not listed in {SCENES_DRAWN_YAML}")
     stamp = root / DRAWN_FINGERPRINT
     if not stamp.is_file():
-        found.append(
-            f"{DRAWN_FINGERPRINT}: missing, run tools/drawn_hata.py and tools/drawn_locations.py"
-        )
+        found.append(f"{DRAWN_FINGERPRINT}: missing, run `python3 tools/drawn_locations.py`")
     elif stamp.read_text(encoding="utf-8").strip() != drawn_fingerprint(root):
         found.append(f"{DRAWN_DIR}: the art changed after its fingerprint, run the drawing tool")
     return found

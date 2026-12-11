@@ -7,7 +7,8 @@ Handoff for the next session (updated 2026-12-10).
 - **T47 built (his word 2026-12-11: make the locations):** sixteen new scene ids (river, well, fence in four
   times of day; tavern, garage, forge, fair) made from his own pictures, `tools/drawn_locations.py`, sheet
   `art/drawn/sheets/locations.png`, twenty ids in `scenes/scenes.drawn.yaml`. One layer each (no
-  parallax yet); the хата is still my own drawing and looks poorer next to them. Awaits his look.
+  parallax yet). **The хата replaced too (his word 2026-12-11):** now his four pictures like the rest, my
+  hand-drawn four layers and `tools/drawn_hata.py` removed. Awaits his look.
 
 - **T44 built (his word 2026-12-10: draw them in every view for walking):** Степан, Одарка and Гриць Якович
   in front, side and back views (`tools/drawn_humans.py`, sheets `art/drawn/sheets/<id>-views.png` and
@@ -80,7 +81,7 @@ Handoff for the next session (updated 2026-12-10).
   Опанас and `rig.drawn.yaml`, T41 (#71) `walk` (4 phases, 24-frame cycle, `walk.ts`, sheet
   `art/drawn/sheets/opanas-walk.png`, clip `opanas-walk.mp4`), T42 (#72) хата in four times of
   day (`art/drawn/scenes/hata-*/`, 4 layers + still each, `scenes/scenes.drawn.yaml`, ids follow
-  the active style, `style.set_pilot` for `build --style drawn`, generator `tools/drawn_hata.py`).
+  the active style, `style.set_pilot` for `build --style drawn`, generator `tools/drawn_locations.py`).
   Next: T43, the pilot reel (needs assembly T12/T13), for his look; T47 (other locations) and
   T44 (other walkers) wait for his word on the pilot. The daily release stays `classic`.
 

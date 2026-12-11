@@ -19,22 +19,10 @@ import hnidkoSide from "../../art/drawn/heroes/hnidko-side.svg";
 import { GROUND_Y, WIDTH } from "./theme";
 import type { Line, Mouth, Staging } from "./types";
 
-import hata_dawn_layer_1_sky from "../../art/drawn/scenes/hata-dawn/layer-1-sky.svg";
-import hata_dawn_layer_2_hut from "../../art/drawn/scenes/hata-dawn/layer-2-hut.svg";
-import hata_dawn_layer_3_trees_fence from "../../art/drawn/scenes/hata-dawn/layer-3-trees-fence.svg";
-import hata_dawn_layer_4_road from "../../art/drawn/scenes/hata-dawn/layer-4-road.svg";
-import hata_morning_layer_1_sky from "../../art/drawn/scenes/hata-morning/layer-1-sky.svg";
-import hata_morning_layer_2_hut from "../../art/drawn/scenes/hata-morning/layer-2-hut.svg";
-import hata_morning_layer_3_trees_fence from "../../art/drawn/scenes/hata-morning/layer-3-trees-fence.svg";
-import hata_morning_layer_4_road from "../../art/drawn/scenes/hata-morning/layer-4-road.svg";
-import hata_golden_evening_layer_1_sky from "../../art/drawn/scenes/hata-golden-evening/layer-1-sky.svg";
-import hata_golden_evening_layer_2_hut from "../../art/drawn/scenes/hata-golden-evening/layer-2-hut.svg";
-import hata_golden_evening_layer_3_trees_fence from "../../art/drawn/scenes/hata-golden-evening/layer-3-trees-fence.svg";
-import hata_golden_evening_layer_4_road from "../../art/drawn/scenes/hata-golden-evening/layer-4-road.svg";
-import hata_starry_night_layer_1_sky from "../../art/drawn/scenes/hata-starry-night/layer-1-sky.svg";
-import hata_starry_night_layer_2_hut from "../../art/drawn/scenes/hata-starry-night/layer-2-hut.svg";
-import hata_starry_night_layer_3_trees_fence from "../../art/drawn/scenes/hata-starry-night/layer-3-trees-fence.svg";
-import hata_starry_night_layer_4_road from "../../art/drawn/scenes/hata-starry-night/layer-4-road.svg";
+import hata_dawn_layer_1_back from "../../art/drawn/scenes/hata-dawn/layer-1-back.svg";
+import hata_morning_layer_1_back from "../../art/drawn/scenes/hata-morning/layer-1-back.svg";
+import hata_golden_evening_layer_1_back from "../../art/drawn/scenes/hata-golden-evening/layer-1-back.svg";
+import hata_starry_night_layer_1_back from "../../art/drawn/scenes/hata-starry-night/layer-1-back.svg";
 import river_dawn_layer_1_back from "../../art/drawn/scenes/river-dawn/layer-1-back.svg";
 import river_morning_layer_1_back from "../../art/drawn/scenes/river-morning/layer-1-back.svg";
 import river_golden_evening_layer_1_back from "../../art/drawn/scenes/river-golden-evening/layer-1-back.svg";
@@ -56,10 +44,10 @@ import fair_layer_1_back from "../../art/drawn/scenes/fair/layer-1-back.svg";
 // Heroes walk in, stand and speak, walk out; the walk is the same numbers assembly reads
 // (characters/rig.drawn.yaml -> rig.drawn.json).
 export const DRAWN_SCENES: Record<string, string[]> = {
-  "hata-dawn": [hata_dawn_layer_1_sky, hata_dawn_layer_2_hut, hata_dawn_layer_3_trees_fence, hata_dawn_layer_4_road],
-  "hata-morning": [hata_morning_layer_1_sky, hata_morning_layer_2_hut, hata_morning_layer_3_trees_fence, hata_morning_layer_4_road],
-  "hata-golden-evening": [hata_golden_evening_layer_1_sky, hata_golden_evening_layer_2_hut, hata_golden_evening_layer_3_trees_fence, hata_golden_evening_layer_4_road],
-  "hata-starry-night": [hata_starry_night_layer_1_sky, hata_starry_night_layer_2_hut, hata_starry_night_layer_3_trees_fence, hata_starry_night_layer_4_road],
+  "hata-dawn": [hata_dawn_layer_1_back],
+  "hata-morning": [hata_morning_layer_1_back],
+  "hata-golden-evening": [hata_golden_evening_layer_1_back],
+  "hata-starry-night": [hata_starry_night_layer_1_back],
   "river-dawn": [river_dawn_layer_1_back],
   "river-morning": [river_morning_layer_1_back],
   "river-golden-evening": [river_golden_evening_layer_1_back],

@@ -1,14 +1,14 @@
-"""The other locations of the drawn style (T47, ADR 009): річка, колодязь, тин (each in four times
-of day), шинок, гараж, кузня, ярмарок.
+"""The locations of the drawn style (T42, T47, ADR 009): хата, річка, колодязь, тин (each in four
+times of day), шинок, гараж, кузня, ярмарок.
 
     python3 tools/drawn_locations.py        # Pillow, not `uv run`; writes art/drawn/scenes/<id>/
 
 His pictures (art/reference/scenes/, 1376 x 768) are the art: each is scaled up, cropped to the
 1080 px around its centre of interest, set on the 1080 x 1920 canvas, and the sky above and the
 ground below are carried on from its own top and bottom (stretched, blurred, feathered into the
-picture), so the action sits in the middle two thirds as in the хата. One layer each,
-`layer-1-back.svg` (the picture inside the SVG), and a flattened `still.png`. The хата stays as
-tools/drawn_hata.py draws it, in four layers.
+picture), so the action sits in the middle two thirds. One layer each, `layer-1-back.svg` (the
+picture inside the SVG), and a flattened `still.png`. The хата is made the same way from his
+four pictures (it was drawn by hand in four layers until 2026-12-11).
 """
 
 from __future__ import annotations
@@ -29,7 +29,9 @@ FEATHER = 90
 
 TIMES = ("dawn", "morning", "golden-evening", "starry-night")
 # scene id -> (picture file, centre of interest as a fraction of the picture's width)
-PLACES = {"river": 0.46, "well": 0.30, "fence": 0.5}
+PLACES = {"hata": 0.38, "river": 0.46, "well": 0.30, "fence": 0.5}
+# where the open sky is at the top edge of a picture whose roof reaches it
+SKY = {"hata": (0.6, 1.0)}
 SINGLES = {
     "tavern": ("tavern.jpeg", 0.5),
     "garage": ("garage.jpeg", 0.5),
@@ -54,7 +56,7 @@ def carry(edge: Image.Image, rows: int) -> Image.Image:
     return row.resize((W, rows), Image.BICUBIC)
 
 
-def compose(path: Path, centre: float) -> Image.Image:
+def compose(path: Path, centre: float, sky: tuple[float, float] | None = None) -> Image.Image:
     pic = Image.open(path).convert("RGB")
     scale = BAND_H / pic.height
     pic = pic.resize((round(pic.width * scale), BAND_H), Image.LANCZOS)
@@ -64,7 +66,11 @@ def compose(path: Path, centre: float) -> Image.Image:
     # above and below, the picture's own edge stretched and blurred carries it on
     up = BAND_TOP + FEATHER
     down = H - BAND_TOP - BAND_H + FEATHER
-    top = carry(band.crop((0, 0, W, 50)), up)
+    if sky:  # the roof reaches the top edge: the sky above comes from the open part of the sky
+        strip = band.crop((round(sky[0] * W), 0, round(sky[1] * W), 50))
+        top = strip.resize((1, 1), Image.BOX).resize((W, up))
+    else:
+        top = carry(band.crop((0, 0, W, 50)), up)
     bottom = carry(band.crop((0, BAND_H - 50, W, BAND_H)), down)
     canvas.paste(top, (0, 0))
     canvas.paste(bottom, (0, BAND_TOP + BAND_H - FEATHER))
@@ -80,10 +86,10 @@ def compose(path: Path, centre: float) -> Image.Image:
     return canvas
 
 
-def write(scene: str, path: Path, centre: float) -> None:
+def write(scene: str, path: Path, centre: float, sky: tuple[float, float] | None = None) -> None:
     folder = OUT / scene
     folder.mkdir(parents=True, exist_ok=True)
-    im = compose(path, centre)
+    im = compose(path, centre, sky)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=86, optimize=True)
     data = base64.b64encode(buf.getvalue()).decode()
@@ -107,7 +113,7 @@ def fingerprint() -> str:
 
 def main() -> int:
     for scene, (path, centre) in sources().items():
-        write(scene, path, centre)
+        write(scene, path, centre, SKY.get(scene.split("-")[0]))
         print(scene)
     (OUT / "fingerprint").write_text(fingerprint() + "\n", encoding="utf-8")
     return 0

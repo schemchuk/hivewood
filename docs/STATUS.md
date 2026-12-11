@@ -9,7 +9,7 @@ Handoff for the next session (updated 2026-12-10).
   every hero (Гнідко too); чорт's trident follows `arm-back`, both tails `own: swish` in `assets.yaml`
   and the own render; a `--style classic` build of 004 through assembly passes `hivewood check`.
   His "так" came (Telegram 12:49): Гнідко now walks four-beat in all three views (each leg a quarter
-  cycle after the one before; `assembly check` ok). **Accepted by him 2026-12-11 ("ок", watched 013): T55 done.** Next: T43 pilot look, T44.
+  cycle after the one before; `assembly check` ok). **Accepted by him 2026-12-11 ("ок", watched 013): T55 done.** Next: T44 (Степан, Одарка, Гриць: his look at their six sheets).
 
 - **T49 built (his word 2026-12-11: "бери т49"):** `characters/style.yaml` now `drawn` for heroes and
   scenes; rollback = one word. 519 tests green. Next: the live checkout takes it on merge, the next
@@ -46,11 +46,10 @@ Handoff for the next session (updated 2026-12-10).
 - **His word (2026-12-10): no crab walks.** Heroes walk forward, back, left and right, never sideways
   facing the viewer. Done in order: director T19 (`from`/`to` in `moves`, merged), assembly T20 (`facing`
   and `views` in `assets/v1.5`, merged `392df42`), here **T53** (Опанас side and back views,
-  `art/drawn/sheets/opanas-views.png`, awaits his look). **T54 done**: the plan's `from`/`to` go into
+  `art/drawn/sheets/opanas-views.png`, accepted by him). **T54 done**: the plan's `from`/`to` go into
   `acts`, the own render draws the side view when he walks in and out, the pilot built again
   through both renders (clips and `pilot-walk-compare.png` in `art/drawn/sheets/`): no crab walk
-  in either. Open for his look: the three sheets (`opanas-views.png`, `opanas-walk.mp4`, the two
-  pilot clips). Noted: the renders are not pixel-equal (different framing), the walk numbers are
+  in either. Опанас's views, walk and both pilot clips are accepted by him (his word, said again 2026-12-11). Noted: the renders are not pixel-equal (different framing), the walk numbers are
   the same (test); the director's last pilot shot walks `left` to `center` in 1 s where an exit
   was meant (director craft). Other heroes (T44-T46) come with their views.
 

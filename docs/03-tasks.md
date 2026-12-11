@@ -717,7 +717,7 @@ and his ElevenLabs key.
   `--sounds` as before. The live clones in `~/.local/share/{assembly,director}` must be on
   assembly T13 and director T17 for `drawn`.
 
-### T53 — Views of a hero: Опанас from the side and from behind · size M · **his word 2026-12-10**
+### T53 — Views of a hero: Опанас from the side and from behind · size M · **done, accepted by him**
 - Why: the pilot crossed the frame with the front art only, so Опанас slid sideways like a crab.
   His word: heroes walk forward, back, left and right. Depends on assembly T20 (`facing`, `views`,
   merged `392df42`) and director T19 (`from`/`to`, merged).

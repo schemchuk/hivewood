@@ -578,7 +578,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: he looks at the three sheets.
 - Tests: as T40 for each; the heroes of one episode agree in scale.
 
-### T45 — чорт: tail, horns, trident · size M · **built, awaits his look**
+### T45 — чорт: tail, horns, trident · size M · **done, accepted by him 2026-12-11**
 - Built 2026-12-10 (`feat/T45-T46-chort-hnidko`, with T46): `tools/drawn_creatures.py` draws `chort`,
   `chort-side`, `chort-back` (suit version; horns inside `head`; `tail` with its pivot in `points`;
   `trident` its own part, planted, held in the back hand: `holds: true`), rig entry with a walk per
@@ -591,7 +591,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: he looks at the sheet and a walk clip with the tail swaying.
 - Tests: part ids; the tail animates while the walk stands still and while it runs.
 
-### T46 — Гнідко: a four-legged rig · size L · **built, awaits his look**
+### T46 — Гнідко: a four-legged rig · size L · **done, accepted by him 2026-12-11**
 - Built 2026-12-10 (same branch): `kind: quadruped` in the rig file (parts `tail`, `leg-front-b`,
   `leg-back-b`, `body`, `leg-front-a`, `leg-back-a`, `mane`, `head`; walk fields the four legs, `head`
   bob, `lift`, `sway`), diagonal gait, front / side / back art (glasses, embroidered white shirt, red

@@ -1,12 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" id="opanas">
+<defs><clipPath id="thigh-front"><rect x="0" y="0" width="300" height="326.5"/></clipPath><clipPath id="shin-clip-front"><rect x="0" y="326" width="300" height="400"/></clipPath><clipPath id="thigh-back"><rect x="0" y="0" width="300" height="326.5"/></clipPath><clipPath id="shin-clip-back"><rect x="0" y="326" width="300" height="400"/></clipPath></defs>
 <title>кум Опанас (drawn)</title>
 <!-- Redrawn over his sheet (art/reference/heroes/opanas.jpg): bald grey head, goggles on the
      forehead, white shirt with blue embroidery, tool belt, blue jeans, grey sneakers. Parts as in
      docs/art/drawn-style.md: leg-back, arm-back, body, head, leg-front, arm-front.
      Outline #3a2a1e 3 units, detail 1.5, flat fills with one shade tone. -->
-<ellipse cx="150" cy="397" rx="70" ry="6" fill="#3a2a1e" opacity=".22"/>
+<g id="shadow"><ellipse cx="150" cy="397" rx="70" ry="6" fill="#3a2a1e" opacity=".22"/></g>
 
-<g id="leg-back" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="leg-back" clip-path="url(#thigh-back)" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M116 276 Q116 270 124 270 L142 270 Q150 270 150 276 L146 376 L120 376 Z" fill="#3a6aa8"/>
+  <path d="M140 268 L146 376" fill="none" stroke="#2c5384" stroke-width="1.5"/>
+  <path d="M114 376 L148 376 L152 392 Q154 398 144 398 L106 398 Q100 392 108 386 Z" fill="#7a7a78"/>
+  <path d="M108 392 L150 392" fill="none" stroke-width="1.5"/>
+</g>
+<g id="shin-back" clip-path="url(#shin-clip-back)" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M116 276 Q116 270 124 270 L142 270 Q150 270 150 276 L146 376 L120 376 Z" fill="#3a6aa8"/>
   <path d="M140 268 L146 376" fill="none" stroke="#2c5384" stroke-width="1.5"/>
   <path d="M114 376 L148 376 L152 392 Q154 398 144 398 L106 398 Q100 392 108 386 Z" fill="#7a7a78"/>
@@ -73,7 +80,13 @@
   <path d="M130 69 L136 66 M162 69 L168 66" fill="none" stroke="#f7f4ee" stroke-width="1.5"/>
 </g>
 
-<g id="leg-front" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="leg-front" clip-path="url(#thigh-front)" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M150 276 Q150 270 158 270 L176 270 Q184 270 184 276 L180 376 L154 376 Z" fill="#3a6aa8"/>
+  <path d="M164 268 L162 376" fill="none" stroke="#2c5384" stroke-width="1.5"/>
+  <path d="M152 376 L182 376 L186 392 Q188 398 178 398 L140 398 Q134 392 142 386 Z" fill="#8a8a88"/>
+  <path d="M142 392 L184 392" fill="none" stroke-width="1.5"/>
+</g>
+<g id="shin-front" clip-path="url(#shin-clip-front)" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M150 276 Q150 270 158 270 L176 270 Q184 270 184 276 L180 376 L154 376 Z" fill="#3a6aa8"/>
   <path d="M164 268 L162 376" fill="none" stroke="#2c5384" stroke-width="1.5"/>
   <path d="M152 376 L182 376 L186 392 Q188 398 178 398 L140 398 Q134 392 142 386 Z" fill="#8a8a88"/>

@@ -3,7 +3,7 @@
 <!-- The back view of art/drawn/heroes/opanas.svg, redrawn over his turnaround (rear,
      art/reference/heroes/opanas.jpg): the bald grey back of the head, the goggle strap, the
      tool belt from behind. Same part ids and joints as the front. -->
-<ellipse cx="150" cy="397" rx="70" ry="6" fill="#3a2a1e" opacity=".22"/>
+<g id="shadow"><ellipse cx="150" cy="397" rx="70" ry="6" fill="#3a2a1e" opacity=".22"/></g>
 
 <g id="leg-back" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M116 276 Q116 270 124 270 L142 270 Q150 270 150 276 L146 376 L120 376 Z" fill="#3a6aa8"/>

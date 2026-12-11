@@ -4,7 +4,7 @@
      art/reference/heroes/opanas.jpg): looks to the right; a hero walking left is drawn mirrored.
      Same part ids and joints as the front: neck 150,150; shoulders 150,180; hips 144,276 and
      156,276. Outline #3a2a1e 3 units, detail 1.5, flat fills with one shade tone. -->
-<ellipse cx="152" cy="397" rx="64" ry="6" fill="#3a2a1e" opacity=".22"/>
+<g id="shadow"><ellipse cx="152" cy="397" rx="64" ry="6" fill="#3a2a1e" opacity=".22"/></g>
 
 <g id="leg-back" stroke="#3a2a1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M130 272 Q130 268 138 268 L158 268 Q164 268 164 274 L160 376 L134 376 Z" fill="#34609a"/>

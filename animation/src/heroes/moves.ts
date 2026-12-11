@@ -15,7 +15,7 @@ const HEROES = drawn.heroes as unknown as Record<string, Cycled>;
 
 export const canDo = (who: string, move: string): boolean => HEROES[who]?.cycles?.[move] !== undefined;
 
-const ZERO = { "leg-front": 0, "leg-back": 0, "arm-front": 0, "arm-back": 0, head: 0, lift: 0, sway: 0 };
+const ZERO = { "leg-front": 0, "leg-back": 0, "shin-front": 0, "shin-back": 0, "arm-front": 0, "arm-back": 0, head: 0, turn: 0, lift: 0, sway: 0 };
 
 export const moveOf = (who: string, move: Move, frame: number): WalkPhase & typeof ZERO => {
   const cycle = HEROES[who]?.cycles?.[move];

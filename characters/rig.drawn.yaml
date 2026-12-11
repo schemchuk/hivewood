@@ -27,6 +27,7 @@ rights:
 # cross, arms swing against them; the knee points are kept for a bent leg (a split shin, later).
 heroes:
   opanas:
+    knees: true  # legs cut at the knee (T48, tools/drawn_knees.py): shin-back, shin-front
     svg: art/drawn/heroes/opanas.svg
     neck: [150, 150]
     front: [184, 180]
@@ -64,8 +65,8 @@ heroes:
       sit: &sit
         cycle: 48
         phases:
-          - {leg-front: -64, leg-back: 64, lift: -56, head: 0}
-          - {leg-front: -64, leg-back: 64, lift: -55, head: 2}
+          - {leg-front: -68, leg-back: 68, shin-front: 68, shin-back: -68, lift: -31, head: 0}
+          - {leg-front: -68, leg-back: 68, shin-front: 68, shin-back: -68, lift: -30, head: 2}
       carry: &carry
         cycle: 24
         phases:
@@ -76,10 +77,10 @@ heroes:
       look_around: &look
         cycle: 72
         phases:
-          - {head: -22, sway: 1}
-          - {head: 0, sway: 0}
-          - {head: 22, sway: -1}
-          - {head: 0, sway: 0}
+          - {turn: -1, head: -3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+          - {turn: 1, head: 3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
       hands_on_hips: &hips
         cycle: 48
         phases:
@@ -88,10 +89,10 @@ heroes:
       head_shake: &shake
         cycle: 16
         phases:
-          - {head: 0}
-          - {head: -14}
-          - {head: 0}
-          - {head: 14}
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -2}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 2}
     # views (T53): how the hero looks from the side and from behind, so it never slides sideways
     # facing the viewer. `side` looks to the right (a hero walking left is drawn mirrored);
     # `back` is a hero walking away. Each has its own SVG with the same part ids, its own
@@ -136,6 +137,7 @@ heroes:
             - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 6, sway: 0}
   stepan:
+    knees: true  # legs cut at the knee (T48, tools/drawn_knees.py): shin-back, shin-front
     svg: art/drawn/heroes/stepan.svg
     neck: [150, 148]
     front: [183, 178]
@@ -203,6 +205,7 @@ heroes:
             - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 6, sway: 0}
   odarka:
+    knees: true  # legs cut at the knee (T48, tools/drawn_knees.py): shin-back, shin-front
     svg: art/drawn/heroes/odarka.svg
     neck: [150, 158]
     front: [184, 186]
@@ -270,6 +273,7 @@ heroes:
             - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 3, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 5, sway: 0}
   hryts:
+    knees: true  # legs cut at the knee (T48, tools/drawn_knees.py): shin-back, shin-front
     svg: art/drawn/heroes/hryts.svg
     neck: [150, 172]
     front: [192, 200]
@@ -348,6 +352,7 @@ heroes:
             - {leg-front: 5, leg-back: -5, arm-front: -3, arm-back: 0, lift: 0, sway: -1}
             - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 0, lift: 5, sway: 0}
   chort:
+    knees: true  # legs cut at the knee (T48, tools/drawn_knees.py): shin-back, shin-front
     svg: art/drawn/heroes/chort.svg
     neck: [150, 152]
     front: [184, 182]

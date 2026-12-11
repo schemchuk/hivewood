@@ -132,3 +132,54 @@ def test_a_missed_release_slot_is_released_now(tmp_path, monkeypatch):
     DailyCycle(bot_)._release(now, dt.time(18))
     assert seen["release_at"].startswith("2026-12-10T21:47:01")
     assert released == [("011-20261210", "reel/011-20261210")]
+
+
+class Telegram:
+    def __init__(self):
+        self.sent = []
+
+    def send_message(self, chat, text):
+        self.sent.append(text)
+
+
+def build_with(tmp_path, monkeypatch, failed):
+    """T57: `_build` with every stage stubbed; `make` reports `failed`."""
+    import hivewood.build
+    import hivewood.check
+    import hivewood.growth
+    import hivewood.timing
+    import hivewood.voices
+
+    owner = Bot(tmp_path)
+    owner.telegram, owner.owner_id = Telegram(), 1
+    cycle = DailyCycle(owner)
+
+    class Growth:
+        render = "assembly"
+
+    monkeypatch.setattr(hivewood.growth, "load", lambda root: Growth())
+    monkeypatch.setattr(hivewood.voices, "run", lambda *a: None)
+    monkeypatch.setattr(hivewood.timing, "run", lambda *a: None)
+    monkeypatch.setattr(hivewood.check, "run", lambda *a: [])
+    monkeypatch.setattr(hivewood.build, "make", lambda *a: (tmp_path / "video.mp4", failed))
+    return cycle, owner.telegram
+
+
+def test_a_logged_out_claude_tells_him_once_a_day(tmp_path, monkeypatch):
+    from hivewood.brain import AUTH_MESSAGE
+    from hivewood.build import StageError
+
+    failed = StageError("beats", f"BrainAuthError: {AUTH_MESSAGE}", AUTH_MESSAGE)
+    cycle, telegram = build_with(tmp_path, monkeypatch, failed)
+    for _ in range(3):  # the cycle rebuilds every tick until release
+        cycle._build(tmp_path / "episode.yaml")
+    assert len(telegram.sent) == 1
+    assert AUTH_MESSAGE in telegram.sent[0] and "запасним рендером" in telegram.sent[0]
+
+
+def test_an_ordinary_fallback_stays_quiet(tmp_path, monkeypatch):
+    from hivewood.build import StageError
+
+    cycle, telegram = build_with(tmp_path, monkeypatch, StageError("director", "shot 3"))
+    cycle._build(tmp_path / "episode.yaml")
+    assert telegram.sent == []

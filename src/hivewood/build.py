@@ -68,9 +68,11 @@ TAIL = 400  # characters of a reason kept
 class StageError(Exception):
     """One stage of the assembly path failed: `stage` is beats, director, assets or assembly."""
 
-    def __init__(self, stage: str, reason: str) -> None:
+    def __init__(self, stage: str, reason: str, blocked: str = "") -> None:
         self.stage = stage
         self.reason = " ".join(reason.split())[-TAIL:] or "no reason given"
+        # T57: Claude is logged out or out of its limit: the line for Volodymyr, else empty
+        self.blocked = blocked
         super().__init__(f"{stage}: {self.reason}")
 
 
@@ -202,7 +204,10 @@ def through_assembly(
             made = brain()
         script = beats.write(made, episode_path, style)  # type: ignore[arg-type]
     except Exception as e:
-        raise StageError("beats", f"{type(e).__name__}: {e}") from None
+        from brain.claude import ClaudeAuthError, ClaudeLimitError
+
+        blocked = str(e) if isinstance(e, (ClaudeAuthError, ClaudeLimitError)) else ""
+        raise StageError("beats", f"{type(e).__name__}: {e}", blocked) from None
 
     try:  # assembly first: its capabilities decide what the director may plan
         engine = (assembly or Assembly)()

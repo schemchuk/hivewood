@@ -604,7 +604,7 @@ tasks A-T12 and A-T13 (assembly#16, its own gates), named here only as dependenc
 - Accept: he looks at a clip of Гнідко walking beside a walker.
 - Tests: part ids; the 4 beats are distinct and loop; assembly draws the same.
 
-### T47 — The other seven locations · size L · **built, awaits his look**
+### T47 — The other seven locations · size L · **done, accepted by him 2026-12-11**
 - Built 2026-12-11 (`feat/T47-locations`, his word: make the locations): `tools/drawn_locations.py`
   (Pillow, run with `python3`) makes the sixteen new ids from his own pictures instead of
   redrawing them: the picture is scaled to the canvas, cropped around its centre of interest, set

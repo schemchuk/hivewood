@@ -171,10 +171,10 @@ def test_a_logged_out_claude_tells_him_once_a_day(tmp_path, monkeypatch):
 
     failed = StageError("beats", f"BrainAuthError: {AUTH_MESSAGE}", AUTH_MESSAGE)
     cycle, telegram = build_with(tmp_path, monkeypatch, failed)
-    for _ in range(3):  # the cycle rebuilds every tick until release
+    for _ in range(3):  # a rework, or ticks before the preview, build again
         cycle._build(tmp_path / "episode.yaml")
     assert len(telegram.sent) == 1
-    assert AUTH_MESSAGE in telegram.sent[0] and "запасним рендером" in telegram.sent[0]
+    assert AUTH_MESSAGE in telegram.sent[0] and "запасний рендер" in telegram.sent[0]
 
 
 def test_an_ordinary_fallback_stays_quiet(tmp_path, monkeypatch):
@@ -183,3 +183,56 @@ def test_an_ordinary_fallback_stays_quiet(tmp_path, monkeypatch):
     cycle, telegram = build_with(tmp_path, monkeypatch, StageError("director", "shot 3"))
     cycle._build(tmp_path / "episode.yaml")
     assert telegram.sent == []
+
+
+def needs(tmp_path, queued, video=True, fallback=False):
+    """T59: `_needs_build` for episode 014 with what is on disk."""
+    out = tmp_path / "out" / "014-20261212"
+    out.mkdir(parents=True, exist_ok=True)
+    if video:
+        (out / "video.mp4").write_bytes(b"v")
+    if fallback:
+        (out / "render.fallback.txt").write_text("beats: limit\n", "utf-8")
+    episode = tmp_path / "episodes" / "014-20261212" / "episode.yaml"
+    return DailyCycle(Bot(tmp_path))._needs_build(episode, queued)
+
+
+def test_a_reel_with_no_video_is_built(tmp_path):
+    assert needs(tmp_path, None, video=False)
+
+
+def test_a_reel_built_by_assembly_is_not_built_again(tmp_path):
+    """Every build runs beats and the director on Claude: 44 ticks a day drained its limit."""
+    assert not needs(tmp_path, None)
+
+
+def test_a_fallback_gets_assembly_again_before_the_preview(tmp_path):
+    assert needs(tmp_path, None, fallback=True)
+    assert needs(tmp_path, {"state": "pending"}, fallback=True)
+
+
+def test_what_he_saw_is_what_is_released(tmp_path):
+    seen = {"state": "approved", "message_id": 7}
+    assert not needs(tmp_path, seen, fallback=True)
+
+
+def test_the_tick_builds_only_when_needed(tmp_path, monkeypatch):
+    import yaml
+
+    cycle = DailyCycle(Bot(tmp_path))
+    episode = tmp_path / "episodes" / "014-20261212" / "episode.yaml"
+    episode.parent.mkdir(parents=True)
+    episode.write_text(yaml.safe_dump({"date": dt.date(2026, 12, 12)}), "utf-8")
+    built = []
+    monkeypatch.setattr(cycle, "_release_time", lambda: dt.time(18))
+    monkeypatch.setattr(cycle, "_rejections", lambda now: None)
+    monkeypatch.setattr(cycle, "_monitor", lambda now: None)
+    monkeypatch.setattr(cycle, "_write_episode", lambda now: episode)
+    monkeypatch.setattr(cycle, "_preview", lambda path: None)
+    monkeypatch.setattr(cycle, "_build", lambda path: built.append(path))
+    monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: False)
+    cycle.tick(dt.datetime(2026, 12, 12, 9, 0, tzinfo=BERLIN))
+    assert built == []
+    monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: True)
+    cycle.tick(dt.datetime(2026, 12, 12, 9, 15, tzinfo=BERLIN))
+    assert built == [episode]

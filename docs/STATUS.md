@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T59 built (2026-12-12, his word "створи нормальний цикл роботи"):** the cycle built the day's
+  reel again every 15 minutes until release, each time with beats and the director on Claude; that
+  drained Claude's limit (16:20-18:10 our fallback render) and released a reel he had not seen.
+  Now a reel is built once; only a fallback build gets assembly again, and only before the preview.
+
 - **T49 accepted (his word 2026-12-11, "приймай"):** the drawn style is the release. The released
   013 came from our own render (Claude logged out), so the assembly path's first daily reel is
   still to come.

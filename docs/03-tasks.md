@@ -788,6 +788,19 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T59 — A reel is built once, not every 15 minutes (the producer's finding, his word 2026-12-12) · size S
+- **Why:** on 2026-12-12 Claude's 5-hour limit ran out at 16:20 and 014 went back to our fallback
+  render until 18:10. The cycle built the day's reel again on every tick from 07:00 to the
+  release, approved or not: each build runs `beats` and the director, both on Claude, about
+  40 times a day. That drained the limit, and the reel released was not the one he approved.
+- **Change:** `DailyCycle._needs_build`: a reel is built when it has no video, or while our
+  fallback made it and the preview is not sent yet (assembly tries again before he sees it).
+  Once previewed, the video stays: what he saw is what is released. A rework builds itself.
+  The Claude-blocked line says the reel was made by the fallback render.
+- **Accept:** after the preview the journal shows no build of the day's reel until release;
+  `video.mp4` keeps the time of the preview.
+- **Tests:** `tests/test_cycle_stays_up.py` (no network).
+
 ### T58 — Heroes come and go as the story needs, more life and intrigue (his word 2026-12-11) · size M · **built 2026-12-11, awaits his look**
 - Source: his word on the first drawn release (013): "получається дуже смішно, коли герої
   ходять як за тим вуйком що на сопілці грає для мишей. наші сценарії повинні бути в дусі

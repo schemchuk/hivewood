@@ -45,7 +45,8 @@ class DailyCycle:
             if episode is not None and current.time() >= dt.time(7):
                 queued = self.bot.store.get(episode.parent.name)
                 if queued is None or queued.get("state") not in {"dropped", "released"}:
-                    self._build(episode)
+                    if self._needs_build(episode, queued):
+                        self._build(episode)
                     if current.time() >= dt.time(8):
                         self._preview(episode)
             if current.time() >= release:
@@ -200,6 +201,19 @@ class DailyCycle:
                 self.bot.preview(episode_path)
             except Exception as exc:
                 raise CycleError(f"Telegram preview failed ({type(exc).__name__})") from None
+
+    def _needs_build(self, episode_path: Path, queued: dict | None) -> bool:
+        """T59: a reel is built once, not every tick. Built again only while it has no video,
+        or while our fallback made it and he has not seen it yet (assembly gets another try
+        before the preview). Once previewed, the video he saw is the one released; a rework
+        builds it again itself. Every build runs beats and the director on Claude."""
+        from hivewood.build import FALLBACK, OUT, VIDEO
+
+        out = self.root / OUT / episode_path.parent.name
+        if not (out / VIDEO).is_file():
+            return True
+        previewed = queued is not None and bool(queued.get("message_id"))
+        return not previewed and (out / FALLBACK).is_file()
 
     def _build(self, episode_path: Path) -> None:
         from hivewood import growth
@@ -388,7 +402,10 @@ class DailyCycle:
         if marker.is_file() and marker.read_text(encoding="utf-8") == message:
             return
         if kind == "claude-blocked":
-            text = f"⚠️ {message}\nДо того ролик збирається запасним рендером, не через assembly."
+            text = (
+                f"⚠️ {message}\nЦей ролик зібрав запасний рендер, не assembly; "
+                "до перегляду assembly пробує ще раз."
+            )
         else:
             text = (
                 f"⚠️ Щоденний цикл зупинився: {message}\n"

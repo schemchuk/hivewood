@@ -788,6 +788,15 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T61 — YouTube gets the episode's title (the producer's finding, 2026-12-13) · size S
+- **Why:** 014 "Розумна колонка «Кума»" went to YouTube as "Плітківці · 12.12.2026". Postpilot
+  takes the first line of `post_de.txt` or its first sentence when it fits 100 characters, else
+  the account's dated default; 014's first sentence has 103. The release never sent the title,
+  though postpilot takes `title_de.txt` (its publishing contract).
+- **Change:** `release.publish` adds `title_de.txt` with the episode's title when it is not the id
+  fallback and fits 100 characters; otherwise it is left out and postpilot's rule stands.
+- **Accept:** the next release has `title_de.txt`; its YouTube Short carries the episode's title.
+- **Tests:** `tests/test_release.py` (no network).
 ### T60 — The daily report carries numbers, not "no data" (his word 2026-12-13) · size S
 - **Why:** the report for 12.12.2026 said "даних немає" in every line. YouTube Analytics answers a
   day two to three days late, so "yesterday" never has a row; the public counters, which the

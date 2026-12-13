@@ -139,8 +139,10 @@ def test_publish_uploads_only_contract_assets(tmp_path):
             "post_de.txt",
             "video_ua.mp4",
             "post_ua.txt",
+            "title_de.txt",
         }
         by_name = {asset.name: asset for asset in assets}
+        assert by_name["title_de.txt"].read_text("utf-8") == "Test reel"
         assert by_name["post_de.txt"].read_bytes() == b"Caption"
         assert by_name["post_ua.txt"].read_bytes() == b"Caption"
         assert by_name["video_ua.mp4"].read_bytes() == b"video"
@@ -148,6 +150,24 @@ def test_publish_uploads_only_contract_assets(tmp_path):
 
     assert publish(plan, runner=runner) == "reel/001-test"
     assert [call[2] for call in calls] == ["view", "create"]
+
+
+@pytest.mark.parametrize("title", ["001-test", "т" * 101, "  "])
+def test_publish_leaves_out_a_title_youtube_cannot_take(tmp_path, title):
+    """T61: no title file for the id fallback or an over-long title; postpilot decides then."""
+    video = tmp_path / "video.mp4"
+    cover = tmp_path / "cover.png"
+    video.write_bytes(b"video")
+    cover.write_bytes(b"cover")
+    plan = ReleasePlan("reel/001-test", title, b'{"v":2}', video, cover, b"Caption")
+
+    def runner(command, **kwargs):
+        if command[2] == "view":
+            return subprocess.CompletedProcess(command, 1, "", "not found")
+        assert "title_de.txt" not in {Path(part).name for part in command if Path(part).is_file()}
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    assert publish(plan, runner=runner) == "reel/001-test"
 
 
 def test_publish_refuses_existing_release(tmp_path):

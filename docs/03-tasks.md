@@ -788,6 +788,20 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T60 — The daily report carries numbers, not "no data" (his word 2026-12-13) · size S
+- **Why:** the report for 12.12.2026 said "даних немає" in every line. YouTube Analytics answers a
+  day two to three days late, so "yesterday" never has a row; the public counters, which the
+  export already writes (T56), were not used; and the Shorts goal never showed because YouTube
+  answers `creatorContentType` as `shorts`, while the code looked for `SHORTS`.
+- **Change:** `build_report`: a video of yesterday with no Analytics row gets its public counters
+  (views, likes, comments); the channel line is the last day Analytics answered within the week,
+  with its date; `SHORTS` is matched in any case. `format_report` writes only numbers: what YouTube
+  did not give is left out, never "даних немає"; the lag is named once when the channel day is
+  not yesterday. The fixture holds YouTube's real `shorts`.
+- **Accept:** the next morning report has the newest episode's views and the channel's last day,
+  and the goal line with its number.
+- **Tests:** `tests/test_stats.py` (no network).
+
 ### T59 — A reel is built once, not every 15 minutes (the producer's finding, his word 2026-12-12) · size S
 - **Why:** on 2026-12-12 Claude's 5-hour limit ran out at 16:20 and 014 went back to our fallback
   render until 18:10. The cycle built the day's reel again on every tick from 07:00 to the

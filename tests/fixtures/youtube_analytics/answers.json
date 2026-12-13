@@ -25,7 +25,16 @@
   },
   "progress": {
     "columnHeaders": [{"name": "creatorContentType"}, {"name": "engagedViews"}],
-    "rows": [["SHORTS", 1234], ["VIDEO_ON_DEMAND", 999]]
+    "rows": [["shorts", 1234], ["VIDEO_ON_DEMAND", 999]]
+  },
+  "days": {
+    "columnHeaders": [
+      {"name": "day"}, {"name": "views"}, {"name": "engagedViews"}, {"name": "subscribersGained"}
+    ],
+    "rows": [["2026-11-28", 700, 200, 1], ["2026-11-29", 789, 214, 4]]
+  },
+  "statistics": {
+    "items": [{"statistics": {"viewCount": "459", "likeCount": "4", "commentCount": "0"}}]
   },
   "subscribers": {
     "columnHeaders": [{"name": "subscribersGained"}],

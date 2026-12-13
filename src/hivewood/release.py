@@ -29,6 +29,7 @@ MAX_CAPTION_BYTES = 12_000
 MAX_UA_CAPTION_BYTES = 8_800
 MAX_VIDEO_BYTES = 100_000_000
 MAX_COVER_BYTES = 10_000_000
+MAX_TITLE_CHARS = 100  # YouTube, postpilot publishing contract `title_de.txt`
 TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 SEND_DIR = "HIVEWOOD_SEND_DIR"
@@ -191,6 +192,12 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
         # The Ukrainian pair for Facebook and Instagram: same video, same text (ADR 028).
         shutil.copyfile(plan.video, assets / "video_ua.mp4")
         (assets / "post_ua.txt").write_bytes(plan.post)
+        # YouTube's title is the episode's title, not postpilot's dated default (T61).
+        title = plan.title.strip()
+        extra: list[str] = []
+        if title and title != plan.tag.partition("/")[2] and len(title) <= MAX_TITLE_CHARS:
+            (assets / "title_de.txt").write_text(title, encoding="utf-8")
+            extra.append(str(assets / "title_de.txt"))
         try:
             create = runner(
                 [
@@ -204,6 +211,7 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
                     str(assets / "post_de.txt"),
                     str(assets / "video_ua.mp4"),
                     str(assets / "post_ua.txt"),
+                    *extra,
                     "--repo",
                     REPOSITORY,
                     "--title",

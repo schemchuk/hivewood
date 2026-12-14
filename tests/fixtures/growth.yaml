@@ -1,0 +1,79 @@
+# The tests' own levers: growth.yaml as it was after T50 (2026-12-09), T62. Tests read this
+# file, never the repo's live growth.yaml, which the producer changes one lever at a time
+# (its ADR 013).
+#
+# Growth levers of Плітківці (T26, the producer's ADR 013).
+#
+# What moves promotion, in one place: the code reads this file on every run. The producer
+# changes one lever at a time by a PR here and keeps it for a window long enough to judge.
+# `hivewood validate` fails on a value out of range. The values below are the behaviour of
+# 2026-12-04; empty briefs and an empty hero mix add nothing to the prompts.
+
+# The daily release, Berlin time (09:00-22:00: after the 08:00 preview).
+release:
+  time: "18:00"
+
+# Episode length in seconds, checked by `hivewood timing` and `hivewood check` (8-60).
+# Spec F10 says 10-30; going past it is a change of the spec, by his "так".
+length:
+  min_s: 10
+  max_s: 30
+
+# The virality model (docs/virality-model.md): the weight of each item (0-40, 100 in all,
+# hook V1 and payoff V3 above 0) and the bar a script needs (60-85). His "так" for any
+# change here (the model's section 5).
+virality:
+  weights: {V1: 25, V2: 15, V3: 20, V4: 10, V5: 10, V6: 10, V7: 10}
+  bar: 70
+
+# Which existing heroes the ideas job leans on: cast key -> weight (0-10). Empty: no lean.
+# Never a new or changed hero.
+heroes: {}
+
+# The чорт and Гнідко (political episodes, spec 3.4, his word 2026-12-04): in how many of
+# every 4 episodes at least one of them appears (0-4), and the share of those where both
+# appear together (0-1). The code counts the episodes made and tells the ideas job which kind
+# comes next; ideas, scripts and reworks of another kind go back.
+political:
+  of_4: 3
+  together: 0.5
+
+# Heroes who appear a set number of times: cast key -> in how many (`in`) of every `of`
+# episodes in a row (his word 2026-12-04: Гриць Якович in 4 of 6). The ideas job is told
+# whether the next episode has them; ideas, scripts and reworks that differ go back.
+regulars:
+  hryts: {in: 4, of: 6}
+
+# Who stays in every episode and who may leave the frame (his word 2026-12-04): `always` in
+# every episode (Одарка, the чорт's best friend); of the `core` heroes usually one is out,
+# never all, two at once in at most `two_out_of_4` of every 4 episodes in a row.
+# `max_on_stage`: at most this many heroes in an episode, so the stage is never crowded (his
+# word 2026-12-04; the one-frame 2D stage fits 4). With the чорт and Гнідко together and
+# Одарка only one core hero fits: such episodes do not count against `two_out_of_4`.
+cast:
+  always: [odarka]
+  core: [opanas, stepan, hryts]
+  two_out_of_4: 1
+  max_on_stage: 4
+
+# Who renders the video (T36): `assembly`, the shared renderer (director's plan -> assembly),
+# with our own render as the fallback when any stage of it fails; `own`, our render only.
+render: assembly
+
+# Hashtags the script job may put in `post` (0-5); counted when a script is checked.
+hashtags: 0
+
+# Briefs to the writer jobs (at most 300 characters each, one paragraph). A brief says what
+# to aim at; the lines, titles and posts stay the jobs' own (the brain is law).
+# topics -> ideas; hook, structure, ending, loop, flow, title, cover, description -> script
+# and rework.
+briefs:
+  topics: ""
+  hook: ""
+  structure: ""
+  ending: ""
+  loop: ""
+  flow: "Рядки читаються як зв'язне мовлення: кожна репліка підхоплює думку попередньої (так, бо, та ну, а чого), без набору окремих цитат; слова героїв лишаються їхніми."
+  title: ""
+  cover: ""
+  description: ""

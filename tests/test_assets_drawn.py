@@ -27,7 +27,7 @@ def root(tmp_path, monkeypatch):
     dirs = ("characters", "scenes", "sounds", "assets", "consent", "animation/src/heroes")
     for sub in (*dirs, "art/drawn", PILOT, "episodes/000-sample"):
         shutil.copytree(REPO / sub, tmp_path / sub)
-    shutil.copy(REPO / "growth.yaml", tmp_path / "growth.yaml")
+    shutil.copy(REPO / "tests/fixtures/growth.yaml", tmp_path / "growth.yaml")
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav", 0.5)
     write_wav(tmp_path / "recordings/wife.wav", 0.5)

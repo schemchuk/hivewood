@@ -49,7 +49,7 @@ def root(tmp_path):
     (repo / "docs").mkdir()
     for doc in ("01-spec.md", "virality-model.md"):
         shutil.copy(REPO / "docs" / doc, repo / "docs" / doc)
-    shutil.copy(REPO / "growth.yaml", repo / "growth.yaml")
+    shutil.copy(REPO / "tests/fixtures/growth.yaml", repo / "growth.yaml")
     return repo
 
 
@@ -135,7 +135,7 @@ def verdict(**bad):
 
 
 def test_weights_and_bar_come_from_the_model():
-    weight, bar = writers.weights(REPO)
+    weight, bar = writers.weights(REPO / "tests/fixtures")  # levers of 2026-12-09 (T62)
     assert sum(weight.values()) == 100
     assert sorted(weight) == [f"V{n}" for n in range(1, 8)]
     assert bar == 70

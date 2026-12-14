@@ -92,7 +92,7 @@ def test_the_move_must_be_one_the_adapter_draws(tmp_path):
 
 def test_cli_checks_and_writes_the_drawn_rig(capsys, tmp_path):
     root = _copy(tmp_path)
-    shutil.copy(ROOT / "growth.yaml", root / "growth.yaml")
+    shutil.copy(ROOT / "tests/fixtures/growth.yaml", root / "growth.yaml")
     shutil.copytree(ROOT / "episodes/000-sample", root / "episodes/000-sample")
     (root / heroes.RIG_DRAWN_JSON).unlink()
     assert main(["heroes", "--root", str(root), "--style", "drawn"]) == 1

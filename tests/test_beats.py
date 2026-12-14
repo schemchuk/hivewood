@@ -40,7 +40,7 @@ def root(tmp_path):
     repo = tmp_path / "repo"
     for part in ("characters", "scenes", "sounds", "prompts"):
         shutil.copytree(REPO / part, repo / part)
-    shutil.copy(REPO / "growth.yaml", repo / "growth.yaml")
+    shutil.copy(REPO / "tests/fixtures/growth.yaml", repo / "growth.yaml")
     (repo / "episodes" / "002-20261201").mkdir(parents=True)
     shutil.copy(EPISODE, repo / "episodes" / "002-20261201" / "episode.yaml")
     return repo

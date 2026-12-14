@@ -18,7 +18,7 @@ EP = "episodes/000-sample"
 def root(tmp_path):
     for sub in ("characters", "scenes", "sounds", "animation/src/heroes", EP):
         shutil.copytree(REPO / sub, tmp_path / sub)
-    shutil.copy(REPO / "growth.yaml", tmp_path / "growth.yaml")
+    shutil.copy(REPO / "tests/fixtures/growth.yaml", tmp_path / "growth.yaml")
     return tmp_path
 
 

@@ -788,6 +788,18 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T62 — Tests read their own levers, not the live `growth.yaml` (the producer's finding, 2026-12-14) · size S
+- **Why:** the producer's weekly change `2026-12-14-hivewood` (lever `loop`, brief "loop-back")
+  was refused by this repo's checks: `test_no_aims_without_growth_changes` blanked only the
+  `flow` brief of the live file, and seven tests in all read the live values (length, bar,
+  hashtags, the hero mix, the briefs). No lever the producer owns could move.
+- **Change:** `tests/fixtures/growth.yaml` holds the levers as they were after T50
+  (2026-12-09); every test that copied or read the live file reads it. The live file is still
+  checked by `test_repo_file_is_valid_and_names_every_lever`.
+- **Accept:** the full suite passes with every lever moved in range (release, length, bar,
+  heroes, political, hashtags, all briefs) and with the live file as it is.
+- **Tests:** the suite itself (no network). Done 2026-12-14.
+
 ### T61 — YouTube gets the episode's title (the producer's finding, 2026-12-13) · size S
 - **Why:** 014 "Розумна колонка «Кума»" went to YouTube as "Плітківці · 12.12.2026". Postpilot
   takes the first line of `post_de.txt` or its first sentence when it fits 100 characters, else

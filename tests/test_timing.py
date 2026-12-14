@@ -48,7 +48,7 @@ class FakeEngine:
 def root(tmp_path, monkeypatch):
     for sub in ("characters", "scenes", "sounds", EP):
         shutil.copytree(REPO / sub, tmp_path / sub)
-    shutil.copy(REPO / "growth.yaml", tmp_path / "growth.yaml")
+    shutil.copy(REPO / "tests/fixtures/growth.yaml", tmp_path / "growth.yaml")
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav", 0.5)
     write_wav(tmp_path / "recordings/wife.wav", 0.5)

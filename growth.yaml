@@ -51,6 +51,9 @@ cast:
   core: [opanas, stepan, hryts]
   two_out_of_4: 1
   max_on_stage: 4
+  # A core hero out of the frame `away` episodes in a row comes back in the next one with room
+  # (his word 2026-12-15: Степан was out of six of nine while Опанас stayed). 0: off.
+  away: 2
 
 # Who renders the video (T36): `assembly`, the shared renderer (director's plan -> assembly),
 # with our own render as the fallback when any stage of it fails; `own`, our render only.

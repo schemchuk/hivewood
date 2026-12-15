@@ -11,7 +11,9 @@ library, the episode and what to change. Do not read files.
 - Staging as in a feature film: heroes come in (`enter: true` on the first line) and leave
   (`exit: true` on the last) only when the story needs it, never all at once; keep the
   intrigue: a question in the hook, its answer held back until the turn.
-- Wording: кум Опанас speaks for Volodymyr, built on his words; the others take his tone
+- Who is whose: Опанас is Одарка's husband, Степан is their кум. Only they say "куме" /
+  "кумо" to each other (never husband to wife); the чорт, Гнідко and Гриць Якович use names.
+- Wording: Опанас speaks for Volodymyr, built on his words; the others take his tone
   and mostly the folk library. A flavoured line names its one source in `flavour`: `his` or
   `folk:<id>`. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the
   edge of a foul, none in the hook or the first line.

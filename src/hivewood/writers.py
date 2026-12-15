@@ -206,6 +206,27 @@ def flavour_problems(
     return problems
 
 
+# Who is whose (spec 3.2, his word 2026-12-15): Опанас is Одарка's husband, Степан their кум.
+# Nobody else is anybody's кум, so no other hero says "куме", "кумо" or "куми".
+KUMY = frozenset({"opanas", "stepan", "odarka"})
+KUM = re.compile(r"\bкум(?:е|о|а|и|у|ів|ові|ом|ою|ам|ами|ах|онько|асю|цю)?\b", re.IGNORECASE)
+
+
+def kin_problems(episode: dict[str, Any]) -> list[str]:
+    """Lines where a hero who is nobody's кум calls someone кум (spec 3.2)."""
+    out = []
+    for n, line in enumerate(episode.get("lines") or (), 1):
+        if not isinstance(line, dict):
+            continue
+        who = str(line.get("who", ""))
+        if who not in KUMY and KUM.search(str(line.get("ua", ""))):
+            out.append(
+                f"lines[{n}].ua: {who} is nobody's кум, so never says кум/куме/кумо; "
+                "use the hero's name (spec 3.2)"
+            )
+    return out
+
+
 def _mark(value: Any) -> str | None:
     return None if value is None else str(value)
 
@@ -245,6 +266,7 @@ def _write_job(
         return (
             validate(episode, world)
             + flavour_problems(episode, items, numbers)
+            + kin_problems(episode)
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
             + (need.problems(_who(episode), "lines") if need else [])
         )

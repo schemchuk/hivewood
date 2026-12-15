@@ -7,7 +7,9 @@ of 6). The code, not the model, counts the episodes already made and says what t
 needs: its kind, `plain` (neither), `one` (exactly one of them) or `both`, and which regulars
 must or must not be in it. `cast` keeps some heroes in every episode (Одарка) and lets the
 core heroes (Опанас, Степан, Гриць Якович) leave the frame: never all of them, two at once
-only in a set number of every 4 episodes, and holds at most `max_on_stage` heroes. The
+only in a set number of every 4 episodes, and holds at most `max_on_stage` heroes. A core
+hero out of the frame for `away` episodes in a row comes back in the next one that has room
+(his word 2026-12-15: Степан was out of six episodes of nine while Опанас stayed). The
 ideas job is told; every idea must fit. A script keeps its idea's cast of these heroes, a
 rework its episode's.
 """
@@ -84,6 +86,28 @@ def next_core_min(casts: list[set[str]], rules: Cast, next_kind: str) -> int:
     )
     want = 1 if chosen < rules.two_out_of_4 else 2
     return min(len(core), want, room(rules, PLACES[next_kind]))
+
+
+def due_back(
+    casts: list[set[str]], rules: Cast, upcoming: str, has: Iterable[str], regulars: Iterable[str]
+) -> frozenset[str]:
+    """Core heroes (not regulars, whom their own count brings) out of the last `away`
+    episodes, the longest out first, as many as the stage has room for beside `has`."""
+    if not rules.away or len(casts) < rules.away:
+        return frozenset()
+    taken = set(has)
+    free = room(rules, PLACES[upcoming]) - len(rules.core & taken)
+    away = [
+        h
+        for h in rules.core - taken - set(regulars)
+        if all(h not in c for c in casts[-rules.away :])
+    ]
+
+    def out_for(hero: str) -> int:
+        return next((n for n, c in enumerate(reversed(casts)) if hero in c), len(casts))
+
+    away.sort(key=lambda h: (-out_for(h), h))
+    return frozenset(away[: max(0, free)])
 
 
 def next_regular(casts: list[set[str]], hero: str, times: int, of: int) -> bool:
@@ -181,6 +205,7 @@ class Cast:
     core: frozenset[str] = field(default_factory=frozenset)
     two_out_of_4: int = 1
     max_on_stage: int = 4  # the one-frame 2D stage fits 4 (animation/src/Episode.tsx)
+    away: int = 0  # a core hero out of this many episodes in a row comes back; 0: off
 
 
 def next_need(
@@ -194,9 +219,10 @@ def next_need(
     rules = cast or Cast()
     want = {h: next_regular(casts, h, t, o) for h, (t, o) in regulars.items()}
     upcoming = next_kind([kind(c) for c in casts], of_4, together)
+    has = frozenset(h for h, yes in want.items() if yes) | rules.always
     return Need(
         upcoming,
-        frozenset(h for h, yes in want.items() if yes) | rules.always,
+        has | due_back(casts, rules, upcoming, has, regulars),
         frozenset(h for h, yes in want.items() if not yes) - rules.always,
         rules.core,
         next_core_min(casts, rules, upcoming),

@@ -61,5 +61,6 @@ items:
   message_id: 73
   release_tag: reel/016-20261214
 - episode: 017-20261215
-  state: approved
+  state: rejected
   message_id: 77
+  note_file: work/queue-notes/017-20261215.txt

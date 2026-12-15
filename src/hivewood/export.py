@@ -40,6 +40,8 @@ RETENTION = "audienceWatchRatio,relativeRetentionPerformance"
 _DURATION = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$")
 
 log = logging.getLogger(__name__)
+PLAN_CONTRACT = re.compile(r"shotplan/v1(\.\d+)*")
+PLAN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")  # the id of stats/v1.2
 
 
 @dataclass
@@ -116,6 +118,34 @@ def _timeline(root: Path, episode_id: str) -> tuple[list[dict[str, Any]], float 
     return segments, float(data["seconds"])
 
 
+def _plan_id(root: Path, episode_id: str) -> str | None:
+    """The id of the director's plan the episode was shot from (T65), or None.
+
+    None for releases before the director (no `out/<episode>/shotplan.json`); a plan file that
+    cannot be read, or is not a `shotplan/v1.x` with an id, is warned about and gives None, so
+    the export goes on.
+    """
+    path = root / "out" / episode_id / "shotplan.json"
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        log.warning("stats export: plan of %s unreadable, plan_id null: %s", episode_id, error)
+        return None
+    contract = data.get("contract") if isinstance(data, dict) else None
+    plan_id = data.get("id") if isinstance(data, dict) else None
+    if not (
+        isinstance(contract, str)
+        and PLAN_CONTRACT.fullmatch(contract)
+        and isinstance(plan_id, str)
+        and PLAN_ID.fullmatch(plan_id)
+    ):
+        log.warning("stats export: %s is not a shotplan/v1 with an id, plan_id null", path)
+        return None
+    return plan_id
+
+
 def _number(row: dict[str, Any], key: str) -> float | None:
     value = row.get(key)
     return float(value) if value is not None else None
@@ -128,6 +158,7 @@ def build_stats(
     duration_s: float,
     timeline: list[dict[str, Any]],
     now: dt.datetime,
+    plan_id: str | None = None,
 ) -> dict[str, Any] | None:
     """One `stats/v1.2` document, or None when YouTube has no numbers for the video.
 
@@ -179,7 +210,7 @@ def build_stats(
         "project": PROJECT,
         "video_id": video,
         "episode_id": episode["id"],
-        "plan_id": None,
+        "plan_id": plan_id,
         "published_at": published.astimezone(dt.UTC)
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
@@ -231,7 +262,9 @@ def export(api: YouTubeAnalytics, root: Path, now: dt.datetime | None = None) ->
         if not duration:
             result.skipped[episode["id"]] = "length unknown"
             continue
-        doc = build_stats(api, episode, upload, duration, timeline, current)
+        doc = build_stats(
+            api, episode, upload, duration, timeline, current, _plan_id(root, episode["id"])
+        )
         if doc is None:
             result.skipped[episode["id"]] = "YouTube has no numbers for it yet"
             continue

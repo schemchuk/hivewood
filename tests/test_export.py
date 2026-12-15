@@ -138,6 +138,41 @@ def test_recorded_answer_becomes_a_valid_file(root):
     ]
 
 
+def _plan(root: Path, episode_id: str, text: str) -> None:
+    (root / "out" / episode_id / "shotplan.json").write_text(text, encoding="utf-8")
+
+
+def test_plan_id_comes_from_the_shot_plan(root):
+    plan = "plan-003-20261202-lively-comedy-20261202T100000Z"
+    _plan(root, "003-20261202", json.dumps({"contract": "shotplan/v1.2", "id": plan}))
+
+    export(_api(root, Recorded()), root, NOW)
+
+    assert _read(root, "vidRich0001")["plan_id"] == plan
+    assert _read(root, "vidPoor0001")["plan_id"] is None  # released before the director
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "{not json",
+        json.dumps({"contract": "script/v1", "id": "plan-x"}),
+        json.dumps({"contract": "shotplan/v2", "id": "plan-x"}),
+        json.dumps({"contract": "shotplan/v1.2"}),
+        json.dumps({"contract": "shotplan/v1.2", "id": "bad id with spaces"}),
+        json.dumps(["shotplan/v1"]),
+    ],
+)
+def test_a_broken_plan_gives_null_with_a_warning_and_the_export_goes_on(root, caplog, text):
+    _plan(root, "003-20261202", text)
+
+    result = export(_api(root, Recorded()), root, NOW)
+
+    assert sorted(result.written) == ["vidPoor0001", "vidRich0001"]
+    assert _read(root, "vidRich0001")["plan_id"] is None
+    assert "plan_id null" in caplog.text
+
+
 def test_no_line_text_and_no_token_in_files(root):
     export(_api(root, Recorded()), root, NOW)
     text = (root / "stats" / "vidRich0001.json").read_text("utf-8")

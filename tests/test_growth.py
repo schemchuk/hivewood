@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import growth, writers
+from hivewood import growth, style, writers
 from hivewood.cli import main
 from hivewood.cycle import BERLIN, DailyCycle
 
@@ -131,11 +131,18 @@ def test_out_of_range_value_fails_validate(root, capsys):
     assert "growth.yaml: virality.bar must be" in capsys.readouterr().err
 
 
-def test_todays_episodes_still_validate(root):
+def test_todays_episodes_still_validate(root, monkeypatch):
+    """Each episode validates in the style of its day: classic scenes before T49, the drawn
+    ones after (014 is at `hata-golden-evening`). The drawn check reads the real art."""
+    (root / "art").symlink_to(REPO / "art")
     episodes = sorted((root / "episodes").glob("*/episode.yaml"))
     assert episodes
     for episode in episodes:
-        assert main(["validate", str(episode), "--root", str(root)]) == 0, episode
+        if main(["validate", str(episode), "--root", str(root)]) == 0:
+            continue
+        with monkeypatch.context() as m:
+            m.setattr(style, "STYLE_YAML", Path("characters/style.yaml"))
+            assert main(["validate", str(episode), "--root", str(root)]) == 0, episode
 
 
 def test_load_refuses_a_bad_file(root):

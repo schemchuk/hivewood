@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T65 built (the producer's finding 2026-12-15):** `stats/` named no plan (`plan_id: null`), so
+  the director learned nothing from our numbers. The export now writes the `id` of
+  `out/<episode>/shotplan.json` (013 onward); no plan or a broken one gives `null` with a warning.
+
 - **T64 built (the producer's finding 2026-12-15):** 017 fell back to our render twice, the
   writer gave Гнідко `shrug`, which his drawn rig lacks. The episode check now reads the rig the
   release draws with and the writer sees each hero's own poses, so such a line goes back to it.

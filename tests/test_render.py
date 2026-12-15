@@ -98,7 +98,7 @@ def test_stage_copies_clips_and_adds_names(tmp_path):
         "sfx-pop.wav",
     ]
     assert props["lines"][1]["sfx"][0]["audio"] == "sfx-pop.wav"
-    assert props["heroes"]["opanas"] == {"name": "кум Опанас"}
+    assert props["heroes"]["opanas"] == {"name": "Опанас"}
     assert props["lines"][0]["text"] == "Добрий день, куме!"
 
 

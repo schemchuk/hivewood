@@ -336,7 +336,7 @@ def test_script_keeps_the_ideas_political_heroes(root, data):
         script_answer(
             political=True,
             lines=[
-                {"who": "chort", "ua": "Маю вигідну пропозицію, куме.", "flavour": "his"},
+                {"who": "chort", "ua": "Маю вигідну пропозицію, Опанасе.", "flavour": "his"},
                 {"who": "hnidko", "ua": "Іго-го.", "flavour": f"folk:{S1}"},
                 {"who": "hryts", "ua": "Ой, не кажи гоп, чорте!"},
                 {"who": "odarka", "ua": "А я чорту вірю."},
@@ -604,3 +604,53 @@ def test_rework_sends_the_folk_items_the_episode_already_uses(root, data, monkey
     b, fake = brain(root, data, script_answer())
     writers.rework(b, first, "Коротше.")
     assert f"{S1} | saying" in fake.stdins[0]
+
+
+BACK = mix.Cast(frozenset({"odarka"}), frozenset({"opanas", "stepan", "hryts"}), 1, 4, 2)
+
+
+def test_a_core_hero_out_of_two_episodes_comes_back():
+    """His word 2026-12-15: Степан was out of six of nine episodes while Опанас stayed."""
+    no_stepan = {"odarka", "opanas", "chort"}
+    need = mix.next_need([no_stepan, no_stepan], 0, 0.5, {}, BACK)
+    assert "stepan" in need.has
+    assert need.problems({"odarka", "opanas", "hryts"}, "x") == ["x: must have stepan (the mix)"]
+    assert "stepan" not in mix.next_need([no_stepan], 0, 0.5, {}, BACK).has  # one is fine
+    both = {"odarka", "chort", "hnidko", "opanas"}  # room for one core hero only
+    need = mix.next_need([both, both], 3, 1, {"hryts": (4, 6)}, BACK)
+    assert need.kind == "both" and "hryts" in need.has and "stepan" not in need.has
+    longest = mix.next_need([{"odarka"}, {"odarka", "hryts"}, {"odarka"}], 0, 0.5, {}, BACK)
+    assert {"opanas", "stepan"} <= longest.has  # two are out, the plain stage fits both
+
+
+def test_the_writer_keeps_opanas_and_stepan_level():
+    casts: list[set[str]] = []
+    for _ in range(60):
+        need = mix.next_need(casts, 3, 0.5, {"hryts": (4, 6)}, BACK)
+        pick = (
+            set(need.has)
+            | {"both": {"chort", "hnidko"}, "one": {"chort"}, "plain": set()}[need.kind]
+        )
+        for hero in ("opanas", "stepan"):  # a writer who reaches for Опанас first
+            if len(BACK.core & pick) < need.core_min and len(pick) < 4:
+                pick.add(hero)
+        assert need.problems(pick, "e") == []
+        casts.append(pick)
+    assert sum("stepan" in c for c in casts) >= 15
+    assert all(any("stepan" in c for c in casts[at : at + 4]) for at in range(len(casts) - 3))
+
+
+@pytest.mark.parametrize(
+    ("who", "ua", "bad"),
+    [
+        ("chort", "Не патякай, куме: народ вирішив.", True),
+        ("hnidko", "Кумо, а де ж чорт?", True),
+        ("hryts", "Куми, мир!", True),
+        ("chort", "Опанасе, це ж кумедно!", False),
+        ("stepan", "Куме, тримай ключа.", False),
+        ("odarka", "Ой, куме Степане, не підбивай його.", False),
+    ],
+)
+def test_only_the_kums_say_kum(who, ua, bad):
+    problems = writers.kin_problems({"lines": [{"who": who, "ua": ua}]})
+    assert bool(problems) is bad

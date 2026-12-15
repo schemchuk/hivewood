@@ -115,8 +115,26 @@ def world_block(root: Path) -> str:
     scenes = yaml.safe_dump({"scenes": scenes_map}, allow_unicode=True, sort_keys=False)
     sounds = (root / SOUNDS).read_text(encoding="utf-8")
     return (
-        f"Cast (`who` keys, poses):\n{cast}\nScenes (`scene` keys):\n{scenes}\n"
+        f"Cast (`who` keys, poses):\n{cast}\n{hero_poses_block(root)}"
+        f"Scenes (`scene` keys):\n{scenes}\n"
         f"Sound effects (`sfx` keys):\n{sounds}"
+    )
+
+
+def hero_poses_block(root: Path) -> str:
+    """The poses each hero's rig can take (T64): a line's `action` is one of its own hero's.
+    The cast lists every pose, but a drawn hero may lack some (Гнідко cannot shrug)."""
+    from hivewood import episode as episode_mod
+
+    cast_poses = (yaml.safe_load((root / CAST).read_text(encoding="utf-8")) or {}).get("poses")
+    rig = episode_mod.rig_poses(root)
+    if not rig or not cast_poses:
+        return ""
+    rows = [f"- {key}: {', '.join(p for p in cast_poses if p in can)}" for key, can in rig.items()]
+    return (
+        "Poses each hero can take (a line's `action` is one of its own hero's, nothing else):\n"
+        + "\n".join(rows)
+        + "\n\n"
     )
 
 

@@ -177,7 +177,14 @@ IDs are referenced by tasks and tests later.
 
 ### 5.7 Later (designed now, built after milestone 1 is in sight)
 - **F19** Long-form compilations (several episodes, 60+ s for TikTok, several minutes for
-  YouTube).
+  YouTube). *Now, not later (his "так" 2026-12-15, tasks T67-T68):* a week is one story. On
+  Monday the week's story is planned; each daily reel is one of its moments and still a whole
+  joke of its own. On Sunday a long episode tells the whole story: the week's moments, new
+  scenes between them (what happened in between, why the heroes did it) and a finale the
+  reels do not have, 4-6 minutes, vertical first. His word: "Головне, щоб збірка вже несла
+  якийсь смисл і доносила до глядача цілісну історію з розкриттям характерів героїв." Why
+  (the producer, T41 there): a Ukrainian Shorts view is the cheapest there is (about 0.02 USD
+  per 1 000); watch hours and the long videos' ads come only from long videos.
 - **F20** Brand integrations into episodes, only on Volodymyr's yes per brand.
 
 ### 5.8 Drawn art and a walking rig (round 6, his "так" 2026-12-09)

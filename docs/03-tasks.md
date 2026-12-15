@@ -788,6 +788,21 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T69 — A check newer than the approval does not stop the release (his "так" 2026-12-15) · size S
+- **Why:** "чому кілька днів поспіль я отримаю повідомлення про зупинку щоденного циклу".
+  Each stop had its own cause (06.12 /tmp full, 08.12 `claude` off PATH, 10.12 missed slot, each
+  fixed then). 15.12: 017 was approved in the morning, T64 merged at 09:40 with a pose check, and
+  at 19:08 the release refused 017's line 4 (Гнідко's `shrug`): "daily cycle stopped". The test
+  `test_todays_episodes_still_validate` should have failed T64's PR, but it let any episode pass
+  in the classic style, where Гнідко shrugs. 017 was fixed by hand (`c1468d5`) and released 19:30.
+- **Change:** (1) the test checks an episode approved and not older than the last release in the
+  shipped style only; the old leniency stays for released ones and the stale pilot 001.
+  (2) `episode.fit_poses`: before release the cycle gives a line whose hero cannot take its pose
+  `talking` (else `idle`), logs it, commits "content: fit poses <id>" and releases.
+- **Accept:** with 017's shrug back and 017 approved, the test fails; the cycle releases such an
+  episode with the pose fitted, no "daily cycle stopped".
+- **Tests:** `tests/test_growth.py`, `tests/test_heroes.py`, `tests/test_cycle_stays_up.py`. No network.
+
 ### T68 — The Sunday episode: the week's whole story, 4-6 minutes (his "так" 2026-12-15, spec F19) · size L · **OK** (goes public)
 - **Why:** his word: "Головне, щоб збірка вже несла якийсь смисл і доносила до глядача цілісну
   історію з розкриттям характерів героїв." Seven reels glued together are 2.5 minutes of

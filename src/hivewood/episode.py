@@ -219,6 +219,38 @@ def _known(items: frozenset[str]) -> str:
     return ", ".join(sorted(items))
 
 
+FIT_POSES = ("talking", "idle")
+
+
+def fit_poses(path: Path, root: Path) -> list[str]:
+    """Give each line whose hero cannot take its pose one the hero can (`talking`, else `idle`),
+    rewrite the file and return what changed (T69). A check that came after approval (T64: 017's
+    Гнідко could not shrug) then costs one gesture at release, not the day's reel."""
+    file = episode_file(path)
+    try:
+        episode = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+        hero_poses = rig_poses(root)
+    except (OSError, yaml.YAMLError, ValueError):
+        return []  # the release check names it
+    lines = episode.get("lines") if isinstance(episode, dict) else None
+    if not hero_poses or not isinstance(lines, list):
+        return []
+    changed = []
+    for n, line in enumerate(lines, start=1):
+        if not isinstance(line, dict):
+            continue
+        who, action = line.get("who"), line.get("action")
+        can = hero_poses.get(who) if isinstance(who, str) else None
+        if not can or not isinstance(action, str) or action in can:
+            continue
+        pose = next((p for p in FIT_POSES if p in can), None) or sorted(can)[0]
+        line["action"] = pose
+        changed.append(f"line {n}: {who} {action} -> {pose}")
+    if changed:
+        file.write_text(yaml.safe_dump(episode, allow_unicode=True, sort_keys=False), "utf-8")
+    return changed
+
+
 def validate_path(path: Path, root: Path) -> list[str]:
     """Load an episode from disk and validate it against the world under `root`; the style
     switch (T39) is read too, so a bad `characters/style.yaml` fails every run by name."""

@@ -9,7 +9,7 @@ import yaml
 
 from hivewood import heroes, style
 from hivewood.assembly import AssemblyError, Capabilities
-from hivewood.episode import World, validate
+from hivewood.episode import World, fit_poses, validate, validate_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAWS = ("idle", "talking", "point", "shrug", "laugh")
@@ -114,6 +114,23 @@ def test_drawn_release_checks_poses_against_the_drawn_rig(tmp_path):
     assert not any(
         "cannot take pose" in e for e in validate(_sample_with("hnidko", "shrug"), World.load(root))
     )
+
+
+def test_a_pose_the_hero_lacks_is_fitted_before_release(tmp_path):
+    """T69: 017 was approved before T64's check and stopped the cycle at release. The pose the
+    hero cannot take becomes one he can; the other lines stay as written."""
+    root = _copy(tmp_path)
+    _style(root, "drawn")
+    episode = _sample_with("hnidko", "shrug")
+    path = root / "episodes/017-x/episode.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump(episode, allow_unicode=True, sort_keys=False), "utf-8")
+    assert fit_poses(path, root) == ["line 1: hnidko shrug -> talking"]
+    fitted = yaml.safe_load(path.read_text("utf-8"))
+    assert fitted["lines"][0]["action"] == "talking"
+    assert fitted["lines"][1:] == episode["lines"][1:]
+    assert not any("cannot take pose" in e for e in validate_path(path, root))
+    assert fit_poses(path, root) == []
 
 
 @pytest.mark.shipped_style

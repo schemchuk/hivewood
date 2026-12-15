@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T69 built (his "так" 2026-12-15):** 017 stopped the cycle at 19:08: approved before T64's pose
+  check, refused at release. Now an approved, unreleased episode must pass today's style in CI,
+  and the release fits a pose the hero lacks (`talking`) instead of stopping.
+
 - **T65 built (the producer's finding 2026-12-15):** `stats/` named no plan (`plan_id: null`), so
   the director learned nothing from our numbers. The export now writes the `id` of
   `out/<episode>/shotplan.json` (013 onward); no plan or a broken one gives `null` with a warning.

@@ -42,7 +42,7 @@ lines:
   action: shrug
   sfx: boing
 - who: chort
-  ua: 'Не патякай, куме: народ вирішив.'
+  ua: 'Не патякай, Опанасе: народ вирішив.'
   action: laugh
   flavour: his
 - who: opanas

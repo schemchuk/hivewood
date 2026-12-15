@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from hivewood.bot import BotController
-from hivewood.episode import EPISODE_FILE
+from hivewood.episode import EPISODE_FILE, fit_poses
 
 BERLIN = ZoneInfo("Europe/Berlin")
 IDEAS_DIR = Path("ideas")
@@ -331,6 +331,10 @@ class DailyCycle:
                 continue
             if episode.get("date") != now.date():
                 continue
+            # A pose the hero cannot take (a check newer than the approval) is fitted, not a stop.
+            if fitted := fit_poses(path, self.root):
+                log.warning("%s: poses fitted before release: %s", episode_id, "; ".join(fitted))
+                self._commit([path], f"fit poses {episode_id}")
             # A slot missed by more than the hour `prepare` allows (the machine or network was
             # down) is released now: late beats a cycle that stops on it every tick.
             slot = dt.datetime.combine(now.date(), at, BERLIN)

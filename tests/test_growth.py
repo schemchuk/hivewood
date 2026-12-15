@@ -131,17 +131,28 @@ def test_out_of_range_value_fails_validate(root, capsys):
     assert "growth.yaml: virality.bar must be" in capsys.readouterr().err
 
 
+@pytest.mark.shipped_style
 def test_todays_episodes_still_validate(root, monkeypatch):
     """Each episode validates in the style of its day: classic scenes before T49, the drawn
-    ones after (014 is at `hata-golden-evening`). The drawn check reads the real art."""
+    ones after (014 is at `hata-golden-evening`). The drawn check reads the real art.
+    One approved and still ahead of the releases has only the style that ships (T69): a new
+    check that refuses an approved episode fails here, before the merge, not at 18:00 (017 and
+    T64's shrug)."""
     (root / "art").symlink_to(REPO / "art")
+    queue = yaml.safe_load((REPO / "queue.yaml").read_text("utf-8")) or {}
     episodes = sorted((root / "episodes").glob("*/episode.yaml"))
     assert episodes
+    date = {e.parent.name: yaml.safe_load(e.read_text("utf-8")).get("date") for e in episodes}
+    state = {i.get("episode"): i.get("state") for i in queue.get("items") or ()}
+    last = max(date[e] for e, s in state.items() if s == "released")
+    # approved and still ahead (the pilot 001 of 30.11 waits in the queue for no day)
+    waiting = {e for e, s in state.items() if s == "approved" and date.get(e) and date[e] >= last}
     for episode in episodes:
         if main(["validate", str(episode), "--root", str(root)]) == 0:
             continue
+        assert episode.parent.name not in waiting, f"{episode}: approved, fails today's style"
         with monkeypatch.context() as m:
-            m.setattr(style, "STYLE_YAML", Path("characters/style.yaml"))
+            m.setattr(style, "STYLE_YAML", Path("characters/style.test-classic.yaml"))
             assert main(["validate", str(episode), "--root", str(root)]) == 0, episode
 
 

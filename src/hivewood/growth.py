@@ -215,6 +215,9 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
             out.append("cast.max_on_stage must be a whole number in 3-6")
         elif _int(stage) and len(set(cast.get("always") or [])) + 3 > stage:
             out.append("cast.max_on_stage leaves no room for one core hero beside both")
+        away = cast.get("away", 0)
+        if not _int(away) or not 0 <= away <= 6:
+            out.append("cast.away must be a whole number in 0-6 (0: off)")
 
     if data.get("render", "assembly") not in RENDERERS:
         out.append("render must be assembly or own")
@@ -283,6 +286,7 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
             frozenset((data.get("cast") or {}).get("core") or []),
             int((data.get("cast") or {}).get("two_out_of_4", 1)),
             int((data.get("cast") or {}).get("max_on_stage", 4)),
+            int((data.get("cast") or {}).get("away", 0)),
         ),
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},

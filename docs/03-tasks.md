@@ -788,6 +788,22 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T63 — Who is whose, and Степан back in the frame (his word 2026-12-15) · size S
+- **Why:** "чому чорт так панібратськи говорить до опанаса «Кум»… герої наші чортові не куми.
+  Чоловік Одарки - Опанас. Степан - їх кум. я не бачу чомусь в роликах Степана." The cast named
+  the heroes "кум Опанас" and "кум Степан" (also on screen), so the writer made everybody call
+  Опанас "куме" (017: the чорт). Of episodes 009-017 Степан was in two, Опанас in six: the mix
+  asked for "at least one core hero" and the writer reached for Опанас, who speaks for him.
+- **Change:** spec 3.2 says who is whose; `cast.yaml` names Опанас and Степан without "кум" and
+  gives each hero `who`; the script and rework prompts say only Опанас, Степан and Одарка say
+  "куме" / "кумо" and only as кум and кума; `writers.kin_problems` sends back a line where the
+  чорт, Гнідко or Гриць Якович says кум. New lever `growth.yaml` `cast.away: 2`: a core hero
+  out of two episodes in a row comes back in the next one with room (regulars keep their own count).
+- **Accept:** the next scripts have no "куме" from the чорт, Гнідко or Гриць Якович; Степан is in
+  an episode at least every few days; the captions read "Опанас", "Степан".
+- **Tests:** `tests/test_writers.py` (kin check, come-back rule, 60-episode run with a writer who
+  favours Опанас keeps Степан in every 4 in a row). No network.
+
 ### T62 — Tests read their own levers, not the live `growth.yaml` (the producer's finding, 2026-12-14) · size S
 - **Why:** the producer's weekly change `2026-12-14-hivewood` (lever `loop`, brief "loop-back")
   was refused by this repo's checks: `test_no_aims_without_growth_changes` blanked only the

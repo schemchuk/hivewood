@@ -1,4 +1,6 @@
 # Heroes of Плітківці (spec 3.2, ADR 004). Keys are used in episode.yaml `who`.
+# `who`: whose they are (his word 2026-12-15). Only Опанас, Одарка and Степан are куми to each
+# other; the чорт, Гнідко and Гриць Якович never call anyone "куме".
 # Voices chosen by Volodymyr at the T08 audition (2026-11-29).
 poses: [idle, talking, point, shrug, laugh]
 
@@ -21,13 +23,16 @@ bases:
 # (0.9 = slower), hoarse 0..1 (added rasp). The factory's fx ratios are given in semitones.
 heroes:
   opanas:
-    name: кум Опанас
+    name: Опанас
+    who: Одарчин чоловік; Степанові кум
     voice: {base: volodymyr, speed: 1.1}
   stepan:
-    name: кум Степан
+    name: Степан
+    who: кум Опанаса й Одарки
     voice: {base: mix_wolf, speed: 1.05, fx: {pitch: -1, hoarse: 0.3}}
   odarka:
     name: Одарка
+    who: Опанасова жінка; Степанові кума
     voice: {base: wife, speed: 1.2}
   hryts:
     name: дід Гриць Якович

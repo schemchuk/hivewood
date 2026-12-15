@@ -25,8 +25,8 @@ const SAMPLE: Timeline = {
 
 const HEROES: SheetProps = {
   heroes: [
-    { who: "opanas", name: "кум Опанас" },
-    { who: "stepan", name: "кум Степан" },
+    { who: "opanas", name: "Опанас" },
+    { who: "stepan", name: "Степан" },
     { who: "odarka", name: "Одарка" },
     { who: "hryts", name: "дід Гриць Якович" },
     { who: "chort", name: "чорт" },

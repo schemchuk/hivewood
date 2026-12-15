@@ -52,14 +52,20 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 
 | Hero | Character (first draft, refined at character design) | Voice |
 |---|---|---|
-| кум Опанас | the inventor in Ostap Bender's line: ideas gush out of him on the edge of fantasy | Volodymyr |
-| кум Степан | Опанас's friend "не-розлий вода"; "золоті руки" with no brakes, rushes to turn every idea into life at once | mix of preset voices, lower and hoarse (the factory's wolf; T08, 2026-11-29) |
+| Опанас | Одарка's husband; the inventor in Ostap Bender's line: ideas gush out of him on the edge of fantasy | Volodymyr |
+| Степан | the кум of Опанас and Одарка; Опанас's friend "не-розлий вода"; "золоті руки" with no brakes, rushes to turn every idea into life at once | mix of preset voices, lower and hoarse (the factory's wolf; T08, 2026-11-29) |
 | Одарка | Опанас's wife; sharp tongue, knows all the village gossip, steps into every plan of the friends | Volodymyr's wife (her own recording) |
 | дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | mix of preset voices, low and slow (the factory's bear; T08, 2026-11-29) |
 | чорт | the folk devil; features like Putin's; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices, not Volodymyr's) |
 | кінь Гнідко | a horse with features like Lavrov's, always in massive glasses; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | mix of preset voices (the factory's hedgehog; T08, 2026-11-29) |
 
-**Engine of plain episodes.** The kums never scheme against Одарка. They live their men's
+**Who is whose (his word 2026-12-15).** Опанас is Одарка's husband. Степан is their кум: Опанас
+and Степан call each other "куме", Одарка and Степан "куме" / "кумо". Nobody else is anybody's
+кум: the чорт, Гнідко and Гриць Якович never call a hero "куме" or "кумо", they use the name
+(Опанасе, Степане, Одарко) or their own word. Опанас and Степан both carry the show: the code
+brings back a core hero who has been out of the frame for two episodes in a row (3.4).
+
+**Engine of plain episodes.** Опанас and his кум Степан never scheme against Одарка. They live their men's
 pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in
 their own way), curious magazines, tinkering with machines. They are inventors of new and
 long-forgotten old ideas and keen on the pranks of all the village men. Одарка steps in

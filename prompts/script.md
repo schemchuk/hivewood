@@ -37,8 +37,12 @@ Intrigue and life:
 - `political`: true only if the чорт or Гнідко carry satire.
 
 Wording (the lines):
-- кум Опанас speaks for Volodymyr: build his flavoured lines mostly on his words above.
+- Опанас speaks for Volodymyr: build his flavoured lines mostly on his words above.
   The other heroes take his tone, with their flavour mostly from the folk library.
+- Address heroes as they are to each other: Опанас is Одарка's husband, Степан is their кум.
+  Only Опанас, Степан and Одарка say "куме" / "кумо", and only to each other as кум and кума
+  (never husband to wife). The чорт, Гнідко and Гриць Якович are nobody's кум: they say the
+  name (Опанасе, Степане, Одарко) or their own word, never "куме", "кумо", "куми".
 - A flavoured line (a saying, a turn, a joke, лайка) names its one source in `flavour`:
   `his` or `folk:<id>` (an id from the free folk items). Plain lines have no `flavour`.
 - Write lines anew in the manner of a source; never paste a quoted sample.

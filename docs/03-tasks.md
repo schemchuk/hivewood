@@ -788,6 +788,12 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T66 — The brain's free fallback takes jobs with tools too (his word 2026-12-15) · size S
+- **Why:** the brain's T21 (brain PR #32): FreeLLMAPI now takes over jobs with tools too (write, WebSearch, WebFetch), when Claude is at its limit or logged out; his word 2026-12-15 «впровадити для всіх неуків в суміжних проектах».
+- **Change:** the pinned brain moves from d27a319 to b6da77d (`pyproject.toml`, `uv.lock`).
+- **Accept:** the full suite passes on the new brain; the next job that meets Claude's limit goes on (trace in `~/.local/state/brain/fallback.jsonl`, `"path": "claude"`).
+- **Tests:** the suite itself (no network).
+
 ### T65 — The numbers name the plan they were shot from (the producer's finding, 2026-12-15) · size S
 - **Why:** `export.py` writes `"plan_id": None` for every video, though every release since 013
   has `out/<id>/shotplan.json` with its id (`plan-013-20261211-lively-comedy-...`). The

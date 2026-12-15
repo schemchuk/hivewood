@@ -149,7 +149,8 @@ def test_a_movement_the_rig_lacks_fails_by_name(root):
     rig_edit(root, lambda d: d["heroes"]["opanas"]["cycles"].pop("wave"))
     with pytest.raises(heroes.HeroError, match="moves has wave but there is no cycle"):
         heroes.load(root, drawn=True)
-    with pytest.raises(heroes.HeroError, match="moves has wave"):
+    # T64: the episode check reads the drawn rig too, so it names the break first.
+    with pytest.raises((heroes.HeroError, ValueError), match="moves has wave"):
         drawn(root)
 
 

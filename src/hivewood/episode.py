@@ -20,7 +20,6 @@ import yaml
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
 SOUNDS_PATH = Path("sounds/sounds.yaml")
-RIG_PATH = Path("characters/rig.yaml")
 EPISODE_FILE = "episode.yaml"
 
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -53,15 +52,7 @@ class World:
             raise ValueError(str(e)) from e
         sounds_path = root / SOUNDS_PATH
         sounds = _read_yaml(sounds_path) if sounds_path.exists() else {}
-        hero_poses: dict[str, frozenset[str]] = {}
-        if (root / RIG_PATH).exists():
-            from hivewood import heroes
-
-            try:
-                rig = heroes.load(root)
-            except heroes.HeroError as e:
-                raise ValueError(str(e)) from e
-            hero_poses = {key: frozenset(hero.poses) for key, hero in rig.heroes.items()}
+        hero_poses = rig_poses(root)
         return cls(
             heroes=frozenset((cast.get("heroes") or {}).keys()),
             poses=frozenset(cast.get("poses") or ()),
@@ -69,6 +60,27 @@ class World:
             sounds=frozenset((sounds.get("sounds") or {}).keys()),
             hero_poses=hero_poses,
         )
+
+
+def rig_poses(root: Path) -> dict[str, frozenset[str]]:
+    """Hero -> the poses its rig may take, from the rig the release draws with (T64): the drawn
+    rig when `style.yaml` says `heroes: drawn`, else `rig.yaml`. Empty when there is no rig.
+    A drawn hero may lack a cast pose (Гнідко has no shoulders to shrug), so a line's `action`
+    is checked against this, not the cast's list alone."""
+    from hivewood import heroes
+    from hivewood import style as style_mod
+
+    try:
+        drawn = style_mod.load(root).heroes == "drawn"
+    except style_mod.StyleError as e:
+        raise ValueError(str(e)) from e
+    if not (root / (heroes.RIG_DRAWN_YAML if drawn else heroes.RIG_YAML)).exists():
+        return {}
+    try:
+        rig = heroes.load(root, drawn)
+    except heroes.HeroError as e:
+        raise ValueError(str(e)) from e
+    return {key: frozenset(hero.poses) for key, hero in rig.heroes.items()}
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:
@@ -184,11 +196,11 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
         can = world.hero_poses.get(who)
         if can is None:
             if who in world.heroes:
-                errors.append(f"{where}: hero {who!r} has no rig in {RIG_PATH}")
+                errors.append(f"{where}: hero {who!r} has no rig")
         elif action not in can:
             errors.append(
                 f"{where}: hero {who!r} cannot take pose {action!r}"
-                f" (its rig: {_known(can)}, {RIG_PATH})"
+                f" (its poses: {_known(can & world.poses)})"
             )
 
     sfx = line.get("sfx")

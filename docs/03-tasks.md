@@ -788,6 +788,47 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T68 — The Sunday episode: the week's whole story, 4-6 minutes (his "так" 2026-12-15, spec F19) · size L · **OK** (goes public)
+- **Why:** his word: "Головне, щоб збірка вже несла якийсь смисл і доносила до глядача цілісну
+  історію з розкриттям характерів героїв." Seven reels glued together are 2.5 minutes of
+  separate jokes (013-017: 17-24 s each); a story needs what happens between them.
+- **Change:** `hivewood week-episode` on Saturday: the writer gets the week's plan (T67) and
+  the six released reels' scripts, and writes the long script: an opening that sets the week's
+  question, the reels' moments in order (their lines kept as released), new scenes between them
+  that show why each hero acts as he does, and a finale that answers the week's question (not
+  in any reel). 4-6 minutes, every new line from the brain and through the authenticity check
+  like a reel's; the same heroes, places and rules of spec 3 and 6 (no мат, no strong words in
+  the first seconds). Voices HolosTTS as for reels. Shot plan from the director's long
+  `lively-comedy` (director T27); until it exists, our own render. Vertical 1080x1920, chapters
+  in the description at each moment. Preview to him in the bot on Saturday, his "так" before
+  Sunday's release; postpilot publishes it to YouTube as a regular video (not Shorts), title
+  `title_de.txt` as for reels, the AI label. If postpilot cannot publish a non-Short video,
+  its task is written first.
+- **Accept:** one real Sunday episode built from a planned week, 4-6 min, `hivewood check`
+  passing, his "так" in the bot, published; `stats/` of the next day lists it with
+  `format: long` and its watch time.
+- **Tests:** the long script keeps every released line in order and adds an opening, bridges
+  and a finale; a script under 4 or over 6 minutes goes back; a new line that fails the
+  authenticity check goes back; the build of a fake week renders and passes `check`. No
+  network.
+
+### T67 — A week is one story: Monday plans it, each reel is a moment of it (his "так" 2026-12-15, spec F19) · size M
+- **Why:** the Sunday episode (T68) can only tell a whole story if the week was written as one.
+  Today each day's idea is picked alone.
+- **Change:** `hivewood week-plan` on Monday morning, before the day's idea: from the viral
+  research and the cast, the writer plans the week's story: a question or a trouble in the
+  village, which heroes it shows from which side (what each wants, what each hides), six
+  moments for Monday to Saturday, the finale kept for Sunday. Kept in `episodes/week-<iso
+  week>.yaml`. The ideas job takes the day's moment from it; the reel stays a whole joke of 20
+  seconds on its own (hook, payoff, loop) and passes the same virality bar. The political mix
+  and the regulars of `growth.yaml` still hold over the week. A day's reel that fails its
+  checks may leave the plan; the plan notes it and Sunday tells around it.
+- **Accept:** the first week after merge has a plan on Monday and six reels that each name the
+  moment they tell; the daily report says "тиждень: <питання тижня>, момент n з 6".
+- **Tests:** a week plan has a question, heroes with their sides, six moments and a finale;
+  the ideas job gets the day's moment; a reel that drops the plan is noted; the mix counts over
+  the week. No network.
+
 ### T66 — The brain's free fallback takes jobs with tools too (his word 2026-12-15) · size S
 - **Why:** the brain's T21 (brain PR #32): FreeLLMAPI now takes over jobs with tools too (write, WebSearch, WebFetch), when Claude is at its limit or logged out; his word 2026-12-15 «впровадити для всіх неуків в суміжних проектах».
 - **Change:** the pinned brain moves from d27a319 to b6da77d (`pyproject.toml`, `uv.lock`).

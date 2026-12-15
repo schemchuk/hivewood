@@ -61,6 +61,8 @@ items:
   message_id: 73
   release_tag: reel/016-20261214
 - episode: 017-20261215
-  state: reworking
-  message_id: 77
+  state: pending
+  message_id: null
   note_file: work/queue-notes/017-20261215.txt
+  note_prompt_id: null
+  rework_count: 1

@@ -788,6 +788,19 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T65 — The numbers name the plan they were shot from (the producer's finding, 2026-12-15) · size S
+- **Why:** `export.py` writes `"plan_id": None` for every video, though every release since 013
+  has `out/<id>/shotplan.json` with its id (`plan-013-20261211-lively-comedy-...`). The
+  director joins numbers to its plans by that id, so in three weeks it learned nothing from
+  Плітківці's numbers ("17 reels read, 0 made from a plan"; director T21, his word 2026-12-15).
+- **Change:** the export reads the `id` of `out/<episode>/shotplan.json` when it exists and
+  is a `shotplan/v1.x`, else `null` (releases before the director, a missing out folder).
+  The next daily run rewrites the files of 013 onward.
+- **Accept:** live `stats/` of 013-017 carry their plan ids and pass `producer.contracts`;
+  `director learn numbers --summary` counts them as made from a plan.
+- **Tests:** `tests/test_export.py`: id from the plan; no plan -> `null`; a broken plan file
+  -> `null` with a warning, the export goes on. No network.
+
 ### T64 — A line takes only a pose its own hero has (the producer's finding, 2026-12-15) · size S
 - **Why:** 017 went to our fallback render twice: `assets: lines[3] hnidko: unknown pose 'shrug'`.
   The writer may pick any pose of `cast.yaml`, and the episode check read the classic

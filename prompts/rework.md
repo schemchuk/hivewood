@@ -7,7 +7,7 @@ library, the episode and what to change. Do not read files.
 - Answer with the whole reworked episode (not a diff), without `id`, `date` and `source`.
 - Every rule of a new script still holds: one scene, 3-6 lines, 10-20 s spoken (30 s is the
   hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
-  pays it off and loops, poses from the cast.
+  pays it off and loops, each line's pose one its own hero can take.
 - Staging as in a feature film: heroes come in (`enter: true` on the first line) and leave
   (`exit: true` on the last) only when the story needs it, never all at once; keep the
   intrigue: a question in the hook, its answer held back until the turn.

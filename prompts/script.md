@@ -15,7 +15,7 @@ The episode:
 - A viewer with no sound gets who, where and what's wrong in about 3 s (captions).
 - The ending pays off the hook; `loop`: how the last frame leads back into the first.
 - Follow the engine of plain episodes and the endings rule of the show.
-- `action`: one of the cast's poses; `pause`: seconds of silence before a line, only where
+- `action`: one of the poses its own hero can take (the list under the cast); `pause`: seconds of silence before a line, only where
   the timing needs it; `sfx`: one of the sound effects, only where it adds to the joke.
 - `post`: one or two Ukrainian sentences for the description, no hashtags.
 

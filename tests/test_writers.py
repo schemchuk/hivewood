@@ -654,3 +654,13 @@ def test_the_writer_keeps_opanas_and_stepan_level():
 def test_only_the_kums_say_kum(who, ua, bad):
     problems = writers.kin_problems({"lines": [{"who": who, "ua": ua}]})
     assert bool(problems) is bad
+
+
+@pytest.mark.shipped_style
+def test_the_writer_sees_each_heros_own_poses():
+    """T64: the writer is told the poses each hero's drawn rig has, so Гнідко gets no shrug."""
+    root = Path(__file__).resolve().parents[1]
+    block = writers.world_block(root)
+    assert "Poses each hero can take" in block
+    assert "- hnidko: idle, talking\n" in block
+    assert "- opanas: idle, talking, point, shrug, laugh\n" in block

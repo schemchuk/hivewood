@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T64 built (the producer's finding 2026-12-15):** 017 fell back to our render twice, the
+  writer gave Гнідко `shrug`, which his drawn rig lacks. The episode check now reads the rig the
+  release draws with and the writer sees each hero's own poses, so such a line goes back to it.
+
 - **T63 built (his word 2026-12-15):** heroes are no longer all "куми": Опанас is Одарка's husband,
   Степан their кум; the чорт, Гнідко and Гриць Якович use names (checked in code). A core hero out
   of two episodes in a row comes back (`growth.yaml` `cast.away`), so Степан is back in the frame.

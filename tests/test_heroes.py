@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import heroes
+from hivewood import heroes, style
 from hivewood.assembly import AssemblyError, Capabilities
 from hivewood.episode import World, validate
 
@@ -73,8 +73,14 @@ def test_a_pose_the_adapter_cannot_draw_is_refused(tmp_path):
         heroes.load(root)
 
 
+def _style(root: Path, heroes_look: str) -> None:
+    path = root / style.STYLE_YAML
+    path.write_text(f"heroes: {heroes_look}\nscenes: drawn\n", encoding="utf-8")
+
+
 def test_validate_refuses_an_action_the_hero_cannot_take(tmp_path):
     root = _copy(tmp_path)
+    _style(root, "classic")
     _edit_rig(root, lambda d: d["heroes"]["hnidko"].update(poses=["idle", "talking"]))
     world = World.load(root)
     episode = yaml.safe_load((ROOT / "episodes/000-sample/episode.yaml").read_text("utf-8"))
@@ -85,8 +91,46 @@ def test_validate_refuses_an_action_the_hero_cannot_take(tmp_path):
     assert not any("cannot take pose" in e for e in validate(episode, world))
 
 
+def _sample_with(who: str, action: str) -> dict:
+    episode = yaml.safe_load((ROOT / "episodes/000-sample/episode.yaml").read_text("utf-8"))
+    episode["lines"][0].update(who=who, action=action)
+    return episode
+
+
+def test_drawn_release_checks_poses_against_the_drawn_rig(tmp_path):
+    """T64: 017 fell back to our render, `lines[3] hnidko: unknown pose 'shrug'`. The check
+    read `rig.yaml` (Гнідко shrugs there) while the release draws from `rig.drawn.yaml`."""
+    root = _copy(tmp_path)
+    _style(root, "drawn")
+    world = World.load(root)
+    errors = validate(_sample_with("hnidko", "shrug"), world)
+    assert any(
+        "hero 'hnidko' cannot take pose 'shrug' (its poses: idle, talking)" in e for e in errors
+    )
+    assert not any(
+        "cannot take pose" in e for e in validate(_sample_with("hnidko", "talking"), world)
+    )
+    _style(root, "classic")
+    assert not any(
+        "cannot take pose" in e for e in validate(_sample_with("hnidko", "shrug"), World.load(root))
+    )
+
+
+@pytest.mark.shipped_style
+def test_every_cast_pose_a_line_may_take_is_drawn_for_its_hero():
+    """T64: whatever the episode check lets through, the drawn assets take: for every hero, a
+    pose the check allows is a pose the drawn rig has (the assets check's own rule)."""
+    world = World.load(ROOT)
+    rig = heroes.load(ROOT, drawn=True)
+    for key in world.heroes:
+        allowed = world.poses & world.hero_poses[key]
+        assert allowed <= set(rig.heroes[key].poses), key
+        assert "idle" in allowed and "talking" in allowed, key
+
+
 def test_broken_rig_breaks_the_world(tmp_path):
     root = _copy(tmp_path)
+    _style(root, "classic")
     _edit_rig(root, lambda d: d["heroes"]["odarka"].pop("neck"))
     with pytest.raises(ValueError, match="hero odarka: neck must be"):
         World.load(root)

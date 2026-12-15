@@ -788,6 +788,23 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T64 — A line takes only a pose its own hero has (the producer's finding, 2026-12-15) · size S
+- **Why:** 017 went to our fallback render twice: `assets: lines[3] hnidko: unknown pose 'shrug'`.
+  The writer may pick any pose of `cast.yaml`, and the episode check read the classic
+  `rig.yaml` (Гнідко shrugs there), while the release draws from `rig.drawn.yaml`, where Гнідко
+  has only `idle, talking` of the cast's poses (a horse has no shoulders to shrug).
+- **Change:** chosen over drawing `shrug` for every drawn hero: the next hero with fewer poses
+  would break the same way. `episode.rig_poses` reads the rig of `style.yaml`'s `heroes` (drawn or
+  classic); `World.load` checks each line's `action` against it, so the writer's answer is sent
+  back before voices or assets ("hero 'hnidko' cannot take pose 'shrug' (its poses: idle,
+  talking)"). The writer's world block lists each hero's own poses; the script and rework
+  prompts say a line's pose is one its own hero can take.
+- **Accept:** no `render.fallback.txt` with "unknown pose"; `hivewood validate` refuses 017's
+  line 4 as it stands.
+- **Tests:** `tests/test_heroes.py` (drawn style refuses Гнідко's shrug, classic allows it;
+  every pose the check allows is one the drawn rig has), `tests/test_writers.py` (the writer
+  sees `hnidko: idle, talking`). No network.
+
 ### T63 — Who is whose, and Степан back in the frame (his word 2026-12-15) · size S
 - **Why:** "чому чорт так панібратськи говорить до опанаса «Кум»… герої наші чортові не куми.
   Чоловік Одарки - Опанас. Степан - їх кум. я не бачу чомусь в роликах Степана." The cast named

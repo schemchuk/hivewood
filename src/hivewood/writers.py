@@ -32,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, mix
+from hivewood import growth, mix, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, World, validate
 
@@ -153,8 +153,9 @@ def _task(*parts: str) -> str:
 # --- ideas ------------------------------------------------------------------------------
 
 
-def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
-    """Three ideas from one research snapshot, each naming its item and its heroes."""
+def ideas(brain: Brain, snapshot: Path, moment: week.Today | None = None) -> list[dict[str, Any]]:
+    """Three ideas from one research snapshot, each naming its item and its heroes; with the
+    day's `moment` of the week's plan (T67) each tells it and carries its `week`, `moment`."""
     root = brain.root.resolve()
     snapshot = (snapshot if snapshot.is_absolute() else root / snapshot).resolve()
     snap = yaml.safe_load(snapshot.read_text(encoding="utf-8")) or {}
@@ -184,10 +185,12 @@ def ideas(brain: Brain, snapshot: Path) -> list[dict[str, Any]]:
         f"Episodes already made (do not repeat their situations):\n{recent}",
         need.note(levers.political_of_4, levers.together, levers.regulars),
         levers.ideas_note(),
+        moment.note() if moment else "",
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
     )
     found = brain.ask_valid(IDEAS, task, check)["ideas"]
-    return [idea | {"snapshot": snapshot.relative_to(root).as_posix()} for idea in found]
+    tag = moment.tag() if moment else {}
+    return [idea | {"snapshot": snapshot.relative_to(root).as_posix()} | tag for idea in found]
 
 
 # --- script and rework ------------------------------------------------------------------
@@ -249,9 +252,19 @@ def _mark(value: Any) -> str | None:
     return None if value is None else str(value)
 
 
-def _episode(answer: dict[str, Any], ep_id: str, date: dt.date, source: str) -> dict[str, Any]:
-    head = {"id": ep_id, "title": answer["title"], "date": date, "source": source}
-    rest = {k: v for k, v in answer.items() if k != "title"}
+# The moment of the week's plan an episode tells (T67): carried from the idea, kept by a rework.
+MOMENT_KEYS = ("week", "moment")
+
+
+def _episode(
+    answer: dict[str, Any],
+    ep_id: str,
+    date: dt.date,
+    source: str,
+    tag: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    head = {"id": ep_id, "title": answer["title"], "date": date, "source": source} | (tag or {})
+    rest = {k: v for k, v in answer.items() if k != "title" and k not in MOMENT_KEYS}
     return head | rest
 
 
@@ -271,6 +284,7 @@ def _write_job(
     source: str,
     need: mix.Need | None,
     keep: tuple[str, ...] = (),
+    tag: dict[str, Any] | None = None,
 ) -> Path:
     root = brain.root
     world = World.load(root)
@@ -280,7 +294,7 @@ def _write_job(
     levers = growth.load(root, set(world.heroes))
 
     def check(answer: dict[str, Any]) -> list[str]:
-        episode = _episode(answer, ep_id, date, source)
+        episode = _episode(answer, ep_id, date, source, tag)
         return (
             validate(episode, world)
             + flavour_problems(episode, items, numbers)
@@ -292,7 +306,7 @@ def _write_job(
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
     aims = levers.script_note()
     answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task, aims), check)
-    return _write(root, _episode(answer, ep_id, date, source))
+    return _write(root, _episode(answer, ep_id, date, source, tag))
 
 
 def _who(episode: dict[str, Any]) -> list[str]:
@@ -306,7 +320,7 @@ def script(brain: Brain, idea: dict[str, Any], ep_id: str, date: dt.date) -> Pat
     task = f"The idea to write:\n{json.dumps(idea, ensure_ascii=False, indent=2)}"
     levers = growth.load(brain.root)
     need = mix.Need.of(idea.get("heroes") or (), levers.regulars, levers.cast)
-    return _write_job(brain, SCRIPT, task, ep_id, date, source, need)
+    return _write_job(brain, SCRIPT, task, ep_id, date, source, need, tag=_tag(idea))
 
 
 def rework(brain: Brain, episode_path: Path, note: str) -> Path:
@@ -324,7 +338,13 @@ def rework(brain: Brain, episode_path: Path, note: str) -> Path:
     )
     levers = growth.load(brain.root)
     need = mix.Need.of(_who(old), levers.regulars, levers.cast)
-    return _write_job(brain, REWORK, task, old["id"], date, str(old["source"]), need, used)
+    return _write_job(
+        brain, REWORK, task, old["id"], date, str(old["source"]), need, used, _tag(old)
+    )
+
+
+def _tag(data: dict[str, Any]) -> dict[str, Any]:
+    return {k: data[k] for k in MOMENT_KEYS if data.get(k) is not None}
 
 
 # --- review -----------------------------------------------------------------------------

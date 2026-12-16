@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "question": {"type": "string", "minLength": 1},
+    "heroes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "properties": {
+          "who": {"type": "string", "minLength": 1},
+          "wants": {"type": "string", "minLength": 1},
+          "hides": {"type": "string", "minLength": 1}
+        },
+        "required": ["who", "wants", "hides"],
+        "additionalProperties": false
+      }
+    },
+    "moments": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string", "minLength": 1},
+          "what": {"type": "string", "minLength": 1},
+          "heroes": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"type": "string"}}
+        },
+        "required": ["title", "what", "heroes"],
+        "additionalProperties": false
+      }
+    },
+    "finale": {"type": "string", "minLength": 1}
+  },
+  "required": ["question", "heroes", "moments", "finale"],
+  "additionalProperties": false
+}

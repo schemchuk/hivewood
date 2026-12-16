@@ -92,3 +92,12 @@ def test_assets_carry_both_with_their_parts_and_the_tail_pivot(tmp_path):
     assert out["chort"]["rig"].get("holds") is True
     for hero in out.values():
         assert set(hero["views"]) == {"side", "back"}
+
+
+def test_no_hero_carries_a_raster_face():
+    """T70: the photo faces of the чорт and Гнідко read as real public figures (a TikTok strike
+    risk); every drawn hero is vectors only."""
+    svgs = sorted((ROOT / "art/drawn/heroes").glob("*.svg"))
+    assert len(svgs) == 18
+    for svg in svgs:
+        assert "<image" not in svg.read_text(encoding="utf-8"), svg.name

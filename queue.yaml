@@ -68,5 +68,6 @@ items:
   rework_count: 1
   release_tag: reel/017-20261215
 - episode: 018-20261216
-  state: approved
+  state: released
   message_id: 85
+  release_tag: reel/018-20261216

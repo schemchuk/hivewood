@@ -4,10 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
-- **T70 open (his "передавай" 2026-12-16, from the postpilot session):** the чорт and Гнідко carry
-  photo-real faces (raster in their SVGs) that read as Putin and Lavrov; on TikTok that is AI
-  likeness of public figures in a degrading political message, a strike and ban risk. Redraw the
-  faces as vectors in the heroes' cartoon style, keep the caricature traits. Next step: T70.
+- **T70 built (#122, 2026-12-16):** the чорт and Гнідко no longer carry photo faces (they read
+  as Putin and Lavrov: a TikTok strike risk). Their heads are vectors in the heroes' style,
+  caricature traits only: the чорт bald with a thin fringe, small narrow eyes, a tight mouth;
+  Гнідко a long face, massive square glasses, a glum mouth. `tools/drawn_faces.py` removed; a test
+  keeps `<image` out of every hero SVG. 018 (today) has neither of them. **Next step: his look at
+  `art/drawn/sheets/chort-views.png` and `hnidko-views.png`** ("still the чорт and Гнідко?").
 
 - **T69 built (his "так" 2026-12-15):** 017 stopped the cycle at 19:08: approved before T64's pose
   check, refused at release. Now an approved, unreleased episode must pass today's style in CI,

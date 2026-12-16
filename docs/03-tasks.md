@@ -788,7 +788,7 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
-### T70 — The чорт and Гнідко drawn, not photo faces (postpilot's finding, his "передавай" 2026-12-16) · size M
+### T70 — The чорт and Гнідко drawn, not photo faces (postpilot's finding, his "передавай" 2026-12-16) · size M · **built** (#122; his look at the sheets pending)
 - **Why:** since T45/T46 (#85, "faces cut straight from his sheets") `chort.svg` and `hnidko.svg`
   carry photo-real raster faces (`<image>` PNG in the SVG) next to flat cartoon heroes; on screen
   they read as the real Putin and Lavrov. TikTok's rules on AI-generated content forbid a realistic

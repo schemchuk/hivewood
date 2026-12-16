@@ -788,6 +788,25 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T70 — The чорт and Гнідко drawn, not photo faces (postpilot's finding, his "передавай" 2026-12-16) · size M
+- **Why:** since T45/T46 (#85, "faces cut straight from his sheets") `chort.svg` and `hnidko.svg`
+  carry photo-real raster faces (`<image>` PNG in the SVG) next to flat cartoon heroes; on screen
+  they read as the real Putin and Lavrov. TikTok's rules on AI-generated content forbid a realistic
+  likeness of a public figure shown degraded or in a political message (the чорт with horns and
+  tail promising "мир за три дні" is both): the reel can be taken down with a strike, strikes lead
+  to a ban of @plitkivtsi, and political reels are often kept out of recommendations anyway. The AI
+  label does not cover it. YouTube is looser on satire but the same risk zone. (Postpilot session
+  2026-12-16, frames of 013, 016, 017; the rules as known, not re-read that day.)
+- **Change:** the faces of `chort`, `chort-side`, `chort-back`, `hnidko`, `hnidko-side`,
+  `hnidko-back` drawn as vectors in the style of Опанас and Одарка (flat fills, the same outline
+  and eyes), no raster `<image>` in any hero SVG. The satire stays (spec 3.2, H6): recognisable by
+  caricature traits only: the чорт's bald head, red tie, suit, manner; Гнідко's massive glasses,
+  long face, manner. Sheets `art/drawn/sheets/*-views.png` rebuilt; poses and the rig keep working.
+- **Accept:** he looks at the new sheets and says they are still the чорт and Гнідко; no hero SVG
+  contains `<image`; the next political episode on TikTok has no photo face.
+- **Tests:** a test that every `art/drawn/heroes/*.svg` has no `<image` element; the drawn-creature
+  and rig tests pass (no network).
+
 ### T69 — A check newer than the approval does not stop the release (his "так" 2026-12-15) · size S
 - **Why:** "чому кілька днів поспіль я отримаю повідомлення про зупинку щоденного циклу".
   Each stop had its own cause (06.12 /tmp full, 08.12 `claude` off PATH, 10.12 missed slot, each

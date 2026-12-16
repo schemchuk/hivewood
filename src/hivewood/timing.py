@@ -223,5 +223,8 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     add_sfx_audio(timeline, root, WORK_DIR / episode["id"] / "sfx")
     path = out_dir / "timeline.json"
     path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    check_length(timeline, levers.min_s, levers.max_s)
+    from hivewood import sunday
+
+    low, high = sunday.LENGTH if sunday.is_long(episode) else (levers.min_s, levers.max_s)
+    check_length(timeline, low, high)
     return path, timeline

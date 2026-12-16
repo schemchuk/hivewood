@@ -62,6 +62,8 @@ VOCABULARY = Path("schema/shotplan.v1.json")  # the director's: the values a sho
 DIRECT_TIMEOUT = 900  # seconds; `direct` asks the model up to three times
 WAIT = 600  # seconds assembly waits for another render to finish
 RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait included
+LONG_DIRECT_TIMEOUT = 3600  # the Sunday episode (T68): a plan of 4-6 minutes in parts
+LONG_RENDER_TIMEOUT = 7200
 TAIL = 400  # characters of a reason kept
 
 
@@ -135,18 +137,30 @@ def director_command(
     sounds: list[str],
     avoid: list[str],
     moves: list[str],
+    style: str | None = None,
+    reuse: list[tuple[Path, Path]] = (),  # type: ignore[assignment]
 ) -> list[str]:
     cmd = [uv, "run", "--quiet", "--project", str(home), "director", "direct", str(script)]
+    if style:
+        cmd += ["--style", style]
     for item in avoid:
         cmd += ["--avoid", item]
     cmd += ["--sounds", ",".join(sounds)]
     if moves:
         cmd += ["--moves", ",".join(moves)]
+    for reel_plan, reel_script in reuse:  # director T27: a moment keeps its reel's shots
+        cmd += ["--reuse", str(reel_plan), str(reel_script)]
     return cmd + ["--out", str(plan)]
 
 
 def direct(
-    root: Path, script: Path, plan: Path, caps: Capabilities, style: str | None = None
+    root: Path,
+    script: Path,
+    plan: Path,
+    caps: Capabilities,
+    style: str | None = None,
+    director_style: str | None = None,
+    reuse: list[tuple[Path, Path]] = (),  # type: ignore[assignment]
 ) -> None:
     """The director's `direct` from its live clone; StageError("director", ...) on failure."""
     from hivewood.beats import director_home
@@ -160,14 +174,21 @@ def direct(
     moves = movement_ids(root, style, caps)
     plan.unlink(missing_ok=True)
     cmd = director_command(
-        home, uv, script.resolve(), plan.resolve(), sound_ids(root), avoid, moves
+        home,
+        uv,
+        script.resolve(),
+        plan.resolve(),
+        sound_ids(root),
+        avoid,
+        moves,
+        director_style,
+        [(p.resolve(), s.resolve()) for p, s in reuse],
     )
+    wait = LONG_DIRECT_TIMEOUT if director_style else DIRECT_TIMEOUT
     try:
-        done = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=DIRECT_TIMEOUT, check=False
-        )
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=wait, check=False)
     except subprocess.TimeoutExpired:
-        raise StageError("director", f"direct: no answer in {DIRECT_TIMEOUT} s") from None
+        raise StageError("director", f"direct: no answer in {wait} s") from None
     except OSError as e:
         raise StageError("director", f"direct: {e}") from None
     if done.returncode != 0:
@@ -194,6 +215,8 @@ def through_assembly(
     episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
     out = root / OUT / str(episode["id"])
     video = out / VIDEO
+    long = episode.get("format") == "long"  # the Sunday episode (T68)
+    reuse: list[tuple[Path, Path]] = []
 
     try:
         if brain is None:
@@ -202,7 +225,10 @@ def through_assembly(
             made = Brain(root)
         else:
             made = brain()
-        script = beats.write(made, episode_path, style)  # type: ignore[arg-type]
+        if long:
+            script, reuse = beats.write_long(made, episode_path, style)  # type: ignore[arg-type]
+        else:
+            script = beats.write(made, episode_path, style)  # type: ignore[arg-type]
     except Exception as e:
         from brain.claude import ClaudeAuthError, ClaudeLimitError
 
@@ -215,7 +241,11 @@ def through_assembly(
     except AssemblyError as e:
         raise StageError("assembly", str(e)) from None
     plan = out / PLAN
-    direct(root, script, plan, caps, style)
+    if long:
+        direct(root, script, plan, caps, style, beats.STYLE_LONG, reuse)
+        place_shots(plan, script, episode)
+    else:
+        direct(root, script, plan, caps, style)
 
     try:
         yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
@@ -246,13 +276,26 @@ def through_assembly(
             "--wait",
             str(WAIT),
             "--json",
-            timeout=RENDER_TIMEOUT,
+            timeout=LONG_RENDER_TIMEOUT if long else RENDER_TIMEOUT,
         )
     except AssemblyError as e:
         raise StageError("assembly", failures(str(e)) or str(e)) from None
     if not video.is_file():
         raise StageError("assembly", f"render exited 0 but wrote no {VIDEO}")
     return video
+
+
+def place_shots(plan: Path, script: Path, episode: dict) -> None:
+    """Every shot of a long plan drawn in its part's scene (`place`, assembly T21): the
+    reels' shots are kept as they were shot, so the code, not the director, says where."""
+    from hivewood import beats
+
+    doc = json.loads(plan.read_text(encoding="utf-8"))
+    where = beats.places(json.loads(script.read_text(encoding="utf-8")), episode)
+    for shot in doc.get("shots") or ():
+        if shot.get("beat_id") in where:
+            shot["place"] = where[shot["beat_id"]]
+    plan.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 FAILURE = re.compile(r'"stage": "([^"]*)", "shot_id": "([^"]*)", "reason": "((?:[^"\\]|\\.)*)"')

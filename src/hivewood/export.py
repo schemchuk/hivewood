@@ -1,7 +1,8 @@
-"""Daily `stats/v1.2` export of released episodes for the producer and the director (T23, T24).
+"""Daily `stats/v1.3` export of released episodes for the producer and the director (T23, T24).
 
 One file per published video, `stats/<video_id>.json`, in the producer's contract
-`stats/v1.2` (schemchuk/producer, ADR 011, its T20): ids, totals with likes, comments,
+`stats/v1.3` (schemchuk/producer, ADR 011, its T20, T43): ids, the format (`short`, or `long`
+for the Sunday episode, T68), totals with the minutes watched, likes, comments,
 shares and subscribers gained, views by traffic source, the retention curve and the
 timeline of lines by id. Never the text of a line or a title, never a token. Read-only:
 the same YouTube Analytics token as the daily report (H7, T18).
@@ -22,12 +23,12 @@ import yaml
 
 from hivewood.stats import DATA_API, PACIFIC, REPORT_ZONE, AnalyticsError, YouTubeAnalytics
 
-CONTRACT = "stats/v1.2"
+CONTRACT = "stats/v1.3"
 PROJECT = "hivewood"
 STATS_DIR = Path("stats")
 TOTALS = (
     "views,engagedViews,averageViewPercentage,averageViewDuration,"
-    "likes,comments,shares,subscribersGained"
+    "likes,comments,shares,subscribersGained,estimatedMinutesWatched"
 )
 # Counts of stats/v1.1 `totals`, by YouTube Analytics metric; left out when YouTube gives none.
 COUNTS = {
@@ -64,7 +65,14 @@ def _released(root: Path) -> list[dict[str, Any]]:
         except (OSError, yaml.YAMLError):
             continue
         if isinstance(episode.get("date"), dt.date):
-            found.append({"id": episode_id, "date": episode["date"], "title": episode.get("title")})
+            found.append(
+                {
+                    "id": episode_id,
+                    "date": episode["date"],
+                    "title": episode.get("title"),
+                    "format": "long" if episode.get("format") == "long" else "short",
+                }
+            )
     return found
 
 
@@ -160,7 +168,7 @@ def build_stats(
     now: dt.datetime,
     plan_id: str | None = None,
 ) -> dict[str, Any] | None:
-    """One `stats/v1.2` document, or None when YouTube has no numbers for the video.
+    """One `stats/v1.3` document, or None when YouTube has no numbers for the video.
 
     Analytics first. With no Analytics row for the video (it is young, or too small), the totals
     are the public counters (views, likes, comments) and `totals.source` says `public`; the
@@ -216,6 +224,7 @@ def build_stats(
         .replace("+00:00", "Z"),
         "period": {"start": start.isoformat(), "end": end.isoformat()},
         "duration_s": duration_s,
+        "format": episode.get("format", "short"),
         "totals": {
             "views": public["views"] if public is not None else int(_number(totals, "views") or 0),
             "engaged_views": (
@@ -224,6 +233,12 @@ def build_stats(
             "average_view_percentage": _number(totals, "averageViewPercentage"),
             "average_view_duration_s": _number(totals, "averageViewDuration"),
             **counts,
+            **(
+                {"watch_minutes": minutes}
+                if public is None
+                and (minutes := _number(totals, "estimatedMinutesWatched")) is not None
+                else {}
+            ),
             "source": "public" if public is not None else "analytics",
         },
         "retention": (

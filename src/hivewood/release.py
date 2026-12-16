@@ -28,6 +28,7 @@ MAX_CAPTION_CHARS = 2200
 MAX_CAPTION_BYTES = 12_000
 MAX_UA_CAPTION_BYTES = 8_800
 MAX_VIDEO_BYTES = 100_000_000
+MAX_LONG_VIDEO_BYTES = 500_000_000  # postpilot T40: `"format": "long"`
 MAX_COVER_BYTES = 10_000_000
 MAX_TITLE_CHARS = 100  # YouTube, postpilot publishing contract `title_de.txt`
 TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -49,6 +50,7 @@ class ReleasePlan:
     video: Path
     cover: Path
     post: bytes
+    long: bool = False  # the Sunday episode (T68): a regular YouTube video, YouTube only
 
 
 def _release_time(value: str | None, now: dt.datetime) -> dt.datetime:
@@ -116,10 +118,12 @@ def prepare(
 
     output = root / "out" / episode_id
     video, cover = output / "video.mp4", output / "cover.png"
+    long = episode.get("format") == "long"
+    limit = MAX_LONG_VIDEO_BYTES if long else MAX_VIDEO_BYTES
     if not video.is_file():
         raise ReleaseError(f"{video}: render the episode before release")
-    if video.stat().st_size > MAX_VIDEO_BYTES:
-        raise ReleaseError(f"{video}: exceeds the {MAX_VIDEO_BYTES:,}-byte limit")
+    if video.stat().st_size > limit:
+        raise ReleaseError(f"{video}: exceeds the {limit:,}-byte limit")
     try:
         results = check(episode_path, root)
     except (CheckError, OSError, ValueError) as exc:
@@ -134,6 +138,14 @@ def prepare(
     post = episode.get("post")
     if not isinstance(post, str) or not post.strip() or "\0" in post:
         raise ReleaseError("episode post must be non-empty UTF-8 text without NUL characters")
+    if long:  # chapters at each moment, from the voiced timeline (T68)
+        from hivewood import sunday
+
+        timeline = output / "timeline.json"
+        if timeline.is_file():
+            marks = sunday.chapters(episode, json.loads(timeline.read_text(encoding="utf-8")))
+            if marks:
+                post = f"{post.rstrip()}\n\n{marks}"
     post_bytes = post.encode("utf-8")
     if len(post_bytes) > MAX_CAPTION_BYTES:
         raise ReleaseError(f"post_de.txt exceeds {MAX_CAPTION_BYTES:,} bytes")
@@ -156,6 +168,8 @@ def prepare(
         "release_at": scheduled.isoformat(timespec="seconds"),
         "ai": True,
     }
+    if long:
+        manifest["format"] = "long"
     title = episode.get("title")
     if not isinstance(title, str) or not title.strip() or "\0" in title:
         title = episode_id
@@ -166,6 +180,7 @@ def prepare(
         video=video,
         cover=cover,
         post=post_bytes,
+        long=long,
     )
 
 
@@ -190,8 +205,12 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
         shutil.copyfile(plan.cover, assets / "cover.png")
         (assets / "post_de.txt").write_bytes(plan.post)
         # The Ukrainian pair for Facebook and Instagram: same video, same text (ADR 028).
-        shutil.copyfile(plan.video, assets / "video_ua.mp4")
-        (assets / "post_ua.txt").write_bytes(plan.post)
+        # A long video goes to YouTube only (postpilot T40), so it carries no pair.
+        ua: list[str] = []
+        if not plan.long:
+            shutil.copyfile(plan.video, assets / "video_ua.mp4")
+            (assets / "post_ua.txt").write_bytes(plan.post)
+            ua = [str(assets / "video_ua.mp4"), str(assets / "post_ua.txt")]
         # YouTube's title is the episode's title, not postpilot's dated default (T61).
         title = plan.title.strip()
         extra: list[str] = []
@@ -209,8 +228,7 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
                     str(assets / "video.mp4"),
                     str(assets / "cover.png"),
                     str(assets / "post_de.txt"),
-                    str(assets / "video_ua.mp4"),
-                    str(assets / "post_ua.txt"),
+                    *ua,
                     *extra,
                     "--repo",
                     REPOSITORY,
@@ -250,6 +268,8 @@ def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
     The folder is a machine setting (`HIVEWOOD_SEND_DIR`, environment or .env); unset means
     no copy. A failed copy is logged and never stops the release.
     """
+    if plan.long:  # YouTube only: nothing to send to Facebook or Instagram
+        return None
     try:
         folder = _send_dir(root)
         if folder is None:

@@ -43,6 +43,8 @@ def made(root: Path) -> list[set[str]]:
         if path.parent.name.startswith(SAMPLE):
             continue
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if data.get("format") == "long":
+            continue  # the Sunday episode retells the week's reels (T68): not one of them
         lines = data.get("lines") or ()
         out.append({str(ln.get("who", "")) for ln in lines if isinstance(ln, dict)})
     return out

@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90
+    },
+    "hook": {
+      "type": "string",
+      "minLength": 1
+    },
+    "loop": {
+      "type": "string",
+      "minLength": 1
+    },
+    "post": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "opening",
+              "moment",
+              "bridge",
+              "finale"
+            ]
+          },
+          "moment": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ua": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "action": {
+                  "type": "string"
+                },
+                "pause": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "sfx": {
+                  "type": "string"
+                },
+                "flavour": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "who",
+                "ua"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "scene"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "title",
+    "hook",
+    "loop",
+    "post",
+    "parts"
+  ],
+  "additionalProperties": false
+}

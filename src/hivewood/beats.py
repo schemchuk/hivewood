@@ -308,3 +308,141 @@ def director_validate(path: Path) -> tuple[bool, str] | None:
         check=False,
     )
     return run.returncode == 0, (run.stdout + run.stderr).strip()
+
+
+# --- the Sunday episode (T68) -----------------------------------------------------------
+
+CONTRACT_LONG = "script/v1.3"  # `parts` (director T27)
+STYLE_LONG = "lively-comedy-long"
+REEL_PLAN = "shotplan.json"
+
+
+def _readdress(
+    beats: list[dict[str, Any]], k: int, start: int, lengths: dict[int, float] | None
+) -> list[dict[str, Any]]:
+    """A part's beats with ids unique in the long script: beats `p<k>b<n>`, actions
+    `p<k>a<n>`, lines `l<start + their order>` (the long episode's indexes)."""
+    out, line_n, action_n = [], 0, 0
+    for n, beat in enumerate(beats, start=1):
+        events = []
+        for event in beat["events"]:
+            event = dict(event)
+            if event["kind"] == "line":
+                i = start + line_n
+                line_n += 1
+                event["id"] = f"l{i}"
+                event.pop("length_s", None)
+                if lengths is not None and i in lengths:
+                    event["length_s"] = lengths[i]
+            else:
+                action_n += 1
+                event["id"] = f"p{k}a{action_n}"
+            events.append(event)
+        out.append({**beat, "id": f"p{k}b{n}", "events": events})
+    return out
+
+
+def _reel_files(root: Path, reel: str) -> tuple[Path, Path] | None:
+    """The released reel's plan and script, when both are kept (`out/<reel>/`)."""
+    out = root / OUT / reel
+    plan, script = out / REEL_PLAN, out / FILE
+    return (plan, script) if plan.is_file() and script.is_file() else None
+
+
+def write_long(
+    brain: Brain, episode_path: Path, style: str | None = None
+) -> tuple[Path, list[tuple[Path, Path]]]:
+    """`out/<id>/script.v1.json` of a long episode (`script/v1.3` with `parts`) and the reels'
+    (plan, script) pairs for the director's `--reuse`. A moment keeps its reel's beats when its
+    plan and script are kept; every other part gets the `beats` job on its own lines."""
+    from hivewood import scenes as scenes_mod
+    from hivewood import style as style_mod
+    from hivewood import sunday
+
+    root = brain.root
+    episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
+    world = World.load(root)
+    bad = validate(episode, world)
+    if bad:
+        raise ValueError(f"{episode_path}: " + "; ".join(bad))
+    cast = names(root)
+    chosen = style_mod.load(root, style)
+    places = scenes_mod.scene_names(root, chosen.scenes == "drawn")
+    out = root / OUT / str(episode["id"])
+    timeline = None
+    if (out / TIMELINE).exists():
+        timeline = json.loads((out / TIMELINE).read_text(encoding="utf-8"))
+    timing = timed(episode, timeline)
+    lengths = timing[0] if timing else None
+    all_beats: list[dict[str, Any]] = []
+    doc_parts, reuse, seen = [], [], []
+    for k, (part, lines) in enumerate(sunday.parts(episode), start=1):
+        files = _reel_files(root, part["reel"]) if part.get("reel") else None
+        if files is not None:
+            reel_doc = json.loads(files[1].read_text(encoding="utf-8"))
+            got = [e for b in reel_doc["beats"] for e in b["events"] if e["kind"] == "line"]
+            if [(e["speaker"], e["text"]) for e in got] != [
+                (ln["who"], str(ln["ua"]).strip()) for ln in lines
+            ]:
+                files = None  # the reel's script no longer matches its released lines
+        if files is not None:
+            beats = reel_doc["beats"]
+            reuse.append(files)
+        else:
+            sub = {
+                "id": episode["id"],
+                "title": part["title"],
+                "scene": part["scene"],
+                "hook": part["title"],
+                "situation": part.get("what", part["title"]),
+                "loop": "",
+                "estimate_s": 1,
+                "lines": [
+                    {k2: v for k2, v in ln.items() if k2 not in ("enter", "exit")} for ln in lines
+                ],
+            }
+            answer = brain.ask_valid(
+                BEATS, task(sub, cast), lambda a, s=sub: problems(a, s, set(world.heroes))
+            )
+            beats = build(answer, sub, cast)["beats"]
+        part_beats = _readdress(beats, k, part["start"], lengths)
+        all_beats += part_beats
+        entry: dict[str, Any] = {
+            "id": f"p{k}",
+            "kind": part["kind"],
+            "title": part["title"],
+            "beats": [b["id"] for b in part_beats],
+        }
+        if files is not None:
+            entry["reel"] = part["reel"]
+        doc_parts.append(entry)
+        for b in part_beats:
+            for e in b["events"]:
+                seen += [e["speaker"]] if e["kind"] == "line" else list(e.get("who") or ())
+    used = list(dict.fromkeys(p["scene"] for p, _ in sunday.parts(episode)))
+    where = ", ".join(str(places.get(s) or s) for s in used)
+    length = timing[1] if timing else sunday.estimate(root, episode, {})
+    doc = {
+        "contract": CONTRACT_LONG,
+        "id": str(episode["id"]),
+        "title": str(episode["title"]),
+        "language": LANGUAGE,
+        "style": STYLE_LONG,
+        "target": {"length_s": length, "format": {"aspect": ASPECT}},
+        "context": context(where, chosen.heroes == "drawn"),
+        "cast": [{"id": key, "description": cast[key]} for key in dict.fromkeys(seen)],
+        "beats": all_beats,
+        "parts": doc_parts,
+    }
+    path = out / FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path, reuse
+
+
+def places(script: dict[str, Any], episode: dict[str, Any]) -> dict[str, str]:
+    """Beat id -> the scene id of its part (each shot is drawn in its part's place)."""
+    from hivewood import sunday
+
+    scenes = [p["scene"] for p, _ in sunday.parts(episode)]
+    return {b: scenes[n] for n, part in enumerate(script["parts"]) for b in part["beats"]}

@@ -1,0 +1,36 @@
+You are the writers' room of Плітківці, a Ukrainian village micro-sitcom. Everything you
+need is below: the show (heroes, content rules C1-C6), the world, the folk library, the
+week's plan and the reels released this week. Do not read files.
+
+Write the Sunday episode (spec F19): the week's whole story in one video of 4-6 minutes,
+vertical. His word: "Головне, щоб збірка вже несла якийсь смисл і доносила до глядача
+цілісну історію з розкриттям характерів героїв." Seven reels glued together are separate
+jokes; a story needs what happens between them.
+
+`parts`, in order:
+
+- one `opening` first: it sets the week's question, so the viewer wants the answer.
+- every released reel as a `moment`, in the order given, each once: give only `kind`,
+  `moment` (its number), `title` and `scene`; its lines are kept exactly as released and
+  added by the code. Never retell or rewrite a reel.
+- a `bridge` between every two moments (and where the story needs it): new scenes of what
+  happened in between and why each hero acts as he or she does: what each wants, what each
+  hides (the plan's sides). Reaction, a decision, a secret shown. Calmer than the reels, but
+  never empty talk: each bridge moves the story.
+- one `finale` last: it answers the week's question. It is in no reel; it pays off what the
+  heroes wanted and hid.
+
+Every new part (opening, bridge, finale) has `what` (one line: what it shows), `scene` (a
+scene id of the world) and its `lines`, the heroes' speech in Ukrainian, as in a reel's
+script: `who`, `ua`, a pose `action` the hero can take, `flavour` (`his` or `folk:<id>`, at
+the shares below), `pause`, `sfx`. The same heroes, places and rules as the reels: no мат,
+no strong word in the hook or the first line; nobody calls another кум but Опанас, Одарка
+and Степан. Each hero sounds like himself in the reels.
+
+Length: the reels' moments already take the seconds given below; the new lines bring the
+whole to about 5 minutes: 255-330 s counted in code from the characters of the lines
+(about 0.09 s per character with the pauses), so the voiced video stays within 4-6 minutes.
+
+`title` (the episode's YouTube title, Ukrainian, at most 90 characters), `hook` (what the
+first seconds show and say), `loop` (how the last image calls back the first), `post` (the
+YouTube description, Ukrainian, at most 1500 characters, no chapters: the code adds them).

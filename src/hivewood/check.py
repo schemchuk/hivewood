@@ -24,6 +24,7 @@ from hivewood.timing import FPS, OUT_DIR
 WIDTH, HEIGHT = 1080, 1920
 SAMPLE_RATE = 48000
 MAX_VIDEO_BYTES = 100_000_000
+MAX_LONG_VIDEO_BYTES = 500_000_000  # postpilot T40: a `format: long` video
 MAX_COVER_BYTES = 2_097_152
 # The cover, scaled to 54x96 grey: a near-uniform or near-black frame is not a cover.
 MIN_COVER_SPREAD = 12.0  # standard deviation of the grey levels, 0..255
@@ -62,7 +63,10 @@ def _rate(value: str | None) -> float:
 
 
 def check_video(
-    info: dict[str, Any], size: int, length: tuple[float, float] = TODAY_LENGTH
+    info: dict[str, Any],
+    size: int,
+    length: tuple[float, float] = TODAY_LENGTH,
+    max_bytes: int = MAX_VIDEO_BYTES,
 ) -> list[Result]:
     """The contract checks on ffprobe's output and the file size; pure, for tests.
 
@@ -94,7 +98,7 @@ def check_video(
             f"{audio.get('sample_rate', 'none')} Hz",
         ),
         r("duration", low <= duration <= high, f"{duration:.2f} s, need {low:g}-{high:g}"),
-        r("file size", 0 < size <= MAX_VIDEO_BYTES, f"{size:,} bytes, max {MAX_VIDEO_BYTES:,}"),
+        r("file size", 0 < size <= max_bytes, f"{size:,} bytes, max {max_bytes:,}"),
     ]
 
 
@@ -133,11 +137,16 @@ def first_frame(video: Path, cover: Path) -> None:
         raise CheckError(f"{video}: cannot take the first frame: {out.stderr.strip()}")
 
 
-def check(video: Path, cover: Path, length: tuple[float, float] = TODAY_LENGTH) -> list[Result]:
+def check(
+    video: Path,
+    cover: Path,
+    length: tuple[float, float] = TODAY_LENGTH,
+    max_bytes: int = MAX_VIDEO_BYTES,
+) -> list[Result]:
     """Every check for one video; writes its first frame to `cover`."""
     if not video.is_file():
         raise CheckError(f"{video}: not found, run `hivewood render` first")
-    results = check_video(probe(video), video.stat().st_size, length)
+    results = check_video(probe(video), video.stat().st_size, length, max_bytes)
     first_frame(video, cover)
     return results + check_cover(cover)
 
@@ -157,4 +166,8 @@ def run(episode_path: Path, root: Path) -> list[Result]:
         levers = growth.load(root)
     except growth.GrowthError as e:
         raise CheckError("; ".join(e.problems)) from e
+    from hivewood import sunday
+
+    if sunday.is_long(episode):  # the Sunday episode (T68): 4-6 minutes, a regular video
+        return check(out / "video.mp4", out / "cover.png", sunday.LENGTH, MAX_LONG_VIDEO_BYTES)
     return check(out / "video.mp4", out / "cover.png", (levers.min_s, levers.max_s))

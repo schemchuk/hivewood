@@ -1,4 +1,4 @@
-"""stats/v1.2 export (T23, T24, T56) from recorded API answers; no live tokens or network."""
+"""stats/v1.3 export (T23, T24, T56) from recorded API answers; no live tokens or network."""
 
 import datetime as dt
 import json
@@ -18,8 +18,8 @@ from hivewood.stats import (
 
 FIXTURES = Path(__file__).parent / "fixtures/stats"
 ANSWERS = json.loads((FIXTURES / "answers.json").read_text("utf-8"))
-# Copy of the producer's contract (schemchuk/producer schema/stats.v1.2.json at 5008e2f).
-SCHEMA = json.loads((FIXTURES / "stats.v1.2.json").read_text("utf-8"))
+# Copy of the producer's contract (schemchuk/producer schema/stats.v1.3.json at b843408).
+SCHEMA = json.loads((FIXTURES / "stats.v1.3.json").read_text("utf-8"))
 NOW = dt.datetime(2026, 12, 4, 7, 0, tzinfo=dt.UTC)
 
 
@@ -127,7 +127,7 @@ def test_recorded_answer_becomes_a_valid_file(root):
         "subscribers_gained": 2,
         "source": "analytics",
     }
-    assert doc["contract"] == "stats/v1.2"
+    assert doc["contract"] == "stats/v1.3" and doc["format"] == "short"
     assert doc["totals"]["source"] == "analytics"
     assert doc["traffic"] == {"SHORTS": 380, "YT_CHANNEL": 21, "YT_SEARCH": 11}
     ratios = [p["elapsedVideoTimeRatio"] for p in doc["retention"]["points"]]
@@ -242,3 +242,19 @@ def test_nothing_released_makes_no_calls(tmp_path):
     recorded = Recorded()
     assert export(_api(tmp_path, recorded), tmp_path, NOW).written == []
     assert recorded.requests == []
+
+
+def test_the_sunday_episode_is_long_with_its_watch_minutes(root, monkeypatch):
+    """T68: the Sunday episode is exported as `format: long` with the minutes watched."""
+    path = root / "episodes" / "003-20261202" / "episode.yaml"
+    path.write_text(path.read_text("utf-8") + "format: long\n", encoding="utf-8")
+    rich = ANSWERS["totals"]["vidRich0001"]
+    answer = {
+        "columnHeaders": rich["columnHeaders"] + [{"name": "estimatedMinutesWatched"}],
+        "rows": [rich["rows"][0] + [96.5]],
+    }
+    monkeypatch.setitem(ANSWERS["totals"], "vidRich0001", answer)
+    export(_api(root, Recorded()), root, NOW)
+    doc = _read(root, "vidRich0001")
+    assert doc["format"] == "long" and doc["totals"]["watch_minutes"] == 96.5
+    assert _read(root, "vidPoor0001")["format"] == "short"

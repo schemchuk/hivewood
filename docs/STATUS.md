@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T70 open (his "передавай" 2026-12-16, from the postpilot session):** the чорт and Гнідко carry
+  photo-real faces (raster in their SVGs) that read as Putin and Lavrov; on TikTok that is AI
+  likeness of public figures in a degrading political message, a strike and ban risk. Redraw the
+  faces as vectors in the heroes' cartoon style, keep the caricature traits. Next step: T70.
+
 - **T69 built (his "так" 2026-12-15):** 017 stopped the cycle at 19:08: approved before T64's pose
   check, refused at release. Now an approved, unreleased episode must pass today's style in CI,
   and the release fits a pose the hero lacks (`talking`) instead of stopping.

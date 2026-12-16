@@ -35,6 +35,7 @@ STEPS: dict[str, str] = {
     "heroes": "check the heroes' rigs (characters/rig.yaml) for assembly (T34)",
     "assets": "write the reel's assets.yaml for assembly into out/<id>/ (T35)",
     "build": "make the video: director plan + assembly, own render as fallback (T36)",
+    "week-plan": "plan the week as one story into episodes/week-<iso week>.yaml (T67)",
 }
 
 
@@ -93,6 +94,11 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
+        if name == "week-plan":
+            step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
+            step.add_argument(
+                "--snapshot", type=Path, help="research/YYYY-MM-DD.yaml (default: the newest)"
+            )
         if name in ("review", "rework", "voices", "timing", "check", "beats", "assets"):
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
@@ -482,6 +488,35 @@ def run_stats(root: Path) -> int:
     return 0
 
 
+def run_week_plan(args: argparse.Namespace) -> int:
+    """The week of `--date` planned as one story (T67); the cycle does it on Mondays."""
+    from hivewood import week
+    from hivewood.brain import Brain, BrainError
+
+    if (found := week.path(args.root, args.date)).is_file():
+        print(f"hivewood week-plan: {found} already exists", file=sys.stderr)
+        return 1
+    snapshot = args.snapshot
+    if snapshot is None:
+        snaps = sorted((args.root / "research").glob("????-??-??.yaml"))
+        if not snaps:
+            print(
+                "hivewood week-plan: no research snapshot, run `hivewood monitor`", file=sys.stderr
+            )
+            return 1
+        snapshot = snaps[-1]
+    try:
+        plan = week.plan(Brain(root=args.root), snapshot, args.date)
+    except BrainError as e:
+        print(f"hivewood week-plan: {e}", file=sys.stderr)
+        return 1
+    print(f"{plan['week']}: {plan['question']}")
+    for moment in plan["moments"]:
+        print(f"{moment['n']}. {moment['day']}: {moment['title']} ({', '.join(moment['heroes'])})")
+    print(week.save(args.root, plan))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -524,6 +559,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_build(args.episode, args.root, args.renderer, args.style)
     if args.command in ("ideas", "script", "review", "rework"):
         return run_brain(args)
+    if args.command == "week-plan":
+        return run_week_plan(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)
     return 2
 

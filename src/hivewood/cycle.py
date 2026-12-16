@@ -98,8 +98,9 @@ class DailyCycle:
         if ideas_path.is_file():
             ideas = yaml.safe_load(ideas_path.read_text(encoding="utf-8")) or []
         else:
+            moment = self._moment(day, snapshot)
             try:
-                ideas = writers.ideas(Brain(self.root), snapshot)
+                ideas = writers.ideas(Brain(self.root), snapshot, moment)
             except Exception as exc:
                 raise CycleError(f"ideas failed ({type(exc).__name__})") from None
             ideas_path.parent.mkdir(parents=True, exist_ok=True)
@@ -118,10 +119,47 @@ class DailyCycle:
                 episode_path = writers.script(brain, idea, episode_id, day)
             except Exception as exc:
                 raise CycleError(f"script failed ({type(exc).__name__})") from None
+            if isinstance(idea, dict) and idea.get("moment"):
+                self._told(day, int(idea["moment"]), episode_id)
             kept = self._assess_episode(episode_path, ideas_path)
             if kept is not None:
                 return kept
         raise CycleError("no idea of today passed the script review; the slot is empty")
+
+    def _moment(self, day: dt.date, snapshot: Path):
+        """The day's moment of the week's story (T67). On Monday the week is planned first;
+        on later days the past moments whose reel left the plan are noted. A plan that
+        cannot be made or read leaves the day's reel alone, never stops the cycle."""
+        from hivewood import week
+        from hivewood.brain import Brain
+
+        try:
+            if week.load(self.root, day) is None:
+                if day.weekday() != 0:
+                    return None
+                plan = week.plan(Brain(self.root), snapshot, day)
+                self._commit([week.save(self.root, plan)], f"week {plan['week']}")
+            states = {str(i.get("episode")): str(i.get("state")) for i in self.bot.store.all()}
+            changed = week.settle(self.root, day, states)
+            if changed is not None:
+                self._commit([changed], f"week {week.week_id(day)} left")
+            return week.today(self.root, day)
+        except CycleError:
+            raise
+        except Exception as exc:
+            log.warning("week plan: %s; today's reel stands alone", type(exc).__name__)
+            return None
+
+    def _told(self, day: dt.date, n: int, episode_id: str) -> None:
+        from hivewood import week
+
+        try:
+            changed = week.told(self.root, day, n, episode_id)
+        except week.WeekError as exc:
+            log.warning("week plan: %s", exc)
+            return
+        if changed is not None:
+            self._commit([changed], f"week {week.week_id(day)} moment {n}")
 
     def _tried_today(self, day: dt.date) -> int:
         """How many episodes of the day were already written (each took one idea)."""

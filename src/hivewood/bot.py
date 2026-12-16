@@ -8,7 +8,7 @@ import queue
 import subprocess
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from hivewood import week
 from hivewood.build import fallback_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
@@ -234,6 +235,8 @@ class BotController:
                 try:
                     try:
                         report = build_report(api, now=current)
+                        story = week.report_line(self.root, current.date())
+                        report = replace(report, story=story)
                         self.telegram.send_message(self.owner_id, format_report(report))
                     except AnalyticsError as exc:
                         log.warning("daily report failed: %s", exc)

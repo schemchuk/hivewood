@@ -250,6 +250,8 @@ class DailyReport:
     subscribers_gained: int | None
     # The last day YouTube Analytics has answered for (it lags two to three days, T60).
     channel_day: dict[str, Any] | None = None
+    # The week's story and the day's moment (T67): "тиждень: <питання>, момент n з 6".
+    story: str | None = None
 
 
 def build_report(api: YouTubeAnalytics, now: dt.datetime | None = None) -> DailyReport:
@@ -332,6 +334,8 @@ def _date(value: Any) -> str:
 def format_report(report: DailyReport) -> str:
     """Numbers only: what YouTube did not give yet is left out, never written as unknown (T60)."""
     lines = [f"📊 Плітківці — звіт за {report.day:%d.%m.%Y}"]
+    if report.story:
+        lines.append(report.story)
     if report.episodes:
         lines.append("\nУчорашні епізоди:")
         for item in report.episodes[:5]:

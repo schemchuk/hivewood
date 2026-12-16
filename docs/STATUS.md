@@ -4,6 +4,15 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T67 built (his "так" 2026-12-15, spec F19):** a week is one story. On Monday, before the
+  day's idea, the cycle plans the week (`hivewood week-plan` by hand): the question, the heroes
+  with what each wants and hides, six moments Monday-Saturday, the finale kept for Sunday, in
+  `episodes/week-<YYYY>-W<ww>.yaml`, checked against the mix moment by moment. The ideas job
+  gets the day's moment; the episode names it (`week`, `moment`); a day whose reel was dropped
+  or never written is marked `left` on its moment. The daily report says "🧵 тиждень: <питання>,
+  момент n з 6". A failed plan leaves the day's reel alone. Next: the first Monday after merge
+  (2026-12-21) has a plan; then T68 once director T27 and postpilot T40 are merged.
+
 - **T70 done, accepted by him 2026-12-16 ("приймаю", looked at the sheets) (#122):** the чорт and
   Гнідко no longer carry photo faces (they read as Putin and Lavrov: a TikTok strike risk); their
   heads are vectors in the heroes' style, caricature traits only. A test keeps `<image` out of

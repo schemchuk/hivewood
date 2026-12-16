@@ -4,6 +4,25 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T68 built (his "так" 2026-12-15, spec F19):** the Sunday episode. On Saturday after the
+  release the cycle writes the week's long script (`hivewood week-episode` by hand): an
+  opening, every released reel of the week as a moment (lines kept verbatim, by the code), a
+  bridge between every two moments, a finale; new lines through the reel's authenticity checks;
+  4-6 minutes counted before voicing (0.09 s a character, the reels' own seconds). It is
+  `episodes/<NNN>-<Sunday>/` with `format: long` and `parts`, Sunday's slot. Built like a reel:
+  beats per part (a moment keeps its reel's beats), the director in `lively-comedy-long` with
+  `--reuse` of each reel's plan (director T27), each shot drawn in its part's scene (`place`),
+  assembly; checked at 240-360 s. Preview Saturday as a smaller copy (Telegram's 50 MB), his
+  "так" before Sunday's release; released with `"format": "long"` (postpilot T40), chapters in
+  the description, YouTube only. A failure is told once and Sunday takes a reel; a reject drops
+  it. `stats/v1.3` (producer T43, director #48) carries `format` and `watch_minutes`.
+  Live dry run 2026-12-16 (scratch copy, not released): this week's 016-018 as moments of a
+  fake W51 plan; the writer passed on its first answer (9 parts, 74 lines, ~337 s counted), voiced
+  305 s; a moment takes its reel's own clips (else the director's kept shots miss a line by
+  0.25 s); director `lively-comedy-long` with three `--reuse` passed, 88 shots in 7 scenes, a
+  break at 138 s; assembly rendered 306.7 s, 80 MB, `check` passed; preview copy 37 MB.
+  Next: the first planned week (2026-12-21..27); its Sunday episode on 2026-12-27.
+
 - **T67 built (his "так" 2026-12-15, spec F19):** a week is one story. On Monday, before the
   day's idea, the cycle plans the week (`hivewood week-plan` by hand): the question, the heroes
   with what each wants and hides, six moments Monday-Saturday, the finale kept for Sunday, in

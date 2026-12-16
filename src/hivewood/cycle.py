@@ -51,6 +51,8 @@ class DailyCycle:
                         self._preview(episode)
             if current.time() >= release:
                 self._release(current, release)
+                if current.weekday() == 5:  # Saturday: the Sunday episode (T68)
+                    self._sunday(current)
         except CycleError as exc:
             # The alert names only the stage; the cause and its traceback go to the local
             # journal, so the next stop is read there instead of being re-run by hand (T31).
@@ -87,6 +89,8 @@ class DailyCycle:
 
         day = now.date()
         path = self._episode_for(day)  # the live one: dropped episodes are skipped
+        if path is not None and self._long(path):
+            return path  # the Sunday episode was written and checked on Saturday (T68)
         if path is not None:
             kept = self._assess_episode(path)
             if kept is not None:
@@ -161,6 +165,59 @@ class DailyCycle:
         if changed is not None:
             self._commit([changed], f"week {week.week_id(day)} moment {n}")
 
+    @staticmethod
+    def _long(path: Path) -> bool:
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except (OSError, yaml.YAMLError):
+            return False
+        return isinstance(data, dict) and data.get("format") == "long"
+
+    def _sunday(self, now: dt.datetime) -> None:
+        """Saturday after the release: the week's Sunday episode written, built and sent for
+        his look (T68). One try a week: a failure is told once, and Sunday takes a reel."""
+        from brain.claude import ClaudeAuthError, ClaudeLimitError
+
+        from hivewood import sunday, week
+        from hivewood.brain import Brain
+
+        day = now.date()
+        try:
+            plan = week.load(self.root, day)
+        except week.WeekError:
+            return
+        if plan is None:
+            return
+        marker = self.root / "work/sunday" / f"{plan['week']}.failed"
+        if marker.is_file():
+            return
+        path = sunday.existing(self.root, day + dt.timedelta(days=1))
+        try:
+            if path is None:
+                states = {str(i.get("episode")): str(i.get("state")) for i in self.bot.store.all()}
+                path = sunday.write(Brain(self.root), day, states)
+                self._commit([path], f"episode {path.parent.name} (week {plan['week']})")
+            queued = self.bot.store.get(path.parent.name)
+            if queued is not None and queued.get("state") in {"dropped", "released"}:
+                return
+            if self._needs_build(path, queued):
+                self._build(path)
+            self._preview(path)
+        except (ClaudeAuthError, ClaudeLimitError):
+            log.warning("sunday episode: Claude is blocked; next tick tries again")
+        except Exception as exc:
+            why = str(exc) if isinstance(exc, CycleError) else type(exc).__name__
+            log.error("sunday episode failed: %s", why, exc_info=True)
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(why, encoding="utf-8")
+            if path is not None:
+                self.bot.store.record_dropped(path.parent.name)
+            self.bot.telegram.send_message(
+                self.bot.owner_id,
+                f"⚠️ Недільну серію {plan['week']} не зроблено ({why[:200]}); "
+                "у неділю вийде звичайний ролик.",
+            )
+
     def _tried_today(self, day: dt.date) -> int:
         """How many episodes of the day were already written (each took one idea)."""
         count = 0
@@ -169,7 +226,7 @@ class DailyCycle:
                 data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
             except (OSError, yaml.YAMLError):
                 continue
-            count += data.get("date") == day
+            count += data.get("date") == day and data.get("format") != "long"
         return count
 
     def _assess_episode(self, episode_path: Path, ideas_path: Path | None = None) -> Path | None:
@@ -293,6 +350,13 @@ class DailyCycle:
                 continue
             episode_id = str(item.get("episode", ""))
             episode_path = self.root / EPISODES_DIR / episode_id / EPISODE_FILE
+            if self._long(episode_path):  # no rework of the Sunday episode: a reel takes Sunday
+                self.bot.store.drop(episode_id)
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"⏭️ {episode_id}: недільну серію знято; у неділю вийде звичайний ролик.",
+                )
+                continue
             try:
                 episode = yaml.safe_load(episode_path.read_text(encoding="utf-8")) or {}
             except (OSError, yaml.YAMLError):

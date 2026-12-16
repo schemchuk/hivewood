@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
@@ -223,4 +224,35 @@ def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Cl
         raise CastError("episode is not valid: " + "; ".join(errors))
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     out_dir = root / WORK_DIR / episode["id"] / "voices"
-    return voice_episode(episode, load_voices(root), out_dir, root, engine or Holos())
+    voices = load_voices(root)
+    reel_clips(episode, voices, out_dir, root)
+    return voice_episode(episode, voices, out_dir, root, engine or Holos())
+
+
+def reel_clips(
+    episode: dict[str, Any], voices: dict[str, Voice], out_dir: Path, root: Path
+) -> list[str]:
+    """The Sunday episode (T68): each moment's lines take its reel's own clips, so they sound
+    as released and last exactly as long as the shots the director keeps from the reel. A
+    clip is taken only under the same key (same text, same voice); the rest are voiced."""
+    if episode.get("format") != "long":
+        return []
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lines, taken = episode.get("lines") or [], []
+    for part in episode.get("parts") or ():
+        reel = part.get("reel")
+        if not reel:
+            continue
+        for j in range(part["count"]):
+            i = part["start"] + j
+            line = lines[i]
+            voice = voices.get(line["who"])
+            if voice is None:
+                continue
+            key = clip_key(str(line["ua"]).strip(), voice, root)
+            src = root / WORK_DIR / reel / "voices" / f"{j:02d}-{line['who']}-{key}.wav"
+            dst = out_dir / f"{i:02d}-{line['who']}-{key}.wav"
+            if src.is_file() and not dst.exists():
+                shutil.copyfile(src, dst)
+                taken.append(dst.name)
+    return taken

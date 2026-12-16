@@ -36,6 +36,7 @@ STEPS: dict[str, str] = {
     "assets": "write the reel's assets.yaml for assembly into out/<id>/ (T35)",
     "build": "make the video: director plan + assembly, own render as fallback (T36)",
     "week-plan": "plan the week as one story into episodes/week-<iso week>.yaml (T67)",
+    "week-episode": "write the Sunday episode, the week's whole story of 4-6 min (T68)",
 }
 
 
@@ -93,6 +94,8 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument("ideas", type=Path, help="an ideas/*.yaml file")
             step.add_argument("number", type=int, help="which idea, from 1")
             step.add_argument("id", help="episode id, e.g. 001-short-slug")
+            step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
+        if name == "week-episode":
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
         if name == "week-plan":
             step.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
@@ -517,6 +520,29 @@ def run_week_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_week_episode(args: argparse.Namespace) -> int:
+    """The Sunday episode of the week of `--date` (T68); the cycle writes it on Saturday."""
+    from hivewood import sunday
+    from hivewood.bot import QueueStore
+    from hivewood.brain import Brain, BrainError
+
+    found = sunday.existing(args.root, args.date + dt.timedelta(days=6 - args.date.weekday()))
+    if found is not None:
+        print(f"hivewood week-episode: {found} already exists", file=sys.stderr)
+        return 1
+    states = {str(i.get("episode")): str(i.get("state")) for i in QueueStore(args.root).all()}
+    try:
+        path = sunday.write(Brain(root=args.root), args.date, states)
+    except (BrainError, sunday.SundayError) as e:
+        print(f"hivewood week-episode: {e}", file=sys.stderr)
+        return 1
+    episode = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for part, lines in sunday.parts(episode):
+        print(f"{part['kind']:8} {part['title']} ({part['scene']}, {len(lines)} lines)")
+    print(f"~{episode['estimate_s']:.0f} s: {path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -561,6 +587,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_brain(args)
     if args.command == "week-plan":
         return run_week_plan(args)
+    if args.command == "week-episode":
+        return run_week_episode(args)
     print(f"hivewood {args.command}: not built yet", file=sys.stderr)
     return 2
 

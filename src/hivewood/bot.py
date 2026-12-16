@@ -172,6 +172,40 @@ class WorkItem:
     ok: bool = False
 
 
+PREVIEW_BYTES = 48_000_000  # a Telegram bot sends a video of at most 50 MB
+PREVIEW = "preview.mp4"
+
+
+def preview_copy(video: Path, limit: int = PREVIEW_BYTES) -> Path:
+    """The video itself when Telegram takes it, else a smaller copy next to it (half the
+    size, the bitrate that fits `limit`): only for his look, never released."""
+    if not video.is_file() or video.stat().st_size <= limit:
+        return video
+    small = video.with_name(PREVIEW)
+    if small.is_file() and small.stat().st_mtime >= video.stat().st_mtime:
+        return small
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0"]
+        + [str(video)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    seconds = float(probe.stdout.strip() or 0) or 360.0
+    kbits = int(limit * 8 * 0.9 / seconds / 1000) - 96  # the audio's 96 kbit/s left out
+    done = subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", "scale=540:960"]
+        + ["-c:v", "libx264", "-b:v", f"{max(kbits, 200)}k", "-maxrate", f"{max(kbits, 200)}k"]
+        + ["-bufsize", f"{2 * max(kbits, 200)}k", "-c:a", "aac", "-b:a", "96k", str(small)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0 or not small.is_file():
+        raise BotError(f"preview copy failed: {done.stderr.strip()[-200:]}")
+    return small
+
+
 class BotController:
     def __init__(
         self, root: Path, telegram: Telegram, owner_id: int, store: QueueStore | None = None
@@ -195,9 +229,13 @@ class BotController:
             return int(item["message_id"])
         video = self.root / "out" / episode_id / "video.mp4"
         caption = f"{episode['title']}\n\n{episode['post']}"
+        if episode.get("format") == "long":  # the Sunday episode (T68)
+            video = preview_copy(video)
+            caption = f"🎬 Недільна серія тижня, на YouTube як звичайне відео.\n\n{caption}"
         note = fallback_note(self.root, episode_id)  # T36: our render stepped in, and why
         if note:
-            caption = f"{note}\n\n{caption}"[:1024]
+            caption = f"{note}\n\n{caption}"
+        caption = caption[:1024]
         buttons = [[(label, f"{action}:{episode_id}") for label, action in APPROVALS[0]]]
         message_id = self.telegram.send_video(self.owner_id, video, caption, buttons)
         self.store.set_preview(episode_id, message_id)

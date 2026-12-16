@@ -207,20 +207,23 @@ def build(
     if problems:
         raise AssetsError(problems)
 
-    scene = episode["scene"]
     (base / "scenes").mkdir(exist_ok=True)
-    if chosen.scenes == "drawn":
-        try:
-            scene_entry = scenes.drawn_entry(root, base, scene)
-        except scenes.SceneError as e:
-            raise AssetsError([str(e)]) from e
-    else:
+    # The Sunday episode (T68) moves between its parts' scenes; the first is the default.
+    wanted = [episode["scene"]] + [p["scene"] for p in episode.get("parts") or ()]
+    scene_entries = []
+    for scene in dict.fromkeys(wanted):
+        if chosen.scenes == "drawn":
+            try:
+                scene_entries.append(scenes.drawn_entry(root, base, scene))
+            except scenes.SceneError as e:
+                raise AssetsError([str(e)]) from e
+            continue
         image = scenes.image_path(root, scene)
         if not image.is_file():
             rel = image.relative_to(root)
             raise AssetsError([f"scene {scene}: {rel} missing, run `hivewood scenes export`"])
         shutil.copyfile(image, base / "scenes" / image.name)
-        scene_entry = {"id": scene, "image": f"scenes/{image.name}"} | scenes.rights(root)
+        scene_entries.append({"id": scene, "image": f"scenes/{image.name}"} | scenes.rights(root))
 
     (base / "voices").mkdir(exist_ok=True)
     voice_entries = []
@@ -256,7 +259,7 @@ def build(
         "project": PROJECT,
         "profiles": PROFILES,
         "heroes": heroes.entries(root, base, cast, drawn_heroes),
-        "scenes": [scene_entry],
+        "scenes": scene_entries,
         "voice": voice_entries,
     }
     if acts:

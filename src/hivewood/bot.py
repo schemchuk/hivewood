@@ -20,7 +20,7 @@ from hivewood import week
 from hivewood.build import fallback_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
-from hivewood.telegram import Telegram, TelegramError, Update
+from hivewood.telegram import MAX_CAPTION, Telegram, TelegramError, Update, question
 
 log = logging.getLogger("hivewood.bot")
 QUEUE_FILE = Path("queue.yaml")
@@ -33,6 +33,14 @@ CHANNEL_ALERT_DATE = Path("work/telegram/channel-alert-date")
 WEEKLY_NOTES = Path("stats/notes")
 REPORT_TIMEZONE = ZoneInfo("Europe/Berlin")
 APPROVALS = [[("✅ Погодити", "approve"), ("↩️ Відхилити", "reject")]]
+# The usual reasons to reject a reel, each a ready note for the rework (T71), and his own words.
+REASONS = {
+    "why1": ("😐 Не смішно", "Не смішно: жарт не спрацював, потрібен сильніший поворот і фінал."),
+    "why2": ("🐢 Затягнуто", "Затягнуто: коротше, швидше до суті, без зайвих реплік і пауз."),
+    "why3": ("🎭 Герої не такі", "Герої не такі: поверни кожному його характер, мову й манеру."),
+}
+OWN_WORDS = ("✍️ Своїми словами", "whyown")
+FREE_PREVIEW = "Або відповідай на це відео своїми словами: це відхилення з такою приміткою."
 
 
 class BotError(RuntimeError):
@@ -235,7 +243,10 @@ class BotController:
         note = fallback_note(self.root, episode_id)  # T36: our render stepped in, and why
         if note:
             caption = f"{note}\n\n{caption}"
-        caption = caption[:1024]
+        what = "недільну серію" if episode.get("format") == "long" else "ролик"
+        caption = question(
+            caption, f"{FREE_PREVIEW}\nПогоджуєш {what} {episode_id} до випуску?", MAX_CAPTION
+        )
         buttons = [[(label, f"{action}:{episode_id}") for label, action in APPROVALS[0]]]
         message_id = self.telegram.send_video(self.owner_id, video, caption, buttons)
         self.store.set_preview(episode_id, message_id)
@@ -370,6 +381,9 @@ class BotController:
         action, separator, episode_id = update.data.partition(":")
         from hivewood import repack, reply
 
+        if separator and (action in REASONS or action == OWN_WORDS[1]):
+            self._reason(update, action, episode_id)
+            return
         said = None
         if separator:
             said = repack.button(self, action, episode_id, update.message_id)
@@ -394,32 +408,70 @@ class BotController:
             self.telegram.send_message(self.owner_id, f"✅ {episode_id}: погоджено.")
             return
         self.store.await_note(episode_id)
-        self.telegram.answer_callback(update.callback_id, "Напиши коротку нотатку.")
+        self.telegram.answer_callback(update.callback_id, "Обери причину нижче.")
         self.telegram.remove_buttons(self.owner_id, int(update.message_id))
         self._ask_for_note(episode_id)
 
     def _ask_for_note(self, episode_id: str) -> None:
-        message_id = self.telegram.send_message(
-            self.owner_id,
-            f"Чому відхиляєш {episode_id}? Відповідай на це повідомлення з нотаткою.",
-            force_reply=True,
+        """The reasons as buttons, his own words as the next message (T71)."""
+        text = question(
+            f"↩️ {episode_id} відхилено. Примітка піде сценаристу на переробку.",
+            f"Своїми словами: напиши наступним повідомленням.\nЩо не так з {episode_id}?",
         )
+        options = [*((label, key) for key, (label, _) in REASONS.items()), OWN_WORDS]
+        buttons = [[(label, f"{key}:{episode_id}")] for label, key in options]
+        message_id = self.telegram.send_message(self.owner_id, text, buttons=buttons)
         self.store.set_note_prompt(episode_id, message_id)
 
-    def _text(self, update: Update) -> None:
-        item = next(
-            (
-                entry
-                for entry in self.store.all()
-                if entry.get("state") == "awaiting_note"
-                and entry.get("note_prompt_id") == update.reply_to
-            ),
-            None,
-        )
-        note = update.text.strip()
-        if item is None or not note:
+    def _reason(self, update: Update, action: str, episode_id: str) -> None:
+        item = self.store.get(episode_id)
+        if (
+            item is None
+            or item.get("state") != "awaiting_note"
+            or item.get("note_prompt_id") != update.message_id
+        ):
+            self.telegram.answer_callback(update.callback_id, "Ця кнопка вже не активна.")
             return
+        if action == OWN_WORDS[1]:
+            self.telegram.answer_callback(update.callback_id, "Пиши наступним повідомленням.")
+            return
+        self.telegram.answer_callback(update.callback_id, "Відхилено.")
+        self._reject(item, REASONS[action][1])
+
+    def _text(self, update: Update) -> None:
+        """His own words: the note to a rejection, or a reply to a preview that rejects it."""
+        note = update.text.strip()
+        if not note:
+            return
+        items = self.store.all()
+        awaiting = [entry for entry in items if entry.get("state") == "awaiting_note"]
+        item = next(
+            (entry for entry in awaiting if entry.get("note_prompt_id") == update.reply_to), None
+        )
+        if item is None and update.reply_to is not None:
+            item = next(
+                (
+                    entry
+                    for entry in items
+                    if entry.get("state") == "pending"
+                    and entry.get("message_id") == update.reply_to
+                ),
+                None,
+            )
+        if item is None and update.reply_to is None and len(awaiting) == 1:
+            item = awaiting[0]  # the note as the next message, not only as a reply
+        if item is not None:
+            self._reject(item, note)
+
+    def _reject(self, item: dict[str, Any], note: str) -> None:
+        """Keep the note locally, mark the episode rejected and take the buttons away."""
         episode_id = item["episode"]
+        shown = item.get("note_prompt_id") or item.get("message_id")
+        if shown:
+            try:
+                self.telegram.remove_buttons(self.owner_id, int(shown))
+            except TelegramError as exc:
+                log.warning("buttons not removed: %s", exc)
         path = self.root / NOTE_DIR / f"{episode_id}.txt"
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         os.chmod(path.parent, 0o700)

@@ -33,6 +33,7 @@ from hivewood import writers
 from hivewood.brain import Brain, Job
 from hivewood.release import REPOSITORY, TAG_ID_RE, Runner
 from hivewood.repack import RepackError, _episode, _released
+from hivewood.telegram import question
 
 if TYPE_CHECKING:
     from hivewood.bot import BotController
@@ -239,12 +240,14 @@ def publish(reply: Reply, *, now: dt.datetime, runner: Runner = subprocess.run) 
 
 def _preview(bot: BotController, reply: Reply) -> None:
     said = reply.said if len(reply.said) <= 1500 else reply.said[:1500] + " …"
-    text = (
+    text = question(
         f"💬 Продюсер радить відповісти на коментар під {reply.episode}.\n"
-        f"Чому: {reply.reason}\n\nКоментар:\n{said}\n\nВідповідь від тебе:\n{reply.text}"
+        f"Чому: {reply.reason}\n\nКоментар:\n{said}\n\nВідповідь від тебе:\n{reply.text}",
+        "Відповідаємо на цей коментар такими словами?",
+        4000,
     )
     buttons = [[(label, f"{action}:{reply.key}") for label, action in REPLY_BUTTONS]]
-    reply.message_id = bot.telegram.send_message(bot.owner_id, text[:4000], buttons=buttons)
+    reply.message_id = bot.telegram.send_message(bot.owner_id, text, buttons=buttons)
     save(bot.root, reply)
 
 

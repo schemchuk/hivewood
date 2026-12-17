@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T71 built (his word 2026-12-17):** every bot message that waits for him ends in a question
+  with 2-4 answer buttons; a vague one is refused before it is sent (`telegram.check_question`).
+  A reject offers three usual reasons and "✍️ Своїми словами"; his words still work: the next
+  message after a reject, or a reply to the preview. Next: his first reject by button.
+
 - **T68 built (his "так" 2026-12-15, spec F19):** the Sunday episode. On Saturday after the
   release the cycle writes the week's long script (`hivewood week-episode` by hand): an
   opening, every released reel of the week as a moment (lines kept verbatim, by the code), a

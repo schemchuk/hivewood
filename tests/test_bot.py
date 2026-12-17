@@ -8,7 +8,7 @@ import yaml
 from hivewood import stats, weekly
 from hivewood.bot import BotController, OffsetStore
 from hivewood.stats import DailyReport
-from hivewood.telegram import Update
+from hivewood.telegram import Update, check_question, check_statement
 
 OWNER = 4242
 EPISODE = "001-test"
@@ -22,11 +22,13 @@ class FakeTelegram:
         self.removed = []
 
     def send_video(self, chat_id, path, caption, buttons):
+        check_question(caption, buttons)
         self.videos.append((chat_id, path, caption, buttons))
         return 41
 
-    def send_message(self, chat_id, text, *, buttons=None, force_reply=False):
-        self.messages.append((chat_id, text, buttons, force_reply))
+    def send_message(self, chat_id, text, *, buttons=None):
+        check_question(text, buttons) if buttons is not None else check_statement(text)
+        self.messages.append((chat_id, text, buttons))
         return 51
 
     def answer_callback(self, callback_id, text):
@@ -88,7 +90,9 @@ def test_preview_and_approve_commit_state(tmp_path):
     assert telegram.videos[0][0:3] == (
         OWNER,
         tmp_path / "out" / EPISODE / "video.mp4",
-        "Тестовий епізод\n\nПрев’ю.",
+        "Тестовий епізод\n\nПрев’ю.\n\n"
+        "Або відповідай на це відео своїми словами: це відхилення з такою приміткою.\n"
+        f"Погоджуєш ролик {EPISODE} до випуску?",
     )
     labels = [button[0] for row in telegram.videos[0][3] for button in row]
     assert labels == ["✅ Погодити", "↩️ Відхилити"]
@@ -116,7 +120,8 @@ def test_preview_says_when_our_render_stepped_in(tmp_path):
     BotController(tmp_path, telegram, OWNER).preview(Path("episodes") / EPISODE)
     caption = telegram.videos[0][2]
     assert caption.startswith("⚠️ assembly не зібрав відео (assembly: exit 3: shot 4")
-    assert caption.endswith("Тестовий епізод\n\nПрев’ю.")
+    assert "Тестовий епізод\n\nПрев’ю." in caption
+    assert caption.endswith("до випуску?")
 
 
 def test_reject_requests_reply_and_keeps_note_out_of_git(tmp_path):
@@ -127,7 +132,9 @@ def test_reject_requests_reply_and_keeps_note_out_of_git(tmp_path):
     bot.handle(callback(f"reject:{EPISODE}"))
 
     assert get_state(tmp_path)["state"] == "awaiting_note"
-    assert telegram.messages[-1][3] is True
+    text, buttons = telegram.messages[-1][1:]
+    assert text.splitlines()[-1] == f"Що не так з {EPISODE}?"
+    assert [row[0][0] for row in buttons][-1] == "✍️ Своїми словами"
     prompt_id = get_state(tmp_path)["note_prompt_id"]
     bot.handle(
         Update(11, "text", OWNER, OWNER, 52, text="Зроби фінал коротшим", reply_to=prompt_id)

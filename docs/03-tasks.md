@@ -788,6 +788,23 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T71 — Every request to him is a question with the answers that work (his word 2026-12-17) · size S
+- **Why:** "коли боту будь-якому з суміжних проектів потребується дія від мене, нехай він чітко
+  визначає питання і дає варіанти відповідей, які його влаштують" (producer did the same, T44).
+  The reel preview, the edit and reply previews ended in the post text, not a question; a
+  reject asked for a note in bare text with `force_reply`.
+- **Change:** `telegram.check_question`: a message with buttons has the question as its last line
+  ending with "?" and 2-4 different answers of up to 40 characters; `send_message` and
+  `send_video` refuse anything else, and a buttonless message whose last line asks something.
+  `telegram.question` cuts the context, never the question. The reel preview asks "Погоджуєш
+  ролик <id> до випуску?"; a reject asks "Що не так з <id>?" with three usual reasons (each a
+  ready note for the rework) and "✍️ Своїми словами". Free words stay: the next message after a
+  reject is the note (a reply is no longer needed), and words in reply to a preview reject it
+  with that note. The edit and reply previews end in their question.
+- **Accept:** a vague question (no "?" last, one or five answers, two alike) is refused before
+  it is sent; a reason button rejects with its note; his own words still work.
+- **Tests:** `tests/test_ask.py`, `tests/test_bot.py`, `tests/test_telegram.py`. No network.
+
 ### T70 — The чорт and Гнідко drawn, not photo faces (postpilot's finding, his "передавай" 2026-12-16) · size M · **done** (#122; accepted by him 2026-12-16)
 - **Why:** since T45/T46 (#85, "faces cut straight from his sheets") `chort.svg` and `hnidko.svg`
   carry photo-real raster faces (`<image>` PNG in the SVG) next to flat cartoon heroes; on screen

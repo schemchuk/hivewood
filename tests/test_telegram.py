@@ -87,7 +87,7 @@ def test_get_updates_uses_offset_and_returns_next_offset():
     }
 
 
-def test_video_keyboard_and_force_reply_use_bot_api(tmp_path):
+def test_video_keyboard_and_question_use_bot_api(tmp_path):
     calls = []
 
     def fake(request: httpx.Request) -> httpx.Response:
@@ -100,13 +100,14 @@ def test_video_keyboard_and_force_reply_use_bot_api(tmp_path):
         message_id = bot.send_video(
             OWNER,
             video,
-            "Preview",
+            "Preview\nПогоджуєш?",
             [[("✅ Погодити", "approve:001-test"), ("↩️ Відхилити", "reject:001-test")]],
         )
-        bot.send_message(OWNER, "Нотатка?", force_reply=True)
+        bot.send_message(OWNER, "Що не так?", buttons=[[("Не смішно", "a:1")], [("Інше", "b:1")]])
     assert message_id == 33
     assert b"MP4-DATA" in calls[0].content
-    assert b'"force_reply":true' in calls[1].content
+    assert b'"inline_keyboard"' in calls[1].content
+    assert b"force_reply" not in calls[1].content
     assert b"autopilot" not in calls[0].content.lower()
 
 

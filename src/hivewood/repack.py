@@ -33,6 +33,7 @@ from hivewood import growth, writers
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, World, validate
 from hivewood.release import REPOSITORY, TAG_ID_RE, UA_VIDEO_LABEL, VIDEO_LABEL, Runner
+from hivewood.telegram import question
 
 if TYPE_CHECKING:
     from hivewood.bot import BotController
@@ -289,13 +290,15 @@ def publish(edit: Edit, *, now: dt.datetime, runner: Runner = subprocess.run) ->
 
 
 def _preview(bot: BotController, edit: Edit) -> None:
-    text = (
+    text = question(
         f"✏️ Продюсер хоче оновити назву й опис {edit.episode} на YouTube.\n"
         f"Чому: {edit.reason}\nБриф: {edit.brief}\n\n"
-        f"Було:\n{edit.old_title}\n{edit.old_post}\n\nСтане:\n{edit.title}\n{edit.post}"
+        f"Було:\n{edit.old_title}\n{edit.old_post}\n\nСтане:\n{edit.title}\n{edit.post}",
+        f"Міняємо назву й опис {edit.episode} на YouTube?",
+        4000,
     )
     buttons = [[(label, f"{action}:{edit.key}") for label, action in EDIT_BUTTONS]]
-    edit.message_id = bot.telegram.send_message(bot.owner_id, text[:4000], buttons=buttons)
+    edit.message_id = bot.telegram.send_message(bot.owner_id, text, buttons=buttons)
     save(bot.root, edit)
 
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -20,6 +21,9 @@ API = "https://api.telegram.org"
 ENV_FILE = Path(".env")
 MAX_TEXT = 4096
 MAX_CALLBACK_DATA = 64
+MAX_CAPTION = 1024
+ANSWERS = (2, 4)  # a question offers this many answers, as buttons
+ANSWER_LEN = 40
 Buttons = Sequence[Sequence[tuple[str, str]]]
 
 
@@ -118,6 +122,39 @@ def parse_update(raw: dict[str, Any]) -> Update | None:
     )
 
 
+def check_question(text: str, buttons: Buttons) -> None:
+    """A request for his action is one clear question with the answers that work (T71, his
+    word 2026-12-17): the last line is the question ending with "?", 2-4 different answers."""
+    lines = [line for line in text.strip().splitlines() if line.strip()]
+    if not lines or not lines[-1].rstrip().endswith("?"):
+        raise TelegramError("the message's last line must be the question, ending with '?'")
+    labels = [label.strip() for row in buttons for label, _ in row]
+    low, high = ANSWERS
+    if not low <= len(labels) <= high:
+        raise TelegramError(f"a question offers {low}-{high} answers, got {len(labels)}")
+    if any(not label or len(label) > ANSWER_LEN for label in labels):
+        raise TelegramError(f"an answer is 1-{ANSWER_LEN} characters")
+    if len({label.lower() for label in labels}) != len(labels):
+        raise TelegramError("the answers must differ")
+
+
+def check_statement(text: str) -> None:
+    """A message without buttons asks nothing: a bare question is refused (T71)."""
+    lines = [line for line in text.strip().splitlines() if line.strip()]
+    if lines and re.search(r"\?(\s|$)", lines[-1]):
+        raise TelegramError("a question needs its answers as buttons; use buttons")
+
+
+def question(context: str, ask: str, limit: int = MAX_TEXT) -> str:
+    """The context, cut to fit `limit`, then the question as the last line."""
+    ask = ask.strip()
+    room = limit - len(ask) - 2
+    context = context.strip()
+    if len(context) > room:
+        context = context[: max(room - 2, 0)].rstrip() + " …"
+    return f"{context}\n\n{ask}" if context else ask
+
+
 def keyboard(buttons: Buttons) -> dict[str, Any]:
     rows = []
     for row in buttons:
@@ -177,23 +214,24 @@ class Telegram:
         text: str,
         *,
         buttons: Buttons | None = None,
-        force_reply: bool = False,
     ) -> int:
         if not text or len(text) > MAX_TEXT:
             raise TelegramError(f"message must be 1-{MAX_TEXT} characters")
         payload: dict[str, Any] = {"chat_id": chat_id, "text": text}
         if buttons is not None:
+            check_question(text, buttons)
             payload["reply_markup"] = keyboard(buttons)
-        elif force_reply:
-            payload["reply_markup"] = {"force_reply": True, "selective": True}
+        else:
+            check_statement(text)
         result = self._call("sendMessage", json_body=payload)
         return int(result["message_id"])
 
     def send_video(self, chat_id: int, path: Path, caption: str, buttons: Buttons) -> int:
         if not path.is_file():
             raise TelegramError(f"preview video not found: {path}")
-        if len(caption) > 1024:
-            raise TelegramError("video caption is longer than 1024 characters")
+        if len(caption) > MAX_CAPTION:
+            raise TelegramError(f"video caption is longer than {MAX_CAPTION} characters")
+        check_question(caption, buttons)
         markup = json.dumps(keyboard(buttons), ensure_ascii=False)
         url = f"{API}/bot{self.config.token}/sendVideo"
         try:

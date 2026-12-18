@@ -62,7 +62,9 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 **Who is whose (his word 2026-12-15).** Опанас is Одарка's husband. Степан is their кум: Опанас
 and Степан call each other "куме", Одарка and Степан "куме" / "кумо". Nobody else is anybody's
 кум: the чорт, Гнідко and Гриць Якович never call a hero "куме" or "кумо", they use the name
-(Опанасе, Степане, Одарко) or their own word. Опанас and Степан both carry the show: the code
+(Опанасе, Степане, Одарко) or their own word. A кум who calls someone кум names him in the
+same line ("куме Степане", "куме Опанасе", "кумо Одарко"), so a bare "куме" is never taken as
+said to the чорт (his word 2026-12-18, after 019: "чорт нікому не кум"). Опанас and Степан both carry the show: the code
 brings back a core hero who has been out of the frame for two episodes in a row (3.4).
 
 **Engine of plain episodes.** Опанас and his кум Степан never scheme against Одарка. They live their men's

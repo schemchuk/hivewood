@@ -117,7 +117,7 @@ def script_answer(**change):
         "estimate_s": 15,
         "lines": [
             {"who": "opanas", "ua": "Степане, риба клює, а я сплю!", "action": "point"},
-            {"who": "stepan", "ua": "Не кажи гоп, куме.", "flavour": f"folk:{S1}"},
+            {"who": "stepan", "ua": "Не кажи гоп, куме Опанасе.", "flavour": f"folk:{S1}"},
             {"who": "odarka", "ua": "А корову хто доїтиме?", "flavour": "his"},
         ],
     }
@@ -647,13 +647,33 @@ def test_the_writer_keeps_opanas_and_stepan_level():
         ("hnidko", "Кумо, а де ж чорт?", True),
         ("hryts", "Куми, мир!", True),
         ("chort", "Опанасе, це ж кумедно!", False),
-        ("stepan", "Куме, тримай ключа.", False),
+        ("stepan", "Куме Опанасе, тримай ключа.", False),
         ("odarka", "Ой, куме Степане, не підбивай його.", False),
+        ("stepan", "Тримайте, кумо Одарко!", False),
+        ("opanas", "Степане, куме, давай!", False),
+        ("odarka", "Мій кум знає.", False),  # about Степан, not a call
+        ("odarka", "Куми, вечеряти!", False),
+        # T72 (his word 2026-12-18): in 019 Одарка's bare "куме" read as said to the чорт
+        ("odarka", "А мир же, куме! Заліз на сало, а ще й кричиш «мало»?", True),
+        ("stepan", "Куме, тримай ключа.", True),
+        ("opanas", "Кумо, а де вечеря?", True),  # husband to wife
+        ("odarka", "Кумо Одарко!", True),
+        ("stepan", "Кумо Опанасе!", True),
+        ("stepan", "Кумонько, не сердься.", True),
+        ("stepan", "Кумонько Одарко, не сердься.", False),
     ],
 )
 def test_only_the_kums_say_kum(who, ua, bad):
     problems = writers.kin_problems({"lines": [{"who": who, "ua": ua}]})
     assert bool(problems) is bad
+
+
+def test_a_bare_kum_call_names_the_kum_to_use():
+    """T72: the writer is told the very words to put in, so its next answer can pass."""
+    (problem,) = writers.kin_problems({"lines": [{"who": "odarka", "ua": "Мир, куме!"}]})
+    assert "«куме Степане»" in problem and "lines[1]" in problem
+    (problem,) = writers.kin_problems({"lines": [{"who": "stepan", "ua": "Ой, кумо!"}]})
+    assert "«кумо Одарко»" in problem
 
 
 @pytest.mark.shipped_style

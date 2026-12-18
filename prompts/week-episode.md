@@ -25,7 +25,8 @@ scene id of the world) and its `lines`, the heroes' speech in Ukrainian, as in a
 script: `who`, `ua`, a pose `action` the hero can take, `flavour` (`his` or `folk:<id>`, at
 the shares below), `pause`, `sfx`. The same heroes, places and rules as the reels: no мат,
 no strong word in the hook or the first line; nobody calls another кум but Опанас, Одарка
-and Степан. Each hero sounds like himself in the reels.
+and Степан, and they always with the name ("куме Степане", "кумо Одарко"); the чорт is
+nobody's кум. Each hero sounds like himself in the reels.
 
 Length: the reels' moments already take the seconds given below; the new lines bring the
 whole to about 5 minutes: 255-330 s counted in code from the characters of the lines

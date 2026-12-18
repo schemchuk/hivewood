@@ -13,6 +13,8 @@ library, the episode and what to change. Do not read files.
   intrigue: a question in the hook, its answer held back until the turn.
 - Who is whose: Опанас is Одарка's husband, Степан is their кум. Only they say "куме" /
   "кумо" to each other (never husband to wife); the чорт, Гнідко and Гриць Якович use names.
+  The чорт is nobody's кум. A call always carries the name: "куме Степане", "куме Опанасе",
+  "кумо Одарко"; never a bare "куме!".
 - Wording: Опанас speaks for Volodymyr, built on his words; the others take his tone
   and mostly the folk library. A flavoured line names its one source in `flavour`: `his` or
   `folk:<id>`. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the

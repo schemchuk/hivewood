@@ -1068,3 +1068,15 @@ and his ElevenLabs key.
 - **Accept:** a logged-out Claude during the build gives exactly one Telegram message that day;
   the build still goes on with our render.
 - **Tests:** `tests/test_build.py`, `tests/test_cycle_stays_up.py` (no network).
+
+### T73 — Sound and music from ElevenLabs, by its quota (producer T49, his word 2026-12-18) · size M
+His words: Hivewood starts using ElevenLabs. Its share is 30% of the month's credits
+(`producer eleven`; history-en goes first). Needs assembly T23 merged.
+- Every episode gets a music bed (`assembly music`) and, for a plan sound none of the nine
+  synthesized sounds fits, a generated one (`assembly sfx`); files and their `*.gen.json`
+  stay under this checkout, so the producer counts them as Hivewood's.
+- The heroes' voices and lines do not change: ElevenLabs gives sound and music only.
+- **Never a failure:** every generated asset has its `fallback` (one of the nine, or no
+  bed); a quota run out or an API refusal gives the fallback and the daily build goes on.
+- **Tests:** a build with the quota file saying 0 left renders with the fallbacks; a build
+  with credits uses the generated files.

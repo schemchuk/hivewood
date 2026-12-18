@@ -4,6 +4,17 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T73 built (his word 2026-12-18, producer T49, assembly T23) (#128):** ElevenLabs gives
+  sound and music only, by Hivewood's quota (`producer eleven`, 30% of the month). The director
+  may plan eleven new sounds (`sounds/eleven.yaml`: steps, hooves, tail-swish, rooster, ...);
+  the build makes a planned one once with `assembly sfx` into `generated/sfx/` of the checkout
+  (reused with no call; a reel's copy says 0 credits, so the producer counts the call once), and
+  every reel's music bed with `assembly music` in `out/<id>/generated/music/`. No key, no quota,
+  a refusal: the sound's fallback from the nine, or no music; the build goes on. Voices
+  untouched. **The checkout's `.env` has no `ELEVENLABS_API_KEY` yet:** until he puts it there,
+  every reel plays the fallbacks and has no music. Watch: a ~60 s bed at assembly's guessed
+  20 credits/s is ~1200 credits, so the quota (11960) covers about ten beds a month.
+
 - **T72 built (his word 2026-12-18, "чорт нікому не кум") (#126):** in 019 Одарка's bare
   "А мир же, куме!" read as said to the чорт. Now a кум's "куме" / "кумо" names the one it is
   said to in the same line ("куме Степане", "куме Опанасе", "кумо Одарко"), else the line goes

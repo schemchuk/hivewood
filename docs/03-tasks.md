@@ -1069,7 +1069,7 @@ and his ElevenLabs key.
   the build still goes on with our render.
 - **Tests:** `tests/test_build.py`, `tests/test_cycle_stays_up.py` (no network).
 
-### T73 — Sound and music from ElevenLabs, by its quota (producer T49, his word 2026-12-18) · size M
+### T73 — Sound and music from ElevenLabs, by its quota (producer T49, his word 2026-12-18) · size M · **built** (#128)
 His words: Hivewood starts using ElevenLabs. Its share is 30% of the month's credits
 (`producer eleven`; history-en goes first). Needs assembly T23 merged.
 - Every episode gets a music bed (`assembly music`) and, for a plan sound none of the nine

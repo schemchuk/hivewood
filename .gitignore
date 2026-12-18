@@ -16,3 +16,5 @@ cache/
 *.wav
 # stats/v1 export (T23): channel analytics stay on this machine
 /stats/
+# ElevenLabs sounds of this checkout (T73): the producer counts them as Hivewood's
+/generated/

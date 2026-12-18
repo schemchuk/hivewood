@@ -6,10 +6,13 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 2. the director's `direct` turns it into `out/<id>/shotplan.json`, keeping out what
    what assembly cannot render (`--avoid`, the director's vocabulary minus `assembly
    capabilities --json`, T52), planning only our sounds (`--sounds`, the ids of
-   `sounds/sounds.yaml`, director#22) and, with the drawn style, only our movements
-   (`--moves`: the rig file's, as far as assembly renders them, director T17);
-3. `hivewood assets` writes `out/<id>/assets.yaml` for that plan;
-4. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
+   `sounds/sounds.yaml`, director#22, and of `sounds/eleven.yaml`, T73) and, with the drawn
+   style, only our movements (`--moves`: the rig file's, as far as assembly renders them,
+   director T17);
+3. `assembly sfx` makes the plan's ElevenLabs sounds not made yet (T73, by its quota);
+4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
+   its music bed (T73); neither ever fails the build: a fallback sound, or no music;
+5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
 Any failure on that path is a `StageError` naming the stage; `make` then logs it, keeps the
 reason in `out/<id>/render.fallback.txt` (the preview tells him) and renders with our own
@@ -79,9 +82,13 @@ class StageError(Exception):
 
 
 def sound_ids(root: Path) -> list[str]:
-    """Our sound ids, read from `sounds/sounds.yaml` (never typed in code)."""
+    """The sound ids the director may plan, read from files (never typed in code): our nine
+    (`sounds/sounds.yaml`), then those ElevenLabs may make (`sounds/eleven.yaml`, T73)."""
+    from hivewood import eleven
+
     data = yaml.safe_load((root / SOUNDS_YAML).read_text(encoding="utf-8")) or {}
-    return list(data.get("sounds") or {})
+    ours = list(data.get("sounds") or {})
+    return ours + [i for i in eleven.sound_ids(root) if i not in ours]
 
 
 def vocabulary(home: Path) -> dict[str, list[str]]:
@@ -208,7 +215,7 @@ def through_assembly(
     """beats -> director -> assets -> assembly render; the video, or StageError. `style` is a
     pilot build's override of `characters/style.yaml` (T39)."""
     from hivewood import assets as assets_mod
-    from hivewood import beats
+    from hivewood import beats, eleven
     from hivewood.assembly import Assembly, AssemblyError
 
     episode_path = _episode_file(episode_path)  # beats reads the file, not the folder
@@ -246,6 +253,8 @@ def through_assembly(
         place_shots(plan, script, episode)
     else:
         direct(root, script, plan, caps, style)
+    # T73: the plan's sounds none of our nine fits, from ElevenLabs by its quota (never fails)
+    eleven_sounds(engine, root, plan)
 
     try:
         yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
@@ -263,6 +272,8 @@ def through_assembly(
             log.warning("%s: the plan never walks %s", episode["id"], ", ".join(unwalked))
     if lost:
         log.warning("%s: plan sounds that fit none of ours: %s", episode["id"], ", ".join(lost))
+
+    eleven.add_music(engine, root, plan, yaml_path)  # T73: the bed, or no music
 
     # Our render's stamp must never vouch for assembly's video (or a half-written one).
     (out / STAMP).unlink(missing_ok=True)
@@ -283,6 +294,20 @@ def through_assembly(
     if not video.is_file():
         raise StageError("assembly", f"render exited 0 but wrote no {VIDEO}")
     return video
+
+
+def eleven_sounds(engine: object, root: Path, plan: Path) -> None:
+    """Make the plan's ElevenLabs sounds not made yet (T73); never raises."""
+    from hivewood import assets as assets_mod
+    from hivewood import eleven
+
+    try:
+        doc = json.loads(plan.read_text(encoding="utf-8"))
+        ours = assets_mod.our_sounds(root)
+    except (OSError, ValueError) as e:
+        log.warning("ElevenLabs sounds skipped: %s", e)
+        return
+    eleven.make_sounds(engine, root, doc, ours)
 
 
 def place_shots(plan: Path, script: Path, episode: dict) -> None:

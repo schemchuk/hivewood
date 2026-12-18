@@ -229,22 +229,63 @@ def flavour_problems(
 
 # Who is whose (spec 3.2, his word 2026-12-15): Опанас is Одарка's husband, Степан their кум.
 # Nobody else is anybody's кум, so no other hero says "куме", "кумо" or "куми".
+# A кум who calls someone "куме" / "кумо" names him in the same line (his word 2026-12-18:
+# in 019 Одарка's bare "куме" read as said to the чорт): Опанас and Одарка name Степан only,
+# Степан names Опанас ("куме") or Одарка ("кумо").
 KUMY = frozenset({"opanas", "stepan", "odarka"})
 KUM = re.compile(r"\bкум(?:е|о|а|и|у|ів|ові|ом|ою|ам|ами|ах|онько|асю|цю)?\b", re.IGNORECASE)
+CALL_HIM = re.compile(r"\bкум(?:е|очку)\b", re.IGNORECASE)
+CALL_HER = re.compile(r"\bкум(?:о|асю|цю)\b", re.IGNORECASE)
+CALL_ANY = re.compile(r"\bкумонько\b", re.IGNORECASE)
+NAME = {
+    "opanas": re.compile(r"\bОпанас", re.IGNORECASE),
+    "stepan": re.compile(r"\bСтепан", re.IGNORECASE),
+    "odarka": re.compile(r"\bОдар", re.IGNORECASE),
+}
+# whom each кум may call кум / кума: (his кум, his кума)
+KUM_OF = {"opanas": ("stepan", None), "odarka": ("stepan", None), "stepan": ("opanas", "odarka")}
+
+
+def _kum_call(who: str, ua: str) -> str | None:
+    """What is wrong with how a кум calls someone кум in one line, or None."""
+    him, her = KUM_OF[who]
+    calls = []
+    if CALL_HIM.search(ua):
+        calls.append(him)
+    if CALL_HER.search(ua):
+        calls.append(her)
+    if CALL_ANY.search(ua):
+        calls.append(him if not her or not NAME[her].search(ua) else her)
+    for kum in calls:
+        if kum is None:
+            return f"{who} has no кума, so never says кумо; only Степан is their кум"
+        if not NAME[kum].search(ua):
+            return (
+                f"{who} calls someone кум without the name: say «{_vocative(kum)}» "
+                "in the same line, so no one takes it as said to the чорт or another hero"
+            )
+    return None
+
+
+def _vocative(who: str) -> str:
+    return {"opanas": "куме Опанасе", "stepan": "куме Степане", "odarka": "кумо Одарко"}[who]
 
 
 def kin_problems(episode: dict[str, Any]) -> list[str]:
-    """Lines where a hero who is nobody's кум calls someone кум (spec 3.2)."""
+    """Lines where someone is called кум who is not (spec 3.2)."""
     out = []
     for n, line in enumerate(episode.get("lines") or (), 1):
         if not isinstance(line, dict):
             continue
-        who = str(line.get("who", ""))
-        if who not in KUMY and KUM.search(str(line.get("ua", ""))):
-            out.append(
-                f"lines[{n}].ua: {who} is nobody's кум, so never says кум/куме/кумо; "
-                "use the hero's name (spec 3.2)"
-            )
+        who, ua = str(line.get("who", "")), str(line.get("ua", ""))
+        if who not in KUMY:
+            if KUM.search(ua):
+                out.append(
+                    f"lines[{n}].ua: {who} is nobody's кум, so never says кум/куме/кумо; "
+                    "use the hero's name (spec 3.2)"
+                )
+        elif wrong := _kum_call(who, ua):
+            out.append(f"lines[{n}].ua: {wrong} (spec 3.2)")
     return out
 
 

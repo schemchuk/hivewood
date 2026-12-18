@@ -788,6 +788,17 @@ and his ElevenLabs key.
 - Tests: `assets.yaml` of a built episode has `acts` for every entering hero; `parent` and `own`
   are in the assets and `assembly check` passes; a `--style classic` build passes `hivewood check`.
 
+### T72 — A кум always names his кум; the чорт is nobody's (his word 2026-12-18) · size S
+- **Why:** "в одній із серій одарка назвала чорта кумом. ... чорт нікому не кум. я не хочу
+  більше щоб таке повторилося." In 019 Одарка says "А мир же, куме!" with the чорт beside her;
+  T63's check let it pass, it looked only at who speaks.
+- **Change:** `writers.kin_problems`: a кум's "куме" / "кумо" / "кумонько" names the one it is
+  said to in the same line: Опанас and Одарка "куме Степане" only, Степан "куме Опанасе" or
+  "кумо Одарко"; a bare call, a "кумо" from Опанас or Одарка, a wrong name are sent back to the
+  writer with the words to use. Prompts (script, rework, week-episode) and spec 3.2 say so.
+- **Accept:** 019's line is refused; "куме Степане" from Одарка passes; "мій кум", "куми" pass.
+- **Tests:** `tests/test_writers.py`. No network.
+
 ### T71 — Every request to him is a question with the answers that work (his word 2026-12-17) · size S
 - **Why:** "коли боту будь-якому з суміжних проектів потребується дія від мене, нехай він чітко
   визначає питання і дає варіанти відповідей, які його влаштують" (producer did the same, T44).

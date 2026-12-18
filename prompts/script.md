@@ -43,6 +43,9 @@ Wording (the lines):
   Only Опанас, Степан and Одарка say "куме" / "кумо", and only to each other as кум and кума
   (never husband to wife). The чорт, Гнідко and Гриць Якович are nobody's кум: they say the
   name (Опанасе, Степане, Одарко) or their own word, never "куме", "кумо", "куми".
+  The чорт is nobody's кум. A кум who calls someone кум always names him in the same line:
+  Опанас and Одарка say "куме Степане", Степан says "куме Опанасе" or "кумо Одарко". A bare
+  "куме!" is refused: the viewer takes it as said to whoever stands near, the чорт too.
 - A flavoured line (a saying, a turn, a joke, лайка) names its one source in `flavour`:
   `his` or `folk:<id>` (an id from the free folk items). Plain lines have no `flavour`.
 - Write lines anew in the manner of a source; never paste a quoted sample.

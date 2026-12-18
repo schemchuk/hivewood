@@ -11,8 +11,9 @@ Handoff for the next session (updated 2026-12-10).
   (reused with no call; a reel's copy says 0 credits, so the producer counts the call once), and
   every reel's music bed with `assembly music` in `out/<id>/generated/music/`. No key, no quota,
   a refusal: the sound's fallback from the nine, or no music; the build goes on. Voices
-  untouched. **The checkout's `.env` has no `ELEVENLABS_API_KEY` yet:** until he puts it there,
-  every reel plays the fallbacks and has no music. Watch: a ~60 s bed at assembly's guessed
+  untouched. His key is in the checkout's `.env` (2026-12-18 21:06); the next daily build
+  (021) makes the first music bed: check `out/021-*/generated/music/bed.gen.json` (credits,
+  `credits_measured`) and that the preview has music. Watch: a ~60 s bed at assembly's guessed
   20 credits/s is ~1200 credits, so the quota (11960) covers about ten beds a month.
 
 - **T72 built (his word 2026-12-18, "чорт нікому не кум") (#126):** in 019 Одарка's bare

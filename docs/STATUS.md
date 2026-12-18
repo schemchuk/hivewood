@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T72 built (his word 2026-12-18, "чорт нікому не кум") (#126):** in 019 Одарка's bare
+  "А мир же, куме!" read as said to the чорт. Now a кум's "куме" / "кумо" names the one it is
+  said to in the same line ("куме Степане", "куме Опанасе", "кумо Одарко"), else the line goes
+  back to the writer. Released 002-004, 010, 019 have bare calls; 020 is clean. Bot restarted.
+
 - **T71 built (his word 2026-12-17):** every bot message that waits for him ends in a question
   with 2-4 answer buttons; a vague one is refused before it is sent (`telegram.check_question`).
   A reject offers three usual reasons and "✍️ Своїми словами"; his words still work: the next

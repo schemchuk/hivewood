@@ -107,6 +107,8 @@ class Engine:
 
     def run(self, *args, timeout):
         self.calls.append((args, timeout))
+        if args[0] in ("sfx", "music"):  # T73: nothing made, as with no quota
+            return ""
         if self.error:
             raise AssemblyError(self.error)
         out = Path(args[args.index("-o") + 1])
@@ -291,3 +293,17 @@ def test_an_ordinary_failure_is_not_blocked(root, monkeypatch):
     monkeypatch.setattr(beats, "write", broken)
     _, failed = build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]))
     assert failed.blocked == ""
+
+
+def test_elevenlabs_sounds_reach_the_director_and_music_comes_before_the_render(root):
+    shutil.copyfile(REPO / "sounds" / "eleven.yaml", root / "sounds" / "eleven.yaml")
+    engine = Engine()
+    video, failed = build.make(
+        root, episode(root), "assembly", lambda: None, engine, own_render([])
+    )
+    assert failed is None and video.read_bytes() == b"assembly video"
+    args = director_args(root)
+    planned = args[args.index("--sounds") + 1].split(",")
+    ours = list(yaml.safe_load((REPO / "sounds" / "sounds.yaml").read_text("utf-8"))["sounds"])
+    assert planned[: len(ours)] == ours and "steps" in planned and "hooves" in planned
+    assert [c[0][0] for c in engine.calls] == ["music", "render"]  # no plan sound: no sfx

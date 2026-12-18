@@ -16,6 +16,8 @@ assembly reads only files inside the yaml's folder:
 - `sounds`: the episode's own `sfx` and every `sound` text of the plan, each id spelled as
   assembly asks (`sound_id`) and pointing to the one of our nine that fits
   (`sounds/match.yaml`); a text that fits none is left out, so `assembly check` names it.
+  A sound of `sounds/eleven.yaml` (T73) is the file ElevenLabs made, copied in with its
+  `fallback` (one of our nine, also listed); not made yet: that fallback's file under its id.
 
 Every asset carries its rights; a voice cloned from a person's recording needs that
 person's file in `consent/`.
@@ -31,7 +33,7 @@ from typing import Any
 
 import yaml
 
-from hivewood import heroes, scenes, style
+from hivewood import eleven, heroes, scenes, style
 from hivewood.episode import validate_path
 from hivewood.timing import FPS, TimingError, check_clips, frames, load_clips, mouth_levels
 from hivewood.voices import WORK_DIR, CastError, Voice, clip_key, load_voices
@@ -243,19 +245,36 @@ def build(
         voice_entries.append(entry | voice_rights(root, voices[line["who"]]))
 
     ours, words = our_sounds(root), match_words(root)
+    generated = eleven.load(root).sounds
     wanted = {line["sfx"]: line["sfx"] for line in lines if line.get("sfx")}
+    made: dict[str, dict[str, Any]] = {}  # T73: a sound ElevenLabs made, copied in
     for text in plan_sounds(plan):
+        key = sound_id(text)
+        if key and key not in ours and key in generated:
+            if key not in made and eleven.made(root, key) is not None:
+                try:
+                    made[key] = eleven.copy_into(root, base, key)
+                except (OSError, ValueError) as e:  # never a failure: the fallback plays
+                    eleven.log.warning("%s not copied (%s): its fallback plays", key, e)
+            fallback = generated[key].fallback  # plays when the file is not made (or lost)
+            if key in made:
+                wanted.setdefault(fallback, fallback)
+            else:
+                wanted.setdefault(key, fallback)
+            continue
         fit = nearest(text, ours, words)
-        if fit is not None and sound_id(text):
-            wanted.setdefault(sound_id(text), fit)
+        if fit is not None and key:
+            wanted.setdefault(key, fit)
     files = write_sfx(set(wanted.values()), base / "sounds") if wanted else {}
     sound_entries = [
         {"id": key, "audio": f"sounds/{files[fit].name}"} | SOUND_RIGHTS
         for key, fit in wanted.items()
-    ]
+    ] + list(made.values())
 
+    contract = CONTRACT_DRAWN if chosen.drawn else CONTRACT
     doc: dict[str, Any] = {
-        "contract": CONTRACT_DRAWN if chosen.drawn else CONTRACT,
+        # a sound's `fallback` is assets/v1.4 (T73)
+        "contract": eleven.at_least(contract, 4) if made else contract,
         "project": PROJECT,
         "profiles": PROFILES,
         "heroes": heroes.entries(root, base, cast, drawn_heroes),

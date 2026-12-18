@@ -22,6 +22,11 @@ OURS = ["alarm", "bell", "thud", "splash", "boing", "whistle", "creak", "crash",
 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
+    return make_root(tmp_path, monkeypatch)
+
+
+def make_root(tmp_path, monkeypatch):
+    """A repo copy with the sample episode and recordings (also for test_eleven)."""
     for sub in ("characters", "scenes", "sounds", "assets", "consent", "animation/src/heroes", EP):
         shutil.copytree(REPO / sub, tmp_path / sub)
     shutil.copy(REPO / "tests/fixtures/growth.yaml", tmp_path / "growth.yaml")

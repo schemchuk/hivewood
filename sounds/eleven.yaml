@@ -1,0 +1,69 @@
+# T73 (producer T49): what ElevenLabs makes for Hivewood, by its quota (`producer eleven`).
+# Sound and music only: the heroes' voices and lines never come from here.
+#
+# `sounds`: sounds none of our nine (sounds.yaml) fits. The director may plan them by id;
+# `assembly sfx` makes each once, the first time a plan names it, into `generated/sfx/`
+# of this checkout (reused by every later reel with no call). `fallback` is one of our nine:
+# it plays when the sound is not made (no key, no quota, the API refused).
+# `music`: the brief of every reel's music bed (`assembly music`, as long as the reel).
+# No bed made: the reel has no music (no fallback).
+sounds:
+  - id: steps
+    about: кроки по сільській стежці
+    prompt: footsteps of one person walking on a dry dirt village path, light, comic
+    duration: 2.0
+    fallback: thud
+  - id: hooves
+    about: копита коня по втоптаній землі
+    prompt: a horse's hooves clopping slowly on packed earth, four-beat walk
+    duration: 2.0
+    fallback: thud
+  - id: tail-swish
+    about: хвіст махнув
+    prompt: a single quick swish of a horse tail through the air
+    duration: 1.0
+    fallback: whistle
+  - id: rooster
+    about: півень кукурікає
+    prompt: a rooster crowing once in a village yard in the morning
+    duration: 2.5
+    fallback: whistle
+  - id: dog-bark
+    about: пес гавкнув двічі
+    prompt: a village dog barking twice from behind a fence
+    duration: 1.5
+    fallback: thud
+  - id: cow-moo
+    about: корова мукає
+    prompt: a cow mooing once, long and lazy
+    duration: 2.0
+    fallback: bell
+  - id: hens
+    about: кури кудкудачуть
+    prompt: hens clucking and fussing in a farmyard
+    duration: 2.0
+    fallback: pop
+  - id: slap
+    about: комічний ляпас
+    prompt: a comic slap on a cheek, cartoon style
+    duration: 0.8
+    fallback: pop
+  - id: glug
+    about: буль-буль з пляшки в чарку
+    prompt: liquid glugging from a bottle into a small glass
+    duration: 1.5
+    fallback: splash
+  - id: fire
+    about: тріщить вогонь у печі
+    prompt: a wood fire crackling in a clay stove
+    duration: 3.0
+    fallback: pop
+  - id: wind
+    about: вітер над полем
+    prompt: a gust of wind over an open field
+    duration: 3.0
+    fallback: whistle
+music:
+  brief: >-
+    light instrumental bed for a Ukrainian village comedy: accordion, fiddle and tsymbaly,
+    playful and warm, medium-slow tempo, sits quietly under speech

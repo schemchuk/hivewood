@@ -1,0 +1,251 @@
+"""T73: sound and music from ElevenLabs by its quota; a fallback, never a failure.
+
+The fake engine plays assembly T23: with the quota file saying 0 left it makes nothing and
+prints the entry with its fallback (exit 0); with credits it writes the WAV and its sidecar.
+One test runs the real assembly clone (when this machine has one) with a 0-left quota file.
+"""
+
+import json
+import logging
+import os
+import shutil
+import subprocess
+import wave
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+import yaml
+from jsonschema import Draft202012Validator
+
+from hivewood import assets, build, eleven
+from test_assets import EP, OURS, SCHEMA, make_root, plan, voice
+
+REPO = Path(__file__).resolve().parents[1]
+ID = "000-sample"
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    return make_root(tmp_path, monkeypatch)
+
+
+def tone(path: Path, seconds: float = 0.5) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(44100)
+        w.writeframes(b"\x01\x00" * int(44100 * seconds))
+
+
+def sidecar(wav: Path, kind: str, credits: float = 80.0) -> Path:
+    import hashlib
+
+    doc = {
+        "contract": "gen/v1.1",
+        "id": wav.stem,
+        "kind": kind,
+        "source": "elevenlabs",
+        "model": "fixture",
+        "prompt": "fixture",
+        "parameters": {},
+        "plan": "starter",
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "credits": credits,
+        "credits_measured": True,
+        "sha256": hashlib.sha256(wav.read_bytes()).hexdigest(),
+        "licence": "ElevenLabs starter plan terms (commercial use)",
+        "commercial": True,
+        "ai_generated": True,
+    }
+    side = wav.with_name(wav.stem + ".gen.json")
+    side.write_text(json.dumps(doc), "utf-8")
+    return side
+
+
+class Quota:
+    """A fake `Assembly` for the ElevenLabs commands: `left` 0 makes nothing (as assembly
+    T23 with a quota file saying 0 left), else it makes the files."""
+
+    def __init__(self, left: float):
+        self.left = left
+        self.calls: list[tuple[str, ...]] = []
+
+    def run(self, *args, timeout):
+        self.calls.append(args)
+        if args[0] == "sfx":
+            listing = yaml.safe_load(Path(args[args.index("--list") + 1]).read_text("utf-8"))
+            folder = Path(args[args.index("--assets") + 1])
+            entries = []
+            for item in listing["sounds"]:
+                if self.left > 0:
+                    wav = folder / "generated/sfx" / f"{item['id']}.wav"
+                    tone(wav)
+                    sidecar(wav, "sound")
+                entries.append(
+                    {"id": item["id"], "audio": f"generated/sfx/{item['id']}.wav"}
+                    | {"fallback": item["fallback"]}
+                )
+            return yaml.safe_dump({"sounds": entries})
+        if args[0] == "music":
+            folder = Path(args[args.index("--assets") + 1]).parent
+            self.env_seen = (folder / ".env").exists()
+            if self.left > 0:
+                wav = folder / "generated/music/bed.wav"
+                tone(wav, 2.0)
+                sidecar(wav, "music", 900.0)
+            entry = {
+                "id": "bed",
+                "audio": "generated/music/bed.wav",
+                "source": "ElevenLabs music (generated)",
+                "licence": "ElevenLabs starter plan terms (commercial use)",
+                "commercial": True,
+                "ai_generated": True,
+            }
+            return yaml.safe_dump({"music": [entry]})
+        raise AssertionError(f"unexpected assembly {args}")
+
+
+SHOTS = plan(
+    {"id": "s1", "frame": [], "sound": "steps"},
+    {"id": "s2", "frame": [], "sound": "creak"},
+    {"id": "s3", "frame": [], "sound": "cow moo"},
+)
+
+
+def build_reel(root: Path, engine: Quota) -> dict:
+    """What `through_assembly` does around the director: sounds, assets, music."""
+    plan_path = root / "out" / ID / "shotplan.json"
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(SHOTS), "utf-8")
+    build.eleven_sounds(engine, root, plan_path)
+    path, lost = assets.write(root, root / EP, plan_path)
+    eleven.add_music(engine, root, plan_path, path)
+    assert lost == []
+    return yaml.safe_load(path.read_text("utf-8"))
+
+
+def test_the_catalogue_is_sound_only_and_falls_back_to_our_nine():
+    found = eleven.load(REPO)
+    assert found.sounds and found.brief
+    for sound in found.sounds.values():
+        assert sound.id not in OURS and sound.fallback in OURS
+        assert sound.duration is None or 0.5 <= sound.duration <= 30
+    assert build.sound_ids(REPO) == OURS + list(found.sounds)
+
+
+def test_quota_0_left_renders_with_the_fallbacks(root, caplog):
+    voice(root)
+    (root / ".env").write_text("ELEVENLABS_API_KEY=fixture\n")
+    engine = Quota(left=0)
+    with caplog.at_level(logging.WARNING, logger="hivewood.eleven"):
+        doc = build_reel(root, engine)
+    Draft202012Validator(SCHEMA).validate(doc)
+    by_id = {s["id"]: s for s in doc["sounds"]}
+    assert by_id["steps"]["audio"] == "sounds/thud.wav"  # the fallback's own file
+    assert by_id["cow-moo"]["audio"] == "sounds/bell.wav"
+    assert by_id["creak"]["audio"] == "sounds/creak.wav"  # one of our nine: never generated
+    assert "music" not in doc  # no bed made: no music
+    assert not (root / "out" / ID / ".env").exists()  # the link to the key is gone
+    assert "fallbacks play" in caplog.text and "no music" in caplog.text
+    asked = yaml.safe_load((root / eleven.LIST).read_text("utf-8"))["sounds"]
+    assert [s["id"] for s in asked] == ["steps", "cow-moo"]
+    assert [c[0] for c in engine.calls] == ["sfx", "music"]
+
+
+def test_with_credits_the_generated_files_are_used(root):
+    voice(root)
+    (root / ".env").write_text("ELEVENLABS_API_KEY=fixture\n")
+    engine = Quota(left=11960)
+    doc = build_reel(root, engine)
+    Draft202012Validator(SCHEMA).validate(doc)
+    base = root / "out" / ID
+    by_id = {s["id"]: s for s in doc["sounds"]}
+    steps = by_id["steps"]
+    assert steps["audio"] == "generated/sfx/steps.wav" and steps["fallback"] == "thud"
+    assert steps["ai_generated"] is True and "ElevenLabs" in steps["source"]
+    assert by_id["thud"]["audio"] == "sounds/thud.wav"  # the fallback is a sound of the reel
+    assert (base / steps["audio"]).read_bytes() == (root / "generated/sfx/steps.wav").read_bytes()
+    copy = json.loads((base / "generated/sfx/steps.gen.json").read_text("utf-8"))
+    assert copy["credits"] == 0.0 and copy["credits_measured"] is False  # counted once
+    assert doc["music"][0]["audio"] == "generated/music/bed.wav"
+    assert (base / "generated/music/bed.wav").is_file()
+    assert doc["contract"] == "assets/v1.4"
+    assert engine.env_seen and not (base / ".env").exists()
+
+
+def test_a_made_sound_is_reused_with_no_call(root):
+    voice(root)
+    build_reel(root, Quota(left=100))
+    again = Quota(left=0)
+    doc = build_reel(root, again)
+    assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "generated/sfx/steps.wav"
+    assert [c[0] for c in again.calls] == ["music"]  # no sfx call: both sounds are made
+
+
+def test_a_broken_engine_never_fails_the_build(root):
+    voice(root)
+
+    class Broken:
+        def run(self, *args, timeout):
+            raise RuntimeError("network down")
+
+    plan_path = root / "out" / ID / "shotplan.json"
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(SHOTS), "utf-8")
+    build.eleven_sounds(Broken(), root, plan_path)
+    path, _ = assets.write(root, root / EP, plan_path)
+    assert eleven.add_music(Broken(), root, plan_path, path) is False
+    doc = yaml.safe_load(path.read_text("utf-8"))
+    assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "sounds/thud.wav"
+
+
+def test_no_catalogue_no_call(tmp_path):
+    engine = Quota(left=100)
+    (tmp_path / "plan.json").write_text(json.dumps(SHOTS))
+    (tmp_path / "assets.yaml").write_text("contract: assets/v1.2\n")
+    eleven.make_sounds(engine, tmp_path, SHOTS, OURS)
+    made = eleven.add_music(engine, tmp_path, tmp_path / "plan.json", tmp_path / "assets.yaml")
+    assert made is False
+    assert engine.calls == []
+
+
+def test_voices_and_lines_never_come_from_elevenlabs(root):
+    voice(root)
+    doc = build_reel(root, Quota(left=100))
+    for entry in doc["voice"]:
+        assert entry["audio"].startswith("voices/")
+
+
+ASSEMBLY = Path(os.environ.get("ASSEMBLY_HOME") or "~/.local/share/assembly").expanduser()
+
+
+@pytest.mark.skipif(
+    not (ASSEMBLY / "src/assembly/quota.py").exists() or shutil.which("uv") is None,
+    reason="no assembly clone with T23 here",
+)
+def test_the_real_assembly_with_0_left_makes_nothing_and_exits_0(tmp_path):
+    quota = tmp_path / "quota.json"
+    quota.write_text(
+        json.dumps(
+            {
+                "contract": "eleven-quota/v1",
+                "updated": datetime.now(UTC).isoformat(timespec="seconds"),
+                "account_left": 0.0,
+                "projects": {"hivewood": {"root": str(tmp_path), "left": 0.0}},
+            }
+        )
+    )
+    listing = tmp_path / "list.yaml"
+    item = {"id": "steps", "prompt": "steps", "fallback": "thud"}
+    listing.write_text(yaml.safe_dump({"sounds": [item]}))
+    done = subprocess.run(
+        ["uv", "run", "--quiet", "--project", str(ASSEMBLY), "assembly", "sfx",
+         "--list", str(listing), "--assets", str(tmp_path)],
+        capture_output=True, text=True, timeout=300, check=False,
+        env={**os.environ, "ASSEMBLY_ELEVEN_QUOTA": str(quota)},
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    assert yaml.safe_load(done.stdout)["sounds"][0]["fallback"] == "thud"
+    assert eleven.made(tmp_path, "steps") is None

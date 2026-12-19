@@ -4,6 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T74 built (his word 2026-12-19) (#129):** the bot held 1.4 GB in swap all day because the
+  daily build voiced lines in its own process (HolosTTS + torch stayed after the build). The
+  cycle now voices in a spawned child (`voices.run_apart`), which gives the memory back.
+  Bot restarted 2026-12-19. Check after the next daily build: `systemctl --user status
+  hivewood` shows memory in tens of MB, not GB.
+
 - **T73 built (his word 2026-12-18, producer T49, assembly T23) (#128):** ElevenLabs gives
   sound and music only, by Hivewood's quota (`producer eleven`, 30% of the month). The director
   may plan eleven new sounds (`sounds/eleven.yaml`: steps, hooves, tail-swish, rooster, ...);

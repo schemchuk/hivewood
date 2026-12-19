@@ -315,7 +315,7 @@ class DailyCycle:
         from hivewood.build import make
         from hivewood.check import run as check
         from hivewood.timing import run as timing
-        from hivewood.voices import run as voices
+        from hivewood.voices import run_apart as voices
 
         try:
             renderer = growth.load(self.root).render

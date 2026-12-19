@@ -229,6 +229,23 @@ def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Cl
     return voice_episode(episode, voices, out_dir, root, engine or Holos())
 
 
+def run_apart(episode_path: Path, root: Path) -> int:
+    """`run` in a child process, for the long-lived bot (T74). HolosTTS pulls torch and the
+    model (~1.6 GB); in the bot's own process that memory stayed after the build and sat in
+    swap all day. A spawned child gives all of it back when it exits. Returns the clip count;
+    a CastError in the child comes back as a CastError here."""
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    ctx = multiprocessing.get_context("spawn")  # a fork would copy the bot, not start clean
+    with ProcessPoolExecutor(max_workers=1, mp_context=ctx) as pool:
+        return pool.submit(_count, episode_path.resolve(), root.resolve()).result()
+
+
+def _count(episode_path: Path, root: Path) -> int:
+    return len(run(episode_path, root))
+
+
 def reel_clips(
     episode: dict[str, Any], voices: dict[str, Voice], out_dir: Path, root: Path
 ) -> list[str]:

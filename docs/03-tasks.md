@@ -1080,3 +1080,12 @@ His words: Hivewood starts using ElevenLabs. Its share is 30% of the month's cre
   bed); a quota run out or an API refusal gives the fallback and the daily build goes on.
 - **Tests:** a build with the quota file saying 0 left renders with the fallbacks; a build
   with credits uses the generated files.
+
+### T74 — The bot gives back the voices' memory (his word 2026-12-19) · size S · **built**
+His words: "перезапусти, взнай причину і виправ проблему". The bot held 1.4 GB in swap all
+day: the daily build voiced the lines in the bot's own process, and HolosTTS (torch and the
+model, peak ~1.6 GB) stayed there after the build.
+- The cycle voices with `voices.run_apart`: `run` in a spawned child process, which gives
+  all its memory back when it exits. `hivewood voices` by hand is unchanged.
+- **Tests:** a CastError in the child reaches the cycle as a CastError; torch never enters
+  the bot (checked by hand on 021: 6 clips, `torch` not in the bot's modules).

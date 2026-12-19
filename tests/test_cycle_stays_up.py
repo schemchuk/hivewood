@@ -158,7 +158,7 @@ def build_with(tmp_path, monkeypatch, failed):
         render = "assembly"
 
     monkeypatch.setattr(hivewood.growth, "load", lambda root: Growth())
-    monkeypatch.setattr(hivewood.voices, "run", lambda *a: None)
+    monkeypatch.setattr(hivewood.voices, "run_apart", lambda *a: 0)
     monkeypatch.setattr(hivewood.timing, "run", lambda *a: None)
     monkeypatch.setattr(hivewood.check, "run", lambda *a: [])
     monkeypatch.setattr(hivewood.build, "make", lambda *a: (tmp_path / "video.mp4", failed))

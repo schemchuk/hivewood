@@ -147,3 +147,10 @@ def test_finish_writes_48k_mono(tmp_path):
     audio.finish(src, dst, audio.fx_filters(pitch=-2, tempo=0.9, hoarse=0.4))
     with wave.open(str(dst)) as w:
         assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (48000, 1, 2)
+
+
+def test_the_bot_voices_in_a_child_and_hears_its_errors(tmp_path):
+    """T74: `run_apart` voices in a spawned child (torch never enters the bot) and a
+    CastError there reaches the bot as a CastError."""
+    with pytest.raises(CastError, match="episode is not valid"):
+        voices.run_apart(tmp_path / "missing" / "episode.yaml", REPO)

@@ -1,69 +1,99 @@
-# T73 (producer T49): what ElevenLabs makes for Hivewood, by its quota (`producer eleven`).
-# Sound and music only: the heroes' voices and lines never come from here.
+# T73, T75 (his word 2026-12-20): every sound and the music come from ElevenLabs, by
+# Hivewood's quota (`producer eleven`). The old synthesized sounds (src/hivewood/sfx.py) are
+# gone. Sound and music only: the heroes' voices and lines never come from here.
 #
-# `sounds`: sounds none of our nine (sounds.yaml) fits. The director may plan them by id;
-# `assembly sfx` makes each once, the first time a plan names it, into `generated/sfx/`
-# of this checkout (reused by every later reel with no call). `fallback` is one of our nine:
-# it plays when the sound is not made (no key, no quota, the API refused).
-# `music`: the brief of every reel's music bed (`assembly music`, as long as the reel).
-# No bed made: the reel has no music (no fallback).
+# `sounds`: the director may plan any of these ids; the writers' line `sfx` names the first
+# nine (sounds.yaml). `assembly sfx` makes each once, the first time a reel needs it, into
+# `generated/sfx/` of this checkout; every later reel reuses it with no call. A plan sound
+# none of these fits (sounds/match.yaml) is made from its own text the same way.
+# Not made (no key, no quota, the API refused): the reel goes without that sound.
+# `music`: every reel's bed (`assembly music`, as long as the reel) and its level: `gain_db`
+# between lines, `duck_db` a further drop while a line plays (the bed comes out as loud as
+# the voices; assembly's own -18 / -10 left it almost unheard, his word 2026-12-20).
 sounds:
+  - id: alarm
+    about: старий будильник дзеленчить
+    prompt: an old wind-up alarm clock ringing hard on its two bells, then stopping
+    duration: 2.0
+  - id: bell
+    about: дзвоник (корова, двері крамниці)
+    prompt: a single clank of a cowbell
+    duration: 1.0
+  - id: thud
+    about: щось важке гупнуло
+    prompt: a heavy sack of grain dropped onto a wooden floor, one dull thud
+    duration: 1.0
+  - id: splash
+    about: бульк у воду
+    prompt: something small dropped into a full bucket of water, a splash
+    duration: 1.0
+  - id: boing
+    about: комічна пружина
+    prompt: a cartoon spring boing, metallic and bouncy
+    duration: 1.0
+  - id: whistle
+    about: свист угору, ідея чи подив
+    prompt: a rising slide whistle, cartoon surprise
+    duration: 1.0
+  - id: creak
+    about: рипить хвіртка чи двері
+    prompt: an old wooden gate creaking open slowly on rusty hinges
+    duration: 1.5
+  - id: crash
+    about: щось розбилося
+    prompt: a clay plate falling and shattering on a stone floor
+    duration: 1.0
+  - id: pop
+    about: чпок, корок чи швидка думка
+    prompt: a cork popping out of a bottle
+    duration: 0.8
   - id: steps
     about: кроки по сільській стежці
     prompt: footsteps of one person walking on a dry dirt village path, light, comic
     duration: 2.0
-    fallback: thud
   - id: hooves
     about: копита коня по втоптаній землі
     prompt: a horse's hooves clopping slowly on packed earth, four-beat walk
     duration: 2.0
-    fallback: thud
   - id: tail-swish
     about: хвіст махнув
     prompt: a single quick swish of a horse tail through the air
     duration: 1.0
-    fallback: whistle
   - id: rooster
     about: півень кукурікає
     prompt: a rooster crowing once in a village yard in the morning
     duration: 2.5
-    fallback: whistle
   - id: dog-bark
     about: пес гавкнув двічі
     prompt: a village dog barking twice from behind a fence
     duration: 1.5
-    fallback: thud
   - id: cow-moo
     about: корова мукає
     prompt: a cow mooing once, long and lazy
     duration: 2.0
-    fallback: bell
   - id: hens
     about: кури кудкудачуть
     prompt: hens clucking and fussing in a farmyard
     duration: 2.0
-    fallback: pop
   - id: slap
     about: комічний ляпас
     prompt: a comic slap on a cheek, cartoon style
     duration: 0.8
-    fallback: pop
   - id: glug
     about: буль-буль з пляшки в чарку
     prompt: liquid glugging from a bottle into a small glass
     duration: 1.5
-    fallback: splash
   - id: fire
     about: тріщить вогонь у печі
     prompt: a wood fire crackling in a clay stove
     duration: 3.0
-    fallback: pop
   - id: wind
     about: вітер над полем
     prompt: a gust of wind over an open field
     duration: 3.0
-    fallback: whistle
 music:
   brief: >-
     light instrumental bed for a Ukrainian village comedy: accordion, fiddle and tsymbaly,
-    playful and warm, medium-slow tempo, sits quietly under speech
+    playful and warm, medium-slow tempo, clear under speech
+  gain_db: -6
+  duck_db: -4

@@ -1089,3 +1089,21 @@ model, peak ~1.6 GB) stayed there after the build.
   all its memory back when it exits. `hivewood voices` by hand is unchanged.
 - **Tests:** a CastError in the child reaches the cycle as a CastError; torch never enters
   the bot (checked by hand on 021: 6 clips, `torch` not in the bot's modules).
+
+### T75 — Every sound from ElevenLabs, the music louder (his word 2026-12-20) · size S · **built**
+His words: "перестань використовувати старі згенеровані звуки, особливо пердячі. маєш елевен
+лабс, генеруй які потрібно. і ще одне: музики майже не чути, зроби в подальшому голоснішу".
+- The nine synthesized sounds (`src/hivewood/sfx.py`) are gone, from assembly's reels and our
+  own fallback render alike. The nine ids stay (the writers' `sfx`, the director's list) and
+  get ElevenLabs prompts in `sounds/eleven.yaml`, beside T73's eleven.
+- A plan sound the catalogue lacks (by id or `sounds/match.yaml` words) is made from its own
+  text the same way: made once into `generated/sfx/`, reused with no call.
+- Not made (no key, no quota, refused): the reel goes without that sound (assembly skips a
+  generated file not there); no fallback to the old sounds.
+- Music: the beds came out as loud as the voices (mean -18.6 dB vs -17.4 dB) and assembly's
+  defaults put them -18 dB, -28 dB under a line. Now `gain_db: -6`, `duck_db: -4`
+  (`sounds/eleven.yaml` `music`, one place to tune).
+- Costs measured on 021-022: a bed ~12.5 credits/s (296 for 24 s), a sound ~10 credits/s.
+- **Tests:** `tests/test_eleven.py` (0 left: every sound named, none made, no old file, no
+  music; with credits: the files and the bed's levels), `tests/test_timing.py` (our render
+  takes a made sound, drops one not made).

@@ -84,5 +84,6 @@ items:
   message_id: 97
   release_tag: reel/021-20261219
 - episode: 022-20261220
-  state: approved
+  state: released
   message_id: 102
+  release_tag: reel/022-20261220

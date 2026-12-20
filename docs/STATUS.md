@@ -10,6 +10,15 @@ Handoff for the next session (updated 2026-12-10).
   Bot restarted 2026-12-19. Check after the next daily build: `systemctl --user status
   hivewood` shows memory in tens of MB, not GB.
 
+- **T75, T76 built (his word 2026-12-20) (#130, #131):** no more old synthesized sounds
+  (`sfx.py` gone, in assembly's reels and our fallback render) and no list of sounds: the
+  director and the writers name any sound in English words, ElevenLabs makes it once into
+  `generated/sfx/` (tuned prompts for common ids in `sounds/eleven.yaml`); not made: the reel
+  goes without it. The music bed is louder: `gain_db -6`, `duck_db -4` (was assembly's -18 /
+  -10, ~29 dB under a line; now ~11 dB). Measured: a bed ~12.5 credits/s, a sound ~10/s.
+  The twenty catalogue sounds were made by hand on 2026-12-20. Next: his ear on the next reel.
+  pytest now keeps only failed tests' tmp folders (`/tmp` filled up again that day).
+
 - **T73 built (his word 2026-12-18, producer T49, assembly T23) (#128):** ElevenLabs gives
   sound and music only, by Hivewood's quota (`producer eleven`, 30% of the month). The director
   may plan eleven new sounds (`sounds/eleven.yaml`: steps, hooves, tail-swish, rooster, ...);

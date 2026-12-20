@@ -16,7 +16,7 @@ The episode:
 - The ending pays off the hook; `loop`: how the last frame leads back into the first.
 - Follow the engine of plain episodes and the endings rule of the show.
 - `action`: one of the poses its own hero can take (the list under the cast); `pause`: seconds of silence before a line, only where
-  the timing needs it; `sfx`: one of the sound effects, only where it adds to the joke.
+  the timing needs it; `sfx`: any sound, a few words in English, only where it adds to the joke.
 - `post`: one or two Ukrainian sentences for the description, no hashtags.
 
 Staging, as in a feature film (his word 2026-12-11: never a troupe marching on for a bow):

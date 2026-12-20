@@ -9,7 +9,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from hivewood import assets, audio, style
-from hivewood.assets import AssetsError, nearest, sound_id
+from hivewood.assets import AssetsError, sound_id
 from hivewood.cli import main
 from hivewood.voices import load_voices, voice_episode
 from test_timing import FakeEngine, wav_seconds, write_wav
@@ -66,14 +66,6 @@ def test_sound_id_spells_as_assembly():
     assert sound_id("рипить") == ""
 
 
-def test_nearest_sound():
-    words = assets.match_words(REPO)
-    assert nearest("creak", OURS, words) == "creak"
-    assert nearest("door creaks", OURS, words) == "creak"
-    assert nearest("a plate shatters", OURS, words) == "crash"
-    assert nearest("distant thunder", OURS, words) is None
-
-
 def test_the_file_validates_and_carries_every_line(root):
     voice(root)
     path, doc, lost = written(root)
@@ -114,7 +106,7 @@ def test_a_clone_without_consent_is_refused(root):
         written(root)
 
 
-def test_plan_sounds_map_to_the_catalogue_and_new_ones_are_made_from_their_text(root):
+def test_plan_sounds_are_the_catalogue_s_or_made_from_their_own_text(root):
     voice(root)
     shots = plan(
         {"id": "s1", "frame": [], "sound": "creak"},
@@ -124,7 +116,8 @@ def test_plan_sounds_map_to_the_catalogue_and_new_ones_are_made_from_their_text(
     path, doc, lost = written(root, shots)
     Draft202012Validator(SCHEMA).validate(doc)
     by_id = {s["id"]: s["audio"] for s in doc["sounds"]}
-    assert by_id["creak"] == by_id["door-creaks"] == "generated/sfx/creak.wav"
+    assert by_id["creak"] == "generated/sfx/creak.wav"  # the catalogue's tuned prompt
+    assert by_id["door-creaks"] == "generated/sfx/door-creaks.wav"  # T76: its own words
     assert by_id["distant-thunder"] == "generated/sfx/distant-thunder.wav"  # T75: made new
     assert lost == []
     assert all(not a.startswith("sounds/") for a in by_id.values())  # no synthesized sound

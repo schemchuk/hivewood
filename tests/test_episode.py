@@ -46,10 +46,16 @@ def test_unknown_pose(world, episode):
     assert error.startswith("line 2: unknown pose 'dance'")
 
 
-def test_unknown_sfx(world, episode):
-    episode["lines"][0]["sfx"] = "trumpet"
+def test_any_sound_in_english_words_is_an_sfx(world, episode):  # T76
+    episode["lines"][0]["sfx"] = "a crayfish whistles on a hill"
+    assert validate(episode, world) == []
+
+
+@pytest.mark.parametrize("sfx", ["свист", "", 5, "x" * 61])
+def test_an_sfx_with_no_english_words_or_too_long_is_refused(world, episode, sfx):
+    episode["lines"][0]["sfx"] = sfx
     [error] = validate(episode, world)
-    assert error.startswith("line 1: unknown sfx 'trumpet'") and "alarm" in error
+    assert error.startswith("line 1: sfx") and "English" in error
 
 
 def test_unknown_scene(world, episode):

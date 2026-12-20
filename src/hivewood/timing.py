@@ -186,8 +186,8 @@ def add_sfx_audio(timeline: dict[str, Any], root: Path, rel_dir: Path) -> None:
         wav = eleven.made(root, sound.id) if sound is not None else None
         if wav is not None:
             (root / rel_dir).mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(wav, root / rel_dir / f"{name}.wav")
-            files[name] = rel_dir / f"{name}.wav"
+            shutil.copyfile(wav, root / rel_dir / wav.name)
+            files[name] = rel_dir / wav.name
     for line in timeline["lines"]:
         line["sfx"] = [ev for ev in line["sfx"] if ev["name"] in files]
         for event in line["sfx"]:

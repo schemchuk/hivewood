@@ -19,12 +19,12 @@ import yaml
 
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
-SOUNDS_PATH = Path("sounds/sounds.yaml")
 EPISODE_FILE = "episode.yaml"
 
 ID_RE = re.compile(r"^\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQUIRED_TEXT = ("title", "source", "hook", "loop", "post")
 # flavour: the source of a flavoured line, "his" or "folk:<id>" (checked in writers.py)
+SFX_MAX = 60  # a line's sound, in English words (T76)
 LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour", "enter", "exit"}
 
 
@@ -35,7 +35,6 @@ class World:
     heroes: frozenset[str]
     poses: frozenset[str]
     scenes: frozenset[str]
-    sounds: frozenset[str] = frozenset()
     # hero -> the poses its rig may take (what the adapter draws); empty: no rig.yaml
     hero_poses: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
@@ -50,14 +49,11 @@ class World:
             scene_names = scenes_mod.scene_names(root, drawn)
         except (style_mod.StyleError, scenes_mod.SceneError) as e:
             raise ValueError(str(e)) from e
-        sounds_path = root / SOUNDS_PATH
-        sounds = _read_yaml(sounds_path) if sounds_path.exists() else {}
         hero_poses = rig_poses(root)
         return cls(
             heroes=frozenset((cast.get("heroes") or {}).keys()),
             poses=frozenset(cast.get("poses") or ()),
             scenes=frozenset(scene_names),
-            sounds=frozenset((sounds.get("sounds") or {}).keys()),
             hero_poses=hero_poses,
         )
 
@@ -204,8 +200,14 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
             )
 
     sfx = line.get("sfx")
-    if sfx is not None and (not isinstance(sfx, str) or sfx not in world.sounds):
-        errors.append(f"{where}: unknown sfx {sfx!r} (known: {_known(world.sounds)})")
+    # T76: any sound at all, a few words in English; ElevenLabs makes it for the reel.
+    if sfx is not None and (
+        not isinstance(sfx, str) or not re.sub(r"[^a-z0-9]+", "", sfx.lower()) or len(sfx) > SFX_MAX
+    ):
+        errors.append(
+            f"{where}: sfx {sfx!r} must be a sound in a few English words"
+            f" (up to {SFX_MAX} characters), e.g. 'door slams'"
+        )
 
     pause = line.get("pause")
     if pause is not None and (

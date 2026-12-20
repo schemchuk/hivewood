@@ -39,7 +39,6 @@ from hivewood.episode import EPISODE_FILE, World, validate
 SPEC = Path("docs/01-spec.md")
 MODEL = Path("docs/virality-model.md")
 CAST = Path("characters/cast.yaml")
-SOUNDS = Path("sounds/sounds.yaml")
 EPISODES = Path("episodes")
 REVIEW_FILE = "review.yaml"
 
@@ -105,6 +104,13 @@ def weights(root: Path) -> tuple[dict[str, int], int]:
     return dict(levers.weights), levers.bar
 
 
+# T76: any sound at all; ElevenLabs makes it for the reel (no list to pick from).
+SFX_NOTE = (
+    'Sound effects (`sfx`): any sound at all, a few words in English, e.g. "door slams",\n'
+    '"a rooster crows", "a crayfish whistles on a hill"; it is made for the reel.\n'
+)
+
+
 def world_block(root: Path) -> str:
     cast = (root / CAST).read_text(encoding="utf-8")
     # Only the scene keys and names: the image rights (T33) are no business of the writer.
@@ -113,11 +119,10 @@ def world_block(root: Path) -> str:
 
     scenes_map = scenes_mod.scene_names(root, style_mod.load(root).scenes == "drawn")
     scenes = yaml.safe_dump({"scenes": scenes_map}, allow_unicode=True, sort_keys=False)
-    sounds = (root / SOUNDS).read_text(encoding="utf-8")
     return (
         f"Cast (`who` keys, poses):\n{cast}\n{hero_poses_block(root)}"
         f"Scenes (`scene` keys):\n{scenes}\n"
-        f"Sound effects (`sfx` keys):\n{sounds}"
+        f"{SFX_NOTE}"
     )
 
 

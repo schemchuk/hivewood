@@ -43,9 +43,8 @@ CAPS = Capabilities(
 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
-    """A repo with one episode, our sounds, a fake director clone and fake beats/assets."""
+    """A repo with one episode, a fake director clone and fake beats/assets."""
     (tmp_path / "sounds").mkdir()
-    shutil.copyfile(REPO / "sounds" / "sounds.yaml", tmp_path / "sounds" / "sounds.yaml")
     folder = tmp_path / "episodes" / ID
     folder.mkdir(parents=True)
     (folder / "episode.yaml").write_text(yaml.safe_dump({"id": ID}), "utf-8")
@@ -201,12 +200,10 @@ def test_the_lever_own_skips_assembly(root):
     assert build.fallback_note(root, ID) == ""  # an old note never reaches today's preview
 
 
-def test_the_director_gets_exactly_our_sounds(root):
+def test_the_director_may_plan_any_sound(root):  # T76: no list of sounds
     build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]))
     args = (root / "director-args.txt").read_text().splitlines()
-    ours = list(yaml.safe_load((REPO / "sounds" / "sounds.yaml").read_text("utf-8"))["sounds"])
-    assert args[args.index("--sounds") + 1].split(",") == ours
-    assert args.count("--sounds") == 1
+    assert "--sounds" not in args
     avoid = [args[i + 1] for i, a in enumerate(args) if a == "--avoid"]
     assert avoid == ["angle:overhead,pov", "move:crane,orbit"]
     assert "--moves" not in args  # classic: no movements to tell
@@ -238,7 +235,7 @@ def test_drawn_tells_the_director_our_movements(root, monkeypatch):
     build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]), "drawn")
     args = director_args(root)
     assert args[args.index("--moves") + 1] == "walk"  # the rig's moves that assembly renders
-    assert args.index("--sounds") < args.index("--moves") < args.index("--out")
+    assert args.index("--moves") < args.index("--out")
 
 
 def test_drawn_with_an_assembly_that_has_no_movements_fails_by_name(root, caplog):
@@ -251,12 +248,6 @@ def test_drawn_with_an_assembly_that_has_no_movements_fails_by_name(root, caplog
     assert failed.stage == "assembly" and "meet none of assembly's movements" in failed.reason
     assert not (root / "director-args.txt").exists()  # the director was never asked
     assert len(calls) == 1  # the fallback render still ran
-
-
-def test_sound_ids_come_from_the_file(tmp_path):
-    (tmp_path / "sounds").mkdir()
-    (tmp_path / "sounds" / "sounds.yaml").write_text("sounds:\n  knock: стук\n  moo: му\n")
-    assert build.sound_ids(tmp_path) == ["knock", "moo"]
 
 
 def test_the_reason_is_taken_from_assemblys_record():
@@ -295,15 +286,11 @@ def test_an_ordinary_failure_is_not_blocked(root, monkeypatch):
     assert failed.blocked == ""
 
 
-def test_elevenlabs_sounds_reach_the_director_and_music_comes_before_the_render(root):
+def test_music_comes_before_the_render(root):
     shutil.copyfile(REPO / "sounds" / "eleven.yaml", root / "sounds" / "eleven.yaml")
     engine = Engine()
     video, failed = build.make(
         root, episode(root), "assembly", lambda: None, engine, own_render([])
     )
     assert failed is None and video.read_bytes() == b"assembly video"
-    args = director_args(root)
-    planned = args[args.index("--sounds") + 1].split(",")
-    ours = list(yaml.safe_load((REPO / "sounds" / "sounds.yaml").read_text("utf-8"))["sounds"])
-    assert planned[: len(ours)] == ours and "steps" in planned and "hooves" in planned
     assert [c[0][0] for c in engine.calls] == ["music", "render"]  # no plan sound: no sfx

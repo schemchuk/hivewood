@@ -41,7 +41,6 @@ __all__ = [
     "StageError",
     "fallback_note",
     "make",
-    "sound_ids",
     "through_assembly",
 ]
 
@@ -53,7 +52,6 @@ VIDEO = "video.mp4"
 RECORD = "video.mp4.render.json"  # assembly's record, next to the video
 STAMP = "video.mp4.hash"  # our own render's cache stamp
 FALLBACK = "render.fallback.txt"
-SOUNDS_YAML = Path("sounds/sounds.yaml")
 # A shot field of the director's plan and the capabilities list that says what assembly renders.
 AVOID_FIELDS = {
     "size": "sizes",
@@ -79,16 +77,6 @@ class StageError(Exception):
         # T57: Claude is logged out or out of its limit: the line for Volodymyr, else empty
         self.blocked = blocked
         super().__init__(f"{stage}: {self.reason}")
-
-
-def sound_ids(root: Path) -> list[str]:
-    """The sound ids the director may plan, read from files (never typed in code): our nine
-    (`sounds/sounds.yaml`), then those ElevenLabs may make (`sounds/eleven.yaml`, T73)."""
-    from hivewood import eleven
-
-    data = yaml.safe_load((root / SOUNDS_YAML).read_text(encoding="utf-8")) or {}
-    ours = list(data.get("sounds") or {})
-    return ours + [i for i in eleven.sound_ids(root) if i not in ours]
 
 
 def vocabulary(home: Path) -> dict[str, list[str]]:
@@ -141,7 +129,6 @@ def director_command(
     uv: str,
     script: Path,
     plan: Path,
-    sounds: list[str],
     avoid: list[str],
     moves: list[str],
     style: str | None = None,
@@ -152,7 +139,6 @@ def director_command(
         cmd += ["--style", style]
     for item in avoid:
         cmd += ["--avoid", item]
-    cmd += ["--sounds", ",".join(sounds)]
     if moves:
         cmd += ["--moves", ",".join(moves)]
     for reel_plan, reel_script in reuse:  # director T27: a moment keeps its reel's shots
@@ -185,7 +171,6 @@ def direct(
         uv,
         script.resolve(),
         plan.resolve(),
-        sound_ids(root),
         avoid,
         moves,
         director_style,

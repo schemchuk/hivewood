@@ -127,10 +127,13 @@ def build_reel(root: Path, engine) -> dict:
     return yaml.safe_load(path.read_text("utf-8"))
 
 
-def test_every_sound_is_elevenlabs_and_the_nine_come_first():
+def test_every_sound_is_elevenlabs_and_any_text_is_one():
     found = eleven.load(REPO)
-    assert list(found.sounds)[: len(OURS)] == OURS  # the writers' nine, now ElevenLabs'
-    assert build.sound_ids(REPO) == list(found.sounds)
+    assert list(found.sounds)[: len(OURS)] == OURS  # tuned prompts for the old ids
+    rak = eleven.resolve(REPO, "a crayfish whistles on a hill")  # T76: any sound at all
+    assert rak.id == "a-crayfish-whistles-on-a-hill" and "crayfish whistles" in rak.prompt
+    assert eleven.resolve(REPO, "door creaks").id == "door-creaks"  # its own words, no list
+    assert eleven.resolve(REPO, "свист") is None  # no English words: no id
     for sound in found.sounds.values():
         assert sound.prompt and (sound.duration is None or 0.5 <= sound.duration <= 30)
     assert found.brief and found.levels == {"gain_db": -6.0, "duck_db": -4.0}

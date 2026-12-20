@@ -44,8 +44,6 @@ PROFILES = {
 }
 OUT = Path("out")
 FILE = "assets.yaml"
-SOUNDS_YAML = Path("sounds/sounds.yaml")
-MATCH_YAML = Path("sounds/match.yaml")
 CONSENT = Path("consent")
 DEFAULT_POSE = "talking"  # assembly's default when a line names none
 
@@ -61,27 +59,6 @@ class AssetsError(Exception):
 def sound_id(text: str) -> str:
     """The sound id assembly asks for a plan's `sound` text (assembly `check.sound_id`)."""
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def match_words(root: Path) -> dict[str, list[str]]:
-    path = root / MATCH_YAML
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
-    return {key: list(words or ()) for key, words in ((data or {}).get("match") or {}).items()}
-
-
-def nearest(text: str, ours: list[str], words: dict[str, list[str]]) -> str | None:
-    """Which of our sounds fits a plan's sound text: its own id, else the one sharing most
-    words with it (first in sounds.yaml on a tie), else None."""
-    wanted = sound_id(text)
-    if wanted in ours:
-        return wanted
-    tokens = set(wanted.split("-")) - {""}
-    best, score = None, 0
-    for key in ours:
-        hits = len(tokens & ({key} | set(words.get(key, ()))))
-        if hits > score:
-            best, score = key, hits
-    return best
 
 
 def plan_sounds(plan: dict[str, Any] | None) -> list[str]:

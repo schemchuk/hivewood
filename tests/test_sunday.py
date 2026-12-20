@@ -221,7 +221,7 @@ def test_the_long_script_for_the_director_has_parts_and_reuses_the_reels(root, d
     where = beats.places(doc, episode)
     assert where["p3b1"] == "well" and where["p5b1"] == "tavern"
     cmd = build.director_command(
-        root, "uv", doc_path, root / "plan.json", ["pop"], [], [], beats.STYLE_LONG, reuse
+        root, "uv", doc_path, root / "plan.json", [], [], beats.STYLE_LONG, reuse
     )
     assert cmd[cmd.index("--style") + 1] == "lively-comedy-long"
     assert cmd[cmd.index("--reuse") + 1 : cmd.index("--reuse") + 3] == [

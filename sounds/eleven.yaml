@@ -2,10 +2,10 @@
 # Hivewood's quota (`producer eleven`). The old synthesized sounds (src/hivewood/sfx.py) are
 # gone. Sound and music only: the heroes' voices and lines never come from here.
 #
-# `sounds`: the director may plan any of these ids; the writers' line `sfx` names the first
-# nine (sounds.yaml). `assembly sfx` makes each once, the first time a reel needs it, into
-# `generated/sfx/` of this checkout; every later reel reuses it with no call. A plan sound
-# none of these fits (sounds/match.yaml) is made from its own text the same way.
+# Any sound at all (T76, his word 2026-12-20): the writers' line `sfx` and the director's
+# shot `sound` are free text in English. `sounds` below only tunes the prompt of common ids;
+# any other text is made from its own words. `assembly sfx` makes each once, the first time a
+# reel needs it, into `generated/sfx/` of this checkout; every later reel reuses it.
 # Not made (no key, no quota, the API refused): the reel goes without that sound.
 # `music`: every reel's bed (`assembly music`, as long as the reel) and its level: `gain_db`
 # between lines, `duck_db` a further drop while a line plays (the bed comes out as loud as

@@ -1107,3 +1107,16 @@ His words: "перестань використовувати старі зге�
 - **Tests:** `tests/test_eleven.py` (0 left: every sound named, none made, no old file, no
   music; with credits: the files and the bed's levels), `tests/test_timing.py` (our render
   takes a made sound, drops one not made).
+
+### T76 — Any sound at all (his word 2026-12-20) · size S · **built**
+His words: "чому ти так доєбався до цих звуків, ти ж можеш тепер рендити будь який звук, коли
+тобі завгодно, навіть свист рака на горі".
+- No list of sounds any more: the director gets no `--sounds`, the writers are told "any
+  sound, a few words in English" (`writers.SFX_NOTE`, `prompts/script.md`), the episode check
+  takes any `sfx` with English words up to 60 characters. `sounds/sounds.yaml` and
+  `sounds/match.yaml` are gone.
+- A sound is the catalogue's (`sounds/eleven.yaml`, tuned prompts for common ids) by id,
+  else made from its own words; made once into `generated/sfx/`, reused with no call.
+- Also: pytest keeps only a failed test's tmp folder (the 7.5 GB tmpfs `/tmp` filled up again
+  on 2026-12-20 and broke a run of ElevenLabs calls).
+- **Tests:** `tests/test_episode.py`, `tests/test_eleven.py`, `tests/test_build.py`.

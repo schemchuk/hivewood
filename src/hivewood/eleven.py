@@ -4,10 +4,10 @@ Hivewood's share of the month's ElevenLabs credits is counted by the producer
 (`producer eleven`, `~/.local/share/producer/elevenlabs-quota.json`); assembly checks it before
 every call. ElevenLabs gives sound and music only: the heroes' voices and lines never change.
 
-- `sounds/eleven.yaml` `sounds`: every sound a reel may use (the writers' nine, then `steps`,
-  `hooves`, ...). The old synthesized sounds are gone (T75, his word 2026-12-20). A reel's
-  sound (a line's `sfx`, a plan's `sound` text) is the catalogue's by id, else by the words of
-  `sounds/match.yaml`, else a new one made from the plan's own text (`resolve`). The first
+- Any sound at all (T76, his word 2026-12-20): the writers' `sfx` and the director's `sound`
+  are free text in English. The old synthesized sounds are gone (T75). A reel's sound is the
+  catalogue's (`sounds/eleven.yaml` `sounds`, tuned prompts for common ids) by id, else a new
+  one made from its own text (`resolve`). The first
   reel that needs one makes it once with `assembly sfx --list ... --assets <checkout>` into
   `generated/sfx/` of this checkout (the producer counts the files under the checkout as
   Hivewood's); every later reel reuses it with no call. A reel's folder gets a copy whose
@@ -84,10 +84,10 @@ def sound_ids(root: Path) -> list[str]:
 
 
 def resolve(root: Path, text: str, catalogue: Catalogue | None = None) -> Sound | None:
-    """The sound for a line's `sfx` or a plan's `sound` text: the catalogue's by id, else the
-    one whose `sounds/match.yaml` words fit, else a new one made from the text itself.
+    """The sound for a line's `sfx` or a plan's `sound` text: the catalogue's by id (its
+    tuned prompt), else a new one made from the text itself (T76: any sound at all).
     None: the text spells no id (assembly's `sound_id` is empty)."""
-    from hivewood.assets import match_words, nearest, sound_id
+    from hivewood.assets import sound_id
 
     found = catalogue or load(root)
     key = sound_id(text)
@@ -95,9 +95,6 @@ def resolve(root: Path, text: str, catalogue: Catalogue | None = None) -> Sound 
         return None
     if key in found.sounds:
         return found.sounds[key]
-    fit = nearest(text, list(found.sounds), match_words(root))
-    if fit is not None:
-        return found.sounds[fit]
     return Sound(key, NEW_PROMPT.format(text=text.strip()), None)
 
 

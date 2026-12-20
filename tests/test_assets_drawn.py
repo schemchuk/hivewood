@@ -19,7 +19,8 @@ REPO = Path(__file__).resolve().parents[1]
 PILOT = "pilot/900-opanas-u-khati"
 SCHEMA = json.loads((REPO / "tests/fixtures/assembly/assets.v1.json").read_text("utf-8"))
 # sha256 of the classic reel's assets.yaml of episodes/000-sample, made before T51.
-CLASSIC_SHA = "397d4e3cd67dbf1dd35ac08f9460e66d5fa46975055fc04f8633db2f345fd064"
+# T75: the sample's alarm became ElevenLabs' (the old synthesized sound is gone)
+CLASSIC_SHA = "02f74d130d34069badbe522e4513723b197239fddd8c3538aeb770ae0860eda8"
 
 
 @pytest.fixture
@@ -181,7 +182,8 @@ def test_classic_assets_are_byte_identical(root):
     path = voiced(root, "episodes/000-sample")
     out, _ = assets.write(root, path)
     assert hashlib.sha256(out.read_bytes()).hexdigest() == CLASSIC_SHA
-    assert yaml.safe_load(out.read_text("utf-8"))["contract"] == "assets/v1.2"
+    # T75: the sample's alarm is ElevenLabs' (assets/v1.4), no longer a synthesized sound
+    assert yaml.safe_load(out.read_text("utf-8"))["contract"] == "assets/v1.4"
 
 
 # --- T54: the walk has a direction ---

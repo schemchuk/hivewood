@@ -104,6 +104,10 @@ def test_lines_follow_each_other_with_breath_and_pause():
 
 def test_sample_episode_gets_a_timeline(root, capsys):
     voice(root, 3.0)
+    made = root / "generated/sfx"  # T75: the alarm ElevenLabs made (no synthesized sounds)
+    made.mkdir(parents=True)
+    write_wav(made / "alarm.wav", 1.5)
+    (made / "alarm.gen.json").write_text("{}")
     assert main(["timing", str(root / EP), "--root", str(root)]) == 0
     tl = json.loads((root / "out/000-sample/timeline.json").read_text("utf-8"))
     assert tl["fps"] == FPS and tl["episode"] == "000-sample" and len(tl["lines"]) == 4
@@ -119,6 +123,14 @@ def test_sample_episode_gets_a_timeline(root, capsys):
         "audio": "work/000-sample/sfx/alarm.wav",
     }
     assert wav_seconds(root / alarm["audio"]) > 1
+
+
+def test_a_sound_not_made_is_left_out_of_the_timeline(root):
+    voice(root, 3.0)
+    assert main(["timing", str(root / EP), "--root", str(root)]) == 0
+    tl = json.loads((root / "out/000-sample/timeline.json").read_text("utf-8"))
+    assert all(line["sfx"] == [] for line in tl["lines"])  # no old synthesized alarm
+    assert not (root / "work/000-sample/sfx").exists()
 
 
 def test_too_long_episode_fails_with_its_length(root, capsys):

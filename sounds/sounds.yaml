@@ -1,5 +1,6 @@
-# Sound effects the writers may name in a line's `sfx` (task T10b). Synthesized in
-# src/hivewood/sfx.py, one function per name; the sound starts with its line.
+# Sound effects the writers may name in a line's `sfx` (task T10b); the sound starts with its
+# line. Made by ElevenLabs from the prompts in sounds/eleven.yaml (T75, his word 2026-12-20:
+# the old synthesized ones are gone).
 sounds:
   alarm: старий будильник дзеленчить
   bell: дзвоник (корова, двері крамниці)

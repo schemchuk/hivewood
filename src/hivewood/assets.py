@@ -14,10 +14,8 @@ assembly reads only files inside the yaml's folder:
   `audio` (the voiced clip, refused when missing or stale), `pose` from the line's
   `action` and `mouth` (the same lip levels as our own render);
 - `sounds`: the episode's own `sfx` and every `sound` text of the plan, each id spelled as
-  assembly asks (`sound_id`) and pointing to the one of our nine that fits
-  (`sounds/match.yaml`); a text that fits none is left out, so `assembly check` names it.
-  A sound of `sounds/eleven.yaml` (T73) is the file ElevenLabs made, copied in with its
-  `fallback` (one of our nine, also listed); not made yet: that fallback's file under its id.
+  assembly asks (`sound_id`), all made by ElevenLabs (T73, T75: `eleven.needed`): the file
+  copied in from `generated/sfx/`, or, not made yet, named all the same (assembly skips it).
 
 Every asset carries its rights; a voice cloned from a person's recording needs that
 person's file in `consent/`.
@@ -51,13 +49,6 @@ MATCH_YAML = Path("sounds/match.yaml")
 CONSENT = Path("consent")
 DEFAULT_POSE = "talking"  # assembly's default when a line names none
 
-SOUND_RIGHTS = {
-    "source": "synthesized in code by Claude for Hivewood (src/hivewood/sfx.py)",
-    "licence": "own",
-    "commercial": True,
-    "ai_generated": True,
-}
-
 
 class AssetsError(Exception):
     """Raised with every problem found, one message per row."""
@@ -70,11 +61,6 @@ class AssetsError(Exception):
 def sound_id(text: str) -> str:
     """The sound id assembly asks for a plan's `sound` text (assembly `check.sound_id`)."""
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def our_sounds(root: Path) -> list[str]:
-    data = yaml.safe_load((root / SOUNDS_YAML).read_text(encoding="utf-8")) or {}
-    return list(data.get("sounds") or {})
 
 
 def match_words(root: Path) -> dict[str, list[str]]:
@@ -157,7 +143,6 @@ def build(
     """Copy the reel's files into `out/<id>/` and return the yaml's path and contents.
     `style_override` is a pilot build's `--style` (T39); drawn art that is missing fails here."""
     from hivewood.episode import episode_file
-    from hivewood.sfx import write_sfx
 
     errors = validate_path(episode_path, root)
     if errors:
@@ -244,37 +229,17 @@ def build(
         }
         voice_entries.append(entry | voice_rights(root, voices[line["who"]]))
 
-    ours, words = our_sounds(root), match_words(root)
-    generated = eleven.load(root).sounds
-    wanted = {line["sfx"]: line["sfx"] for line in lines if line.get("sfx")}
-    made: dict[str, dict[str, Any]] = {}  # T73: a sound ElevenLabs made, copied in
-    for text in plan_sounds(plan):
-        key = sound_id(text)
-        if key and key not in ours and key in generated:
-            if key not in made and eleven.made(root, key) is not None:
-                try:
-                    made[key] = eleven.copy_into(root, base, key)
-                except (OSError, ValueError) as e:  # never a failure: the fallback plays
-                    eleven.log.warning("%s not copied (%s): its fallback plays", key, e)
-            fallback = generated[key].fallback  # plays when the file is not made (or lost)
-            if key in made:
-                wanted.setdefault(fallback, fallback)
-            else:
-                wanted.setdefault(key, fallback)
-            continue
-        fit = nearest(text, ours, words)
-        if fit is not None and key:
-            wanted.setdefault(key, fit)
-    files = write_sfx(set(wanted.values()), base / "sounds") if wanted else {}
+    # T75: every sound is ElevenLabs' (the old synthesized ones are gone); one not made yet is
+    # named all the same and assembly skips it.
     sound_entries = [
-        {"id": key, "audio": f"sounds/{files[fit].name}"} | SOUND_RIGHTS
-        for key, fit in wanted.items()
-    ] + list(made.values())
+        eleven.entry(root, base, asked, sound)
+        for asked, sound in eleven.needed(root, lines, plan).items()
+    ]
 
     contract = CONTRACT_DRAWN if chosen.drawn else CONTRACT
     doc: dict[str, Any] = {
-        # a sound's `fallback` is assets/v1.4 (T73)
-        "contract": eleven.at_least(contract, 4) if made else contract,
+        # a generated sound is assets/v1.4 (T73)
+        "contract": eleven.at_least(contract, 4) if sound_entries else contract,
         "project": PROJECT,
         "profiles": PROFILES,
         "heroes": heroes.entries(root, base, cast, drawn_heroes),

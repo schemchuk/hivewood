@@ -1,7 +1,7 @@
-"""T73: sound and music from ElevenLabs by its quota; a fallback, never a failure.
+"""T73, T75: every sound and the music from ElevenLabs by its quota; never a failure.
 
 The fake engine plays assembly T23: with the quota file saying 0 left it makes nothing and
-prints the entry with its fallback (exit 0); with credits it writes the WAV and its sidecar.
+prints the entry (exit 0); with credits it writes the WAV and its sidecar.
 One test runs the real assembly clone (when this machine has one) with a 0-left quota file.
 """
 
@@ -83,10 +83,7 @@ class Quota:
                     wav = folder / "generated/sfx" / f"{item['id']}.wav"
                     tone(wav)
                     sidecar(wav, "sound")
-                entries.append(
-                    {"id": item["id"], "audio": f"generated/sfx/{item['id']}.wav"}
-                    | {"fallback": item["fallback"]}
-                )
+                entries.append({"id": item["id"], "audio": f"generated/sfx/{item['id']}.wav"})
             return yaml.safe_dump({"sounds": entries})
         if args[0] == "music":
             folder = Path(args[args.index("--assets") + 1]).parent
@@ -111,50 +108,59 @@ SHOTS = plan(
     {"id": "s1", "frame": [], "sound": "steps"},
     {"id": "s2", "frame": [], "sound": "creak"},
     {"id": "s3", "frame": [], "sound": "cow moo"},
+    {"id": "s4", "frame": [], "sound": "distant thunder"},
 )
+# The sample's line `sfx` is `alarm`; then the plan's sounds; thunder is made from its text.
+ASKED = ["alarm", "steps", "creak", "cow-moo", "distant-thunder"]
 
 
-def build_reel(root: Path, engine: Quota) -> dict:
+def build_reel(root: Path, engine) -> dict:
     """What `through_assembly` does around the director: sounds, assets, music."""
     plan_path = root / "out" / ID / "shotplan.json"
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(json.dumps(SHOTS), "utf-8")
-    build.eleven_sounds(engine, root, plan_path)
+    episode = yaml.safe_load((root / EP / "episode.yaml").read_text("utf-8"))
+    build.eleven_sounds(engine, root, plan_path, episode)
     path, lost = assets.write(root, root / EP, plan_path)
     eleven.add_music(engine, root, plan_path, path)
     assert lost == []
     return yaml.safe_load(path.read_text("utf-8"))
 
 
-def test_the_catalogue_is_sound_only_and_falls_back_to_our_nine():
+def test_every_sound_is_elevenlabs_and_the_nine_come_first():
     found = eleven.load(REPO)
-    assert found.sounds and found.brief
+    assert list(found.sounds)[: len(OURS)] == OURS  # the writers' nine, now ElevenLabs'
+    assert build.sound_ids(REPO) == list(found.sounds)
     for sound in found.sounds.values():
-        assert sound.id not in OURS and sound.fallback in OURS
-        assert sound.duration is None or 0.5 <= sound.duration <= 30
-    assert build.sound_ids(REPO) == OURS + list(found.sounds)
+        assert sound.prompt and (sound.duration is None or 0.5 <= sound.duration <= 30)
+    assert found.brief and found.levels == {"gain_db": -6.0, "duck_db": -4.0}
+    assert not (REPO / "src/hivewood/sfx.py").exists()  # the synthesized sounds are gone
 
 
-def test_quota_0_left_renders_with_the_fallbacks(root, caplog):
+def test_quota_0_left_renders_without_the_sounds_and_music(root, caplog):
     voice(root)
     (root / ".env").write_text("ELEVENLABS_API_KEY=fixture\n")
     engine = Quota(left=0)
     with caplog.at_level(logging.WARNING, logger="hivewood.eleven"):
         doc = build_reel(root, engine)
     Draft202012Validator(SCHEMA).validate(doc)
-    by_id = {s["id"]: s for s in doc["sounds"]}
-    assert by_id["steps"]["audio"] == "sounds/thud.wav"  # the fallback's own file
-    assert by_id["cow-moo"]["audio"] == "sounds/bell.wav"
-    assert by_id["creak"]["audio"] == "sounds/creak.wav"  # one of our nine: never generated
+    base = root / "out" / ID
+    assert [s["id"] for s in doc["sounds"]] == ASKED
+    for sound in doc["sounds"]:  # named, still to come: assembly skips a missing generated file
+        assert sound["audio"].startswith("generated/sfx/") and "ElevenLabs" in sound["source"]
+        assert not (base / sound["audio"]).exists() and "fallback" not in sound
+    assert not (base / "sounds").exists()  # no old synthesized sound anywhere
     assert "music" not in doc  # no bed made: no music
-    assert not (root / "out" / ID / ".env").exists()  # the link to the key is gone
-    assert "fallbacks play" in caplog.text and "no music" in caplog.text
+    assert not (base / ".env").exists()  # the link to the key is gone
+    assert "goes without" in caplog.text and "no music" in caplog.text
     asked = yaml.safe_load((root / eleven.LIST).read_text("utf-8"))["sounds"]
-    assert [s["id"] for s in asked] == ["steps", "cow-moo"]
+    assert [s["id"] for s in asked] == ASKED
+    thunder = asked[-1]
+    assert "distant thunder" in thunder["prompt"] and "duration" not in thunder
     assert [c[0] for c in engine.calls] == ["sfx", "music"]
 
 
-def test_with_credits_the_generated_files_are_used(root):
+def test_with_credits_the_generated_files_are_used_and_the_bed_is_loud(root):
     voice(root)
     (root / ".env").write_text("ELEVENLABS_API_KEY=fixture\n")
     engine = Quota(left=11960)
@@ -163,14 +169,14 @@ def test_with_credits_the_generated_files_are_used(root):
     base = root / "out" / ID
     by_id = {s["id"]: s for s in doc["sounds"]}
     steps = by_id["steps"]
-    assert steps["audio"] == "generated/sfx/steps.wav" and steps["fallback"] == "thud"
-    assert steps["ai_generated"] is True and "ElevenLabs" in steps["source"]
-    assert by_id["thud"]["audio"] == "sounds/thud.wav"  # the fallback is a sound of the reel
+    assert steps["audio"] == "generated/sfx/steps.wav" and steps["ai_generated"] is True
     assert (base / steps["audio"]).read_bytes() == (root / "generated/sfx/steps.wav").read_bytes()
+    assert all((base / s["audio"]).is_file() for s in doc["sounds"])
     copy = json.loads((base / "generated/sfx/steps.gen.json").read_text("utf-8"))
     assert copy["credits"] == 0.0 and copy["credits_measured"] is False  # counted once
-    assert doc["music"][0]["audio"] == "generated/music/bed.wav"
-    assert (base / "generated/music/bed.wav").is_file()
+    bed = doc["music"][0]
+    assert bed["audio"] == "generated/music/bed.wav" and (base / bed["audio"]).is_file()
+    assert (bed["gain_db"], bed["duck_db"]) == (-6.0, -4.0)  # louder than assembly's -18 / -10
     assert doc["contract"] == "assets/v1.4"
     assert engine.env_seen and not (base / ".env").exists()
 
@@ -181,7 +187,7 @@ def test_a_made_sound_is_reused_with_no_call(root):
     again = Quota(left=0)
     doc = build_reel(root, again)
     assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "generated/sfx/steps.wav"
-    assert [c[0] for c in again.calls] == ["music"]  # no sfx call: both sounds are made
+    assert [c[0] for c in again.calls] == ["music"]  # no sfx call: every sound is made
 
 
 def test_a_broken_engine_never_fails_the_build(root):
@@ -191,21 +197,14 @@ def test_a_broken_engine_never_fails_the_build(root):
         def run(self, *args, timeout):
             raise RuntimeError("network down")
 
-    plan_path = root / "out" / ID / "shotplan.json"
-    plan_path.parent.mkdir(parents=True, exist_ok=True)
-    plan_path.write_text(json.dumps(SHOTS), "utf-8")
-    build.eleven_sounds(Broken(), root, plan_path)
-    path, _ = assets.write(root, root / EP, plan_path)
-    assert eleven.add_music(Broken(), root, plan_path, path) is False
-    doc = yaml.safe_load(path.read_text("utf-8"))
-    assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "sounds/thud.wav"
+    doc = build_reel(root, Broken())
+    assert [s["id"] for s in doc["sounds"]] == ASKED and "music" not in doc
 
 
 def test_no_catalogue_no_call(tmp_path):
     engine = Quota(left=100)
     (tmp_path / "plan.json").write_text(json.dumps(SHOTS))
     (tmp_path / "assets.yaml").write_text("contract: assets/v1.2\n")
-    eleven.make_sounds(engine, tmp_path, SHOTS, OURS)
     made = eleven.add_music(engine, tmp_path, tmp_path / "plan.json", tmp_path / "assets.yaml")
     assert made is False
     assert engine.calls == []
@@ -238,7 +237,7 @@ def test_the_real_assembly_with_0_left_makes_nothing_and_exits_0(tmp_path):
         )
     )
     listing = tmp_path / "list.yaml"
-    item = {"id": "steps", "prompt": "steps", "fallback": "thud"}
+    item = {"id": "steps", "prompt": "steps"}
     listing.write_text(yaml.safe_dump({"sounds": [item]}))
     done = subprocess.run(
         ["uv", "run", "--quiet", "--project", str(ASSEMBLY), "assembly", "sfx",
@@ -247,5 +246,5 @@ def test_the_real_assembly_with_0_left_makes_nothing_and_exits_0(tmp_path):
         env={**os.environ, "ASSEMBLY_ELEVEN_QUOTA": str(quota)},
     )  # fmt: skip
     assert done.returncode == 0, done.stderr
-    assert yaml.safe_load(done.stdout)["sounds"][0]["fallback"] == "thud"
+    assert yaml.safe_load(done.stdout)["sounds"][0]["id"] == "steps"
     assert eleven.made(tmp_path, "steps") is None

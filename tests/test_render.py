@@ -11,7 +11,6 @@ import pytest
 
 from hivewood import render
 from hivewood.render import ENTER, EXIT, RenderError, fingerprint, load_timeline, stage, staged
-from hivewood.sfx import write_sfx
 from hivewood.style import Style
 
 REPO = Path(__file__).resolve().parents[1]
@@ -36,7 +35,8 @@ def make_root(tmp_path: Path, seconds: float = 0.9) -> tuple[Path, dict]:
     voices.mkdir(parents=True)
     write_wav(voices / "00-opanas-a.wav", seconds)
     write_wav(voices / "01-stepan-b.wav", seconds)
-    write_sfx({"pop"}, tmp_path / "work" / "t" / "sfx")
+    (tmp_path / "work" / "t" / "sfx").mkdir()
+    write_wav(tmp_path / "work" / "t" / "sfx" / "pop.wav", 0.3)  # a made sound (T75)
     timeline = {
         "format": 1,
         "episode": "t",

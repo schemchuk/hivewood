@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import wave
 from array import array
 from dataclasses import dataclass
@@ -173,19 +174,24 @@ def check_length(timeline: dict[str, Any], low: float, high: float) -> None:
 
 
 def add_sfx_audio(timeline: dict[str, Any], root: Path, rel_dir: Path) -> None:
-    """Synthesize the effects the timeline names (T10b) and give each event its `audio`."""
-    from hivewood.sfx import write_sfx
+    """Give each effect the timeline names (T10b) its `audio`: the sound ElevenLabs made
+    (T75, the old synthesized ones are gone), copied to `rel_dir`. One not made yet is
+    dropped: the reel goes without it."""
+    from hivewood import eleven
 
     names = {event["name"] for line in timeline["lines"] for event in line["sfx"]}
-    if not names:
-        return
-    try:
-        paths = write_sfx(names, root / rel_dir)
-    except KeyError as e:
-        raise TimingError([str(e.args[0])]) from e
+    files: dict[str, Path] = {}
+    for name in names:
+        sound = eleven.resolve(root, name)
+        wav = eleven.made(root, sound.id) if sound is not None else None
+        if wav is not None:
+            (root / rel_dir).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(wav, root / rel_dir / f"{name}.wav")
+            files[name] = rel_dir / f"{name}.wav"
     for line in timeline["lines"]:
+        line["sfx"] = [ev for ev in line["sfx"] if ev["name"] in files]
         for event in line["sfx"]:
-            event["audio"] = (rel_dir / paths[event["name"]].name).as_posix()
+            event["audio"] = files[event["name"]].as_posix()
 
 
 def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:

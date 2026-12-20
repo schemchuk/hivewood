@@ -9,7 +9,7 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
    `sounds/sounds.yaml`, director#22, and of `sounds/eleven.yaml`, T73) and, with the drawn
    style, only our movements (`--moves`: the rig file's, as far as assembly renders them,
    director T17);
-3. `assembly sfx` makes the plan's ElevenLabs sounds not made yet (T73, by its quota);
+3. `assembly sfx` makes the reel's sounds not made yet (T73, T75: all from ElevenLabs);
 4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
    its music bed (T73); neither ever fails the build: a fallback sound, or no music;
 5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
@@ -253,8 +253,8 @@ def through_assembly(
         place_shots(plan, script, episode)
     else:
         direct(root, script, plan, caps, style)
-    # T73: the plan's sounds none of our nine fits, from ElevenLabs by its quota (never fails)
-    eleven_sounds(engine, root, plan)
+    # T73, T75: every sound of the reel from ElevenLabs by its quota (never fails)
+    eleven_sounds(engine, root, plan, episode)
 
     try:
         yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
@@ -296,18 +296,17 @@ def through_assembly(
     return video
 
 
-def eleven_sounds(engine: object, root: Path, plan: Path) -> None:
-    """Make the plan's ElevenLabs sounds not made yet (T73); never raises."""
-    from hivewood import assets as assets_mod
+def eleven_sounds(engine: object, root: Path, plan: Path, episode: dict) -> None:
+    """Make every sound of the reel not made yet, by ElevenLabs (T73, T75); never raises."""
     from hivewood import eleven
 
     try:
         doc = json.loads(plan.read_text(encoding="utf-8"))
-        ours = assets_mod.our_sounds(root)
-    except (OSError, ValueError) as e:
+        sounds = list(eleven.needed(root, episode.get("lines") or [], doc).values())
+    except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("ElevenLabs sounds skipped: %s", e)
         return
-    eleven.make_sounds(engine, root, doc, ours)
+    eleven.make_sounds(engine, root, sounds)
 
 
 def place_shots(plan: Path, script: Path, episode: dict) -> None:

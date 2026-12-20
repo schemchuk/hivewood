@@ -91,7 +91,8 @@ def test_the_file_validates_and_carries_every_line(root):
     assert doc["scenes"][0]["id"] == "fence"
     assert (path.parent / doc["scenes"][0]["image"]).is_file()
     assert [s["id"] for s in doc["sounds"]] == ["alarm"]
-    for asset in doc["heroes"] + doc["scenes"] + doc["voice"] + doc["sounds"]:
+    assert doc["sounds"][0]["audio"] == "generated/sfx/alarm.wav"  # ElevenLabs', still to come
+    for asset in doc["heroes"] + doc["scenes"] + doc["voice"]:
         assert asset["commercial"] is True
         assert (path.parent / asset.get("svg", asset.get("image", asset.get("audio")))).is_file()
     assert lost == []
@@ -113,7 +114,7 @@ def test_a_clone_without_consent_is_refused(root):
         written(root)
 
 
-def test_plan_sounds_map_to_ours_and_unknown_ones_are_left_out(root):
+def test_plan_sounds_map_to_the_catalogue_and_new_ones_are_made_from_their_text(root):
     voice(root)
     shots = plan(
         {"id": "s1", "frame": [], "sound": "creak"},
@@ -123,9 +124,10 @@ def test_plan_sounds_map_to_ours_and_unknown_ones_are_left_out(root):
     path, doc, lost = written(root, shots)
     Draft202012Validator(SCHEMA).validate(doc)
     by_id = {s["id"]: s["audio"] for s in doc["sounds"]}
-    assert by_id["creak"] == by_id["door-creaks"] == "sounds/creak.wav"
-    assert "distant-thunder" not in by_id
-    assert lost == ["distant thunder"]
+    assert by_id["creak"] == by_id["door-creaks"] == "generated/sfx/creak.wav"
+    assert by_id["distant-thunder"] == "generated/sfx/distant-thunder.wav"  # T75: made new
+    assert lost == []
+    assert all(not a.startswith("sounds/") for a in by_id.values())  # no synthesized sound
 
 
 def test_a_hero_the_plan_draws_is_in_the_assets(root):

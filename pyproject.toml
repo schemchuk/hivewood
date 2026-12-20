@@ -57,6 +57,10 @@ packages = ["src/hivewood"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# /tmp is a 7.5 GB tmpfs: each run's repo copies took ~2 GB and pytest kept three runs, so it
+# filled up (2026-12-18, 2026-12-20). Keep only a failed test's folder, of the last run.
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
 
 [tool.ruff]
 line-length = 100

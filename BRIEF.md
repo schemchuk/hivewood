@@ -39,7 +39,8 @@ monitoring YouTube and analysing what actually goes viral.
   swearing is never recorded. It does not steer the scripts.
 
 - Voice (2026-11-27): Hivewood may use Volodymyr's cloned voice (the one the factory uses
-  for Pylyp). Pylyp himself and his image do not come to Hivewood.
+  for Pylyp). Pylyp himself and his image do not come to Hivewood. *Changed 2026-12-21 (his word):* Pylyp
+  and the whole factory cast come, with new voices (spec F34, F35).
 
 ## Topics the interview must cover (not answered yet)
 

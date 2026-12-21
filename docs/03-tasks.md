@@ -2,7 +2,7 @@
 
 Small reviewable tasks with owner, acceptance criteria and tests.
 
-Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. Sources: `docs/01-spec.md`
+Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. T77-T81 (order T79, T77, T78, T80, T81) approved 2026-12-21. Sources: `docs/01-spec.md`
 (v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
 
 ## How tasks are done
@@ -1120,3 +1120,57 @@ His words: "чому ти так доєбався до цих звуків, ти
 - Also: pytest keeps only a failed test's tmp folder (the 7.5 GB tmpfs `/tmp` filled up again
   on 2026-12-20 and broke a run of ElevenLabs calls).
 - **Tests:** `tests/test_episode.py`, `tests/test_eleven.py`, `tests/test_build.py`.
+
+### T77 — New voices from free engines, by his audition (his word 2026-12-21, F35) · size M · approved 2026-12-21
+His words: "пошукай якісь безкоштовні бібліотеки ... тим більше що нам потрібно буде
+переозвучити героїв фабрики".
+- Searched (producer, 2026-12-21): HolosTTS (MIT, in use; unused presets give new mixes),
+  `tts_uk` (egorsmkv, MIT code, RAD-TTS++ and Vocos, 44.1 kHz, voices tetiana, lada, mykyta,
+  F0 and energy control, light on CPU). Not fit: KugelAudio (MIT, Ukrainian, but 9.3 B
+  parameters, ~19 GB, over this machine's 14 GB RAM, no GPU), VoxCPM2 (no Ukrainian),
+  OmniVoice (CC-BY-NC), XTTS (non-commercial). Check `tts_uk`'s model licence before use.
+- `voices.py` gets a second engine (`tts_uk`), a base names its engine; HolosTTS stays default.
+- `hivewood audition <role>` makes up to three takes of one test line per role (narrator,
+  Пилип, Бзинька, Медунко, Сірий, Колючка) from presets no hero uses, sends them to him with
+  buttons (T71), his pick goes into `characters/cast.yaml`.
+- A check refuses two roles with the same base or Volodymyr's clone outside Опанас.
+- **Tests:** `tests/test_voices.py` (engine choice, unique bases), the audition with a fake engine.
+
+### T78 — The narrator (his word 2026-12-21, F32) · size M · approved 2026-12-21
+- The script schema gets `narrator` lines (`who: narrator`): one at the start, at most one in
+  the middle, one at the end; the writer is told what each does (who/where/what, bridge,
+  payoff). The hook rule (first ~5 words, 2 s) holds for the first spoken line whoever says it.
+- Voiced with the narrator's base (T77), captioned like a line, no hero on screen speaks it:
+  the director and assembly get it as voice-over (no mouth, no pose). The Sunday episode
+  (T68) keeps a reel's narrator lines in its moment and may add its own in the bridges.
+- **Tests:** schema and check (count, place), voicing, the plan has no speaker for it.
+- Depends on: T77 (the voice; a stand-in base until he picks, marked `stand_in`, not published).
+
+### T79 — Heroes improvise (his word 2026-12-21, F33) · size S · approved 2026-12-21
+- `characters/flavour.yaml`: no shares; Опанас at least one `his` line per reel, others free.
+  `brain.flavour` keeps checking sources of flavoured lines, мат and the edge limit.
+- `prompts/script.md`, `rework.md`, `week-episode.md`: the story and clarity first, sayings
+  only where they fit; the review's flow criterion (F30) weighs whether a viewer with no
+  context follows the story.
+- **Tests:** `tests/test_writers.py` (a reel with one `his` line and plain lines passes; none
+  from Опанас fails).
+
+### T80 — The factory's heroes and places come to Плітківці (his word 2026-12-21, F34) · size M · approved 2026-12-21
+- Cast: `pylyp`, `bzynka`, `medunko`, `siryi`, `koliuchka` in `characters/cast.yaml` with the
+  character of spec 3.2; their drawn sheets and rigs from the factory's `characters/drawn/`
+  (he holds the rights; the factory's content licence is his to waive for his own project),
+  rights label `ai_generated` (F29), a pose check like T64. Бзинька flies (no walk).
+- Places: the factory's `art/drawn/scenes` for apiary, queen-lab, wintering-cellar, workshop,
+  veranda, hut (as `pylyp-hut`), fair (as `honey-stall`), den, in `scenes/scenes.drawn.yaml`
+  with Ukrainian names. The modern screens in them stay (modern life walks in, 3.3).
+- The ideas, week plan and mix (3.4) know the new heroes; no new hero crowds out Опанас and
+  Степан (the core-hero rule stays).
+- CLAUDE.md and BRIEF: the old "beekeeper cast must not influence" is lifted (done with the spec).
+- **Tests:** cast and scenes load, every hero has a rig and a voice, every place a picture.
+- Depends on: T77 for publishable voices.
+
+### T81 — Guest heroes by need (his question 2026-12-21, F36) · size M · after T77-T80 · approved 2026-12-21
+- A script may add one `guest` (name, look in words, voice hint). The build draws it from the
+  villager rig with new colours, hat, beard, clothes (no photo, T70), gives it an unused
+  preset mix, and checks it like any hero. Kept only in that episode; he may keep it by button.
+- **Tests:** a guest builds and passes the pose check; two guests are refused.

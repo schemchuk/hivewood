@@ -47,6 +47,9 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
   heroes beat detailed drawing.
 - **Language**: Ukrainian; burned-in Ukrainian captions on every line (many watch without sound).
 - **Audience**: adults and teenagers. Not "made for kids".
+- **Narrator** (his word 2026-12-21, F32): an off-screen voice opens each reel with one
+  sentence (who, where, what is going on), may bridge once in the middle and sums up at the
+  end. The heroes carry the scene; the narrator makes it clear.
 
 ### 3.2 Heroes (the circle may grow)
 
@@ -58,6 +61,20 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 | дід Гриць Якович | the arbiter ("третейський суддя"); silent for most of the scene, then a verdict with a touch of humour | mix of preset voices, low and slow (the factory's bear; T08, 2026-11-29) |
 | чорт | the folk devil; features like Putin's; comes with "profitable offers"; in the village the tell-tale ("ябеда"), secretly Одарка's ally | own voice (mix of preset voices, not Volodymyr's) |
 | кінь Гнідко | a horse with features like Lavrov's, always in massive glasses; speaks rarely, in short same-type phrases; sympathises with the friends, keeps hinting at the link between the чорт and Одарка | mix of preset voices (the factory's hedgehog; T08, 2026-11-29) |
+
+**From the beekeeper factory (his word 2026-12-21, F34).** The factory is frozen and its
+heroes come to Плітківці, each with a new voice (their old voices are now Степан's, Гриць
+Якович's and Гнідко's):
+
+| Hero | Character | Voice |
+|---|---|---|
+| Пилип | an odd village beekeeper who spends most of his time talking with nature, yet does not shun company and a strong word (and not only a word); also an automator of processes (his words, in the brain) | new (F35), not Volodymyr's clone |
+| Бзинька | his bee, small, hovers at his shoulder, his sharpest critic | new (F35) |
+| Медунко | the polite bear from the forest, always after honey, says "Добрий день" | new (F35) |
+| Сірий | the old sly wolf, the forest postman | new (F35) |
+| Колючка | the unsociable hedgehog of the apiary, mostly in the background with a snort and a rustle | new (F35) |
+
+None of them is anybody's кум. Their looks are the factory's drawn sheets.
 
 **Who is whose (his word 2026-12-15).** Опанас is Одарка's husband. Степан is their кум: Опанас
 and Степан call each other "куме", Одарка and Степан "куме" / "кумо". Nobody else is anybody's
@@ -95,6 +112,9 @@ The satire targets the figures and their deeds, never Russians as a people.
 The village **Плітківці**: hut, fence, well, tavern, fair. Modern life walks in: blackouts,
 smartphones, prices, queues, bureaucracy. With the drawn art (5.8) eight places: хата, річка,
 колодязь-журавель, тин, корчма, гараж винахідників, кузня, ярмарок (his round 6, 2026-12-09).
+From the factory (his word 2026-12-21, F34): Пилипова пасіка, the queen lab, the wintering
+cellar, the workshop, the veranda, Пилипова хата, his honey stall at the fair and Медунко's
+den in the forest.
 
 ### 3.4 Cadence and mix
 
@@ -225,6 +245,27 @@ voice, words, world or heroes (brain stays law there).
   rules for Hivewood's script and promotion; brain stays law for his voice.
 - **F31** Sound effects and music come through ElevenLabs by the assembler (assembly#15) and
   start only when he puts the API key in; nothing is spent before.
+
+- **F32** An off-screen **narrator** (his word 2026-12-21): one opening sentence that says who,
+  where and what is going on; at most one bridge in the middle; one closing sentence. Its own
+  voice, heard as nobody in the cast; its lines get captions like the heroes'. The 10-30 s
+  limit stays.
+- **F33** **Heroes improvise** (his word 2026-12-21): a line serves a clear, interesting story
+  first. His words and the folk library are seasoning, not a quota: Опанас says at least one
+  line built on his words per reel, every other hero speaks freely; a saying goes in only
+  where it fits the story. Never мат, the edge limit, the кум rules and C1-C6 stay. This
+  replaces the 60 % / 30 % shares of `characters/flavour.yaml`.
+- **F34** The beekeeper factory's heroes (Пилип, Бзинька, Медунко, Сірий, Колючка) and its
+  places join Hivewood (his word 2026-12-21); the rule "the beekeeper cast must not influence
+  Hivewood" is lifted. Their character is as written in 3.2, not the factory's IT plot.
+- **F35** **New voices** for the narrator and the five factory heroes from free local engines
+  with commercial use allowed (HolosTTS mixes of unused presets, `tts_uk`); never a voice
+  already in the cast, never his clone. He picks each from an audition of up to three takes
+  by buttons in the bot.
+- **F36** **Guest heroes** (his question 2026-12-21): a script may bring in a hero the story
+  needs; it is built from the drawn parts (a villager rig with new colours and marks, no
+  photo face), gets an unused voice mix, lives in that reel only unless he keeps it. At most
+  one guest per reel.
 
 ## 6. Content rules (checked for every script and episode)
 

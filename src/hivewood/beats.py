@@ -55,6 +55,10 @@ def names(root: Path) -> dict[str, str]:
     cast = _yaml(root / CAST)
     heroes = cast.get("heroes") or {}
     out = {key: str((hero or {}).get("name") or key) for key, hero in heroes.items()}
+    from hivewood import guests
+
+    for key, guest in guests.load(root).items():  # T81: the director sees how a guest looks
+        out[key] = f"{guest.name} (гість: {guest.who}; {guest.look})"
     if NARRATOR in (cast.get("roles") or {}):
         out[NARRATOR] = NARRATOR_NOTE  # T78: heard, never drawn
     return out

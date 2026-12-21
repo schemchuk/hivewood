@@ -10,6 +10,7 @@ names it when the two part, a pose the adapter does not draw, and an SVG that la
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import json
 import re
@@ -505,9 +506,11 @@ def _hero(key: str, raw: Any, draws: tuple[str, ...], drawn: bool = False) -> He
     return replace(hero, points=pivots, links=links, cycles=cycles)
 
 
-def load(root: Path, drawn: bool = False) -> Rig:
+def load(root: Path, drawn: bool = False, guests: bool = True) -> Rig:
     """The rig of every hero, checked; HeroError names what is wrong. `drawn` reads
-    `characters/rig.drawn.yaml` (ADR 009) instead of `characters/rig.yaml`."""
+    `characters/rig.drawn.yaml` (ADR 009) instead of `characters/rig.yaml`; the guests of the
+    jar (T81) join it on their villager's rig with their own art, unless `guests` is off (the
+    own render's json is written without them)."""
     file = RIG_DRAWN_YAML if drawn else RIG_YAML
     path = root / file
     try:
@@ -532,14 +535,37 @@ def load(root: Path, drawn: bool = False) -> Rig:
     if not isinstance(heroes, dict) or not heroes:
         raise HeroError(f"{file}: heroes is missing")
     chosen = tuple(draws)
+    built = {key: _hero(key, raw, chosen, drawn) for key, raw in heroes.items()}
+    if drawn and guests:
+        built |= {key: _hero(key, raw, chosen, drawn) for key, raw in _guest_raws(root, heroes)}
     return Rig(
         adapter=str(data.get("adapter") or ""),
         draws=chosen,
         viewbox=viewbox,
         rights={key: rights[key] for key in RIGHTS},
-        heroes={key: _hero(key, raw, chosen, drawn) for key, raw in heroes.items()},
+        heroes=built,
         drawn=drawn,
     )
+
+
+def _guest_raws(root: Path, heroes: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Each guest of the jar (T81) as a rig entry: its villager's, with the guest's art."""
+    from hivewood import guests as guests_mod
+
+    try:
+        jar = guests_mod.load(root)
+    except guests_mod.GuestError as e:
+        raise HeroError(str(e)) from e
+    out = []
+    for key, guest in jar.items():
+        if key in heroes:
+            raise HeroError(f"{guests_mod.JAR}: guest {key} is a hero of {RIG_DRAWN_YAML}")
+        raw = copy.deepcopy(heroes[guest.base])
+        raw["svg"] = guest.svg()
+        for name, view in (raw.get("views") or {}).items():
+            view["svg"] = guest.svg(name)
+        out.append((key, raw))
+    return out
 
 
 def _json_entry(hero: Hero) -> dict[str, Any]:
@@ -596,7 +622,7 @@ def rig_json(rig: Rig) -> str:
 
 
 def write(root: Path, drawn: bool = False) -> Path:
-    rig = load(root, drawn)
+    rig = load(root, drawn, guests=False)  # the own render draws no guest (T81)
     out = root / rig.json_path
     out.write_text(rig_json(rig), encoding="utf-8")
     return out
@@ -640,7 +666,8 @@ def problems(root: Path, cast: set[str] | None = None, drawn: bool = False) -> l
             ]
         found += [f"hero {key}: in {file} but not in the cast" for key in set(rig.heroes) - cast]
     js = root / rig.json_path
-    if not js.is_file() or js.read_text(encoding="utf-8") != rig_json(rig):
+    own = load(root, drawn, guests=False)
+    if not js.is_file() or js.read_text(encoding="utf-8") != rig_json(own):
         flag = " --style drawn" if drawn else ""
         found.append(
             f"{rig.json_path}: differs from {rig.yaml_path}, run `hivewood heroes{flag} --write`"

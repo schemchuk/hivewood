@@ -115,6 +115,18 @@ def load_voices(root: Path) -> dict[str, Voice]:
         name = f"role:{role}"
         bases[name] = _base(path, name, inline)
         specs[role] = spec | {"base": name}
+    from hivewood import guests
+
+    try:
+        jar = guests.load(root)
+    except guests.GuestError as e:
+        raise CastError(str(e)) from e
+    for key, guest in jar.items():  # the jar's guests (T81): their own mixes, checked alike
+        if key in specs:
+            raise CastError(f"{guests.JAR}: guest {key} is also a hero or a role")
+        name = f"guest:{key}"
+        bases[name] = _base(root / guests.JAR, name, guest.voice["base"])
+        specs[key] = dict(guest.voice) | {"base": name}
     check_unique(path, {who: spec.get("base") for who, spec in specs.items()}, bases)
     voices = {}
     for hero, spec in specs.items():

@@ -33,7 +33,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, mix, week
+from hivewood import growth, guests, mix, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -394,8 +394,11 @@ def _write_job(
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
     aims = levers.script_note()
-    answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task, aims), check)
-    return _write(root, _episode(answer, ep_id, date, source, tag))
+    world_text = world_block(root) + "\n" + guests.prompt_block(root)
+    answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
+    episode = _episode(answer, ep_id, date, source, tag)
+    guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)
+    return _write(root, episode)
 
 
 def _who(episode: dict[str, Any]) -> list[str]:

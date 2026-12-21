@@ -479,6 +479,10 @@ class DailyCycle:
         return f"{sequence:03d}-{day:%Y%m%d}"
 
     def _commit(self, paths: list[Path], message: str) -> None:
+        if any(path.name == EPISODE_FILE for path in paths):
+            from hivewood import guests
+
+            paths = [*paths, *guests.paths(self.root)]  # the jar an episode filled (T81)
         relative = [path.relative_to(self.root).as_posix() for path in paths]
         try:
             status = subprocess.run(

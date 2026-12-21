@@ -16,7 +16,7 @@ HOLDERS = ("hryts", "chort")  # a hand is busy with a prop: arm-back never turns
 
 @pytest.fixture(scope="module")
 def rig():
-    return heroes.load(ROOT, drawn=True)
+    return heroes.load(ROOT, drawn=True, guests=False)  # the jar (T81) is not the rig file's
 
 
 def _copy(tmp_path: Path) -> Path:

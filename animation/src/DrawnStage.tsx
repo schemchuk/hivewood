@@ -280,7 +280,8 @@ export const DrawnStage: React.FC<{
   lines: Line[];
   staging: Staging;
   mouthAt: (line: Line, frame: number) => Mouth;
-}> = ({ lines, staging, mouthAt }) => {
+  heroes?: Record<string, { name: string; art?: string }>;
+}> = ({ lines, staging, mouthAt, heroes = {} }) => {
   const frame = useCurrentFrame();
   const cast = [...new Set(lines.map((l) => l.who))].filter((who) => who !== "narrator");
   const current = lines.find((l) => l.start <= frame && frame < l.end);
@@ -288,7 +289,8 @@ export const DrawnStage: React.FC<{
   return (
     <AbsoluteFill>
       {cast.map((who, i) => {
-        if (!SVGS[who] || !SIDE_SVGS[who] || !canWalk(who))
+        const art = heroes[who]?.art ?? who; // a guest (T81) is drawn as its villager here
+        if (!SVGS[art] || !SIDE_SVGS[art] || !canWalk(art))
           throw new Error(`hero ${who} has no drawn art, no side view or no walk yet`);
         const mark = 40 + slot * i + (slot - W) / 2;
         const leftSide = mark + W / 2 < WIDTH / 2; // the nearer edge of the frame
@@ -316,7 +318,7 @@ export const DrawnStage: React.FC<{
         return (
           <DrawnHero
             key={who}
-            who={who}
+            who={art}
             move={move}
             frame={walked}
             action={talking && current ? current.action : null}

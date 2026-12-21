@@ -100,7 +100,12 @@ export const Episode: React.FC<Timeline> = (timeline) => (
   <AbsoluteFill style={{ fontFamily, backgroundColor: "#000" }}>
     {timeline.style?.scenes === "drawn" ? <DrawnScene name={timeline.scene} /> : <Scene name={timeline.scene} />}
     {timeline.style?.heroes === "drawn" && timeline.staging ? (
-      <DrawnStage lines={timeline.lines} staging={timeline.staging} mouthAt={mouthAt} />
+      <DrawnStage
+        lines={timeline.lines}
+        staging={timeline.staging}
+        mouthAt={mouthAt}
+        heroes={timeline.heroes}
+      />
     ) : (
       <Stage timeline={timeline} />
     )}

@@ -25,6 +25,16 @@ scenes:
   garage: гараж винахідників
   forge: кузня
   fair: ярмарок
+  # From the beekeeper factory (T80, his word 2026-12-21, F34): its drawn places, no time of day;
+  # the modern screens in them stay (modern life walks in, spec 3.3).
+  apiary: пасіка
+  queen-lab: Пилипова лабораторія маточок
+  wintering-cellar: зимівник
+  workshop: Пилипова майстерня
+  veranda: веранда
+  pylyp-hut: Пилипова хата
+  honey-stall: медова ятка на ярмарку
+  den: барліг Медунка
 
 # Rights of every drawn scene (assets/v1): redrawn as SVG over his pictures (art/reference/)
 # or, from T47, made from them.

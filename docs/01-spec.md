@@ -284,7 +284,7 @@ voice, words, world or heroes (brain stays law there).
 
 ## 7. Non-goals
 
-- No Pylyp, no beekeeper cast, no beekeeping bias (only Volodymyr's voice is shared).
+- No beekeeping bias in topics (the factory's heroes joined in F34; only Volodymyr's voice is his own).
 - No languages other than Ukrainian for now.
 - No paid AI API by default; nothing paid beyond 10 EUR per month on top of the Claude
   subscription without Volodymyr's yes.

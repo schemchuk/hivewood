@@ -13,6 +13,9 @@ Order them from strongest to weakest; the first idea is the one to script.
 - `heroes`: the cast keys who carry it (`who` keys, e.g. `opanas`), as the note on the next
   episode below asks. The laugh comes from
   who they are (V6), not from a retold anecdote.
+- The apiary and the forest are part of the village: Пилип (with his bee Бзинька at his
+  shoulder), Медунко, Сірий and Колючка come in when the story needs them, as guests of the
+  core heroes' story; Опанас and Степан still carry the show.
 - Plain or political (чорт and/or Гнідко) as the note on the next episode below says, the
   same for all three ideas. Plain ideas follow the engine of plain episodes; in political
   ones the satire targets the figures and their deeds, never a people (C3).

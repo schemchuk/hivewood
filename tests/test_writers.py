@@ -205,11 +205,11 @@ def test_three_ideas_name_their_source_and_heroes(root, data):
 
 def test_idea_with_an_unknown_source_or_hero_goes_back(root, data):
     made(root, *PLAIN_NEXT)
-    bad = [IDEA | {"source": "made-up"}, IDEA | {"heroes": ["pylyp"]}, IDEA]
+    bad = [IDEA | {"source": "made-up"}, IDEA | {"heroes": ["vasyl"]}, IDEA]
     b, fake = brain(root, data, {"ideas": bad}, {"ideas": [IDEA] * 3})
     writers.ideas(b, root / "research" / SNAPSHOT.name)
     assert "source 'made-up' is not a snapshot item id" in fake.stdins[1]
-    assert "unknown hero 'pylyp'" in fake.stdins[1]
+    assert "unknown hero 'vasyl'" in fake.stdins[1]
 
 
 def test_ideas_of_another_kind_than_the_mix_asks_go_back(root, data):

@@ -43,6 +43,24 @@ heroes:
   hnidko:
     name: кінь Гнідко
     voice: {base: mix_hedgehog, speed: 1.1, fx: {pitch: 1.96, tempo: 1.05}}
+  # From the beekeeper factory (T80, his word 2026-12-21, spec 3.2 F34): their character as in
+  # spec 3.2, not the factory's IT plot; none of them is anybody's кум. Their voices are the
+  # ones he picked at the audition (T77): the role of the same key under `roles`.
+  pylyp:
+    name: Пилип
+    who: дивакуватий сільський пасічник; більше говорить із природою, та й компанії не цурається, і міцного слова теж (і не лише слова); автоматизатор усього
+  bzynka:
+    name: Бзинька
+    who: Пилипова бджілка, маленька, літає біля його плеча; найгостріша його критикиня
+  medunko:
+    name: Медунко
+    who: ввічливий ведмідь із лісу, завжди за медом, каже «Добрий день»
+  siryi:
+    name: Сірий
+    who: старий хитрий вовк, лісовий листоноша
+  koliuchka:
+    name: Колючка
+    who: відлюдькуватий їжак пасіки, здебільшого на задньому плані, з пирханням і шурхотом
 
 # Roles picked by Volodymyr at an audition (T77): written by `hivewood audition`.
 roles:

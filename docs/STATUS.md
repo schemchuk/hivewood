@@ -4,6 +4,19 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T80 built (his word 2026-12-21, F34):** Пилип, Бзинька, Медунко, Сірий, Колючка are
+  heroes of Плітківці (`cast.yaml` `heroes`, character of spec 3.2, nobody's кум); their voice
+  is the audition role of the same key (a hero with no `voice` of its own takes its role's).
+  Their drawn sheets and rigs came from the factory (`art/drawn/heroes/`, `rig.drawn.yaml`,
+  assembly check passes for all eleven); drawn only, no classic art. Бзинька is `kind: flyer`
+  (no legs, `fly` bob, wings on their own `flap` loop); our fallback render flies her across.
+  Пилип's `typing` stayed behind (assembly does not draw it); Медунко's walk got one lift of 3
+  instead of 4 (our check wants four distinct phases); the factory SVGs' ground shadow is now
+  a `shadow` group. Eight places (`apiary`, `queen-lab`, `wintering-cellar`, `workshop`,
+  `veranda`, `pylyp-hut`, `honey-stall`, `den`) in `scenes.drawn.yaml`, several layers each.
+  The ideas and script prompts know them; the mix is unchanged (core rule and stage cap hold).
+  Next: his eye on the first reel with them, then T81.
+
 - **T78 built (his word 2026-12-21, F32):** the off-screen narrator. A line `who: narrator`
   (the `roles.narrator` voice he picked at the audition, T77): line 1 is his (who, where,
   what is going on; it is the hook line too), the last line is his (the sum-up), at most one

@@ -31,8 +31,10 @@ monitoring YouTube and analysing what actually goes viral.
 ## Settled before the interview (Volodymyr, 2026-11-27)
 
 - Script choice is driven only by Claude's research and by what the YouTube audience wants:
-  only what actually goes viral there. Pylyp and the rest of the beekeeper cast have no
-  influence on what gets made. No beekeeper bias in topics, characters or jokes.
+  only what actually goes viral there. No beekeeper bias in topics or jokes.
+  Lifted 2026-12-21 (his word, spec F34): the factory is frozen and Пилип, Бзинька, Медунко,
+  Сірий and Колючка now live in Плітківці as heroes with new voices; topics still follow
+  the viral research.
 - One shared base of how Volodymyr talks, for all his projects: his private brain
   (moved there 2026-11-28). Hivewood reads it (MCP tool `search`) to talk with him in his
   way and saves his words there (skill `brain:save-words`), never in this public repo; his

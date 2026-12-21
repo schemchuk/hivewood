@@ -13,11 +13,14 @@ export type WalkPhase = Record<string, number> & {
 
 export type WalkCycle = { cycle: number; phases: WalkPhase[] };
 
-type DrawnHero = { walk?: WalkCycle; views?: Record<string, { walk?: WalkCycle }> };
+// A flyer (T80, Бзинька) has no walk: it crosses the frame with its `fly` bob instead.
+type Cycles = { cycles?: Record<string, WalkCycle> };
+type DrawnHero = { walk?: WalkCycle; views?: Record<string, { walk?: WalkCycle } & Cycles> } & Cycles;
 
 const WALKERS = drawn.heroes as unknown as Record<string, DrawnHero>;
 
-export const canWalk = (who: string): boolean => WALKERS[who]?.walk !== undefined;
+export const canWalk = (who: string): boolean =>
+  WALKERS[who]?.walk !== undefined || WALKERS[who]?.cycles?.fly !== undefined;
 
 // Eased blend of one phase into the next; the fifth phase is the first, so the cycle loops.
 export const walkAt = (cycle: WalkCycle, frame: number): WalkPhase => {
@@ -40,7 +43,9 @@ export const walkOf = (who: string, frame: number): WalkPhase => {
 // The walk of one view (T54): `side` when the hero crosses the frame, `back` going away; the
 // front walk above is the hero walking toward the viewer.
 export const walkOfView = (who: string, view: "side" | "back", frame: number): WalkPhase => {
-  const cycle = WALKERS[who]?.views?.[view]?.walk;
+  const at = WALKERS[who]?.views?.[view];
+  const cycle = at?.walk ?? at?.cycles?.fly;
   if (!cycle) throw new Error(`hero ${who} has no ${view} walk in rig.drawn.yaml`);
-  return walkAt(cycle, frame);
+  const phase = walkAt(cycle, frame);
+  return { ...phase, lift: phase.lift ?? 0, sway: phase.sway ?? 0 };
 };

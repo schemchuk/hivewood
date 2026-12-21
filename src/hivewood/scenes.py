@@ -22,8 +22,6 @@ SCENES_YAML = Path("scenes/scenes.yaml")
 SCENES_DRAWN_YAML = Path("scenes/scenes.drawn.yaml")
 DRAWN_DIR = Path("art/drawn/scenes")
 DRAWN_FINGERPRINT = DRAWN_DIR / "fingerprint"
-# Every drawn scene is his picture carried on above and below: one layer (T47, the хата too).
-BACK_LAYER = "layer-1-back"
 IMAGES = Path("assets/scenes")
 FINGERPRINT = IMAGES / "fingerprint"
 ANIMATION = Path("animation")
@@ -85,11 +83,9 @@ def drawn_problems(root: Path) -> list[str]:
     ids = set(data["scenes"])
     for scene in sorted(ids):
         folder = root / DRAWN_DIR / scene
-        found += [
-            f"scene {scene}: {DRAWN_DIR / scene / (name + '.svg')} is missing"
-            for name in (BACK_LAYER,)
-            if not (folder / f"{name}.svg").is_file()
-        ]
+        # his places have one layer, `layer-1-back`; the factory's (T80) several, far to near
+        if not any(folder.glob("layer-*.svg")):
+            found.append(f"scene {scene}: {DRAWN_DIR / scene} has no layer-<n>-*.svg")
         if not (folder / "still.png").is_file():
             found.append(f"scene {scene}: {DRAWN_DIR / scene / 'still.png'} is missing")
     base = root / DRAWN_DIR

@@ -16,6 +16,17 @@ import chortDrawn from "../../art/drawn/heroes/chort.svg";
 import chortSide from "../../art/drawn/heroes/chort-side.svg";
 import hnidkoDrawn from "../../art/drawn/heroes/hnidko.svg";
 import hnidkoSide from "../../art/drawn/heroes/hnidko-side.svg";
+// T80: the beekeeper factory's heroes
+import pylypDrawn from "../../art/drawn/heroes/pylyp.svg";
+import pylypSide from "../../art/drawn/heroes/pylyp-side.svg";
+import bzynkaDrawn from "../../art/drawn/heroes/bzynka.svg";
+import bzynkaSide from "../../art/drawn/heroes/bzynka-side.svg";
+import medunkoDrawn from "../../art/drawn/heroes/medunko.svg";
+import medunkoSide from "../../art/drawn/heroes/medunko-side.svg";
+import siryiDrawn from "../../art/drawn/heroes/siryi.svg";
+import siryiSide from "../../art/drawn/heroes/siryi-side.svg";
+import koliuchkaDrawn from "../../art/drawn/heroes/koliuchka.svg";
+import koliuchkaSide from "../../art/drawn/heroes/koliuchka-side.svg";
 import { GROUND_Y, WIDTH } from "./theme";
 import type { Line, Mouth, Staging } from "./types";
 
@@ -39,6 +50,30 @@ import tavern_layer_1_back from "../../art/drawn/scenes/tavern/layer-1-back.svg"
 import garage_layer_1_back from "../../art/drawn/scenes/garage/layer-1-back.svg";
 import forge_layer_1_back from "../../art/drawn/scenes/forge/layer-1-back.svg";
 import fair_layer_1_back from "../../art/drawn/scenes/fair/layer-1-back.svg";
+// T80: the beekeeper factory's places, their layers far to near
+import apiary_layer_1_sky from "../../art/drawn/scenes/apiary/layer-1-sky.svg";
+import apiary_layer_2_far from "../../art/drawn/scenes/apiary/layer-2-far.svg";
+import apiary_layer_3_apiary from "../../art/drawn/scenes/apiary/layer-3-apiary.svg";
+import apiary_layer_4_near from "../../art/drawn/scenes/apiary/layer-4-near.svg";
+import queen_lab_layer_1_room from "../../art/drawn/scenes/queen-lab/layer-1-room.svg";
+import queen_lab_layer_2_benches from "../../art/drawn/scenes/queen-lab/layer-2-benches.svg";
+import queen_lab_layer_3_near from "../../art/drawn/scenes/queen-lab/layer-3-near.svg";
+import wintering_cellar_layer_1_room from "../../art/drawn/scenes/wintering-cellar/layer-1-room.svg";
+import wintering_cellar_layer_2_racks from "../../art/drawn/scenes/wintering-cellar/layer-2-racks.svg";
+import wintering_cellar_layer_3_near from "../../art/drawn/scenes/wintering-cellar/layer-3-near.svg";
+import workshop_layer_1_room from "../../art/drawn/scenes/workshop/layer-1-room.svg";
+import workshop_layer_2_machines from "../../art/drawn/scenes/workshop/layer-2-machines.svg";
+import workshop_layer_3_near from "../../art/drawn/scenes/workshop/layer-3-near.svg";
+import veranda_layer_1_view from "../../art/drawn/scenes/veranda/layer-1-view.svg";
+import veranda_layer_2_porch from "../../art/drawn/scenes/veranda/layer-2-porch.svg";
+import veranda_layer_3_table from "../../art/drawn/scenes/veranda/layer-3-table.svg";
+import pylyp_hut_layer_1_room from "../../art/drawn/scenes/pylyp-hut/layer-1-room.svg";
+import pylyp_hut_layer_2_table from "../../art/drawn/scenes/pylyp-hut/layer-2-table.svg";
+import honey_stall_layer_1_square from "../../art/drawn/scenes/honey-stall/layer-1-square.svg";
+import honey_stall_layer_2_stall from "../../art/drawn/scenes/honey-stall/layer-2-stall.svg";
+import den_layer_1_forest from "../../art/drawn/scenes/den/layer-1-forest.svg";
+import den_layer_2_cave from "../../art/drawn/scenes/den/layer-2-cave.svg";
+import den_layer_3_nest from "../../art/drawn/scenes/den/layer-3-nest.svg";
 
 // The drawn style in the own render (T43, ADR 008/009): the layered scene and the drawn heroes.
 // Heroes walk in, stand and speak, walk out; the walk is the same numbers assembly reads
@@ -64,6 +99,14 @@ export const DRAWN_SCENES: Record<string, string[]> = {
   "garage": [garage_layer_1_back],
   "forge": [forge_layer_1_back],
   "fair": [fair_layer_1_back],
+  "apiary": [apiary_layer_1_sky, apiary_layer_2_far, apiary_layer_3_apiary, apiary_layer_4_near],
+  "queen-lab": [queen_lab_layer_1_room, queen_lab_layer_2_benches, queen_lab_layer_3_near],
+  "wintering-cellar": [wintering_cellar_layer_1_room, wintering_cellar_layer_2_racks, wintering_cellar_layer_3_near],
+  "workshop": [workshop_layer_1_room, workshop_layer_2_machines, workshop_layer_3_near],
+  "veranda": [veranda_layer_1_view, veranda_layer_2_porch, veranda_layer_3_table],
+  "pylyp-hut": [pylyp_hut_layer_1_room, pylyp_hut_layer_2_table],
+  "honey-stall": [honey_stall_layer_1_square, honey_stall_layer_2_stall],
+  "den": [den_layer_1_forest, den_layer_2_cave, den_layer_3_nest],
 };
 
 export const DrawnScene: React.FC<{ name: string }> = ({ name }) => {
@@ -97,6 +140,11 @@ const SVGS: Record<string, string> = {
   hryts: hrytsDrawn,
   chort: chortDrawn,
   hnidko: hnidkoDrawn,
+  pylyp: pylypDrawn,
+  bzynka: bzynkaDrawn,
+  medunko: medunkoDrawn,
+  siryi: siryiDrawn,
+  koliuchka: koliuchkaDrawn,
 };
 // The side view a hero walks across the frame in (T53/T54): it looks right, so a hero walking
 // left is drawn mirrored; standing, the hero turns to the viewer (the front art).
@@ -107,6 +155,11 @@ const SIDE_SVGS: Record<string, string> = {
   hryts: hrytsSide,
   chort: chortSide,
   hnidko: hnidkoSide,
+  pylyp: pylypSide,
+  bzynka: bzynkaSide,
+  medunko: medunkoSide,
+  siryi: siryiSide,
+  koliuchka: koliuchkaSide,
 };
 // The turn and pivot of the part a held part follows: an arm or the head (their pivots are the
 // rig's shoulders and neck), or a leg. Null for a part nothing here turns.
@@ -165,8 +218,9 @@ const DrawnHero: React.FC<{
     ...(quad
       ? []
       : [
-          turn(scope, "arm-front", step ? step["arm-front"] : pose.front, rig.front),
-          turn(scope, "arm-back", step ? step["arm-back"] : pose.back, rig.back),
+          // a flyer's `fly` turns no arm (T80): they hang still while it crosses
+          turn(scope, "arm-front", step ? (step["arm-front"] ?? 0) : pose.front, rig.front),
+          turn(scope, "arm-back", step ? (step["arm-back"] ?? 0) : pose.back, rig.back),
         ]),
     // every leg of the rig turns around its hip (two for a human, four for a quadruped)
     ...(step ? Object.entries(rig.legs).map(([leg, p]) => turn(scope, leg, step[leg] ?? 0, p.hip)) : []),

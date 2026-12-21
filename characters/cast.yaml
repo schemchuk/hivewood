@@ -79,3 +79,10 @@ roles:
         presets: [Speaker_21, Speaker_42]
       speed: 0.95
       fx: {pitch: -1, hoarse: 0.35}
+  koliuchka:
+    name: Колючка
+    voice:
+      base:
+        presets: [Speaker_0, Speaker_16]
+      speed: 1.0
+      fx: {pitch: 2, hoarse: 0.25}

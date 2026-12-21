@@ -42,6 +42,22 @@ HEADER = (
 BUILDS = {"man": "stepan", "woman": "odarka"}
 HATS = ("none", "straw", "cap", "kuchma", "kerchief")
 BEARDS = ("none", "moustache", "beard")
+# The face of a guest (his word 2026-12-21: guests must not share their villager's face).
+# `plain` keeps the villager's own part; a jar guest from before faces wears all `plain`.
+NOSES = ("plain", "button", "potato", "long", "hooked")
+BROWS = ("plain", "bushy", "arched", "frown", "raised", "none")
+EYES = ("plain", "small", "big", "sly")
+MARKS = ("none", "freckles", "rosy", "wrinkles", "glasses", "mole")
+# name -> (skin, its shade: the nose, the lines in the skin)
+SKIN: dict[str, tuple[str, str]] = {
+    "light": ("#e8b88a", "#c98e63"),  # the villagers' own
+    "pale": ("#f3d3b4", "#d9a982"),
+    "ruddy": ("#eca487", "#c9775c"),
+    "tan": ("#c98f5e", "#a46c40"),
+    "dark": ("#9a6640", "#74482a"),
+}
+FACE = ("skin", "nose", "brows", "eyes", "mark")
+FACE_DEFAULT = {"skin": "light", "nose": "plain", "brows": "plain", "eyes": "plain", "mark": "none"}
 # name -> (fill, shade)
 COLOURS: dict[str, tuple[str, str]] = {
     "white": ("#f7f4ee", "#e6e2da"),
@@ -66,9 +82,11 @@ HAIR: dict[str, tuple[str, str]] = {
     "white": ("#ecebe6", "#c9c8c2"),
 }
 # What each part of a villager's art is painted with: colour -> (slot, shade). A guest paints
-# every slot anew; the skin, the face and the small things (tools, earrings) stay.
+# every slot anew; the small things (tools, earrings) stay.
 SLOTS: dict[str, dict[str, tuple[str, bool]]] = {
     "stepan": {
+        "#e8b88a": ("skin", False),
+        "#c98e63": ("skin", True),
         "#7a6548": ("hair", False),
         "#5c4c34": ("hair", True),
         "#f7f4ee": ("shirt", False),
@@ -84,6 +102,8 @@ SLOTS: dict[str, dict[str, tuple[str, bool]]] = {
         "#6a3f27": ("boots", True),
     },
     "odarka": {
+        "#e8b88a": ("skin", False),
+        "#c98e63": ("skin", True),
         "#7b4f35": ("hair", False),
         "#5e3a26": ("hair", True),
         "#f7f4ee": ("shirt", False),
@@ -108,12 +128,29 @@ VOICES: dict[str, tuple[str, float, dict[str, float]]] = {
     "old_woman": ("female", 0.9, {"pitch": -1, "hoarse": 0.25}),
     "high": ("female", 1.05, {"pitch": 2}),
 }
-NEW_FIELDS = ("key", "name", "who", "look", "build", "hair", "hat", "beard", *CLOTHES, "voice")
+NEW_FIELDS = (
+    "key",
+    "name",
+    "who",
+    "look",
+    "build",
+    "hair",
+    "hat",
+    "beard",
+    *FACE,
+    *CLOTHES,
+    "voice",
+)
 CHOICES: dict[str, tuple[str, ...]] = {
     "build": tuple(BUILDS),
     "hair": tuple(HAIR),
     "hat": HATS,
     "beard": BEARDS,
+    "skin": tuple(SKIN),
+    "nose": NOSES,
+    "brows": BROWS,
+    "eyes": EYES,
+    "mark": MARKS,
     **{part: tuple(COLOURS) for part in CLOTHES},
     "voice": tuple(VOICES),
 }
@@ -141,6 +178,11 @@ class Guest:
     hint: str
     voice: dict[str, Any]  # as in cast.yaml: {base: {presets: [...]}, speed, fx}
     since: str = ""  # the episode it came in with
+    skin: str = "light"
+    nose: str = "plain"
+    brows: str = "plain"
+    eyes: str = "plain"
+    mark: str = "none"
 
     @property
     def base(self) -> str:
@@ -153,7 +195,7 @@ class Guest:
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"name": self.name, "who": self.who, "look": self.look}
         out |= {"since": self.since} if self.since else {}
-        out |= {f: getattr(self, f) for f in ("build", "hair", "hat", "beard", *CLOTHES)}
+        out |= {f: getattr(self, f) for f in ("build", "hair", "hat", "beard", *FACE, *CLOTHES)}
         return out | {"hint": self.hint, "voice": self.voice}
 
 
@@ -176,7 +218,7 @@ def load(root: Path) -> dict[str, Guest]:
         raise GuestError(f"{JAR}: guests must be a mapping of key -> guest")
     out = {}
     for key, entry in raw.items():
-        spec = dict(entry or {}) | {"key": key, "voice": (entry or {}).get("hint")}
+        spec = FACE_DEFAULT | dict(entry or {}) | {"key": key, "voice": (entry or {}).get("hint")}
         problems = spec_problems(spec)
         if problems:
             raise GuestError(f"{JAR}: guest {key}: " + "; ".join(problems))
@@ -205,6 +247,7 @@ def _guest(spec: Mapping[str, Any], voice: dict[str, Any], since: str = "") -> G
         hint=spec["voice"],
         voice=voice,
         since=since,
+        **{part: spec[part] for part in FACE},
     )
 
 

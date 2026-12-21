@@ -267,7 +267,8 @@ voice, words, world or heroes (brain stays law there).
   photo face), gets an unused voice mix and goes into a jar of guests for good (his word
   2026-12-21: "героїв-гостей колекціонуй у якійсь банці для того щоб можна було завжди
   перевикористати"); a later script brings one back by its key, same look and voice. At most
-  one guest per reel.
+  one guest per reel. Each guest has a face of its own (his word 2026-12-21: "зроби зміну облич
+  для героїв-гостей"): skin, nose, brows, eyes and a mark, from fixed lists.
 
 ## 6. Content rules (checked for every script and episode)
 

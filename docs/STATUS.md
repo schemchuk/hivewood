@@ -16,6 +16,12 @@ Handoff for the next session (updated 2026-12-10).
   villager's rig (the json holds no guest). `hivewood guests [episode]` lists the jar or collects a
   hand-written episode's guest. Checked: a trial guest passed the real `assembly check`.
   Next: his eye on the first reel with a guest.
+- **Guest faces (his word 2026-12-21):** a new guest also gives `skin` (light, pale, ruddy, tan,
+  dark), `nose` (plain, button, potato, long, hooked), `brows` (plain, bushy, arched, frown,
+  raised, none), `eyes` (plain, small, big, sly), `mark` (none, freckles, rosy, wrinkles,
+  glasses, mole); `guest_art.face_svg` draws them over the villager's front and side face,
+  keeping the eye and mouth groups the rig moves. Jar guests from before keep the villager's
+  face (`plain`). Checked: tests, and a sheet of 8 guests rendered in Chromium.
 
 - **T80 built (his word 2026-12-21, F34):** Пилип, Бзинька, Медунко, Сірий, Колючка are
   heroes of Плітківці (`cast.yaml` `heroes`, character of spec 3.2, nobody's кум); their voice

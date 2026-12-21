@@ -14,9 +14,11 @@ from test_voices import FakeEngine, write_wav
 
 REPO = Path(__file__).resolve().parents[1]
 
-# Free presets: sixteen men's voices, ten women's.
-PITCH = {f"M{n:02d}": 90.0 + 4 * n for n in range(1, 17)} | {
-    f"F{n:02d}": 190.0 + 6 * n for n in range(1, 11)
+# Free presets: six men's voices, four women's, and one named after a person.
+PITCH = {
+    "Speaker_1": 95.0, "Speaker_2": 100.0, "Speaker_3": 120.0, "Speaker_4": 125.0,
+    "Speaker_5": 140.0, "Speaker_6": 150.0, "Speaker_7": 200.0, "Speaker_8": 210.0,
+    "Speaker_9": 230.0, "Speaker_10": 240.0, "Гаська": 220.0,
 }  # fmt: skip
 
 
@@ -134,26 +136,33 @@ def test_his_clone_outside_opanas_is_refused(root):
 # --- choosing the takes ------------------------------------------------------------------
 
 
-def test_plan_gives_disjoint_takes_by_register():
+def test_plan_gives_unrepeated_takes_by_register():
     roles = [
         Role("bear", "Б", "рядок", register="low"),
+        Role("wolf", "В", "рядок", register="low"),
         Role("bee", "Бз", "рядок", register="female", speaker="lada"),
         Role("pylyp", "П", "рядок", register="male", speaker="mykyta"),
     ]
-    got = audition.plan(roles, PITCH, used={"M06"})
-    bear, bee, pylyp = got["bear"], got["bee"], got["pylyp"]
-    assert bear[0].presets() == ("M01", "M02")  # the lowest first
-    assert bee[0].base == {"engine": "tts_uk", "speaker": "lada"}
-    assert all(p.startswith("F") for t in bee[1:] for p in t.presets())
-    assert pylyp[0].base["speaker"] == "mykyta"
-    every = [p for ts in got.values() for t in ts for p in (*t.presets(), t.base.get("speaker"))]
-    every = [p for p in every if p]
-    assert len(every) == len(set(every)) and "M06" not in every
+    got = audition.plan(roles, PITCH, used={"Speaker_6"})
+    assert got["bear"][0].presets() == ("Speaker_1", "Speaker_2")  # the deepest first
+    assert got["wolf"][0].presets() != got["bear"][0].presets()
+    assert got["bee"][0].base == {"engine": "tts_uk", "speaker": "lada"}
+    assert got["pylyp"][0].base["speaker"] == "mykyta"
+    assert all(len(ts) == 3 for ts in got.values())
+    pairs = [audition.pair_key(t.presets()) for ts in got.values() for t in ts if t.presets()]
+    assert len(pairs) == len(set(pairs))
+    every = {p for ts in got.values() for t in ts for p in t.presets()}
+    assert "Speaker_6" not in every and "Гаська" not in every
+    female = {p for t in got["bee"][1:] for p in t.presets()}
+    assert female <= {"Speaker_7", "Speaker_8", "Speaker_9", "Speaker_10"}
 
 
-def test_plan_stops_when_no_voice_is_left():
-    got = audition.plan([Role("a", "А", "р", register="female")], {"F01": 200.0}, used=set())
+def test_plan_stops_when_no_pair_is_left():
+    got = audition.plan([Role("a", "А", "р", register="female")], {"Speaker_7": 200.0}, set())
     assert got == {"a": []}
+    offered = {"Speaker_7+Speaker_8"}
+    two = {"Speaker_7": 200.0, "Speaker_8": 210.0}
+    assert audition.plan([Role("a", "А", "р", register="female")], two, offered) == {"a": []}
 
 
 def test_plan_skips_a_speaker_in_use():
@@ -205,6 +214,7 @@ def test_more_takes_never_repeat_what_was_offered(root, monkeypatch):
     engines = Engines()
     first = audition.make(root, ["medunko"], engines, PITCH)[0]
     before = set(first.offered)
+    assert len(before) == 3
     monkeypatch.setattr(
         audition, "make_apart", lambda r, ids: audition.make(r, ids, engines, PITCH)
     )
@@ -212,7 +222,7 @@ def test_more_takes_never_repeat_what_was_offered(root, monkeypatch):
     message = audition.send(bot, first)
     assert audition.button(bot, "vmore", "medunko", message) == "Роблю інші."
     again = audition.load(root, "medunko")
-    now = {p for t in again.takes for p in t.presets()}
+    now = {audition.pair_key(t.presets()) for t in again.takes}
     assert now and not now & before
     assert again.message_id != message
 

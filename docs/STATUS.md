@@ -9,6 +9,9 @@ Handoff for the next session (updated 2026-12-10).
   three takes per role (narrator, Пилип, Бзинька, Медунко, Сірий, Колючка) from voices nobody
   uses, sent to him in the bot; his pick lands in `cast.yaml` `roles`. A cast check refuses two
   voices on one base and his clone outside Опанас.
+  First audition sent 2026-12-21 19:40 (all six roles, three takes each; #134 fixed the pair
+  plan: only 27 HolosTTS presets, one named after a person and never offered). Waiting for
+  his picks in the bot; each pick commits `content: voice for <role>`. Next: T78.
 
 - **T79 built (his word 2026-12-21, F33):** heroes improvise. `characters/flavour.yaml` has no
   60 % / 30 % shares: Опанас says at least one `his` line in a reel he speaks in, the others

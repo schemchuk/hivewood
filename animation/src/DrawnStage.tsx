@@ -206,6 +206,10 @@ const DrawnHero: React.FC<{
   const pose = poseOf(who, action, talking && !walking, mouth, episodeFrame);
   const step = walking ? walkOfView(who, "side", frame) : null;
   const quad = RIGD[who].kind === "quadruped";
+  // a flyer (T80) hovers where it stands: its `fly` bob, the same numbers assembly plays
+  const flyer = RIGD[who].kind === "flyer";
+  const flyCycle = RIGD[who].cycles?.fly;
+  const hover = !walking && flyer && flyCycle ? walkAt(flyCycle, episodeFrame) : null;
   const css = [
     `${scope} svg{width:100%;height:100%;display:block;overflow:visible}`,
     show(scope, "mouth-closed", pose.mouth === 0),
@@ -213,7 +217,7 @@ const DrawnHero: React.FC<{
     show(scope, "mouth-wide", pose.mouth === 2),
     show(scope, "eyes-open", !pose.eyesClosed),
     show(scope, "eyes-closed", pose.eyesClosed),
-    turn(scope, "head", pose.head + (step && quad ? step.head : 0), rig.neck),
+    turn(scope, "head", pose.head + (step && (quad || flyer) ? (step.head ?? 0) : 0) + (hover?.head ?? 0), rig.neck),
     // a quadruped has no arms and its head bobs with the step
     ...(quad
       ? []
@@ -227,7 +231,8 @@ const DrawnHero: React.FC<{
     // a part with its own movement (the tail's swish) plays it all the time, standing or walking;
     // the same numbers as `moves` of assets.yaml, driven by the episode frame
     ...Object.entries(rig.links ?? {}).flatMap(([part, { own }]) => {
-      const cycle = own ? RIGD[who].cycles?.[own] : undefined;
+      // a view's own cycle wins: the wings beat at other angles in the side view (T80)
+      const cycle = own ? (rig.cycles?.[own] ?? RIGD[who].cycles?.[own]) : undefined;
       return cycle && rig.points?.[part] ? [turn(scope, part, walkAt(cycle, episodeFrame)[part] ?? 0, rig.points[part])] : [];
     }),
     // a held part (the trident) follows the turn of its parent (the hand that holds it)
@@ -236,7 +241,7 @@ const DrawnHero: React.FC<{
       return at ? [turn(scope, part, at.deg, at.pivot)] : [];
     }),
   ].join("\n");
-  const lift = (step ? step.lift : 0) * K + pose.lift;
+  const lift = ((step ? step.lift : 0) + (hover?.lift ?? 0)) * K + pose.lift;
   const sway = step ? step.sway : 0;
   return (
     <div style={{ position: "absolute", left, top: GROUND_Y - H + 20, width: W, height: H }}>

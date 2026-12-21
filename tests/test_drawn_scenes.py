@@ -107,6 +107,12 @@ def test_the_four_times_differ():
     assert len(skies) == 4
 
 
+def test_a_layer_without_its_number_is_named(root):
+    folder = root / "art/drawn/scenes/apiary"
+    (folder / "layer-sky.svg").write_text("<svg/>", encoding="utf-8")
+    assert any("layer-sky.svg is not named" in p for p in scenes.drawn_problems(root))
+
+
 def test_a_missing_layer_or_still_is_named(root):
     folder = root / "art/drawn/scenes/hata-dawn"
     (folder / "layer-1-back.svg").unlink()

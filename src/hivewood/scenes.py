@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -29,6 +30,7 @@ COMPOSITION = "SceneStill"
 # What the picture of a scene is made of; a change here means the images are stale.
 DRAWING = ("src/scenes", "src/Scene.tsx", "src/SceneStill.tsx", "src/theme.ts")
 RIGHTS = ("source", "licence", "commercial", "ai_generated")
+LAYER = re.compile(r"layer-\d+-.+\.svg")  # a drawn scene's layer, far (1) to near
 
 
 class SceneError(Exception):
@@ -84,7 +86,13 @@ def drawn_problems(root: Path) -> list[str]:
     for scene in sorted(ids):
         folder = root / DRAWN_DIR / scene
         # his places have one layer, `layer-1-back`; the factory's (T80) several, far to near
-        if not any(folder.glob("layer-*.svg")):
+        layers = list(folder.glob("layer-*.svg"))
+        found += [
+            f"scene {scene}: {DRAWN_DIR / scene / p.name} is not named layer-<n>-<name>.svg"
+            for p in layers
+            if not LAYER.fullmatch(p.name)
+        ]
+        if not layers:
             found.append(f"scene {scene}: {DRAWN_DIR / scene} has no layer-<n>-*.svg")
         if not (folder / "still.png").is_file():
             found.append(f"scene {scene}: {DRAWN_DIR / scene / 'still.png'} is missing")

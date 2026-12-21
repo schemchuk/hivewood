@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import audio, voices
+from hivewood import audio, guests, voices
 from hivewood.cli import main
 from hivewood.voices import Base, CastError, Voice, clip_key, load_voices, voice_episode
 
@@ -57,7 +57,8 @@ def test_every_hero_has_a_voice(root):
     roles = set(
         yaml.safe_load((root / "characters/cast.yaml").read_text("utf-8")).get("roles") or ()
     )
-    assert set(found) - roles == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
+    jar = set(guests.load(root))  # the guests (T81) have voices of their own
+    assert set(found) - roles - jar == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
     assert found["opanas"].base.clone == "recordings/volodymyr.wav"
     assert found["stepan"].base.name == "mix_wolf" and found["stepan"].hoarse == 0.3
     assert found["hryts"].base.name == "mix_bear" and found["hryts"].speed == 0.85

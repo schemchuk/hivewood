@@ -33,7 +33,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, mix, week
+from hivewood import growth, guests, mix, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -390,12 +390,29 @@ def _write_job(
             + kin_problems(episode)
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
             + (need.problems(_who(episode), "lines") if need else [])
+            + _guest_voice(root, episode, world)
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
     aims = levers.script_note()
-    answer = brain.ask_valid(job, _task(show(root), world_block(root), folk, task, aims), check)
-    return _write(root, _episode(answer, ep_id, date, source, tag))
+    world_text = world_block(root) + "\n" + guests.prompt_block(root)
+    answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
+    episode = _episode(answer, ep_id, date, source, tag)
+    guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)
+    return _write(root, episode)
+
+
+def _guest_voice(root: Path, episode: dict[str, Any], world: World) -> list[str]:
+    """A new guest (T81) is asked for its voice before the script is taken: no voice mix left
+    goes back to the model (bring a guest of the jar back, or none), not into a lost day."""
+    spec = episode.get("guest")
+    if not isinstance(spec, dict) or spec.get("key") in world.guests or guests.spec_problems(spec):
+        return []
+    try:
+        guests.mix_voice(root, str(spec["voice"]))
+    except guests.GuestError as e:
+        return [f"guest: {e}; bring back a guest of the jar or none"]
+    return []
 
 
 def _who(episode: dict[str, Any]) -> list[str]:

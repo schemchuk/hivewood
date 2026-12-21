@@ -1,4 +1,5 @@
 import copy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,12 @@ def world() -> World:
     return World.load(ROOT)
 
 
+@pytest.fixture(scope="module")
+def cast_only(world) -> World:
+    """The world without the jar's guests (T81), whose number grows with the show."""
+    return replace(world, heroes=world.heroes - world.guests, guests=frozenset())
+
+
 @pytest.fixture
 def episode() -> dict:
     return copy.deepcopy(yaml.safe_load((SAMPLE / "episode.yaml").read_text(encoding="utf-8")))
@@ -23,7 +30,13 @@ def episode() -> dict:
 
 def test_world_has_the_eleven_heroes_of_spec_3_2(world):
     six = {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
-    assert world.heroes == six | {"pylyp", "bzynka", "medunko", "siryi", "koliuchka"}  # T80
+    assert world.heroes - world.guests == six | {
+        "pylyp",
+        "bzynka",
+        "medunko",
+        "siryi",
+        "koliuchka",
+    }  # T80
 
 
 def test_sample_episode_is_valid(world, episode):
@@ -34,9 +47,9 @@ def test_sample_validates_from_disk():
     assert validate_path(SAMPLE, ROOT) == []
 
 
-def test_unknown_hero(world, episode):
+def test_unknown_hero(cast_only, episode):
     episode["lines"][0]["who"] = "vasyl"
-    assert validate(episode, world) == [
+    assert validate(episode, cast_only) == [
         "line 1: unknown hero 'vasyl' (known: bzynka, chort, hnidko, hryts, koliuchka, medunko,"
         " odarka, opanas, pylyp, siryi, stepan)"
     ]

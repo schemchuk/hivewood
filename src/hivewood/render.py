@@ -21,6 +21,7 @@ from typing import Any
 
 import yaml
 
+from hivewood import guests
 from hivewood.episode import NARRATOR
 from hivewood.scratch import private_tmp
 from hivewood.timing import FORMAT, OUT_DIR
@@ -104,6 +105,9 @@ def load_timeline(root: Path, episode: dict[str, Any]) -> dict[str, Any]:
 def hero_names(root: Path) -> dict[str, dict[str, str]]:
     cast = yaml.safe_load((root / "characters" / "cast.yaml").read_text(encoding="utf-8"))
     names = {key: {"name": hero["name"]} for key, hero in cast["heroes"].items()}
+    for key, guest in guests.load(root).items():
+        # T81: captioned by name; our own render moves a guest on its villager's rig (`art`)
+        names[key] = {"name": guest.name, "art": guest.base}
     narrator = (cast.get("roles") or {}).get(NARRATOR)
     if narrator:  # captioned by name, never drawn (T78, `animation/src` leaves him out)
         names[NARRATOR] = {"name": narrator.get("name") or NARRATOR}
@@ -137,7 +141,16 @@ def stage(root: Path, timeline: dict[str, Any], style: Any = None) -> tuple[Path
         lines.append(
             {**line, "audio": copy(line["audio"], Path(line["audio"]).name, "voices"), "sfx": sfx}
         )
-    props = {**timeline, "lines": lines, "heroes": hero_names(root)}
+    names = hero_names(root)
+    for who in {line["who"] for line in timeline["lines"]}:
+        if names.get(who, {}).get("art"):  # a guest (T81): its own art into the public dir
+            for view, field in (("front", "svg"), ("side", "side")):
+                name = f"guest-{who}{guests.SUFFIX[view]}.svg"
+                shutil.copyfile(
+                    root / guests.ART / f"{who}{guests.SUFFIX[view]}.svg", public / name
+                )
+                names[who][field] = name
+    props = {**timeline, "lines": lines, "heroes": names}
     if style is not None and style.drawn:
         props["style"] = {"heroes": style.heroes, "scenes": style.scenes}
         if style.heroes == "drawn":

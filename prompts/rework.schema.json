@@ -9,6 +9,27 @@
     "loop": {"type": "string", "minLength": 1},
     "post": {"type": "string", "minLength": 1},
     "estimate_s": {"type": "number", "minimum": 1},
+    "guest": {
+      "type": "object",
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,23}$"},
+        "name": {"type": "string", "minLength": 1},
+        "who": {"type": "string", "minLength": 1},
+        "look": {"type": "string", "minLength": 1},
+        "build": {"enum": ["man", "woman"]},
+        "hair": {"enum": ["black", "brown", "fair", "red", "grey", "white"]},
+        "hat": {"enum": ["none", "straw", "cap", "kuchma", "kerchief"]},
+        "beard": {"enum": ["none", "moustache", "beard"]},
+        "shirt": {"enum": ["white", "red", "blue", "navy", "green", "yellow", "orange", "brown", "black", "grey", "purple", "pink"]},
+        "over": {"enum": ["white", "red", "blue", "navy", "green", "yellow", "orange", "brown", "black", "grey", "purple", "pink"]},
+        "trousers": {"enum": ["white", "red", "blue", "navy", "green", "yellow", "orange", "brown", "black", "grey", "purple", "pink"]},
+        "boots": {"enum": ["white", "red", "blue", "navy", "green", "yellow", "orange", "brown", "black", "grey", "purple", "pink"]},
+        "trim": {"enum": ["white", "red", "blue", "navy", "green", "yellow", "orange", "brown", "black", "grey", "purple", "pink"]},
+        "voice": {"enum": ["low", "male", "old_man", "female", "old_woman", "high"]}
+      },
+      "required": ["key"],
+      "additionalProperties": false
+    },
     "lines": {
       "type": "array",
       "minItems": 1,

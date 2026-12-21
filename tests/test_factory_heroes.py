@@ -43,7 +43,7 @@ def test_the_new_heroes_are_in_the_cast_and_nobodys_kum():
 
 
 def test_every_hero_has_a_drawn_rig_with_its_art():
-    rig = heroes.load(ROOT, drawn=True)
+    rig = heroes.load(ROOT, drawn=True, guests=False)  # the jar's guests (T81) come on top
     assert set(_cast()["heroes"]) == set(rig.heroes)
     cast = set(World.load(ROOT).heroes)
     assert heroes.problems(ROOT, cast, drawn=True) == []

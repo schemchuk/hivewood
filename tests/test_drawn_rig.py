@@ -48,7 +48,7 @@ def test_the_classic_rig_is_untouched():
 
 def test_drawn_json_is_what_the_yaml_gives():
     text = (ROOT / heroes.RIG_DRAWN_JSON).read_text(encoding="utf-8")
-    assert text == heroes.rig_json(heroes.load(ROOT, drawn=True))
+    assert text == heroes.rig_json(heroes.load(ROOT, drawn=True, guests=False))
     assert '"legs"' in text
 
 

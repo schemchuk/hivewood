@@ -38,6 +38,7 @@ STEPS: dict[str, str] = {
     "week-plan": "plan the week as one story into episodes/week-<iso week>.yaml (T67)",
     "week-episode": "write the Sunday episode, the week's whole story of 4-6 min (T68)",
     "audition": "make up to three takes of a new voice per role and send them to him (T77)",
+    "guests": "list the jar of guest heroes, or put an episode's guest into it (T81)",
 }
 
 
@@ -135,6 +136,10 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument(
                 "--no-send", action="store_true", help="only make the takes, send nothing"
             )
+        if name == "guests":
+            step.add_argument(
+                "episode", type=Path, nargs="?", help="collect this episode's guest into the jar"
+            )
         if name == "render":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
             step.add_argument("--force", action="store_true", help="render even if cached")
@@ -175,6 +180,30 @@ def run_brain(args: argparse.Namespace) -> int:
     except BrainError as e:
         print(f"hivewood {args.command}: {e}", file=sys.stderr)
         return 1
+    return 0
+
+
+def run_guests(episode: Path | None, root: Path) -> int:
+    """T81: the jar of guests; with an episode, its guest drawn, voiced and put in the jar."""
+    from hivewood import guests
+    from hivewood.episode import episode_file
+
+    try:
+        if episode is not None:
+            data = yaml.safe_load(episode_file(episode).read_text(encoding="utf-8")) or {}
+            got = guests.collect(root, data)
+            if got is None:
+                print(f"hivewood guests: {episode} has no guest", file=sys.stderr)
+                return 1
+        jar = guests.load(root)
+    except (OSError, guests.GuestError, ValueError) as e:
+        print(f"hivewood guests: {e}", file=sys.stderr)
+        return 1
+    for g in jar.values():
+        mix = "+".join(g.voice["base"].get("presets") or ())
+        print(f"{g.key}: {g.name} ({g.who}; {g.look}) {g.build} voice {g.hint} [{mix}]")
+    if not jar:
+        print("the jar is empty")
     return 0
 
 
@@ -604,6 +633,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_voices(args.episode, args.root)
     if args.command == "audition":
         return run_audition(args)
+    if args.command == "guests":
+        return run_guests(args.episode, args.root)
     if args.command == "timing":
         return run_timing(args.episode, args.root)
     if args.command == "check":

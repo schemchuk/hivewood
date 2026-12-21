@@ -11,11 +11,13 @@ from __future__ import annotations
 import datetime as dt
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from hivewood import guests as guests_mod
 
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
@@ -41,6 +43,7 @@ class World:
     # hero -> the poses its rig may take (what the adapter draws); empty: no rig.yaml
     hero_poses: Mapping[str, frozenset[str]] = field(default_factory=dict)
     narrator: bool = False  # `cast.yaml` has the narrator's role (T78)
+    guests: frozenset[str] = frozenset()  # the jar's guests (T81), among `heroes` too
 
     @classmethod
     def load(cls, root: Path) -> World:
@@ -54,8 +57,13 @@ class World:
         except (style_mod.StyleError, scenes_mod.SceneError) as e:
             raise ValueError(str(e)) from e
         hero_poses = rig_poses(root)
+        try:
+            jar = frozenset(guests_mod.load(root))
+        except guests_mod.GuestError as e:
+            raise ValueError(str(e)) from e
         return cls(
-            heroes=frozenset((cast.get("heroes") or {}).keys()),
+            heroes=frozenset((cast.get("heroes") or {}).keys()) | jar,
+            guests=jar,
             poses=frozenset(cast.get("poses") or ()),
             scenes=frozenset(scene_names),
             hero_poses=hero_poses,
@@ -132,6 +140,14 @@ def validate(episode: Any, world: World) -> list[str]:
     if not isinstance(lines, list) or not lines:
         errors.append("lines: the episode has no lines")
         return errors
+    found, new = guests_mod.episode_problems(episode, world.heroes, world.guests)
+    errors += found
+    if new is not None:  # a new guest (T81) is a hero of this episode, on its villager's rig
+        build = guests_mod.BUILDS[episode["guest"]["build"]]
+        poses = dict(world.hero_poses)
+        if build in poses:
+            poses[new] = poses[build]
+        world = replace(world, heroes=world.heroes | {new}, hero_poses=poses)
     for n, line in enumerate(lines, start=1):
         errors.extend(_validate_line(n, line, world))
     if not errors:
@@ -308,4 +324,10 @@ def validate_path(path: Path, root: Path) -> list[str]:
         episode = yaml.safe_load(file.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return [f"{file}: not valid YAML ({exc})"]
-    return validate(episode, World.load(root))
+    world = World.load(root)
+    errors = validate(episode, world)
+    guest = episode.get("guest") if isinstance(episode, dict) else None
+    if not errors and isinstance(guest, dict) and guest.get("key") not in world.guests:
+        # T81: a guest is drawn and voiced when it goes into the jar; nothing can before
+        errors.append(f"guest: {guest.get('key')} is not in the jar, run `hivewood guests {file}`")
+    return errors

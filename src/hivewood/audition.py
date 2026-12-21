@@ -279,6 +279,13 @@ def save(root: Path, audition: Audition) -> None:
     tmp.replace(path)
 
 
+def guest_pairs(root: Path) -> set[str]:
+    """The mixes of the jar's guests (T81): never offered to a role."""
+    from hivewood import guests
+
+    return {pair_key(g.voice["base"].get("presets") or ()) for g in guests.load(root).values()}
+
+
 def offered_all(root: Path) -> set[str]:
     """Every pair and speaker offered at any audition still open or picked."""
     out: set[str] = set()
@@ -307,7 +314,7 @@ def make(
     if pitch is None:
         pitch = preset_pitch(root, engine.get(voices.HOLOS))
     presets, speakers = taken(root)
-    used = presets | speakers | offered_all(root)
+    used = presets | speakers | offered_all(root) | guest_pairs(root)
     redo = {r: load(root, r) for r in role_ids}
     chosen = plan([roles[r] for r in role_ids], pitch, used)
     for role_id in role_ids:  # all checked before any take is made

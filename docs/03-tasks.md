@@ -1182,5 +1182,8 @@ His words: "пошукай якісь безкоштовні бібліотек�
 ### T81 — Guest heroes by need (his question 2026-12-21, F36) · size M · after T77-T80 · approved 2026-12-21
 - A script may add one `guest` (name, look in words, voice hint). The build draws it from the
   villager rig with new colours, hat, beard, clothes (no photo, T70), gives it an unused
-  preset mix, and checks it like any hero. Kept only in that episode; he may keep it by button.
-- **Tests:** a guest builds and passes the pose check; two guests are refused.
+  preset mix, and checks it like any hero. Every guest goes into the jar
+  (`characters/guests.yaml`, art in `art/drawn/guests/`; his word 2026-12-21, replacing "kept
+  only in that episode, he may keep it by button"); a later script brings one back by its key.
+- **Tests:** a guest builds and passes the pose check; two guests are refused; a guest of the
+  jar comes back with the same look and voice.

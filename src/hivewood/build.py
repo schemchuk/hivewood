@@ -190,6 +190,14 @@ def direct(
         raise StageError("director", f"direct wrote no plan to {plan.name}")
 
 
+def off_screen(plan: Path) -> None:
+    """Rewrite the director's plan with the narrator never drawn (`beats.voice_over`)."""
+    from hivewood.beats import voice_over
+
+    doc = json.loads(plan.read_text(encoding="utf-8"))
+    plan.write_text(json.dumps(voice_over(doc), ensure_ascii=False, indent=2) + "\n", "utf-8")
+
+
 def through_assembly(
     root: Path,
     episode_path: Path,
@@ -238,6 +246,7 @@ def through_assembly(
         place_shots(plan, script, episode)
     else:
         direct(root, script, plan, caps, style)
+    off_screen(plan)  # the narrator is heard, never drawn (T78)
     # T73, T75: every sound of the reel from ElevenLabs by its quota (never fails)
     eleven_sounds(engine, root, plan, episode)
 

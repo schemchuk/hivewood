@@ -1146,7 +1146,7 @@ His words: "пошукай якісь безкоштовні бібліотек�
   unused HolosTTS presets by measured pitch, sends three takes per role, buttons pick or ask
   for three others; the pick is committed as content.
 
-### T78 — The narrator (his word 2026-12-21, F32) · size M · approved 2026-12-21
+### T78 — The narrator (his word 2026-12-21, F32) · size M · **built**
 - The script schema gets `narrator` lines (`who: narrator`): one at the start, at most one in
   the middle, one at the end; the writer is told what each does (who/where/what, bridge,
   payoff). The hook rule (first ~5 words, 2 s) holds for the first spoken line whoever says it.

@@ -35,7 +35,7 @@ from brain.flavour import FOLK, Line
 
 from hivewood import growth, mix, week
 from hivewood.brain import Brain, Job
-from hivewood.episode import EPISODE_FILE, World, validate
+from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
 SPEC = Path("docs/01-spec.md")
 MODEL = Path("docs/virality-model.md")
@@ -323,6 +323,8 @@ def kin_problems(episode: dict[str, Any]) -> list[str]:
         if not isinstance(line, dict):
             continue
         who, ua = str(line.get("who", "")), str(line.get("ua", ""))
+        if who == NARRATOR:
+            continue  # he tells of them ("кум Степан"), he calls nobody (T78)
         if who not in KUMY:
             if KUM.search(ua):
                 out.append(
@@ -383,6 +385,7 @@ def _write_job(
         episode = _episode(answer, ep_id, date, source, tag)
         return (
             validate(episode, world)
+            + (narration(episode.get("lines")) if world.narrator else [])
             + flavour_problems(episode, items, numbers)
             + kin_problems(episode)
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
@@ -396,7 +399,9 @@ def _write_job(
 
 
 def _who(episode: dict[str, Any]) -> list[str]:
-    return [str(ln.get("who", "")) for ln in episode.get("lines") or () if isinstance(ln, dict)]
+    """The heroes who speak; the off-screen narrator (T78) is nobody on stage."""
+    said = [str(ln.get("who", "")) for ln in episode.get("lines") or () if isinstance(ln, dict)]
+    return [who for who in said if who != NARRATOR]
 
 
 def script(brain: Brain, idea: dict[str, Any], ep_id: str, date: dt.date) -> Path:

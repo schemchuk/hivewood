@@ -5,9 +5,13 @@ library, the episode and what to change. Do not read files.
 
 - Change what the note asks for, and only as much else as the note needs. Keep what works.
 - Answer with the whole reworked episode (not a diff), without `id`, `date` and `source`.
-- Every rule of a new script still holds: one scene, 3-6 lines, 10-20 s spoken (30 s is the
+- Every rule of a new script still holds: one scene, 3-6 hero lines, 10-20 s spoken (30 s is the
   hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
   pays it off and loops, each line's pose one its own hero can take.
+- The off-screen narrator (`who: narrator`, spec F32, no `action`, `enter`, `exit`,
+  `flavour`): line 1 is his, one short sentence of who, where, what is going on (the hook
+  line too); at most one bridge of his in the middle; the last line is his, the sum-up. An
+  episode written before the narrator gets his lines in the rework.
 - Staging as in a feature film: heroes come in (`enter: true` on the first line) and leave
   (`exit: true` on the last) only when the story needs it, never all at once; keep the
   intrigue: a question in the hook, its answer held back until the turn.

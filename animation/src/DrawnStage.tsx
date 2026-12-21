@@ -223,7 +223,7 @@ export const DrawnStage: React.FC<{
   mouthAt: (line: Line, frame: number) => Mouth;
 }> = ({ lines, staging, mouthAt }) => {
   const frame = useCurrentFrame();
-  const cast = [...new Set(lines.map((l) => l.who))];
+  const cast = [...new Set(lines.map((l) => l.who))].filter((who) => who !== "narrator");
   const current = lines.find((l) => l.start <= frame && frame < l.end);
   const slot = (WIDTH - 2 * 40) / cast.length;
   return (

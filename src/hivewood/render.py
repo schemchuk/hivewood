@@ -21,6 +21,7 @@ from typing import Any
 
 import yaml
 
+from hivewood.episode import NARRATOR
 from hivewood.scratch import private_tmp
 from hivewood.timing import FORMAT, OUT_DIR
 from hivewood.voices import WORK_DIR
@@ -102,7 +103,11 @@ def load_timeline(root: Path, episode: dict[str, Any]) -> dict[str, Any]:
 
 def hero_names(root: Path) -> dict[str, dict[str, str]]:
     cast = yaml.safe_load((root / "characters" / "cast.yaml").read_text(encoding="utf-8"))
-    return {key: {"name": hero["name"]} for key, hero in cast["heroes"].items()}
+    names = {key: {"name": hero["name"]} for key, hero in cast["heroes"].items()}
+    narrator = (cast.get("roles") or {}).get(NARRATOR)
+    if narrator:  # captioned by name, never drawn (T78, `animation/src` leaves him out)
+        names[NARRATOR] = {"name": narrator.get("name") or NARRATOR}
+    return names
 
 
 def stage(root: Path, timeline: dict[str, Any], style: Any = None) -> tuple[Path, Path]:

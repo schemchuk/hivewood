@@ -176,3 +176,22 @@ def test_classic_output_does_not_depend_on_the_switch(root):
     assert path.read_bytes() == bare
     assets.write(root, root / EP, style_override="classic")
     assert path.read_bytes() == bare
+
+
+def test_the_narrator_is_heard_never_drawn(root):  # T78
+    ep = episode(root)
+    ep["lines"] = (
+        [{"who": "narrator", "ua": "Опанас біля тину."}]
+        + ep["lines"]
+        + [{"who": "narrator", "ua": "Так і живуть."}]
+    )
+    (root / EP / "episode.yaml").write_text(yaml.safe_dump(ep, allow_unicode=True), "utf-8")
+    voice(root)
+    _, doc, _ = written(root)
+    Draft202012Validator(SCHEMA).validate(doc)
+    first, last = doc["voice"][0], doc["voice"][-1]
+    for entry in (first, last):
+        assert "who" not in entry and "pose" not in entry and "mouth" not in entry
+        assert entry["commercial"] is True
+    assert first["text"] == "Опанас біля тину."
+    assert "narrator" not in {h["id"] for h in doc["heroes"]}

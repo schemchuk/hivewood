@@ -32,9 +32,9 @@ from typing import Any
 import yaml
 
 from hivewood import eleven, heroes, scenes, style
-from hivewood.episode import validate_path
+from hivewood.episode import NARRATOR, validate_path
 from hivewood.timing import FPS, TimingError, check_clips, frames, load_clips, mouth_levels
-from hivewood.voices import WORK_DIR, CastError, Voice, clip_key, load_voices
+from hivewood.voices import TTS_UK, WORK_DIR, CastError, Voice, clip_key, load_voices
 
 CONTRACT = "assets/v1.2"
 CONTRACT_DRAWN = "assets/v1.5"  # a drawn hero or scene needs parts, points, moves, layers (T51)
@@ -106,6 +106,8 @@ def voice_rights(root: Path, voice: Voice) -> dict[str, Any]:
         if not (root / consent).is_file():
             raise AssetsError([f"voice of {voice.hero}: cloned from {person}, {consent} missing"])
         source = f"HolosTTS clone of {person}'s recording, consent in {consent.as_posix()}"
+    elif base.engine == TTS_UK:
+        source = f"tts_uk voice {base.speaker}"
     else:
         source = f"HolosTTS mix of preset voices {', '.join(base.presets)}"
     return {"source": source, "licence": "own", "commercial": True, "ai_generated": True}
@@ -151,7 +153,8 @@ def build(
 
     drawn_heroes = chosen.heroes == "drawn"
     rig = heroes.load(root, drawn_heroes)
-    speakers = list(dict.fromkeys(line["who"] for line in lines))
+    # the narrator is heard, never drawn (T78): no rig, no pose, no `who` in his voice entry
+    speakers = list(dict.fromkeys(ln["who"] for ln in lines if ln["who"] != NARRATOR))
     acts = plan_acts(plan) if drawn_heroes else []
     cast = list(dict.fromkeys(speakers + plan_heroes(plan) + [a["hero"] for a in acts]))
     unrigged = [key for key in cast if key not in rig.heroes]
@@ -159,6 +162,8 @@ def build(
         raise AssetsError([f"hero {key}: not in {heroes.RIG_YAML}" for key in unrigged])
     problems = []
     for i, line in enumerate(lines):
+        if line["who"] == NARRATOR:
+            continue
         pose = line.get("action") or DEFAULT_POSE
         if pose not in rig.heroes[line["who"]].poses:
             problems.append(f"lines[{i}] {line['who']}: unknown pose {pose!r}")
@@ -196,14 +201,16 @@ def build(
         name = f"l{i}.wav"
         shutil.copyfile(voices_dir / clip.file, base / "voices" / name)
         length = max(1, frames(clip.duration))
-        entry = {
-            "id": f"l{i}",
-            "who": line["who"],
-            "text": str(line["ua"]).strip(),
-            "audio": f"voices/{name}",
-            "pose": line.get("action") or DEFAULT_POSE,
-            "mouth": {"fps": FPS, "levels": mouth_levels(voices_dir / clip.file, length)},
-        }
+        entry: dict[str, Any] = {"id": f"l{i}"}
+        if line["who"] != NARRATOR:
+            entry["who"] = line["who"]
+        entry |= {"text": str(line["ua"]).strip(), "audio": f"voices/{name}"}
+        if line["who"] != NARRATOR:
+            entry["pose"] = line.get("action") or DEFAULT_POSE
+            entry["mouth"] = {
+                "fps": FPS,
+                "levels": mouth_levels(voices_dir / clip.file, length),
+            }
         voice_entries.append(entry | voice_rights(root, voices[line["who"]]))
 
     # T75: every sound is ElevenLabs' (the old synthesized ones are gone); one not made yet is

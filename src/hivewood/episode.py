@@ -26,6 +26,9 @@ REQUIRED_TEXT = ("title", "source", "hook", "loop", "post")
 # flavour: the source of a flavoured line, "his" or "folk:<id>" (checked in writers.py)
 SFX_MAX = 60  # a line's sound, in English words (T76)
 LINE_KEYS = {"who", "ua", "action", "shot", "onscreen", "sfx", "pause", "flavour", "enter", "exit"}
+# The off-screen narrator (T78, spec F32): a role of `cast.yaml`, heard and captioned, never drawn.
+NARRATOR = "narrator"
+NARRATOR_NOT = ("action", "enter", "exit", "flavour")  # nobody on screen says it
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,7 @@ class World:
     scenes: frozenset[str]
     # hero -> the poses its rig may take (what the adapter draws); empty: no rig.yaml
     hero_poses: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    narrator: bool = False  # `cast.yaml` has the narrator's role (T78)
 
     @classmethod
     def load(cls, root: Path) -> World:
@@ -55,6 +59,7 @@ class World:
             poses=frozenset(cast.get("poses") or ()),
             scenes=frozenset(scene_names),
             hero_poses=hero_poses,
+            narrator=NARRATOR in (cast.get("roles") or {}),
         )
 
 
@@ -142,12 +147,16 @@ def comings_and_goings(lines: list[dict[str, Any]]) -> list[str]:
     first: dict[str, int] = {}
     last: dict[str, int] = {}
     for n, line in enumerate(lines, start=1):
+        if line["who"] == NARRATOR:
+            continue  # never on screen, never walks
         first.setdefault(line["who"], n)
         last[line["who"]] = n
     entering: set[str] = set()
     leaving: set[str] = set()
     for n, line in enumerate(lines, start=1):
         who = line["who"]
+        if who == NARRATOR:
+            continue
         for key, where, seen in (("enter", first, entering), ("exit", last, leaving)):
             value = line.get(key)
             if value is None:
@@ -167,6 +176,30 @@ def comings_and_goings(lines: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
+def narration(lines: Any) -> list[str]:
+    """The narrator's place in a reel (T78, spec F32): the first line is his, one sentence of
+    who, where and what is going on; the last line is his, the sum-up; at most one more in the
+    middle, the bridge. The Sunday episode is not checked by this: its moments keep their
+    reels' narrator lines and its bridges may add their own."""
+    if not isinstance(lines, list) or not lines:
+        return []
+    said = [n for n, ln in enumerate(lines, 1) if isinstance(ln, dict) and _says(ln)]
+    errors = []
+    if 1 not in said:
+        errors.append(f"line 1: the {NARRATOR} opens the reel: who, where, what is going on")
+    if len(lines) not in said or len(lines) == 1:
+        errors.append(f"line {len(lines)}: the {NARRATOR} closes the reel with one sentence")
+    middle = [n for n in said if n not in (1, len(lines))]
+    if len(middle) > 1:
+        where = ", ".join(map(str, middle))
+        errors.append(f"lines {where}: the {NARRATOR} bridges once in the middle at most")
+    return errors
+
+
+def _says(line: dict[str, Any]) -> bool:
+    return line.get("who") == NARRATOR
+
+
 def _validate_line(n: int, line: Any, world: World) -> list[str]:
     where = f"line {n}"
     if not isinstance(line, dict):
@@ -177,7 +210,11 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
         errors.append(f"{where}: unknown fields {', '.join(extra)}")
 
     who = line.get("who")
-    if _blank(who):
+    if who == NARRATOR and world.narrator:
+        said = [key for key in NARRATOR_NOT if key in line]
+        if said:
+            errors.append(f"{where}: the narrator is off screen, no {', '.join(said)}")
+    elif _blank(who):
         errors.append(f"{where}: who is missing")
     elif not isinstance(who, str) or who not in world.heroes:
         errors.append(f"{where}: unknown hero {who!r} (known: {_known(world.heroes)})")
@@ -186,6 +223,8 @@ def _validate_line(n: int, line: Any, world: World) -> list[str]:
         errors.append(f"{where}: empty line, ua has no text")
 
     action = line.get("action")
+    if who == NARRATOR:
+        action = None  # already refused above
     if action is not None and (not isinstance(action, str) or action not in world.poses):
         errors.append(f"{where}: unknown pose {action!r} (known: {_known(world.poses)})")
     elif action is not None and isinstance(who, str) and world.hero_poses:

@@ -105,7 +105,7 @@ IDEA = {
 }
 
 
-def script_answer(**change):
+def script_answer(narrated=True, **change):
     base = {
         "title": "Вудка з дзвіночком",
         "scene": "fence",
@@ -126,7 +126,14 @@ def script_answer(**change):
             {"who": "odarka", "ua": "А корову хто доїтиме?", "flavour": "his"},
         ],
     }
-    return base | change
+    got = base | change
+    if narrated:  # the narrator opens and closes every reel (T78)
+        got["lines"] = [OPEN, *got["lines"], CLOSE]
+    return got
+
+
+OPEN = {"who": "narrator", "ua": "Опанас рибалить через тин."}
+CLOSE = {"who": "narrator", "ua": "Так і спить з тих пір."}
 
 
 def verdict(**bad):
@@ -709,3 +716,15 @@ def test_the_writer_sees_each_heros_own_poses():
     assert "Poses each hero can take" in block
     assert "- hnidko: idle, talking\n" in block
     assert "- opanas: idle, talking, point, shrug, laugh\n" in block
+
+
+def test_the_narrator_tells_of_the_kum_and_is_no_hero():  # T78
+    ep = {"lines": [{"who": "narrator", "ua": "Кум Степан несе драбину."}]}
+    assert writers.kin_problems(ep) == []
+    assert writers._who({"lines": [OPEN, {"who": "opanas", "ua": "Ну?"}, CLOSE]}) == ["opanas"]
+
+
+def test_a_script_without_the_narrator_goes_back(root, data):
+    b, fake = brain(root, data, script_answer(narrated=False), script_answer())
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert "the narrator opens the reel" in fake.stdins[1]

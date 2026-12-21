@@ -15,7 +15,12 @@ library, the episode and what to change. Do not read files.
   "кумо" to each other (never husband to wife); the чорт, Гнідко and Гриць Якович use names.
   The чорт is nobody's кум. A call always carries the name: "куме Степане", "куме Опанасе",
   "кумо Одарко"; never a bare "куме!".
-- Wording: Опанас speaks for Volodymyr, built on his words; the others take his tone
-  and mostly the folk library. A flavoured line names its one source in `flavour`: `his` or
-  `folk:<id>`. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the
+- The story comes first (his word 2026-12-21, spec F33): a viewer who has never seen the
+  show follows who wants what and what happens, line by line. Every line moves the story:
+  an answer, an objection, a reveal. Heroes improvise in their own character; a saying, a
+  turn or a joke goes in only where it fits the story, never stuck on for its own sake.
+- Wording: Опанас speaks for Volodymyr, at least one of his lines built on his words
+  (`flavour: his`); the others speak freely in their own character, a saying only where it
+  fits. A flavoured line names its one source in `flavour`: `his` or `folk:<id>`; plain
+  lines have none. Never paste a quoted sample. Never мат; at most two lines of folk лайка on the
   edge of a foul, none in the hook or the first line.

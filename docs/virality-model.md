@@ -62,5 +62,7 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
 - 2026-12-10: `flow/1` (T50, spec F30): a mark 0-2 for connected speech, returned by the review
   next to V1-V7 and saved in `review.yaml` (`flow`, `rubric`). It is not an item: weights, total
   and bar are unchanged, and the writer's aim for it is the `flow` brief in `growth.yaml`.
+- 2026-12-21: `flow/2` (T79, spec F33): the same mark also weighs whether a viewer with no
+  context follows the story; a string of sayings is 0. Weights, total and bar unchanged.
 - 2026-12-04: weights and bar moved to `growth.yaml` (T26), values unchanged; a change there
   still needs his "так".

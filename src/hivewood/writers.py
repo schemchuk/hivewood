@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
@@ -50,11 +51,23 @@ REVIEW = Job("review", timeout=5 * 60)
 RULES = ("C1", "C2", "C3", "C4", "C5", "C6")
 # The versioned flow criterion of the review prompt (T50, spec F30): connected speech, marked
 # 0-2 beside the virality items. It does not change the total, the bar or a single line.
-FLOW_RUBRIC = "flow/1"
-# Folk in heroes' lines (brain T17, the code is `brain.flavour` since T18). His/folk shares,
-# the edge limit and his hero come from `characters/flavour.yaml` (T06b); these are defaults.
+FLOW_RUBRIC = "flow/2"  # flow/2 (T79, F33): also whether a viewer with no context follows
+# Folk in heroes' lines (brain T17, the code is `brain.flavour` since T18). Heroes improvise
+# (T79, spec F33): no his/folk shares, only his hero's few lines on his words, the edge limit
+# and мат; the numbers come from `characters/flavour.yaml`, these are defaults.
 FLAVOUR_FILE = Path("characters/flavour.yaml")
-FLAVOUR = flavour.Rules(hero="opanas", edge_max=2)
+
+
+@dataclass(frozen=True)
+class Rules(flavour.Rules):
+    """`brain.flavour.Rules` with Hivewood's seasoning: the shares are not counted, his hero
+    says at least `hero_his_min` lines built on his words when he speaks in a reel."""
+
+    hero_his_min: int = 1
+
+
+FLAVOUR = Rules(hero="opanas", edge_max=2)
+FLAVOUR_KEYS = ("hero", "hero_his_min", "edge_max")
 PICK = flavour.Pick()  # ~80 folk items per script or rework run, not the whole library
 # Folk words on the edge of a foul (spec C2): allowed in a scene, never in its first seconds.
 STRONG = re.compile(
@@ -201,31 +214,58 @@ def ideas(brain: Brain, snapshot: Path, moment: week.Today | None = None) -> lis
 # --- script and rework ------------------------------------------------------------------
 
 
-def rules(root: Path) -> flavour.Rules:
-    """The flavour numbers of this repo (`characters/flavour.yaml`)."""
-    return flavour.load_rules(root / FLAVOUR_FILE, FLAVOUR)
+def rules(root: Path) -> Rules:
+    """The seasoning of this repo (`characters/flavour.yaml`); unknown keys refused."""
+    path = root / FLAVOUR_FILE
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        return FLAVOUR
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a mapping")
+    unknown = sorted(set(data) - set(FLAVOUR_KEYS))
+    if unknown:
+        raise ValueError(f"{path}: unknown keys {unknown} (shares are gone since T79)")
+    got = Rules(**{f.name: getattr(FLAVOUR, f.name) for f in fields(Rules)} | data)
+    if got.hero_his_min < 0 or got.edge_max < 0:
+        raise ValueError(f"{path}: hero_his_min and edge_max must not be negative")
+    return got
 
 
-def shares_note(rules: flavour.Rules) -> str:
-    """The prompt part with the shares, so the model aims at what the code counts."""
+def shares_note(rules: Rules) -> str:
+    """The prompt part with the seasoning, so the model aims at what the code counts."""
     return (
-        f"Shares of flavoured lines (counted in code, ±{rules.slack} line): {rules.hero} "
-        f"{rules.hero_his:.0%} `his`, {1 - rules.hero_his:.0%} `folk:<id>`; every other hero "
-        f"{rules.others_his:.0%} `his`, {1 - rules.others_his:.0%} `folk:<id>`. At most "
-        f"{rules.edge_max} lines of edge лайка (rude: edge) per episode."
+        "Seasoning (counted in code): the story comes first, every line serves it; a saying "
+        f"goes in only where it fits. {rules.hero} speaks for Volodymyr: when he is in the "
+        f"episode, at least {rules.hero_his_min} of his lines is built on his words "
+        "(`flavour: his`). Every other hero speaks freely: plain lines, or a flavoured one "
+        f"where it fits, with no share to meet. At most {rules.edge_max} lines of edge лайка "
+        "(rude: edge) per episode."
     )
 
 
 def flavour_problems(
-    episode: dict[str, Any], items: flavour.Folk | None, rules: flavour.Rules = FLAVOUR
+    episode: dict[str, Any],
+    items: flavour.Folk | None,
+    rules: Rules = FLAVOUR,
+    hero_his: bool = True,
 ) -> list[str]:
-    """His words and the folk library in heroes' lines (`brain.flavour`) with the shares of
-    `rules`, plus spec C2: no strong word in the hook or the first line."""
+    """His words and the folk library in heroes' lines (`brain.flavour`: sources, мат, the
+    edge limit) and his hero's lines on his words (T79, unless `hero_his` is off: the new
+    lines of a Sunday episode, whose moments keep his), plus spec C2: no strong word in the
+    hook or the first line."""
     lines = episode.get("lines") or []
     marks = [Line(str(ln.get("who", "")), _mark(ln.get("flavour"))) for ln in lines]
     texts = [("title", str(episode.get("title", ""))), ("hook", str(episode.get("hook", "")))]
     texts += [(f"lines[{n}].ua", str(ln.get("ua", ""))) for n, ln in enumerate(lines, 1)]
-    problems = flavour.check(marks, texts, items, rules)
+    problems = flavour.check(marks, texts, items, rules, shares=False)
+    hero = [m for m in marks if m.who == rules.hero]
+    his = sum(1 for m in hero if m.flavour == flavour.HIS)
+    if hero_his and hero and his < rules.hero_his_min:
+        problems.append(
+            f"flavour: {rules.hero} (his hero) has {his} lines built on his words, needs at "
+            f"least {rules.hero_his_min} (`flavour: his`)"
+        )
     first = [str(episode.get("hook", ""))] + [str(line.get("ua", "")) for line in lines[:1]]
     if any(STRONG.search(t) for t in first):
         problems.append("no strong words in the hook or the first line (C2)")

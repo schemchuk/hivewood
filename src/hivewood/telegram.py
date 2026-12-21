@@ -247,19 +247,26 @@ class Telegram:
             raise TelegramError(f"sendVideo: {type(exc).__name__}") from None
         return int(self._result(response, "sendVideo")["message_id"])
 
-    def send_audio(self, chat_id: int, path: Path, caption: str) -> int:
-        """One audio file with a caption that asks nothing (an audition's take, T77)."""
+    def send_audio(
+        self, chat_id: int, path: Path, caption: str, buttons: Buttons | None = None
+    ) -> int:
+        """One audio file; with buttons its caption is the question (an audition's take, T77)."""
         if not path.is_file():
             raise TelegramError(f"audio not found: {path}")
         if len(caption) > MAX_CAPTION:
             raise TelegramError(f"audio caption is longer than {MAX_CAPTION} characters")
-        check_statement(caption)
+        data = {"chat_id": str(chat_id), "caption": caption}
+        if buttons is not None:
+            check_question(caption, buttons)
+            data["reply_markup"] = json.dumps(keyboard(buttons), ensure_ascii=False)
+        else:
+            check_statement(caption)
         url = f"{API}/bot{self.config.token}/sendAudio"
         try:
             with path.open("rb") as audio:
                 response = self._http.post(
                     url,
-                    data={"chat_id": str(chat_id), "caption": caption},
+                    data=data,
                     files={"audio": (path.name, audio, "audio/mpeg")},
                 )
         except OSError as exc:

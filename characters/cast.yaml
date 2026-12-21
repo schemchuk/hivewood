@@ -43,11 +43,3 @@ heroes:
   hnidko:
     name: кінь Гнідко
     voice: {base: mix_hedgehog, speed: 1.1, fx: {pitch: 1.96, tempo: 1.05}}
-
-# Roles picked by Volodymyr at an audition (T77): written by `hivewood audition`.
-roles:
-  narrator:
-    name: Оповідач
-    voice:
-      base: {engine: tts_uk, speaker: tetiana}
-      speed: 1.0

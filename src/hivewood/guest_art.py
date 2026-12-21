@@ -24,7 +24,16 @@ MOUTHS = {
     "stepan": {"front": (150, 134), "side": (182, 135)},
     "odarka": {"front": (150, 136), "side": (181, 140)},
 }
-# Степан's goggles are his own: a guest of his build bare-headed gets hair over them.
+# Степан's beekeeping goggles and their strap are his own: a guest of his build never wears
+# them (left in, the strap's ends showed at the temples in the guest's apron colour).
+GEAR = {
+    "stepan": (
+        r'<path d="(M116 74 Q150 66 184 74|M122 78 Q154 66 188 80|M119 80 Q150 92 181 80)"[^>]*/>',
+        r'<(circle|ellipse) [^>]*fill="(#b08a3a|#7da1a0)"[^>]*/>',
+    ),
+    "odarka": (),
+}
+# Where the goggles sat, a guest of Степан's build gets hair (a hairline of its own).
 BARE = {
     "stepan": {
         "front": "M116 98 Q112 52 150 44 Q188 52 184 98 Q182 84 172 88 Q150 84 128 88 Q118 84 116 98 Z",
@@ -350,12 +359,24 @@ def paint(svg: str, slots: dict[str, tuple[str, bool]], colours: dict[str, tuple
     return pattern.sub(lambda m: table[m.group(0).lower()], svg)
 
 
+def drop_gear(svg: str, base: str) -> str:
+    """The villager's own gear taken off its head group (only there: the body keeps its own)."""
+    head = re.search(r'(<g id="head"[^>]*>)(.*?)(\n</g>)', svg, re.S)
+    if head is None or not GEAR[base]:
+        return svg
+    body = head.group(2)
+    for pattern in GEAR[base]:
+        body = re.sub(pattern, "", body)
+    return svg[: head.start(2)] + body + svg[head.end(2) :]
+
+
 def art(root: Path, guest: Guest, view: str) -> str:
     """The guest's SVG of one view, from its villager's art."""
     from hivewood.guests import CLOTHES, COLOURS, HAIR, HEROES_ART, SKIN, SLOTS, SUFFIX, GuestError
 
     base = guest.base
     src = (root / HEROES_ART / f"{base}{SUFFIX[view]}.svg").read_text(encoding="utf-8")
+    src = drop_gear(src, base)
     colours = {part: COLOURS[getattr(guest, part)] for part in CLOTHES}
     hair = HAIR[guest.hair]
     colours["hair"] = hair
@@ -392,7 +413,7 @@ def art(root: Path, guest: Guest, view: str) -> str:
                 raise GuestError(f"{base}{SUFFIX[view]}.svg has no mouth-closed group")
             body = body[:at] + grow + body[at:]
     cx, band, half = HEADS[base][view]
-    if view in BARE[base]:  # under any hat too: the goggle strap's buckle shows below a band
+    if view in BARE[base]:  # under any hat too
         body += f'<path d="{BARE[base][view]}" fill="{hair[0]}"/>'
     hat_colour = COLOURS[guest.over if guest.hat == "cap" else guest.trim]
     body += hat_svg(guest.hat, view, cx, band, half, hat_colour)

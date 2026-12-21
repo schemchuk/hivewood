@@ -371,6 +371,16 @@ def send(bot: BotController, audition: Audition) -> int:
     return audition.message_id
 
 
+def send_next(bot: BotController) -> int | None:
+    """One role at a time (his word 2026-12-21): the next made audition is sent only when
+    none waits for his answer, in the order of `characters/audition.yaml`."""
+    waiting = [load(bot.root, r) for r in load_roles(bot.root)]
+    ready = [a for a in waiting if a is not None and a.state == "pending"]
+    if any(a.message_id is not None for a in ready):
+        return None
+    return send(bot, ready[0]) if ready else None
+
+
 def _mp3(wav: Path, mp3: Path) -> None:
     subprocess.run(
         [
@@ -416,6 +426,7 @@ def button(bot: BotController, action: str, key: str, message_id: int | None) ->
     bot.telegram.send_message(
         bot.owner_id, f"✅ {name}: голос {n} ({audition.takes[n - 1].label()}) записано в акторів."
     )
+    send_next(bot)
     return "Голос обрано."
 
 

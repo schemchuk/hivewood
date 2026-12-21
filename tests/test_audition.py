@@ -54,6 +54,8 @@ class Bot:
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     shutil.copytree(REPO / "characters", tmp_path / "characters")
+    cast_file = tmp_path / "characters/cast.yaml"  # his real picks out: roles start empty
+    cast_file.write_text(cast_file.read_text("utf-8").split(audition.ROLES_MARK)[0], "utf-8")
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav")
     monkeypatch.setattr(audio, "finish", lambda src, dst, fx: shutil.copy(src, dst))
@@ -244,3 +246,16 @@ def test_take_voice_carries_fx():
     take = Take({"presets": ["A", "B"]}, 0.9, {"pitch": -2, "hoarse": 0.3})
     v = take.voice("medunko")
     assert v.pitch == -2 and v.hoarse == 0.3 and v.speed == 0.9 and v.base.presets == ("A", "B")
+
+
+def test_one_role_at_a_time(root):
+    engines = Engines()
+    audition.make(root, ["narrator", "pylyp"], engines, PITCH)
+    bot = Bot(root)
+    first = audition.send_next(bot)
+    assert audition.load(root, "narrator").message_id == first
+    assert audition.load(root, "pylyp").message_id is None
+    assert audition.send_next(bot) is None  # the narrator still waits for him
+    audition.button(bot, "vpick", "narrator.1", first)
+    assert audition.load(root, "pylyp").message_id is not None
+    assert "Пилип" in bot.telegram.messages[-1][0]

@@ -332,8 +332,7 @@ def run_audition(args: argparse.Namespace) -> int:
             config = load_config(args.root / ".env")
             with Telegram(config) as telegram:
                 bot = BotController(args.root, telegram, config.owner_id)
-                for a in made:
-                    audition.send(bot, a)
+                audition.send_next(bot)  # one role at a time; the bot sends the rest
     except (audition.AuditionError, voices.CastError, TelegramError) as exc:
         print(f"hivewood audition: {exc}", file=sys.stderr)
         return 1

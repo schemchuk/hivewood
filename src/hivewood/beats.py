@@ -27,7 +27,7 @@ from typing import Any
 import yaml
 
 from hivewood.brain import Brain, Job
-from hivewood.episode import World, validate
+from hivewood.episode import NARRATOR, World, validate
 
 CONTRACT = "script/v1"
 CONTRACT_TIMED = "script/v1.1"  # lines carry `length_s` (director T15b)
@@ -52,8 +52,34 @@ def _yaml(path: Path) -> dict[str, Any]:
 
 def names(root: Path) -> dict[str, str]:
     """Hero key -> the name the show uses (`characters/cast.yaml`)."""
-    heroes = _yaml(root / CAST).get("heroes") or {}
-    return {key: str((hero or {}).get("name") or key) for key, hero in heroes.items()}
+    cast = _yaml(root / CAST)
+    heroes = cast.get("heroes") or {}
+    out = {key: str((hero or {}).get("name") or key) for key, hero in heroes.items()}
+    if NARRATOR in (cast.get("roles") or {}):
+        out[NARRATOR] = NARRATOR_NOTE  # T78: heard, never drawn
+    return out
+
+
+# What the director is told of the narrator (T78): a voice over the picture, never in a frame;
+# `off_screen` keeps him out of the picture all the same (`voice_over`).
+NARRATOR_NOTE = (
+    "Оповідач: голос за кадром, його ніколи не видно; у кадрі тим часом те, про що він каже"
+    " (місце, герої)"
+)
+
+
+def voice_over(plan: dict[str, Any]) -> dict[str, Any]:
+    """The plan with the narrator never drawn (T78): his frame entries `off_screen`, his moves
+    dropped. The director is told so; this makes sure of it."""
+    for shot in plan.get("shots") or ():
+        for member in shot.get("frame") or ():
+            if member.get("who") == NARRATOR:
+                member["where"] = "off_screen"
+        if shot.get("moves"):
+            shot["moves"] = [m for m in shot["moves"] if m.get("who") != NARRATOR]
+            if not shot["moves"]:
+                del shot["moves"]
+    return plan
 
 
 def _lines(episode: dict[str, Any]) -> list[dict[str, Any]]:
@@ -172,7 +198,7 @@ def build(
             if event["kind"] == "line":
                 i = event["line"]
                 line = lines[i]
-                if line.get("enter"):
+                if line.get("enter") and line["who"] != NARRATOR:
                     actions += 1
                     events.append(_coming(actions, line["who"], cast, "enter"))
                     seen.append(line["who"])
@@ -197,7 +223,8 @@ def build(
                 if event.get("payoff"):
                     out["payoff"] = True
             events.append(out)
-            if event["kind"] == "line" and lines[event["line"]].get("exit"):
+            ending = lines[event["line"]] if event["kind"] == "line" else {}
+            if ending.get("exit") and ending["who"] != NARRATOR:
                 actions += 1
                 events.append(_coming(actions, lines[event["line"]]["who"], cast, "exit"))
         beats.append(

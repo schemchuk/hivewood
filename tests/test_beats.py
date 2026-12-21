@@ -234,3 +234,26 @@ def test_comings_and_goings_become_actions_around_their_lines(root):
     assert gone["kind"] == "action" and gone["who"] == ["odarka"] and "іде геть" in gone["text"]
     assert came["kind"] == "action" and came["who"] == ["stepan"] and "заходить" in came["text"]
     assert len(set(ids)) == len(ids)  # action ids stay unique
+
+
+def test_the_plan_never_draws_the_narrator():  # T78
+    from hivewood.beats import voice_over
+
+    doc = {
+        "shots": [
+            {
+                "id": "s1",
+                "frame": [
+                    {"who": "narrator", "where": "center"},
+                    {"who": "opanas", "where": "left"},
+                ],
+                "moves": [{"who": "narrator", "move": "walk"}],
+            },
+            {"id": "s2", "frame": [{"who": "opanas", "where": "center"}]},
+        ]
+    }
+    shots = voice_over(doc)["shots"]
+    assert shots[0]["frame"][0] == {"who": "narrator", "where": "off_screen"}
+    assert shots[0]["frame"][1]["where"] == "left"
+    assert "moves" not in shots[0]
+    assert shots[1]["frame"] == [{"who": "opanas", "where": "center"}]

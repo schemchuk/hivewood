@@ -23,7 +23,7 @@ from pathlib import Path
 
 import yaml
 
-from hivewood.episode import EPISODE_FILE
+from hivewood.episode import EPISODE_FILE, NARRATOR
 
 POLITICAL = ("chort", "hnidko")
 KINDS = ("plain", "one", "both")
@@ -46,7 +46,8 @@ def made(root: Path) -> list[set[str]]:
         if data.get("format") == "long":
             continue  # the Sunday episode retells the week's reels (T68): not one of them
         lines = data.get("lines") or ()
-        out.append({str(ln.get("who", "")) for ln in lines if isinstance(ln, dict)})
+        heard = {str(ln.get("who", "")) for ln in lines if isinstance(ln, dict)}
+        out.append(heard - {NARRATOR})  # the narrator is nobody on stage (T78)
     return out
 
 

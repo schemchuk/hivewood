@@ -21,8 +21,11 @@ export const calculateEpisodeMetadata: CalculateMetadataFunction<Timeline> = ({
   defaultOutName: "video",
 });
 
-// Who is on screen: every hero with a line, in order of the first line.
-const castOf = (lines: Line[]) => [...new Set(lines.map((l) => l.who))];
+// Who is on screen: every hero with a line, in order of the first line; the narrator is
+// heard and captioned, never drawn (T78).
+export const NARRATOR = "narrator";
+const castOf = (lines: Line[]) =>
+  [...new Set(lines.map((l) => l.who))].filter((who) => who !== NARRATOR);
 
 const mouthAt = (line: Line, frame: number): Mouth => {
   const level = Number(line.mouth[frame - line.start] ?? "0");

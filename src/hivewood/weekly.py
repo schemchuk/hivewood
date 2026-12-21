@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from hivewood.episode import NARRATOR
 from hivewood.stats import DailyReport, YouTubeAnalytics, build_report
 
 MIN_SAMPLE = 2
@@ -261,7 +262,9 @@ def _match_channel_videos(
         if not episode:
             continue
         details: dict[str, Any] = row | {
-            "heroes": sorted({str(line.get("who")) for line in episode.get("lines", [])}),
+            "heroes": sorted(
+                {str(line.get("who")) for line in episode.get("lines", [])} - {NARRATOR}
+            ),
             "topic": _source_query(root, episode),
             "marks": _review_marks(episode),
         }

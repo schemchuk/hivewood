@@ -31,7 +31,7 @@ from brain import flavour
 
 from hivewood import mix, week, writers
 from hivewood.brain import Brain, Job
-from hivewood.episode import EPISODE_FILE, World, validate
+from hivewood.episode import EPISODE_FILE, NARRATOR, World, validate
 
 EPISODES = Path("episodes")
 OUT = Path("out")
@@ -122,7 +122,7 @@ def assemble(
         entry |= {"start": len(lines), "count": len(got)}
         lines += got
         out_parts.append(entry)
-    heroes = {str(ln.get("who", "")) for ln in lines}
+    heroes = {str(ln.get("who", "")) for ln in lines} - {NARRATOR}
     return {
         "id": ep_id,
         "title": answer["title"],

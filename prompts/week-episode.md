@@ -28,6 +28,12 @@ no strong word in the hook or the first line; nobody calls another кум but О
 and Степан, and they always with the name ("куме Степане", "кумо Одарко"); the чорт is
 nobody's кум. Each hero sounds like himself in the reels.
 
+The narrator (`who: narrator`, spec F32): an off-screen voice, never drawn, no `action`,
+`enter`, `exit` or `flavour`. The moments keep their reels' narrator lines. The opening
+starts with him (who, where, the week's question), a bridge may begin with one sentence of
+his (time passes, where we are now), the finale ends with his sum-up. Never more than one
+narrator sentence in a row; the heroes carry the scenes.
+
 The story first (his word 2026-12-21, spec F33): a viewer who saw none of the reels follows
 the week from the opening to the finale. New lines carry the story, said freely in each
 hero's character; a saying goes in only where it fits, never as a string of quotes.

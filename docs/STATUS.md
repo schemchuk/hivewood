@@ -4,6 +4,19 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T78 built (his word 2026-12-21, F32):** the off-screen narrator. A line `who: narrator`
+  (the `roles.narrator` voice he picked at the audition, T77): line 1 is his (who, where,
+  what is going on; it is the hook line too), the last line is his (the sum-up), at most one
+  bridge in the middle (`episode.narration`, checked on every new script and rework when the
+  cast has the role; released reels are not re-checked). No `action`, `enter`, `exit`,
+  `flavour`; not counted among the heroes on stage (the mix), the кум check skips him. The
+  director gets him in the cast as "голос за кадром"; the plan is then rewritten so he is
+  always `off_screen` (`beats.voice_over`); his assets voice entry has no `who`, `pose`,
+  `mouth` (assembly's narrator off screen); our fallback render captions him and draws
+  nobody. The Sunday episode keeps the reels' narrator lines and may add his in bridges.
+  All six voices picked in the bot 2026-12-21. Next: his ear on the first narrated reel,
+  then T80, T81.
+
 - **T77 built (his word 2026-12-21, F35):** a second voice engine `tts_uk` (licences checked,
   commercial use allowed; the vocoder's training audio is private) and `hivewood audition`:
   three takes per role (narrator, Пилип, Бзинька, Медунко, Сірий, Колючка) from voices nobody

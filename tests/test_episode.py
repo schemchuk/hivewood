@@ -158,3 +158,54 @@ def test_never_all_in_step(world, episode, key):
 def test_enter_must_be_true_or_false(world, episode):
     episode["lines"][0]["enter"] = "yes"
     assert "line 1: enter must be true or false" in validate(episode, world)
+
+
+# --- the narrator (T78, spec F32) -------------------------------------------------------
+
+from hivewood.episode import NARRATOR, narration  # noqa: E402
+
+
+def narrated(episode: dict, *middle: int) -> dict:
+    """The episode with the narrator's first and last lines, and bridges after `middle`."""
+    ep = copy.deepcopy(episode)
+    lines = [{"who": NARRATOR, "ua": "Опанас біля тину, а риба не клює."}]
+    for n, line in enumerate(ep["lines"]):
+        lines.append(line)
+        if n in middle:
+            lines.append({"who": NARRATOR, "ua": "Минула година."})
+    ep["lines"] = lines + [{"who": NARRATOR, "ua": "Так і рибалять досі."}]
+    return ep
+
+
+def test_the_cast_has_the_narrator_role(world):
+    assert world.narrator
+    assert NARRATOR not in world.heroes  # heard, never drawn
+
+
+def test_a_narrated_episode_is_valid(world, episode):
+    ep = narrated(episode, 0)
+    assert validate(ep, world) == []
+    assert narration(ep["lines"]) == []
+
+
+def test_the_narrator_opens_and_closes_the_reel(episode):
+    problems = narration(episode["lines"])
+    assert any(p.startswith("line 1:") for p in problems)
+    assert any("closes" in p for p in problems)
+
+
+def test_the_narrator_bridges_once_at_most(episode):
+    ep = narrated(episode, 0, 1)
+    assert any("bridges" in p for p in narration(ep["lines"]))
+
+
+def test_the_narrator_takes_no_pose_and_never_walks(world, episode):
+    ep = narrated(episode)
+    ep["lines"][0] |= {"action": "talking", "enter": True}
+    errors = validate(ep, world)
+    assert any("off screen, no action, enter" in e for e in errors)
+
+
+def test_the_narrator_is_not_counted_among_who_comes_and_goes(world, episode):
+    ep = narrated(episode)
+    assert validate(ep, world) == []  # the heroes' own comings and goings are unchanged

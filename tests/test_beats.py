@@ -118,9 +118,9 @@ def test_a_wrong_set_of_lines_goes_back(root, break_it):
 def test_unknown_hero_goes_back(root):
     bad = copy.deepcopy(RECORDED)
     action = next(e for b in bad["beats"] for e in b["events"] if e["kind"] == "action")
-    action["who"] = ["pylyp"]
+    action["who"] = ["vasyl"]
     _, fake = run(root, bad, RECORDED)
-    assert "unknown hero 'pylyp'" in fake.stdins[1]
+    assert "unknown hero 'vasyl'" in fake.stdins[1]
 
 
 def test_no_payoff_goes_back(root):

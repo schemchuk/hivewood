@@ -60,10 +60,10 @@ def test_a_week_has_a_question_heroes_with_sides_six_moments_and_a_finale(root, 
 
 
 def test_a_hero_without_a_side_or_unknown_goes_back(root, data):
-    sides = [s for s in SIDES if s["who"] != "stepan"] + [SIDES[0] | {"who": "pylyp"}]
+    sides = [s for s in SIDES if s["who"] != "stepan"] + [SIDES[0] | {"who": "vasyl"}]
     b, fake = brain(root, data, week_answer(sides=sides), week_answer())
     planned(root, b)
-    assert "heroes: unknown hero 'pylyp'" in fake.stdins[1]
+    assert "heroes: unknown hero 'vasyl'" in fake.stdins[1]
     assert "moment 5: stepan has no side" in fake.stdins[1]
 
 

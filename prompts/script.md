@@ -53,8 +53,11 @@ Wording (the lines):
   their own character; his words and the folk library are seasoning for them, not a quota.
 - Address heroes as they are to each other: Опанас is Одарка's husband, Степан is their кум.
   Only Опанас, Степан and Одарка say "куме" / "кумо", and only to each other as кум and кума
-  (never husband to wife). The чорт, Гнідко and Гриць Якович are nobody's кум: they say the
-  name (Опанасе, Степане, Одарко) or their own word, never "куме", "кумо", "куми".
+  (never husband to wife). The чорт, Гнідко, Гриць Якович and the heroes of the apiary and
+  the forest (Пилип, Бзинька, Медунко, Сірий, Колючка) are nobody's кум: they say the name
+  (Опанасе, Степане, Одарко) or their own word, never "куме", "кумо", "куми".
+- Бзинька is Пилип's bee: she hovers at his shoulder, so she comes only with him. Колючка
+  mostly snorts and rustles in the background: few words, short ones.
   The чорт is nobody's кум. A кум who calls someone кум always names him in the same line:
   Опанас and Одарка say "куме Степане", Степан says "куме Опанасе" or "кумо Одарко". A bare
   "куме!" is refused: the viewer takes it as said to whoever stands near, the чорт too.

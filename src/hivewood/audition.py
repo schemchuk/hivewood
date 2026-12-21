@@ -300,7 +300,9 @@ def make(
     if unknown:
         raise AuditionError(f"unknown roles {unknown} (known: {sorted(roles)})")
     cast = cast_data(root)
-    known = set(cast.get("heroes") or ()) | set(cast.get("roles") or ())
+    # a hero with no voice of its own (T80) is voiced by its role: auditioned like a role
+    voiced = {h for h, raw in (cast.get("heroes") or {}).items() if (raw or {}).get("voice")}
+    known = voiced | set(cast.get("roles") or ())
     engine = engine or voices.Engines()
     if pitch is None:
         pitch = preset_pitch(root, engine.get(voices.HOLOS))

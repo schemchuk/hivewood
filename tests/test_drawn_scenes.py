@@ -36,14 +36,34 @@ def set_scene(root: Path, scene: str) -> None:
 
 PLACES = ("hata", "river", "well", "fence")
 SINGLES = ("tavern", "garage", "forge", "fair")
+# T80: the beekeeper factory's places, several layers each, far to near
+FACTORY = (
+    "apiary",
+    "queen-lab",
+    "wintering-cellar",
+    "workshop",
+    "veranda",
+    "pylyp-hut",
+    "honey-stall",
+    "den",
+)
 
 
-def test_twenty_ids_are_listed_with_rights():
-    """T47: four places in four times of day, and four places with one picture."""
+def test_twenty_eight_ids_are_listed_with_rights():
+    """T47: four places in four times of day, four places with one picture; T80: the factory's
+    eight places."""
     names = scenes.scene_names(ROOT, drawn=True)
-    assert set(names) == {f"{p}-{t}" for p in PLACES for t in TIMES} | set(SINGLES)
-    assert len(names) == 4 * 4 + 4
+    expected = {f"{p}-{t}" for p in PLACES for t in TIMES} | set(SINGLES) | set(FACTORY)
+    assert set(names) == expected
+    assert len(names) == 4 * 4 + 4 + 8
     assert scenes.drawn_problems(ROOT) == []
+
+
+@pytest.mark.parametrize("scene", FACTORY)
+def test_each_factory_place_has_layers_and_a_still(scene):
+    folder = ROOT / "art/drawn/scenes" / scene
+    assert list(folder.glob("layer-*.svg"))
+    assert (folder / "still.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
 @pytest.mark.parametrize("scene", [f"{p}-{t}" for p in PLACES[1:] for t in TIMES] + list(SINGLES))
@@ -67,9 +87,7 @@ def test_the_times_of_one_place_differ():
 def test_a_new_location_without_its_layer_is_named(root):
     folder = root / "art/drawn/scenes/well-dawn"
     (folder / "layer-1-back.svg").unlink()
-    assert any(
-        "well-dawn" in p and "layer-1-back.svg is missing" in p for p in scenes.drawn_problems(root)
-    )
+    assert any("well-dawn" in p and "has no layer-" in p for p in scenes.drawn_problems(root))
 
 
 @pytest.mark.parametrize("time", TIMES)
@@ -89,12 +107,18 @@ def test_the_four_times_differ():
     assert len(skies) == 4
 
 
+def test_a_layer_without_its_number_is_named(root):
+    folder = root / "art/drawn/scenes/apiary"
+    (folder / "layer-sky.svg").write_text("<svg/>", encoding="utf-8")
+    assert any("layer-sky.svg is not named" in p for p in scenes.drawn_problems(root))
+
+
 def test_a_missing_layer_or_still_is_named(root):
     folder = root / "art/drawn/scenes/hata-dawn"
     (folder / "layer-1-back.svg").unlink()
     (folder / "still.png").unlink()
     found = scenes.drawn_problems(root)
-    assert any("hata-dawn" in p and "layer-1-back.svg is missing" in p for p in found)
+    assert any("hata-dawn" in p and "has no layer-" in p for p in found)
     assert any("hata-dawn" in p and "still.png is missing" in p for p in found)
 
 
@@ -124,7 +148,7 @@ def test_the_writer_lists_the_scene_ids_of_the_active_style(root):
     assert "hut:" in writers.world_block(root) and "hata-dawn" not in writers.world_block(root)
     drawn(root)
     block = writers.world_block(root)
-    assert "hata-golden-evening" in block and "hut:" not in block
+    assert "hata-golden-evening" in block and "\n  hut:" not in block
 
 
 def test_a_pilot_build_reads_the_drawn_ids_without_changing_style_yaml(root):

@@ -98,6 +98,6 @@ def test_no_hero_carries_a_raster_face():
     """T70: the photo faces of the чорт and Гнідко read as real public figures (a TikTok strike
     risk); every drawn hero is vectors only."""
     svgs = sorted((ROOT / "art/drawn/heroes").glob("*.svg"))
-    assert len(svgs) == 18
+    assert len(svgs) == 33  # six heroes of his, five of the factory (T80)
     for svg in svgs:
         assert "<image" not in svg.read_text(encoding="utf-8"), svg.name

@@ -21,8 +21,9 @@ def episode() -> dict:
     return copy.deepcopy(yaml.safe_load((SAMPLE / "episode.yaml").read_text(encoding="utf-8")))
 
 
-def test_world_has_the_six_heroes_of_spec_3_2(world):
-    assert world.heroes == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
+def test_world_has_the_eleven_heroes_of_spec_3_2(world):
+    six = {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
+    assert world.heroes == six | {"pylyp", "bzynka", "medunko", "siryi", "koliuchka"}  # T80
 
 
 def test_sample_episode_is_valid(world, episode):
@@ -34,9 +35,10 @@ def test_sample_validates_from_disk():
 
 
 def test_unknown_hero(world, episode):
-    episode["lines"][0]["who"] = "pylyp"
+    episode["lines"][0]["who"] = "vasyl"
     assert validate(episode, world) == [
-        "line 1: unknown hero 'pylyp' (known: chort, hnidko, hryts, odarka, opanas, stepan)"
+        "line 1: unknown hero 'vasyl' (known: bzynka, chort, hnidko, hryts, koliuchka, medunko,"
+        " odarka, opanas, pylyp, siryi, stepan)"
     ]
 
 
@@ -104,7 +106,7 @@ def test_unknown_line_field(world, episode):
 def test_all_errors_are_reported_together(world, episode):
     del episode["hook"]
     episode["scene"] = "moon"
-    episode["lines"][0]["who"] = "pylyp"
+    episode["lines"][0]["who"] = "vasyl"
     assert len(validate(episode, world)) == 3
 
 

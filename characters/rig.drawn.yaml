@@ -7,7 +7,7 @@
 
 adapter: remotion-2d
 # `moves` of a hero start with the five of the classic rig; walk came in T41, the other six in T48.
-draws: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]
+draws: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake, fly]
 
 viewbox: [300, 400]
 
@@ -551,3 +551,500 @@ heroes:
             - {leg-front-a: 4, leg-front-b: -4, leg-back-a: 0, leg-back-b: 0, head: 1, lift: 4, sway: 0}
             - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -4, leg-back-b: 4, head: -2, lift: 0, sway: -1}
             - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 0, leg-back-b: 0, head: -1, lift: 4, sway: 0}
+
+  # From the beekeeper factory (T80, his word 2026-12-21, F34): its drawn rigs as they were,
+  # paths moved under art/drawn/heroes/; the factory's `height` and `colours` were for drawing.
+  pylyp:
+    knees: true
+    svg: art/drawn/heroes/pylyp.svg
+    neck: [150, 160]
+    front: [190, 190]
+    back: [110, 190]
+    legs:
+      leg-front:
+        hip: [168, 282]
+        knee: [168, 332]
+      leg-back:
+        hip: [132, 282]
+        knee: [132, 332]
+    blink: 0
+    walk:
+      cycle: 24
+      phases:
+        - {leg-front: -14, leg-back: 2, arm-front: 2, arm-back: 12, lift: 0, sway: 1}
+        - {leg-front: -6, leg-back: 2, arm-front: 0, arm-back: 5, lift: 5, sway: 0}
+        - {leg-front: -2, leg-back: 14, arm-front: -12, arm-back: -2, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 6, arm-front: -5, arm-back: 0, lift: 5, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk, wave, sit, carry, look_around, hands_on_hips, head_shake]  # no typing: assembly does not draw it
+    cycles:
+      wave:
+        cycle: 24
+        phases:
+          - {arm-front: -140, head: 3, sway: 0}
+          - {arm-front: -160, head: 4, sway: 1}
+          - {arm-front: -140, head: 3, sway: 0}
+          - {arm-front: -118, head: 2, sway: -1}
+      # sit at a computer: thighs out, shins down, the figure lowered onto the seat
+      sit:
+        cycle: 48
+        phases:
+          - {leg-front: -68, leg-back: 68, shin-front: 68, shin-back: -68, arm-front: 0, arm-back: 0, lift: -31, head: 0}
+          - {leg-front: -68, leg-back: 68, shin-front: 68, shin-back: -68, arm-front: 0, arm-back: 0, lift: -30, head: 2}
+      carry:
+        cycle: 24
+        phases:
+          - {arm-front: 38, arm-back: -38, lift: 0, sway: 0}
+          - {arm-front: 40, arm-back: -40, lift: 2, sway: 1}
+          - {arm-front: 38, arm-back: -38, lift: 0, sway: 0}
+          - {arm-front: 36, arm-back: -36, lift: 2, sway: -1}
+      look_around:
+        cycle: 72
+        phases:
+          - {turn: -1, head: -3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+          - {turn: 1, head: 3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+      hands_on_hips:
+        cycle: 48
+        phases:
+          - {arm-front: -34, arm-back: 34, head: 0, lift: 0}
+          - {arm-front: -33, arm-back: 33, head: 2, lift: 1}
+      head_shake:
+        cycle: 16
+        phases:
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -2}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 2}
+    # `side` looks right (mirrored to walk left); `back` walks away. Same part ids, own joints, own walk.
+    views:
+      side:
+        svg: art/drawn/heroes/pylyp-side.svg
+        neck: [150, 160]
+        front: [150, 190]
+        back: [150, 190]
+        legs:
+          leg-front:
+            hip: [159, 282]
+            knee: [159, 332]
+          leg-back:
+            hip: [147, 282]
+            knee: [147, 332]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -30, leg-back: 24, arm-front: 24, arm-back: -24, lift: 0, sway: 1}
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -4, lift: 6, sway: 0}
+            - {leg-front: 24, leg-back: -30, arm-front: -24, arm-back: 24, lift: 0, sway: 1}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 6, sway: 0}
+      back:
+        svg: art/drawn/heroes/pylyp-back.svg
+        neck: [150, 160]
+        front: [190, 190]
+        back: [110, 190]
+        legs:
+          leg-front:
+            hip: [168, 282]
+            knee: [168, 332]
+          leg-back:
+            hip: [132, 282]
+            knee: [132, 332]
+        walk:
+          cycle: 24
+          phases:
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -4, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: -2, lift: 6, sway: 0}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 4, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 2, lift: 6, sway: 0}
+
+  # Бзинька flies (assembly's flying hero, A-fly): no legs, so no walk; `fly` is a small bob of
+  # the whole hero, played while she hovers and while she flies across; the wings beat on their
+  # own loop (`flap`, named by `points.<wing>.own`) all the time. Her ground `shadow` stays on
+  # the ground. Parts back to front: shadow, wing-back, wing-front, arm-back, body, head,
+  # arm-front; the antennae, visor and headset mic sit inside `head`.
+  bzynka:
+    kind: flyer
+    svg: art/drawn/heroes/bzynka.svg
+    neck: [150, 170]
+    front: [167, 182]
+    back: [133, 182]
+    head_width: 44  # the antennae make her head wider than 0.7 of the neck height
+    points:
+      wing-front: {pivot: [160, 172], own: flap}
+      wing-back: {pivot: [140, 172], own: flap}
+    blink: 11
+    moves: [idle, talking, point, shrug, laugh, wave, look_around, head_shake, fly]
+    cycles:
+      # the wings: a fast beat, mirrored, five beats a second at 30 fps
+      flap:
+        cycle: 6
+        phases:
+          - {wing-front: -34, wing-back: 34}
+          - {wing-front: 18, wing-back: -18}
+      # hovering and flying: a small bob of the whole bee, the head nodding with it
+      fly:
+        cycle: 36
+        phases:
+          - {lift: 0, head: 0}
+          - {lift: 5, head: 2}
+          - {lift: 8, head: 0}
+          - {lift: 5, head: -2}
+      wave:
+        cycle: 18
+        phases:
+          - {arm-front: -130, head: 3}
+          - {arm-front: -160, head: 4}
+          - {arm-front: -130, head: 3}
+          - {arm-front: -100, head: 2}
+      look_around:
+        cycle: 60
+        phases:
+          - {turn: -1, head: -4}
+          - {turn: 0, head: 0}
+          - {turn: 1, head: 4}
+          - {turn: 0, head: 0}
+      head_shake:
+        cycle: 12
+        phases:
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -3}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 3}
+    # `side` looks right (mirrored to fly left); `back` flies away. Same part ids, own points;
+    # in the side view both wings lie on her back and beat together.
+    views:
+      side:
+        svg: art/drawn/heroes/bzynka-side.svg
+        neck: [160, 168]
+        front: [158, 182]
+        back: [154, 182]
+        points:
+          wing-front: {pivot: [148, 170], own: flap}
+          wing-back: {pivot: [143, 169], own: flap}
+        cycles:
+          flap:
+            cycle: 6
+            phases:
+              - {wing-front: 30, wing-back: 24}
+              - {wing-front: -16, wing-back: -12}
+      back:
+        svg: art/drawn/heroes/bzynka-back.svg
+        neck: [150, 170]
+        front: [167, 182]
+        back: [133, 182]
+        points:
+          wing-front: {pivot: [160, 172], own: flap}
+          wing-back: {pivot: [140, 172], own: flap}
+
+  # Медунко: the biggest, broad and heavy; short legs, so a short, rolling step with a sway.
+  medunko:
+    svg: art/drawn/heroes/medunko.svg
+    neck: [150, 176]
+    front: [232, 214]
+    back: [68, 214]
+    legs:
+      leg-front:
+        hip: [192, 334]
+        knee: [192, 366]
+      leg-back:
+        hip: [108, 334]
+        knee: [108, 366]
+    blink: 7
+    walk:
+      cycle: 32
+      phases:
+        - {leg-front: -6, leg-back: 4, arm-front: 4, arm-back: 6, lift: 0, sway: 2}
+        - {leg-front: 0, leg-back: 0, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
+        - {leg-front: -4, leg-back: 6, arm-front: -6, arm-back: -4, lift: 0, sway: -2}
+        - {leg-front: 0, leg-back: 0, arm-front: 0, arm-back: 0, lift: 3, sway: 0}  # lift 3, not 4: our check wants 4 distinct phases
+    moves: [idle, talking, point, shrug, laugh, walk, wave, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      # "Добрий день": the paw up high, a slow, polite wave
+      wave:
+        cycle: 30
+        phases:
+          - {arm-front: -150, head: 3, sway: 0}
+          - {arm-front: -166, head: 4, sway: 1}
+          - {arm-front: -150, head: 3, sway: 0}
+          - {arm-front: -134, head: 2, sway: -1}
+      carry:
+        cycle: 32
+        phases:
+          - {arm-front: 46, arm-back: -46, lift: 0, sway: 1}
+          - {arm-front: 48, arm-back: -48, lift: 2, sway: 0}
+          - {arm-front: 46, arm-back: -46, lift: 0, sway: -1}
+          - {arm-front: 44, arm-back: -44, lift: 2, sway: 0}
+      look_around:
+        cycle: 80
+        phases:
+          - {turn: -1, head: -3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+          - {turn: 1, head: 3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+      hands_on_hips:
+        cycle: 48
+        phases:
+          - {arm-front: -26, arm-back: 26, head: 0, lift: 0}
+          - {arm-front: -25, arm-back: 25, head: 2, lift: 1}
+      head_shake:
+        cycle: 20
+        phases:
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -2}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 2}
+    views:
+      side:
+        svg: art/drawn/heroes/medunko-side.svg
+        neck: [160, 176]
+        front: [154, 214]
+        back: [154, 214]
+        legs:
+          leg-front:
+            hip: [160, 334]
+            knee: [160, 366]
+          leg-back:
+            hip: [136, 334]
+            knee: [136, 366]
+        walk:
+          cycle: 32
+          phases:
+            - {leg-front: -22, leg-back: 18, arm-front: 16, arm-back: -16, lift: 0, sway: 2}
+            - {leg-front: -4, leg-back: 4, arm-front: 2, arm-back: -2, lift: 4, sway: 0}
+            - {leg-front: 18, leg-back: -22, arm-front: -16, arm-back: 16, lift: 0, sway: 2}
+            - {leg-front: 4, leg-back: -4, arm-front: -2, arm-back: 2, lift: 4, sway: 0}
+      back:
+        svg: art/drawn/heroes/medunko-back.svg
+        neck: [150, 176]
+        front: [232, 214]
+        back: [68, 214]
+        legs:
+          leg-front:
+            hip: [192, 334]
+            knee: [192, 366]
+          leg-back:
+            hip: [108, 334]
+            knee: [108, 366]
+        walk:
+          cycle: 32
+          phases:
+            - {leg-front: -6, leg-back: 4, arm-front: 4, arm-back: 6, lift: 0, sway: 2}
+            - {leg-front: 0, leg-back: 0, arm-front: 0, arm-back: 0, lift: 4, sway: 0}
+            - {leg-front: -4, leg-back: 6, arm-front: -6, arm-back: -4, lift: 0, sway: -2}
+            - {leg-front: 0, leg-back: 0, arm-front: 0, arm-back: 0, lift: 3, sway: 0}  # 3, not 4: four distinct phases
+
+  # Сірий: lean and a little stooped, an old postman's unhurried step. His own parts: the tail
+  # (behind everything, swishing on its own loop) and the postbag, which follows his back arm, so
+  # it stays in the hand while the arm swings.
+  siryi:
+    knees: true
+    svg: art/drawn/heroes/siryi.svg
+    parts: [tail, leg-back, arm-back, bag, body, head, leg-front, arm-front]
+    neck: [150, 170]
+    front: [184, 196]
+    back: [116, 196]
+    legs:
+      leg-front:
+        hip: [166, 296]
+        knee: [166, 344]
+      leg-back:
+        hip: [134, 296]
+        knee: [134, 344]
+    points:
+      tail: {pivot: [132, 284], own: swish}
+      bag: {parent: arm-back}
+    blink: 5
+    walk:
+      cycle: 28
+      phases:
+        - {leg-front: -10, leg-back: 2, arm-front: 2, arm-back: 6, lift: 0, sway: 1}
+        - {leg-front: -4, leg-back: 2, arm-front: 0, arm-back: 3, lift: 4, sway: 0}
+        - {leg-front: -2, leg-back: 10, arm-front: -8, arm-back: -2, lift: 0, sway: -1}
+        - {leg-front: -2, leg-back: 4, arm-front: -3, arm-back: 0, lift: 4, sway: 0}
+    moves: [idle, talking, point, shrug, laugh, walk, wave, carry, look_around, hands_on_hips, head_shake]
+    cycles:
+      # the tail, all the time, standing or walking: a slow sly swish
+      swish:
+        cycle: 40
+        phases:
+          - {tail: 10}
+          - {tail: -8}
+      wave:
+        cycle: 24
+        phases:
+          - {arm-front: -130, head: 3, sway: 0}
+          - {arm-front: -150, head: 4, sway: 1}
+          - {arm-front: -130, head: 3, sway: 0}
+          - {arm-front: -112, head: 2, sway: -1}
+      carry:
+        cycle: 24
+        phases:
+          - {arm-front: 36, arm-back: -10, lift: 0, sway: 0}
+          - {arm-front: 38, arm-back: -12, lift: 2, sway: 1}
+          - {arm-front: 36, arm-back: -10, lift: 0, sway: 0}
+          - {arm-front: 34, arm-back: -8, lift: 2, sway: -1}
+      look_around:
+        cycle: 72
+        phases:
+          - {turn: -1, head: -3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+          - {turn: 1, head: 3, sway: 0}
+          - {turn: 0, head: 0, sway: 0}
+      hands_on_hips:
+        cycle: 48
+        phases:
+          - {arm-front: -30, arm-back: 30, head: 0, lift: 0}
+          - {arm-front: -29, arm-back: 29, head: 2, lift: 1}
+      head_shake:
+        cycle: 16
+        phases:
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -2}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 2}
+    views:
+      side:
+        svg: art/drawn/heroes/siryi-side.svg
+        neck: [164, 170]
+        front: [164, 196]
+        back: [160, 196]
+        legs:
+          leg-front:
+            hip: [156, 296]
+            knee: [156, 344]
+          leg-back:
+            hip: [142, 296]
+            knee: [142, 344]
+        points:
+          tail: {pivot: [108, 282], own: swish}
+          bag: {parent: arm-back}
+        walk:
+          cycle: 28
+          phases:
+            - {leg-front: -26, leg-back: 22, arm-front: 20, arm-back: -10, lift: 0, sway: 1}
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -2, lift: 5, sway: 0}
+            - {leg-front: 22, leg-back: -26, arm-front: -20, arm-back: 10, lift: 0, sway: 1}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 2, lift: 5, sway: 0}
+      back:
+        svg: art/drawn/heroes/siryi-back.svg
+        neck: [150, 170]
+        front: [184, 196]
+        back: [116, 196]
+        legs:
+          leg-front:
+            hip: [166, 296]
+            knee: [166, 344]
+          leg-back:
+            hip: [134, 296]
+            knee: [134, 344]
+        points:
+          tail: {pivot: [150, 292], own: swish}
+          bag: {parent: arm-back}
+        walk:
+          cycle: 28
+          phases:
+            - {leg-front: -6, leg-back: 6, arm-front: 4, arm-back: -2, lift: 0, sway: 1}
+            - {leg-front: 0, leg-back: 0, arm-front: 2, arm-back: -1, lift: 5, sway: 0}
+            - {leg-front: 6, leg-back: -6, arm-front: -4, arm-back: 2, lift: 0, sway: -1}
+            - {leg-front: 0, leg-back: 0, arm-front: -2, arm-back: 1, lift: 5, sway: 0}
+
+  # Колючка walks on four legs (assembly's quadruped): `a` the near pair, in front of his body,
+  # `b` the far pair, behind it; the head last, so his snout is always in front. A four-beat
+  # patter, each leg a quarter cycle after the one before (back-a, front-a, back-b, front-b).
+  # No arms, so no wave, point or carry.
+  koliuchka:
+    kind: quadruped
+    svg: art/drawn/heroes/koliuchka.svg
+    parts: [leg-front-b, leg-back-b, body, leg-front-a, leg-back-a, head]  # no tail, no mane
+    neck: [150, 386]
+    front: [166, 374]
+    back: [134, 374]
+    legs:
+      leg-front-a:
+        hip: [166, 374]
+        knee: [166, 388]
+      leg-front-b:
+        hip: [134, 374]
+        knee: [134, 388]
+      leg-back-a:
+        hip: [184, 374]
+        knee: [184, 388]
+      leg-back-b:
+        hip: [116, 374]
+        knee: [116, 388]
+    blink: 3
+    walk:
+      cycle: 16
+      phases:
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 4, leg-back-b: -4, head: 1, lift: 0, sway: 1}
+        - {leg-front-a: 4, leg-front-b: -4, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}
+        - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -4, leg-back-b: 4, head: -1, lift: 0, sway: -1}
+        - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}
+    moves: [idle, talking, walk, look_around, head_shake]
+    cycles:
+      look_around:
+        cycle: 48
+        phases:
+          - {turn: -1, head: -4}
+          - {turn: 0, head: 0}
+          - {turn: 1, head: 4}
+          - {turn: 0, head: 0}
+      # grumpy and quick: "не лізь"
+      head_shake:
+        cycle: 10
+        phases:
+          - {turn: 0, head: 0}
+          - {turn: -0.8, head: -4}
+          - {turn: 0, head: 0}
+          - {turn: 0.8, head: 4}
+    views:
+      side:
+        svg: art/drawn/heroes/koliuchka-side.svg
+        neck: [200, 380]
+        front: [178, 374]
+        back: [112, 374]
+        legs:
+          leg-front-a:
+            hip: [178, 374]
+            knee: [178, 388]
+          leg-front-b:
+            hip: [166, 374]
+            knee: [166, 388]
+          leg-back-a:
+            hip: [112, 374]
+            knee: [112, 388]
+          leg-back-b:
+            hip: [124, 374]
+            knee: [124, 388]
+        walk:
+          cycle: 16
+          phases:
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 24, leg-back-b: -24, head: 2, lift: 0, sway: 1}
+            - {leg-front-a: 24, leg-front-b: -24, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -24, leg-back-b: 24, head: -2, lift: 0, sway: 1}
+            - {leg-front-a: -24, leg-front-b: 24, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}
+      back:
+        svg: art/drawn/heroes/koliuchka-back.svg
+        neck: [150, 386]
+        front: [166, 374]
+        back: [134, 374]
+        legs:
+          leg-front-a:
+            hip: [166, 374]
+            knee: [166, 388]
+          leg-front-b:
+            hip: [134, 374]
+            knee: [134, 388]
+          leg-back-a:
+            hip: [184, 374]
+            knee: [184, 388]
+          leg-back-b:
+            hip: [116, 374]
+            knee: [116, 388]
+        walk:
+          cycle: 16
+          phases:
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: 4, leg-back-b: -4, head: 1, lift: 0, sway: 1}
+            - {leg-front-a: 4, leg-front-b: -4, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}
+            - {leg-front-a: 0, leg-front-b: 0, leg-back-a: -4, leg-back-b: 4, head: -1, lift: 0, sway: -1}
+            - {leg-front-a: -4, leg-front-b: 4, leg-back-a: 0, leg-back-b: 0, head: 0, lift: 2, sway: 0}

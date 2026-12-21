@@ -99,11 +99,15 @@ def load_voices(root: Path) -> dict[str, Voice]:
     bases = {name: _base(path, name, raw) for name, raw in (data.get("bases") or {}).items()}
     stand_ins = {n: (r or {}).get("stand_in") for n, r in (data.get("bases") or {}).items()}
     specs: dict[str, dict[str, Any]] = {}
+    roles = data.get("roles") or {}
     for hero, raw in (data.get("heroes") or {}).items():
-        specs[hero] = dict((raw or {}).get("voice") or {})
-    for role, raw in (data.get("roles") or {}).items():
+        voice = (raw or {}).get("voice")
+        if voice is None:
+            continue  # voiced by its role, picked at an audition (T80), or not voiced yet
+        specs[hero] = dict(voice)
+    for role, raw in roles.items():
         if role in specs:
-            raise CastError(f"{path}: role {role} is also a hero")
+            raise CastError(f"{path}: role {role} is also a hero with a voice of its own")
         spec = dict((raw or {}).get("voice") or {})
         inline = spec.get("base")
         if not isinstance(inline, dict):

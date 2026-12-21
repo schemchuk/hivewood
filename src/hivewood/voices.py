@@ -1,7 +1,9 @@
 """Voice step (ADR 004, task T07): one 48 kHz wav per line, cached by content hash.
 
 Voices come from `characters/cast.yaml`: `bases` say where a voice comes from (a local
-recording to clone, or anonymous presets to mix), each hero picks a base and its `fx`.
+recording to clone, anonymous HolosTTS presets to mix, or a `tts_uk` speaker, T77), each hero
+picks a base and its `fx`; `roles` (the narrator and heroes picked at an audition, T77) carry
+their base inline. No two voices share a base, and his clone is Опанас's only (spec F35).
 `hivewood voices <episode>` writes `work/<id>/voices/NN-<hero>-<key>.wav` and `voices.json`;
 a line whose text, base and fx did not change is not synthesised again.
 """
@@ -10,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 from collections.abc import Callable
@@ -30,13 +33,32 @@ class CastError(Exception):
     pass
 
 
+HOLOS = "holos"
+TTS_UK = "tts_uk"
+ENGINES = (HOLOS, TTS_UK)
+TTS_UK_SPEAKERS = ("lada", "mykyta", "tetiana")  # tts_uk's three voices (RAD-TTS++)
+# His clone speaks for one hero only (spec F35): the base of his recording and its hero.
+HIS_CLONE = ("volodymyr", "opanas")
+
+
 @dataclass(frozen=True)
 class Base:
-    """Where a voice comes from: a recording to clone or presets to mix."""
+    """Where a voice comes from: a recording to clone, HolosTTS presets to mix, or a
+    `tts_uk` speaker."""
 
     name: str
     clone: str | None = None  # path relative to the repo root
     presets: tuple[str, ...] = ()
+    engine: str = HOLOS
+    speaker: str | None = None  # tts_uk: one of TTS_UK_SPEAKERS
+
+    def identity(self) -> tuple[str, ...]:
+        """What makes the sound: two bases with the same identity are the same voice."""
+        if self.engine == TTS_UK:
+            return (TTS_UK, str(self.speaker))
+        if self.clone:
+            return (HOLOS, "clone", self.clone)
+        return (HOLOS, *sorted(self.presets))
 
 
 @dataclass(frozen=True)
@@ -70,14 +92,28 @@ class Clip:
 
 
 def load_voices(root: Path) -> dict[str, Voice]:
-    """Every hero's voice; a missing clone recording falls back to its `stand_in` base."""
+    """Every hero's and role's voice; a missing clone recording falls back to its `stand_in`
+    base. Refused: two voices on one base, his clone outside Опанас (T77)."""
     path = root / CAST_PATH
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     bases = {name: _base(path, name, raw) for name, raw in (data.get("bases") or {}).items()}
     stand_ins = {n: (r or {}).get("stand_in") for n, r in (data.get("bases") or {}).items()}
-    voices = {}
+    specs: dict[str, dict[str, Any]] = {}
     for hero, raw in (data.get("heroes") or {}).items():
-        spec = (raw or {}).get("voice") or {}
+        specs[hero] = dict((raw or {}).get("voice") or {})
+    for role, raw in (data.get("roles") or {}).items():
+        if role in specs:
+            raise CastError(f"{path}: role {role} is also a hero")
+        spec = dict((raw or {}).get("voice") or {})
+        inline = spec.get("base")
+        if not isinstance(inline, dict):
+            raise CastError(f"{path}: role {role}: voice.base must be a mapping (inline base)")
+        name = f"role:{role}"
+        bases[name] = _base(path, name, inline)
+        specs[role] = spec | {"base": name}
+    check_unique(path, {who: spec.get("base") for who, spec in specs.items()}, bases)
+    voices = {}
+    for hero, spec in specs.items():
         name = spec.get("base")
         if name not in bases:
             raise CastError(f"{path}: {hero}: unknown voice base {name!r} (known: {sorted(bases)})")
@@ -103,9 +139,35 @@ def load_voices(root: Path) -> dict[str, Voice]:
     return voices
 
 
+def check_unique(path: Path, chosen: dict[str, Any], bases: dict[str, Base]) -> None:
+    """No two voices on one base (by what makes the sound), his clone only for Опанас."""
+    seen: dict[tuple[str, ...], str] = {}
+    clone_base, clone_hero = HIS_CLONE
+    his = bases.get(clone_base)
+    for who, name in chosen.items():
+        base = bases.get(name) if isinstance(name, str) else None
+        if base is None:
+            continue
+        if his is not None and base.identity() == his.identity() and who != clone_hero:
+            raise CastError(f"{path}: {who}: his clone ({clone_base}) is {clone_hero}'s only")
+        other = seen.setdefault(base.identity(), who)
+        if other != who:
+            raise CastError(f"{path}: {other} and {who} share one voice ({name})")
+
+
 def _base(path: Path, name: str, raw: Any) -> Base:
     raw = raw or {}
+    engine = raw.get("engine", HOLOS)
+    if engine not in ENGINES:
+        raise CastError(f"{path}: base {name}: unknown engine {engine!r} (known: {ENGINES})")
     clone, presets = raw.get("clone"), tuple(raw.get("presets") or ())
+    if engine == TTS_UK:
+        speaker = raw.get("speaker")
+        if speaker not in TTS_UK_SPEAKERS or clone or presets:
+            raise CastError(
+                f"{path}: base {name}: tts_uk needs a speaker of {TTS_UK_SPEAKERS} only"
+            )
+        return Base(name, engine=TTS_UK, speaker=speaker)
     if bool(clone) == bool(presets):
         raise CastError(f"{path}: base {name}: needs exactly one of clone or presets")
     return Base(name, clone, presets)
@@ -114,6 +176,8 @@ def _base(path: Path, name: str, raw: Any) -> Base:
 def clip_key(text: str, voice: Voice, root: Path) -> str:
     """Hash of everything that changes the sound; a new recording re-voices its heroes."""
     base: dict[str, Any] = {"presets": list(voice.base.presets)}
+    if voice.base.engine != HOLOS:  # old keys stay as they were for HolosTTS voices
+        base |= {"engine": voice.base.engine, "speaker": voice.base.speaker}
     if voice.base.clone:
         base["clone"] = hashlib.sha256((root / voice.base.clone).read_bytes()).hexdigest()
     blob = json.dumps(
@@ -215,6 +279,66 @@ class Holos:
         sf.write(dst, wav.squeeze().cpu().numpy(), self.SR)
 
 
+class TtsUk:
+    """`tts_uk` (egorsmkv; RAD-TTS++ and Vocos, 44.1 kHz) on CPU. Its import downloads the
+    weights into `./models/` of the working folder and loads them, so it is imported once,
+    inside `CACHE`, on first use."""
+
+    SR = 44_100
+    CACHE = Path("~/.cache/hivewood/tts_uk")
+
+    def __init__(self) -> None:
+        self._synthesis: Any = None
+
+    def _load(self) -> Any:
+        if self._synthesis is None:
+            cache = self.CACHE.expanduser()
+            cache.mkdir(parents=True, exist_ok=True)
+            here = Path.cwd()
+            os.chdir(cache)
+            try:
+                from tts_uk.inference import synthesis
+            finally:
+                os.chdir(here)
+            self._synthesis = synthesis
+        return self._synthesis
+
+    def say(self, text: str, base: Base, root: Path, dst: Path, speed: float = 1.0) -> None:
+        import soundfile as sf
+
+        _, wave, _ = self._load()(
+            text=text,
+            voice=str(base.speaker),
+            n_takes=1,
+            use_latest_take=False,
+            token_dur_scaling=1 / speed,  # a duration factor: above 1 is slower
+            f0_mean=0,
+            f0_std=0,
+            energy_mean=0,
+            energy_std=0,
+            sigma_decoder=0.8,
+            sigma_token_duration=0.666,
+            sigma_f0=1,
+            sigma_energy=1,
+        )
+        sf.write(dst, wave.squeeze().cpu().numpy(), self.SR)
+
+
+class Engines:
+    """Each base to its engine (T77): HolosTTS by default, `tts_uk` when the base says so."""
+
+    def __init__(self, **engines: Engine) -> None:
+        self._engines = dict(engines)
+
+    def get(self, name: str) -> Engine:
+        if name not in self._engines:
+            self._engines[name] = Holos() if name == HOLOS else TtsUk()
+        return self._engines[name]
+
+    def say(self, text: str, base: Base, root: Path, dst: Path, speed: float = 1.0) -> None:
+        self.get(base.engine).say(text, base, root, dst, speed)
+
+
 def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Clip]:
     """`hivewood voices`: validate, then voice the episode into work/<id>/voices/."""
     from hivewood.episode import episode_file, validate_path
@@ -226,7 +350,7 @@ def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Cl
     out_dir = root / WORK_DIR / episode["id"] / "voices"
     voices = load_voices(root)
     reel_clips(episode, voices, out_dir, root)
-    return voice_episode(episode, voices, out_dir, root, engine or Holos())
+    return voice_episode(episode, voices, out_dir, root, engine or Engines())
 
 
 def run_apart(episode_path: Path, root: Path) -> int:

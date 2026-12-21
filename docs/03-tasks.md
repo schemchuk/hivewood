@@ -1121,7 +1121,7 @@ His words: "чому ти так доєбався до цих звуків, ти
   on 2026-12-20 and broke a run of ElevenLabs calls).
 - **Tests:** `tests/test_episode.py`, `tests/test_eleven.py`, `tests/test_build.py`.
 
-### T77 — New voices from free engines, by his audition (his word 2026-12-21, F35) · size M · approved 2026-12-21
+### T77 — New voices from free engines, by his audition (his word 2026-12-21, F35) · size M · **built**
 His words: "пошукай якісь безкоштовні бібліотеки ... тим більше що нам потрібно буде
 переозвучити героїв фабрики".
 - Searched (producer, 2026-12-21): HolosTTS (MIT, in use; unused presets give new mixes),
@@ -1135,6 +1135,16 @@ His words: "пошукай якісь безкоштовні бібліотек�
   buttons (T71), his pick goes into `characters/cast.yaml`.
 - A check refuses two roles with the same base or Volodymyr's clone outside Опанас.
 - **Tests:** `tests/test_voices.py` (engine choice, unique bases), the audition with a fake engine.
+- **Licence checked 2026-12-21:** `tts_uk` code MIT (RAD-TTS code NVIDIA MIT, Vocos MIT, text
+  processing MIT), weights `Yehor/radtts-uk` Apache-2.0 (voices from `speech-uk/opentts-*`,
+  Apache-2.0), vocoder `patriotyk/vocos-mel-hifigan-compat-44100khz` MIT, the `langtech-bsc/vocos`
+  fork MIT. Commercial use allowed. One risk: the vocoder was trained on a private set of
+  Ukrainian audiobooks, its rights undocumented. Measured: ~2.3 GB RAM, real-time factor ~0.2.
+- **Built:** `voices.Engines` routes a base to HolosTTS or `voices.TtsUk` (weights cached in
+  `~/.cache/hivewood/tts_uk`); `cast.yaml` `roles` hold picked voices with an inline base;
+  `hivewood audition <role>...` (`audition.py`, roles in `characters/audition.yaml`) sorts
+  unused HolosTTS presets by measured pitch, sends three takes per role, buttons pick or ask
+  for three others; the pick is committed as content.
 
 ### T78 — The narrator (his word 2026-12-21, F32) · size M · approved 2026-12-21
 - The script schema gets `narrator` lines (`who: narrator`): one at the start, at most one in

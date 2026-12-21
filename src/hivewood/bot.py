@@ -379,7 +379,7 @@ class BotController:
 
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")
-        from hivewood import repack, reply
+        from hivewood import audition, repack, reply
 
         if separator and (action in REASONS or action == OWN_WORDS[1]):
             self._reason(update, action, episode_id)
@@ -387,6 +387,8 @@ class BotController:
         said = None
         if separator:
             said = repack.button(self, action, episode_id, update.message_id)
+            if said is None:
+                said = audition.button(self, action, episode_id, update.message_id)
             if said is None:
                 said = reply.button(self, action, episode_id, update.message_id)
         if said is not None:

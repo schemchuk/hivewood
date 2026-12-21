@@ -264,7 +264,9 @@ voice, words, world or heroes (brain stays law there).
   by buttons in the bot.
 - **F36** **Guest heroes** (his question 2026-12-21): a script may bring in a hero the story
   needs; it is built from the drawn parts (a villager rig with new colours and marks, no
-  photo face), gets an unused voice mix, lives in that reel only unless he keeps it. At most
+  photo face), gets an unused voice mix and goes into a jar of guests for good (his word
+  2026-12-21: "героїв-гостей колекціонуй у якійсь банці для того щоб можна було завжди
+  перевикористати"); a later script brings one back by its key, same look and voice. At most
   one guest per reel.
 
 ## 6. Content rules (checked for every script and episode)

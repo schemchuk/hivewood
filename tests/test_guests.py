@@ -3,7 +3,9 @@ A guest is built from a villager's drawn art and rig with a voice mix of its own
 pose check like any hero, goes into the jar and comes back by its key; two guests are refused."""
 
 import json
+import re
 import shutil
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -31,6 +33,11 @@ PARASKA = {
     "hair": "grey",
     "hat": "kerchief",
     "beard": "none",
+    "skin": "pale",
+    "nose": "button",
+    "brows": "arched",
+    "eyes": "sly",
+    "mark": "wrinkles",
     "shirt": "white",
     "over": "red",
     "trousers": "navy",
@@ -47,6 +54,11 @@ MYTAR = PARASKA | {
     "hair": "black",
     "hat": "cap",
     "beard": "moustache",
+    "skin": "tan",
+    "nose": "potato",
+    "brows": "frown",
+    "eyes": "small",
+    "mark": "mole",
     "voice": "male",
 }
 
@@ -102,6 +114,51 @@ def test_the_guest_wears_its_own_colours_hat_and_beard(root):
     assert "#8a5a3a" not in front and "#2e3b3b" not in front  # none of Степан's cloth
     assert len(front) > len(stepan)  # a cap and a moustache over the head
     assert front.index("mouth-closed") > front.index(guests.HAIR["black"][0])  # tache below
+
+
+def test_a_guest_has_a_face_of_its_own(root):
+    """His word 2026-12-21: guests change faces; two guests of one build are not twins."""
+    kum = MYTAR | {"key": "kum_ivan", "skin": "ruddy", "nose": "long", "brows": "bushy"}
+    kum |= {"eyes": "big", "mark": "glasses", "hat": "none", "beard": "none"}
+    a = guests.collect(root, _episode(MYTAR, "mytar"))
+    b = guests.collect(root, _episode(kum, "kum_ivan"))
+    stepan = (root / "art/drawn/heroes/stepan.svg").read_text(encoding="utf-8")
+    for view in ("front", "side"):
+        fa = (root / a.svg(view)).read_text(encoding="utf-8")
+        fb = (root / b.svg(view)).read_text(encoding="utf-8")
+        head = [re.search(r'<g id="head".*?\n</g>', s, re.S).group(0) for s in (fa, fb)]
+        assert head[0].replace("mytar", "") != head[1].replace("kum_ivan", "")
+        assert guests.SKIN["tan"][0] in fa and guests.SKIN["ruddy"][0] in fb
+        assert "#e8b88a" not in fa  # none of Степан's skin
+        for s in (fa, fb):  # the rig still finds the face's moving parts
+            for part in ("eyes-open", "eyes-closed", "mouth-closed", "mouth-open", "mouth-wide"):
+                assert f'id="{part}"' in s
+    assert "#e8b88a" in stepan
+    assert heroes.problems(root, set(World.load(root).heroes), drawn=True) == []
+
+
+@pytest.mark.parametrize("build", ["man", "woman"])
+def test_every_face_part_draws_on_both_builds(root, build):
+    for part in guests.FACE:
+        for value in guests.CHOICES[part]:
+            guest = guests._guest(PARASKA | {"build": build, part: value}, {}, "")
+            for view in guests.VIEWS:
+                svg = guests.guest_art.art(root, guest, view)
+                ET.fromstring(svg)  # still well-formed
+
+
+def test_a_jar_guest_from_before_faces_keeps_the_villagers_face(root):
+    guests.collect(root, _episode(PARASKA, "paraska"))
+    jar = yaml.safe_load((root / guests.JAR).read_text(encoding="utf-8"))
+    for part in guests.FACE:
+        del jar["guests"]["paraska"][part]
+    (root / guests.JAR).write_text(yaml.safe_dump(jar, allow_unicode=True), encoding="utf-8")
+    old = guests.load(root)["paraska"]
+    assert {p: getattr(old, p) for p in guests.FACE} == guests.FACE_DEFAULT
+    front = guests.guest_art.art(root, old, "front")
+    odarka = (root / "art/drawn/heroes/odarka.svg").read_text(encoding="utf-8")
+    face = re.search(r'<g id="eyes-open">.*?</g>', odarka, re.S).group(0)
+    assert face in front
 
 
 def test_the_guest_gets_a_voice_mix_no_one_has(root):

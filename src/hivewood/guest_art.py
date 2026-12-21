@@ -1,6 +1,6 @@
 # ruff: noqa: E501
-"""The art of a guest hero (task T81): its villager's drawn SVG repainted, a hat and a beard
-over the head. The parts, ids and joints stay the villager's, so the guest moves on its rig."""
+"""The art of a guest hero (task T81): its villager's drawn SVG repainted, a face of its own
+(skin, nose, brows, eyes, a mark), a hat and a beard over the head. The parts, ids and joints stay the villager's, so the guest moves on its rig."""
 
 from __future__ import annotations
 
@@ -33,6 +33,47 @@ BARE = {
     },
     "odarka": {},
 }
+
+# The face of each villager's front and side art, as drawn: the nose (front: its path; side:
+# the outline's run from the bridge to under the tip), the brows' path, the eyes' centres, the
+# cheeks, the ear (where glasses' arm ends) and the lashes Одарка has. A guest's face is drawn
+# anew over these, so two guests of one build do not look like twins (his word 2026-12-21).
+FACES = {
+    "stepan": {
+        "front": {
+            "nose": "M150 106 Q156 120 151 124 Q146 124 144 121",
+            "brows": "M124 96 Q134 90 144 94 M156 94 Q166 90 176 96",
+            "eyes": ((136, 104), (164, 104)),
+            "cheeks": ((128, 120), (172, 120)),
+        },
+        "side": {
+            "nose": "L188 106 Q202 112 198 122 Q194 126 188 125",
+            "brows": "M164 92 Q174 87 184 92",
+            "eyes": ((174, 102),),
+            "cheeks": ((166, 120),),
+            "ear": (146, 104),
+        },
+    },
+    "odarka": {
+        "front": {
+            "nose": "M150 110 Q155 122 151 126 Q146 126 144 123",
+            "brows": "M126 100 Q136 95 145 99 M155 99 Q164 95 174 100",
+            "eyes": ((136, 108), (164, 108)),
+            "cheeks": ((132, 124), (168, 124)),
+            "lashes": "M128 105 L125 102 M172 105 L175 102",
+        },
+        "side": {
+            "nose": "L188 110 Q200 116 196 126 Q192 130 187 129",
+            "brows": "M164 98 Q174 93 184 98",
+            "eyes": ((174, 108),),
+            "cheeks": ((166, 124),),
+            "ear": (147, 110),
+            "lashes": "M180 104 L184 101",
+        },
+    },
+}
+FRECKLE = "#a8643a"
+MOLE = "#4a2e20"
 
 
 def _n(v: float) -> str:
@@ -143,6 +184,165 @@ def beard_svg(beard: str, view: str, mouth: tuple[float, float], hair: tuple[str
     return out + f'<path d="{tache}" fill="{fill}"/>'
 
 
+def _side_nose(nose: str, run: str) -> str:
+    """The side outline's nose run, from the bridge point to the point under the tip."""
+    m = re.fullmatch(r"L(\d+) (\d+) .* (\d+) (\d+)", run)
+    assert m is not None
+    x, y, ex, ey = (int(v) for v in m.groups())
+    if nose == "button":
+        return f"L{x} {y} Q{x + 9} {y + 6} {x + 8} {y + 13} Q{x + 6} {y + 18} {ex} {ey}"
+    if nose == "potato":
+        return f"L{x} {y - 2} Q{x + 24} {y - 2} {x + 20} {y + 15} Q{x + 16} {y + 24} {ex} {ey}"
+    if nose == "long":
+        return f"L{x} {y} Q{x + 14} {y + 6} {x + 24} {y + 16} Q{x + 14} {y + 20} {ex} {ey}"
+    if nose == "hooked":
+        return f"L{x} {y - 2} Q{x + 22} {y} {x + 16} {y + 22} Q{x + 10} {y + 16} {ex} {ey}"
+    return run
+
+
+def _front_nose(nose: str, path: str, skin: tuple[str, str]) -> str:
+    """The front nose, drawn in the shade of the skin from the bridge point down."""
+    m = re.match(r"M(\d+) (\d+)", path)
+    assert m is not None
+    x, y = int(m[1]), int(m[2])
+    shade = skin[1]
+    if nose == "button":
+        return f'<ellipse cx="{x}" cy="{y + 14}" rx="5" ry="4" fill="{shade}" stroke-width="1.5"/>'
+    if nose == "potato":
+        return (
+            f'<ellipse cx="{x}" cy="{y + 13}" rx="11" ry="9" fill="{shade}" stroke-width="1.5"/>'
+            f'<circle cx="{x - 4}" cy="{y + 17}" r="1.6" fill="{LINE}" stroke="none"/>'
+            f'<circle cx="{x + 4}" cy="{y + 17}" r="1.6" fill="{LINE}" stroke="none"/>'
+        )
+    if nose == "long":
+        d = f"M{x} {y} Q{x + 5} {y + 18} {x + 3} {y + 24} Q{x} {y + 27} {x - 5} {y + 22}"
+    elif nose == "hooked":
+        d = f"M{x} {y} Q{x + 11} {y + 10} {x + 6} {y + 21} Q{x + 2} {y + 17} {x - 5} {y + 19}"
+    else:
+        d = path
+    return f'<path d="{d}" fill="{shade}" stroke-width="1.5"/>'
+
+
+def _brows(brows: str, view: str, eyes: tuple, colour: str) -> str:
+    """New brows over the eyes: the inner end is toward the nose (+x for a side view)."""
+    out = []
+    for i, (cx, cy) in enumerate(eyes):
+        inner = 1 if view == "side" or i == 0 else -1
+        a, b = cx - 10 * inner, cx + 9 * inner  # outer end, inner end
+        if brows == "arched":
+            out.append(f"M{a} {cy - 10} Q{cx} {cy - 22} {b} {cy - 11}")
+        elif brows == "frown":
+            out.append(f"M{a} {cy - 16} L{b} {cy - 8}")
+        elif brows == "raised":
+            out.append(f"M{a} {cy - 15} Q{cx} {cy - 23} {b} {cy - 17}")
+    width = {"arched": 3.5, "frown": 5, "raised": 3.5}[brows]
+    return f'<path d="{" ".join(out)}" fill="none" stroke="{colour}" stroke-width="{width}"/>'
+
+
+def _eyes(eyes: str, view: str, centres: tuple, lashes: str | None, skin: str) -> str:
+    """The open eyes, whites and pupils; a sly eye has its upper lid half down."""
+    rx, ry, r = {"small": (4.5, 4, 2.6), "big": (9, 8.5, 4.6)}.get(eyes, (7, 6, 3.4))
+    if view == "side":
+        rx = min(rx, ry)
+    dx = 3 if view == "side" else 1
+    out = ""
+    for cx, cy in centres:
+        out += f'<ellipse cx="{cx}" cy="{cy}" rx="{_n(rx)}" ry="{_n(ry)}" fill="#fff"/>'
+        out += f'<circle cx="{cx + dx}" cy="{cy + 1}" r="{_n(r)}" fill="{LINE}" stroke="none"/>'
+        if eyes == "sly":
+            out += (
+                f'<path d="M{_n(cx - rx - 1)} {cy} A{_n(rx + 1)} {_n(ry + 1)} 0 0 1 '
+                f'{_n(cx + rx + 1)} {cy} Z" fill="{skin}"/>'
+            )
+    if lashes:
+        out += f'<path d="{lashes}" fill="none" stroke-width="2"/>'
+    return out
+
+
+def _mark(mark: str, view: str, face: dict, mouth: tuple[float, float] | None) -> str:
+    """A small mark of the face: freckles, rosy cheeks, wrinkles, glasses or a mole."""
+    out = ""
+    if mark == "rosy":
+        for x, y in face["cheeks"]:
+            out += f'<ellipse cx="{x}" cy="{y}" rx="7" ry="4.5" fill="#e07a6a" stroke="none" opacity=".55"/>'
+    elif mark == "freckles":
+        for x, y in face["cheeks"]:
+            for fx, fy in ((-4, -2), (1, -4), (5, 0), (-1, 2), (3, 4)):
+                out += (
+                    f'<circle cx="{x + fx}" cy="{y + fy}" r="1.4" fill="{FRECKLE}" stroke="none"/>'
+                )
+    elif mark == "wrinkles":
+        for i, (cx, cy) in enumerate(face["eyes"]):
+            o = -1 if view == "side" or i == 0 else 1  # the outer corner
+            x = cx + o * 10
+            out += (
+                f'<path d="M{x} {cy - 3} l{o * 6} -3 M{x} {cy + 1} l{o * 7} 0 M{x} {cy + 5} l{o * 6} 3" '
+                f'fill="none" stroke-width="1.5"/>'
+                f'<path d="M{cx - 5} {cy + 10} Q{cx} {cy + 13} {cx + 5} {cy + 10}" fill="none" stroke-width="1.5"/>'
+            )
+    elif mark == "glasses":
+        eyes = face["eyes"]
+        for cx, cy in eyes:
+            out += f'<circle cx="{cx}" cy="{cy}" r="11" fill="#dfeef0" fill-opacity=".25" stroke-width="2.5"/>'
+        if view == "front":
+            (x0, y0), (x1, _) = eyes
+            out += f'<path d="M{x0 + 11} {y0 - 1} Q{(x0 + x1) / 2:g} {y0 - 6} {x1 - 11} {y0 - 1}" fill="none" stroke-width="2.5"/>'
+        else:
+            (cx, cy), (ex, ey) = eyes[0], face["ear"]
+            out += f'<path d="M{cx - 11} {cy - 1} L{ex} {ey}" fill="none" stroke-width="2.5"/>'
+    elif mark == "mole" and mouth is not None:
+        x, y = mouth
+        at = (x - 12, y - 8) if view == "side" else (x + 19, y - 13)  # on the cheek, off the tache
+        out += f'<circle cx="{_n(at[0])}" cy="{_n(at[1])}" r="2.4" fill="{MOLE}" stroke="none"/>'
+    return out
+
+
+def face_svg(body: str, guest: Guest, base: str, view: str, hair: tuple[str, str]) -> str:
+    """The head group's body with the guest's own nose, brows, eyes and mark."""
+    from hivewood.guests import SKIN, GuestError
+
+    face = FACES[base].get(view)
+    if face is None:
+        return body
+    skin = SKIN[guest.skin]
+
+    def swap(old: str, new: str, what: str) -> str:
+        if body.count(old) != 1:
+            raise GuestError(f"{base} {view} art: its {what} is not where guest_art expects it")
+        return body.replace(old, new)
+
+    if guest.nose != "plain":
+        if view == "side":
+            body = swap(face["nose"], _side_nose(guest.nose, face["nose"]), "nose")
+        else:
+            m = re.search(rf'<path d="{re.escape(face["nose"])}"[^>]*/>', body)
+            if m is None:
+                raise GuestError(f"{base} front art: its nose is not where guest_art expects it")
+            body = body[: m.start()] + _front_nose(guest.nose, face["nose"], skin) + body[m.end() :]
+    if guest.brows != "plain":
+        m = re.search(rf'<path d="{re.escape(face["brows"])}"[^>]*/>', body)
+        if m is None:
+            raise GuestError(f"{base} {view} art: its brows are not where guest_art expects them")
+        if guest.brows == "bushy":
+            new = re.sub(r'stroke-width="[^"]*"', 'stroke-width="8"', m.group(0))
+        elif guest.brows == "none":
+            new = ""
+        else:
+            new = _brows(guest.brows, view, face["eyes"], hair[1])
+        body = body[: m.start()] + new + body[m.end() :]
+    if guest.eyes != "plain":
+        m = re.search(r'(<g id="eyes-open"[^>]*>)(.*?)(</g>)', body, re.S)
+        if m is None:
+            raise GuestError(f"{base} {view} art: no eyes-open group")
+        eyes = _eyes(guest.eyes, view, face["eyes"], face.get("lashes"), skin[0])
+        body = body[: m.start(2)] + eyes + body[m.end(2) :]
+    mark = _mark(guest.mark, view, face, MOUTHS[base].get(view))
+    if mark:
+        at = body.find('<g id="mouth-closed">')
+        body = body[:at] + mark + body[at:]
+    return body
+
+
 def paint(svg: str, slots: dict[str, tuple[str, bool]], colours: dict[str, tuple[str, str]]) -> str:
     """Every slot colour of the villager's art changed at once (no colour changed twice)."""
     table = {old.lower(): colours[slot][1 if shade else 0] for old, (slot, shade) in slots.items()}
@@ -152,13 +352,14 @@ def paint(svg: str, slots: dict[str, tuple[str, bool]], colours: dict[str, tuple
 
 def art(root: Path, guest: Guest, view: str) -> str:
     """The guest's SVG of one view, from its villager's art."""
-    from hivewood.guests import CLOTHES, COLOURS, HAIR, HEROES_ART, SLOTS, SUFFIX, GuestError
+    from hivewood.guests import CLOTHES, COLOURS, HAIR, HEROES_ART, SKIN, SLOTS, SUFFIX, GuestError
 
     base = guest.base
     src = (root / HEROES_ART / f"{base}{SUFFIX[view]}.svg").read_text(encoding="utf-8")
     colours = {part: COLOURS[getattr(guest, part)] for part in CLOTHES}
     hair = HAIR[guest.hair]
     colours["hair"] = hair
+    colours["skin"] = SKIN[guest.skin]
     svg = paint(src, SLOTS[base], colours)
     sid = guest.key if view == "front" else f"{guest.key}-{view}"
     svg = re.sub(r'(<svg[^>]*\bid=")[^"]*(")', lambda m: m[1] + sid + m[2], svg, count=1)
@@ -182,7 +383,7 @@ def art(root: Path, guest: Guest, view: str) -> str:
     head = re.search(r'(<g id="head"[^>]*>)(.*?)(\n</g>)', svg, re.S)
     if head is None:
         raise GuestError(f"{base}{SUFFIX[view]}.svg has no head group")
-    body = head.group(2)
+    body = face_svg(head.group(2), guest, base, view, hair)
     if view in MOUTHS[base]:
         grow = beard_svg(guest.beard, view, MOUTHS[base][view], hair)
         if grow:

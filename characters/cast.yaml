@@ -72,3 +72,10 @@ roles:
         presets: [Speaker_24, Speaker_84]
       speed: 0.9
       fx: {pitch: -2}
+  siryi:
+    name: Сірий
+    voice:
+      base:
+        presets: [Speaker_21, Speaker_42]
+      speed: 0.95
+      fx: {pitch: -1, hoarse: 0.35}

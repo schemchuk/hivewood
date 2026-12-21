@@ -14,7 +14,9 @@ picks of that run can stand side by side.
 
 from __future__ import annotations
 
+import itertools
 import json
+import re
 import subprocess
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -89,7 +91,7 @@ class Audition:
     takes: list[Take]
     state: str = "pending"  # pending, picked
     message_id: int | None = None
-    offered: list[str] = field(default_factory=list)  # every preset and speaker ever offered
+    offered: list[str] = field(default_factory=list)  # every pair and speaker ever offered
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -158,11 +160,14 @@ def plan(
     used: set[str],
     takes: int = TAKES,
 ) -> dict[str, list[Take]]:
-    """Up to `takes` takes per role, none sharing a preset or speaker with the cast (`used`)
-    or with another take. A role's tts_uk speaker is one take; the rest are HolosTTS mixes of
-    two presets of the role's register, the two nearest in pitch."""
-    free = {p: f for p, f in pitch.items() if p not in used}
+    """Up to `takes` takes per role. A role's tts_uk speaker is one take, unless the cast or an
+    earlier take has it; the rest are HolosTTS mixes of two anonymous presets of the role's
+    register. `used` holds the cast's presets (never offered), its speakers and every pair
+    or speaker offered before (`pair_key`): no pair is offered twice, and the presets least
+    offered in this run go first, so the roles sound apart (only 27 presets, T77)."""
+    free = {p: f for p, f in pitch.items() if ANONYMOUS.fullmatch(p) and p not in used and f > 0}
     spent = set(used)
+    count = dict.fromkeys(free, 0)
     out: dict[str, list[Take]] = {}
     for role in roles:
         got: list[Take] = []
@@ -176,32 +181,48 @@ def plan(
             register = role.register
             if register == "any":
                 register = ("male", "female")[n % 2]
-            pair = _pair(free, register)
+            pair = _pair(free, register, spent, count)
             if pair is None:
                 break
+            spent.add(pair_key(pair))
             for p in pair:
-                free.pop(p)
-                spent.add(p)
+                count[p] += 1
             got.append(Take({"presets": list(pair)}, role.speed, dict(role.fx)))
             n += 1
         out[role.id] = got
     return out
 
 
-def _pair(free: dict[str, float], register: str) -> tuple[str, str] | None:
-    """Two presets of `register`, nearest in pitch; `low` starts from the lowest voices."""
+ANONYMOUS = re.compile(r"Speaker_\d+")  # a preset named after a person is never offered
+
+
+def pair_key(pair: Iterable[str]) -> str:
+    return "+".join(sorted(pair))
+
+
+def _pair(
+    free: dict[str, float], register: str, spent: set[str], count: dict[str, int]
+) -> tuple[str, str] | None:
+    """The best unoffered pair of `register`: presets least used in this run first, then
+    `low` the deepest, `male` and `female` the two nearest in pitch."""
     if register == "female":
-        pool = sorted((f, p) for p, f in free.items() if f >= MALE_BELOW)
+        pool = [p for p, f in free.items() if f >= MALE_BELOW]
     else:
-        pool = sorted((f, p) for p, f in free.items() if f < MALE_BELOW)
-        if register == "male":
-            pool = pool[len(pool) // 3 :] or pool  # the middle and upper men's voices first
-    if len(pool) < 2:
+        pool = [p for p, f in free.items() if f < MALE_BELOW]
+    pairs = [
+        (a, b) for a, b in itertools.combinations(sorted(pool), 2) if pair_key((a, b)) not in spent
+    ]
+    if not pairs:
         return None
-    best = min(range(len(pool) - 1), key=lambda i: pool[i + 1][0] - pool[i][0])
-    if register == "low":
-        best = 0
-    return tuple(sorted((pool[best][1], pool[best + 1][1])))  # type: ignore[return-value]
+
+    def score(pair: tuple[str, str]) -> tuple[float, ...]:
+        a, b = pair
+        uses = count[a] + count[b]
+        if register == "low":
+            return (uses, free[a] + free[b])
+        return (uses, abs(free[a] - free[b]))
+
+    return min(pairs, key=score)
 
 
 # --- making the takes --------------------------------------------------------------------
@@ -255,7 +276,7 @@ def save(root: Path, audition: Audition) -> None:
 
 
 def offered_all(root: Path) -> set[str]:
-    """Every preset and speaker offered at any audition still open or picked."""
+    """Every pair and speaker offered at any audition still open or picked."""
     out: set[str] = set()
     for path in (root / WORK).glob("*/audition.yaml"):
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -283,13 +304,14 @@ def make(
     used = presets | speakers | offered_all(root)
     redo = {r: load(root, r) for r in role_ids}
     chosen = plan([roles[r] for r in role_ids], pitch, used)
-    out = []
-    for role_id in role_ids:
+    for role_id in role_ids:  # all checked before any take is made
         if role_id in known:
             raise AuditionError(f"{role_id} already has a voice in {CAST_PATH}")
-        takes = chosen[role_id]
-        if not takes:
+        if not chosen[role_id]:
             raise AuditionError(f"{role_id}: no unused voice left to offer")
+    out = []
+    for role_id in role_ids:
+        takes = chosen[role_id]
         where = folder(root, role_id)
         where.mkdir(parents=True, exist_ok=True)
         for old in where.glob("take-*.wav"):
@@ -301,7 +323,7 @@ def make(
             )
         before = redo[role_id]
         offered = list(before.offered) if before else []
-        offered += [p for t in takes for p in (*t.presets(), t.base.get("speaker")) if p]
+        offered += [str(t.base.get("speaker") or pair_key(t.presets())) for t in takes]
         audition = Audition(role_id, takes, offered=offered)
         save(root, audition)
         out.append(audition)

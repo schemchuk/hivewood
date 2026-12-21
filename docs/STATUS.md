@@ -4,7 +4,7 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
-- **T81 built (his word 2026-12-21, F36):** guest heroes by need, kept in a jar. A script may
+- **T81 built (his word 2026-12-21, F36) (#138):** guest heroes by need, kept in a jar. A script may
   give one `guest` (key, name, who, look, and parts from fixed lists: build man/woman, hair,
   hat, beard, clothes colours, voice hint). `hivewood.guests` draws it from Степан's or
   Одарка's drawn art repainted with a hat and a beard over the head (`guest_art.py`), on that
@@ -12,8 +12,8 @@ Handoff for the next session (updated 2026-12-10).
   pair (`work/audition/presets.json` is needed). It goes into `characters/guests.yaml` and
   `art/drawn/guests/` when the script is written, committed with the episode; the rig, voices,
   names, director and episode check read the jar; a later script brings a guest back by its
-  key (the writer is told the jar). One guest per reel. Our own render draws a guest as its
-  villager (the json holds no guest). `hivewood guests [episode]` lists the jar or collects a
+  key (the writer is told the jar). One guest per reel (the Sunday episode keeps the week's). Our own render draws a guest in its own art on its
+  villager's rig (the json holds no guest). `hivewood guests [episode]` lists the jar or collects a
   hand-written episode's guest. Checked: a trial guest passed the real `assembly check`.
   Next: his eye on the first reel with a guest.
 

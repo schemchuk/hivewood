@@ -223,7 +223,9 @@ def save(root: Path, jar: dict[str, Guest]) -> Path:
 
 def paths(root: Path) -> list[Path]:
     """The jar's files that exist, to commit with the episode that filled it."""
-    return [p for p in (root / JAR, root / ART) if p.exists()]
+    jar = root / JAR
+    art = sorted((root / ART).glob("*.svg")) if (root / ART).is_dir() else []
+    return ([jar] if jar.is_file() else []) + art
 
 
 # --- an episode's guest ----------------------------------------------------------------------
@@ -272,7 +274,8 @@ def episode_problems(
         if isinstance(ln, dict) and isinstance(ln.get("who"), str)
     ]
     came = list(dict.fromkeys(w for w in said if w in jar or (new and w == new)))
-    if len(came) > 1:
+    # the Sunday episode retells the week's reels as released (T68): their guests all come
+    if len(came) > 1 and episode.get("format") != "long":
         errors.append(f"lines: guests {', '.join(came)}: at most one guest per reel (F36)")
     if isinstance(guest, dict) and not errors and guest.get("key") not in said:
         errors.append(f"guest: {guest.get('key')!r} never speaks; a guest has lines of its own")
@@ -336,7 +339,7 @@ def mix_voice(root: Path, hint: str, pitch: dict[str, float] | None = None) -> d
         ((r or {}).get("voice") or {}).get("base") or {} for r in (cast.get("roles") or {}).values()
     ]
     pairs += [g.voice.get("base") or {} for g in load(root).values()]
-    spent, count = set(), {}
+    spent, count = set(audition.offered_all(root)), {}  # never a pair offered to a role
     for base in pairs:
         presets = base.get("presets") or ()
         if presets:

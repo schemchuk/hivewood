@@ -324,4 +324,10 @@ def validate_path(path: Path, root: Path) -> list[str]:
         episode = yaml.safe_load(file.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return [f"{file}: not valid YAML ({exc})"]
-    return validate(episode, World.load(root))
+    world = World.load(root)
+    errors = validate(episode, world)
+    guest = episode.get("guest") if isinstance(episode, dict) else None
+    if not errors and isinstance(guest, dict) and guest.get("key") not in world.guests:
+        # T81: a guest is drawn and voiced when it goes into the jar; nothing can before
+        errors.append(f"guest: {guest.get('key')} is not in the jar, run `hivewood guests {file}`")
+    return errors

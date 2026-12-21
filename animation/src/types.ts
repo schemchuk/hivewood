@@ -40,8 +40,8 @@ export type Timeline = {
   seconds: number;
   stand_in: string[];
   lines: Line[];
-  // `art`: a guest of the jar (T81) is drawn here as its villager
-  heroes: Record<string, { name: string; art?: string }>;
+  // a guest of the jar (T81): `art` its villager's rig, `svg` / `side` its own art (public dir)
+  heroes: Record<string, { name: string; art?: string; svg?: string; side?: string }>;
   style?: Style; // absent: classic
   staging?: Staging; // present when the heroes are drawn
 };

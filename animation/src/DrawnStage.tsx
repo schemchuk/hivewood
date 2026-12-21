@@ -1,4 +1,4 @@
-import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { useId } from "react";
 import { useSvg } from "./Hero";
 import { canWalk, walkAt, walkOfView, type WalkCycle } from "./heroes/walk";
@@ -196,10 +196,12 @@ const DrawnHero: React.FC<{
   episodeFrame: number;
   left: number;
   goingLeft?: boolean;
-}> = ({ who, move, frame, action, talking, mouth, episodeFrame, left, goingLeft = false }) => {
+  art?: { svg?: string; side?: string }; // a guest's own art (T81), in the public dir
+}> = ({ who, move, frame, action, talking, mouth, episodeFrame, left, goingLeft = false, art }) => {
   const walking = move === "walk";
   // Crossing the frame the hero shows its side, never the front art sliding sideways.
-  const markup = useSvg(walking ? SIDE_SVGS[who] : SVGS[who]);
+  const own = walking ? art?.side : art?.svg;
+  const markup = useSvg(own ? staticFile(own) : walking ? SIDE_SVGS[who] : SVGS[who]);
   const id = useId();
   const scope = `[data-d="${id}"]`;
   const rig = walking ? (RIGD[who].views?.side ?? RIGD[who]) : RIGD[who];
@@ -280,7 +282,7 @@ export const DrawnStage: React.FC<{
   lines: Line[];
   staging: Staging;
   mouthAt: (line: Line, frame: number) => Mouth;
-  heroes?: Record<string, { name: string; art?: string }>;
+  heroes?: Record<string, { name: string; art?: string; svg?: string; side?: string }>;
 }> = ({ lines, staging, mouthAt, heroes = {} }) => {
   const frame = useCurrentFrame();
   const cast = [...new Set(lines.map((l) => l.who))].filter((who) => who !== "narrator");
@@ -289,7 +291,8 @@ export const DrawnStage: React.FC<{
   return (
     <AbsoluteFill>
       {cast.map((who, i) => {
-        const art = heroes[who]?.art ?? who; // a guest (T81) is drawn as its villager here
+        // a guest (T81) moves on its villager's rig (`art`), in its own art (`svg`, `side`)
+        const art = heroes[who]?.art ?? who;
         if (!SVGS[art] || !SIDE_SVGS[art] || !canWalk(art))
           throw new Error(`hero ${who} has no drawn art, no side view or no walk yet`);
         const mark = 40 + slot * i + (slot - W) / 2;
@@ -319,6 +322,7 @@ export const DrawnStage: React.FC<{
           <DrawnHero
             key={who}
             who={art}
+            art={heroes[who]}
             move={move}
             frame={walked}
             action={talking && current ? current.action : null}

@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import beats, guests, heroes, voices
-from hivewood.episode import World, validate
+from hivewood import audition, beats, guests, heroes, voices
+from hivewood.episode import World, validate, validate_path
 from test_voices import write_wav
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,3 +167,82 @@ def test_the_answer_schemas_offer_the_guest_choices():
         props = schema["properties"]["guest"]["properties"]
         assert {f: tuple(props[f]["enum"]) for f in guests.CHOICES} == guests.CHOICES
         assert props["key"]["pattern"] == guests.KEY.pattern
+
+
+def test_the_sunday_episode_may_hold_the_weeks_guests(root):
+    guests.collect(root, _episode(PARASKA, "paraska"))
+    guests.collect(root, _episode(MYTAR, "mytar"))
+    world = World.load(root)
+    week = _episode(None, "paraska", "mytar")
+    assert any("at most one guest" in e for e in validate(week, world))
+    assert validate(week | {"format": "long"}, world) == []  # retold as released (T68)
+
+
+def test_a_guest_not_in_the_jar_is_refused_on_disk(root):
+    path = root / "episodes/030-paraska/episode.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump(_episode(PARASKA, "paraska"), allow_unicode=True), "utf-8")
+    assert any("not in the jar" in e for e in validate_path(path, root))
+    guests.collect(root, yaml.safe_load(path.read_text(encoding="utf-8")))
+    assert validate_path(path, root) == []
+
+
+def test_auditions_and_guests_never_share_a_pair(root):
+    guest = guests.collect(root, _episode(PARASKA, "paraska"))
+    pair = audition.pair_key(guest.voice["base"]["presets"])
+    assert pair in audition.guest_pairs(root)
+    offered = root / audition.WORK / "someone/audition.yaml"
+    offered.parent.mkdir(parents=True)
+    free = guests.mix_voice(root, "female", PITCH)["base"]["presets"]
+    offered.write_text(yaml.safe_dump({"offered": [audition.pair_key(free)]}), "utf-8")
+    assert guests.mix_voice(root, "female", PITCH)["base"]["presets"] != free
+
+
+def test_odd_words_in_a_name_or_look_keep_the_svg_sound(root):
+    odd = PARASKA | {"name": r"баба \g<1> Параска", "look": "стара --- у хустці <і> & все"}
+    guest = guests.collect(root, _episode(odd, "paraska"))
+    import xml.etree.ElementTree as ET
+
+    for view in guests.VIEWS:
+        ET.parse(root / guest.svg(view))  # valid XML, the comment holds no "--"
+    assert r"баба \g&lt;1&gt; Параска" in (root / guest.svg()).read_text(encoding="utf-8")
+
+
+def test_the_jar_commits_files_never_an_empty_folder(root):
+    (root / guests.ART).mkdir(parents=True)
+    assert guests.paths(root) == []
+    guests.collect(root, _episode(PARASKA, "paraska"))
+    assert {p.name for p in guests.paths(root)} == {
+        "guests.yaml",
+        "paraska.svg",
+        "paraska-side.svg",
+        "paraska-back.svg",
+    }
+
+
+def test_our_own_render_draws_the_guest_in_its_own_art(tmp_path):
+    from hivewood import render
+    from test_render import make_root
+
+    jar = tmp_path / "jar"
+    for rel in ("characters", "art/drawn"):
+        shutil.copytree(ROOT / rel, jar / rel)
+    guest = guests._guest(PARASKA, {"base": {"presets": ["Speaker_3", "Speaker_59"]}})
+    guests.draw(jar, guest)
+    guests.save(jar, {"paraska": guest})
+    (tmp_path / "reel").mkdir()
+    root, timeline = make_root(tmp_path / "reel")
+    shutil.copytree(jar / "art/drawn/guests", root / "art/drawn/guests")
+    shutil.copy(jar / guests.JAR, root / guests.JAR)
+    timeline["lines"][1]["who"] = "paraska"
+    props_path, public = render.stage(root, timeline)
+    props = json.loads(props_path.read_text("utf-8"))
+    assert props["heroes"]["paraska"] == {
+        "name": "баба Параска",
+        "art": "odarka",
+        "svg": "guest-paraska.svg",
+        "side": "guest-paraska-side.svg",
+    }
+    assert (
+        (public / "guest-paraska-side.svg").read_text(encoding="utf-8").count('id="paraska-side"')
+    )

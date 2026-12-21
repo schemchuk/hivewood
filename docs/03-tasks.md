@@ -1146,7 +1146,7 @@ His words: "пошукай якісь безкоштовні бібліотек�
 - **Tests:** schema and check (count, place), voicing, the plan has no speaker for it.
 - Depends on: T77 (the voice; a stand-in base until he picks, marked `stand_in`, not published).
 
-### T79 — Heroes improvise (his word 2026-12-21, F33) · size S · approved 2026-12-21
+### T79 — Heroes improvise (his word 2026-12-21, F33) · size S · **built**
 - `characters/flavour.yaml`: no shares; Опанас at least one `his` line per reel, others free.
   `brain.flavour` keeps checking sources of flavoured lines, мат and the edge limit.
 - `prompts/script.md`, `rework.md`, `week-episode.md`: the story and clarity first, sayings

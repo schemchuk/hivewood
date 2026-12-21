@@ -22,11 +22,15 @@ jokes; a story needs what happens between them.
 
 Every new part (opening, bridge, finale) has `what` (one line: what it shows), `scene` (a
 scene id of the world) and its `lines`, the heroes' speech in Ukrainian, as in a reel's
-script: `who`, `ua`, a pose `action` the hero can take, `flavour` (`his` or `folk:<id>`, at
-the shares below), `pause`, `sfx`. The same heroes, places and rules as the reels: no мат,
+script: `who`, `ua`, a pose `action` the hero can take, `flavour` (`his` or `folk:<id>`, only
+on a line that carries a saying), `pause`, `sfx`. The same heroes, places and rules as the reels: no мат,
 no strong word in the hook or the first line; nobody calls another кум but Опанас, Одарка
 and Степан, and they always with the name ("куме Степане", "кумо Одарко"); the чорт is
 nobody's кум. Each hero sounds like himself in the reels.
+
+The story first (his word 2026-12-21, spec F33): a viewer who saw none of the reels follows
+the week from the opening to the finale. New lines carry the story, said freely in each
+hero's character; a saying goes in only where it fits, never as a string of quotes.
 
 Length: the reels' moments already take the seconds given below; the new lines bring the
 whole to about 5 minutes: 255-330 s counted in code from the characters of the lines

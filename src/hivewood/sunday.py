@@ -157,7 +157,7 @@ def problems(
     released: dict[int, dict[str, Any]],
     world: World,
     items: flavour.Folk | None,
-    rules: flavour.Rules,
+    rules: writers.Rules,
 ) -> list[str]:
     """What the long script breaks; empty when it can be kept."""
     out = []
@@ -188,7 +188,9 @@ def problems(
             out.append(f"part {n} (moment): give no lines, the reel's are kept as released")
     out += validate(episode, world)
     fresh = {"title": episode["title"], "hook": episode["hook"], "lines": new_lines}
-    out += [f"new lines: {p}" for p in writers.flavour_problems(fresh, items, rules)]
+    out += [
+        f"new lines: {p}" for p in writers.flavour_problems(fresh, items, rules, hero_his=False)
+    ]
     out += [f"new {p}" for p in writers.kin_problems(fresh)]
     seconds = estimate(root, episode, released)
     low, high = AIM

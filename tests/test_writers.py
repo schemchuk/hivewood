@@ -116,7 +116,12 @@ def script_answer(**change):
         "post": "Опанас винайшов рибалку, на якій можна спати.",
         "estimate_s": 15,
         "lines": [
-            {"who": "opanas", "ua": "Степане, риба клює, а я сплю!", "action": "point"},
+            {
+                "who": "opanas",
+                "ua": "Степане, риба клює, а я сплю!",
+                "action": "point",
+                "flavour": "his",
+            },
             {"who": "stepan", "ua": "Не кажи гоп, куме Опанасе.", "flavour": f"folk:{S1}"},
             {"who": "odarka", "ua": "А корову хто доїтиме?", "flavour": "his"},
         ],
@@ -465,48 +470,68 @@ def flavoured(who, *marks):
 RULES = writers.rules(REPO)
 
 
-def test_flavour_yaml_holds_his_numbers():
-    assert RULES == flavour.Rules(hero="opanas", hero_his=0.6, others_his=0.3, slack=1, edge_max=2)
+def test_flavour_yaml_holds_the_seasoning():
+    assert RULES == writers.Rules(hero="opanas", hero_his_min=1, edge_max=2)
+
+
+def test_flavour_yaml_refuses_the_old_shares(tmp_path):
+    (tmp_path / "characters").mkdir()
+    (tmp_path / "characters/flavour.yaml").write_text("hero: opanas\nhero_his: 0.6\n")
+    with pytest.raises(ValueError, match="hero_his"):
+        writers.rules(tmp_path)
+
+
+def plain(who, n=1):
+    return [{"who": who, "ua": f"Простий рядок {who} {k}."} for k in range(n)]
 
 
 @pytest.mark.parametrize(
     "episode",
     [
-        flavoured("opanas", "his", "his", "his", f"folk:{S1}", f"folk:{S1}"),  # 3 of 5, want 3
-        flavoured("opanas", "his", "his", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}"),  # 2, ±1
-        flavoured("stepan", "his", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}", f"folk:{S1}"),
+        # one `his` line from Опанас and plain lines: passes (T79)
+        {
+            "hook": "Опанас біля тину.",
+            "lines": flavoured("opanas", "his")["lines"] + plain("stepan", 2) + plain("opanas"),
+        },
+        # others free: all plain, all `his` or all folk is fine
+        {
+            "hook": "Опанас біля тину.",
+            "lines": flavoured("opanas", "his")["lines"]
+            + flavoured("stepan", *["his"] * 4)["lines"],
+        },
+        flavoured("stepan", *[f"folk:{S1}"] * 4),
+        {"hook": "Степан біля тину.", "lines": plain("stepan", 3)},  # no Опанас, no need
     ],
 )
-def test_flavour_on_the_shares(data, episode):
+def test_flavour_heroes_improvise(data, episode):
     assert writers.flavour_problems(episode, flavour.load(data), RULES) == []
 
 
 @pytest.mark.parametrize(
-    ("episode", "problem"),
+    "episode",
     [
-        (
-            flavoured("opanas", *[f"folk:{S1}"] * 5),
-            "opanas (his hero) have 0 of 5 flavoured lines from his words, want 3",
-        ),
-        (
-            flavoured("stepan", *["his"] * 5),
-            "the other heroes have 5 of 5 flavoured lines from his words, want 2",
-        ),
+        {"hook": "Опанас біля тину.", "lines": plain("opanas", 2) + plain("stepan")},
+        flavoured("opanas", *[f"folk:{S1}"] * 3),
     ],
 )
-def test_flavour_off_the_shares(data, episode, problem):
+def test_flavour_opanas_without_his_words_fails(data, episode):
     found = writers.flavour_problems(episode, flavour.load(data), RULES)
-    assert any(problem in p for p in found), found
+    assert any("opanas (his hero) has 0 lines built on his words" in p for p in found), found
 
 
-def test_script_off_the_shares_goes_back_with_the_counts(root, data):
+def test_flavour_sunday_new_lines_skip_the_his_line(data):
+    episode = {"hook": "Опанас біля тину.", "lines": plain("opanas", 2)}
+    assert writers.flavour_problems(episode, flavour.load(data), RULES, hero_his=False) == []
+
+
+def test_script_without_his_line_goes_back(root, data):
     off = script_answer(
-        lines=[{"who": "stepan", "ua": f"Рядок {n}.", "flavour": "his"} for n in range(4)]
+        lines=[{"who": "opanas", "ua": f"Рядок {n}.", "flavour": f"folk:{S1}"} for n in range(4)]
     )
     b, fake = brain(root, data, off, script_answer())
     writers.script(b, IDEA, "001-vudka", DATE)
-    assert "60% `his`" in fake.stdins[0]  # the prompt names the shares
-    assert "the other heroes have 4 of 4 flavoured lines from his words" in fake.stdins[1]
+    assert "at least 1 of his lines is built on his words" in fake.stdins[0]
+    assert "opanas (his hero) has 0 lines built on his words" in fake.stdins[1]
 
 
 @pytest.mark.parametrize("word", ["хто там сцить", "цюняй", "пуцька"])
@@ -540,11 +565,11 @@ def test_review_returns_the_flow_mark_apart_from_the_total(root, data):
     loose = verdict() | {"flow": {"mark": 0, "why": "рядки 2 і 3 стоять окремо"}}
     b, fake = brain(root, data, loose)
     result = writers.review(b, path)
-    assert result["flow"]["mark"] == 0 and result["rubric"] == "flow/1"
+    assert result["flow"]["mark"] == 0 and result["rubric"] == "flow/2"
     assert result["total"] == 85 and result["pass"] is True  # flow never moves the score
     assert "`flow`" in fake.stdins[0]
     saved = yaml.safe_load((path.parent / "review.yaml").read_text(encoding="utf-8"))
-    assert saved["flow"]["mark"] == 0 and saved["rubric"] == "flow/1"
+    assert saved["flow"]["mark"] == 0 and saved["rubric"] == "flow/2"
     assert path.read_bytes() == before  # the check never changes a hero's words
 
 

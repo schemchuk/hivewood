@@ -4,6 +4,13 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T79 built (his word 2026-12-21, F33):** heroes improvise. `characters/flavour.yaml` has no
+  60 % / 30 % shares: Опанас says at least one `his` line in a reel he speaks in, the others
+  speak freely; sources, мат and the edge limit are still checked (`writers.Rules`). The
+  script, rework and week-episode prompts put a clear story first, a saying only where it
+  fits; the review's flow mark is `flow/2` (a viewer with no context follows the story).
+  Next: T77 (voices), then T78, T80, T81.
+
 - **T74 built (his word 2026-12-19) (#129):** the bot held 1.4 GB in swap all day because the
   daily build voiced lines in its own process (HolosTTS + torch stayed after the build). The
   cycle now voices in a spawned child (`voices.run_apart`), which gives the memory back.

@@ -12,12 +12,15 @@ Be a strict editor, not a fan. A weak episode costs a day; a bad one costs the c
    lines (about 2.5 words per second plus pauses), not by `estimate_s`. `why`: one line in
    Ukrainian.
 
-3. `flow` (rubric `flow/1`, spec F30): one mark for how the lines sound read in a row, 0-2.
-   2: connected speech, each line picks up the thought, the word or the tone of the one
-   before it (an answer, an objection, a callback); 1: mostly connected, one or two lines
-   stand alone like a quote; 0: a string of quotes, every line could be moved elsewhere.
-   Judge only the links between lines, never the humour or the heroes' words; the mark
-   is not part of the virality total. `why`: one line in Ukrainian naming the loosest
-   join (the line numbers).
+3. `flow` (rubric `flow/2`, spec F30, F33): one mark for how the lines tell the story read
+   in a row, 0-2. Read them as a viewer who has never seen the show and knows nothing of
+   the heroes: does he follow who wants what and what happens? 2: a clear story in
+   connected speech, each line picks up the thought, the word or the tone of the one before
+   it (an answer, an objection, a callback) and moves the story; 1: the story mostly
+   follows, but one or two lines stand alone like a quote or need context the viewer lacks;
+   0: a string of quotes and sayings, every line could be moved elsewhere, a fresh viewer
+   cannot tell what is going on. Judge the story and the links between lines, never the
+   humour or the heroes' words; the mark is not part of the virality total. `why`: one line
+   in Ukrainian naming the loosest join or the unclear place (the line numbers).
 
 Do not count points or decide pass or fail: the studio counts them from your marks.

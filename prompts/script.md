@@ -37,8 +37,13 @@ Intrigue and life:
 - `political`: true only if the чорт or Гнідко carry satire.
 
 Wording (the lines):
-- Опанас speaks for Volodymyr: build his flavoured lines mostly on his words above.
-  The other heroes take his tone, with their flavour mostly from the folk library.
+- The story comes first (his word 2026-12-21, spec F33): a viewer who has never seen the
+  show follows who wants what and what happens, line by line. Every line moves the story:
+  an answer, an objection, a reveal. Heroes improvise in their own character; a saying, a
+  turn or a joke goes in only where it fits the story, never stuck on for its own sake.
+- Опанас speaks for Volodymyr: at least one of his lines is built on his words above
+  (`flavour: his`), the rest he says freely in his tone. The other heroes speak freely in
+  their own character; his words and the folk library are seasoning for them, not a quota.
 - Address heroes as they are to each other: Опанас is Одарка's husband, Степан is their кум.
   Only Опанас, Степан and Одарка say "куме" / "кумо", and only to each other as кум and кума
   (never husband to wife). The чорт, Гнідко and Гриць Якович are nobody's кум: they say the
@@ -47,7 +52,8 @@ Wording (the lines):
   Опанас and Одарка say "куме Степане", Степан says "куме Опанасе" or "кумо Одарко". A bare
   "куме!" is refused: the viewer takes it as said to whoever stands near, the чорт too.
 - A flavoured line (a saying, a turn, a joke, лайка) names its one source in `flavour`:
-  `his` or `folk:<id>` (an id from the free folk items). Plain lines have no `flavour`.
+  `his` or `folk:<id>` (an id from the free folk items). Plain lines have no `flavour`, and
+  most lines may be plain.
 - Write lines anew in the manner of a source; never paste a quoted sample.
 - Never мат. At most two lines with folk лайка on the edge of a foul (`rude: edge`), and
   none in the hook or the first line.

@@ -1,0 +1,41 @@
+# Roles to audition for a new voice (T77, spec F35): the narrator (F32) and the beekeeper
+# factory's heroes (F34). `hivewood audition <role>` makes up to three takes of `line` from
+# voices nobody in the cast uses; his pick goes into cast.yaml `roles`.
+# register: low (deep men's voices), male, female, any (a man's and a woman's mix).
+# speaker: a tts_uk voice offered as one take (lada, mykyta, tetiana; each to one role).
+# speed and fx as in cast.yaml (pitch in semitones, tempo ratio, hoarse 0..1).
+roles:
+  narrator:
+    name: Оповідач
+    line: "Плітківці. Ранок. Опанас ще не знає, що його корова вже на даху."
+    register: any
+    speaker: tetiana
+  pylyp:
+    name: Пилип
+    line: "Ну що, бджілки, поговоримо по-людськи, поки ніхто не чує?"
+    register: male
+    speaker: mykyta
+  bzynka:
+    name: Бзинька
+    line: "Пилипе, ти знову балакаєш із кущем? Кущ, до речі, з тобою не згоден!"
+    register: female
+    speaker: lada
+    speed: 1.1
+    fx: {pitch: 4, tempo: 1.05}
+  medunko:
+    name: Медунко
+    line: "Добрий день! Я тільки понюхати мед. Одну ложечку. Ну, дві."
+    register: low
+    speed: 0.9
+    fx: {pitch: -2}
+  siryi:
+    name: Сірий
+    line: "Лист тобі, Пилипе. Важкий. Я його трохи почитав, бо дорога довга."
+    register: low
+    speed: 0.95
+    fx: {pitch: -1, hoarse: 0.35}
+  koliuchka:
+    name: Колючка
+    line: "Пф-ф. Знову гості. Я під кущем, мене нема."
+    register: male
+    fx: {pitch: 2, hoarse: 0.25}

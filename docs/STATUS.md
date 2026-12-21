@@ -4,6 +4,12 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T77 built (his word 2026-12-21, F35):** a second voice engine `tts_uk` (licences checked,
+  commercial use allowed; the vocoder's training audio is private) and `hivewood audition`:
+  three takes per role (narrator, Пилип, Бзинька, Медунко, Сірий, Колючка) from voices nobody
+  uses, sent to him in the bot; his pick lands in `cast.yaml` `roles`. A cast check refuses two
+  voices on one base and his clone outside Опанас.
+
 - **T79 built (his word 2026-12-21, F33):** heroes improvise. `characters/flavour.yaml` has no
   60 % / 30 % shares: Опанас says at least one `his` line in a reel he speaks in, the others
   speak freely; sources, мат and the edge limit are still checked (`writers.Rules`). The

@@ -37,6 +37,7 @@ STEPS: dict[str, str] = {
     "build": "make the video: director plan + assembly, own render as fallback (T36)",
     "week-plan": "plan the week as one story into episodes/week-<iso week>.yaml (T67)",
     "week-episode": "write the Sunday episode, the week's whole story of 4-6 min (T68)",
+    "audition": "make up to three takes of a new voice per role and send them to him (T77)",
 }
 
 
@@ -128,6 +129,11 @@ def build_parser() -> argparse.ArgumentParser:
                 "--style",
                 choices=("classic", "drawn"),
                 help="pilot build in this art, over characters/style.yaml (T39)",
+            )
+        if name == "audition":
+            step.add_argument("roles", nargs="+", help="role ids of characters/audition.yaml")
+            step.add_argument(
+                "--no-send", action="store_true", help="only make the takes, send nothing"
             )
         if name == "render":
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
@@ -308,6 +314,28 @@ def run_bot(args: argparse.Namespace) -> int:
                 run_service(args.root, telegram, config.owner_id)
     except (BotError, TelegramError) as exc:
         print(f"hivewood bot: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def run_audition(args: argparse.Namespace) -> int:
+    """Make the takes (here, not in the bot), then send them; the bot takes his pick (T77)."""
+    from hivewood import audition, voices
+    from hivewood.bot import BotController
+    from hivewood.telegram import Telegram, TelegramError, load_config
+
+    try:
+        made = audition.make(args.root, list(args.roles))
+        for a in made:
+            print(f"{a.role}: " + "; ".join(t.label() for t in a.takes))
+        if not args.no_send:
+            config = load_config(args.root / ".env")
+            with Telegram(config) as telegram:
+                bot = BotController(args.root, telegram, config.owner_id)
+                for a in made:
+                    audition.send(bot, a)
+    except (audition.AuditionError, voices.CastError, TelegramError) as exc:
+        print(f"hivewood audition: {exc}", file=sys.stderr)
         return 1
     return 0
 
@@ -575,6 +603,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_beats(args.episode, args.root)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
+    if args.command == "audition":
+        return run_audition(args)
     if args.command == "timing":
         return run_timing(args.episode, args.root)
     if args.command == "check":

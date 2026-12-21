@@ -32,9 +32,9 @@ class FakeTelegram:
     def __init__(self):
         self.audios, self.messages, self.removed = [], [], []
 
-    def send_audio(self, chat_id, path, caption):
-        check_statement(caption)
-        self.audios.append((path.name, caption))
+    def send_audio(self, chat_id, path, caption, buttons=None):
+        check_question(caption, buttons) if buttons is not None else check_statement(caption)
+        self.audios.append((path.name, caption, buttons))
         return 60 + len(self.audios)
 
     def send_message(self, chat_id, text, *, buttons=None):
@@ -54,6 +54,8 @@ class Bot:
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     shutil.copytree(REPO / "characters", tmp_path / "characters")
+    cast_file = tmp_path / "characters/cast.yaml"  # his real picks out: roles start empty
+    cast_file.write_text(cast_file.read_text("utf-8").split(audition.ROLES_MARK)[0], "utf-8")
     (tmp_path / "recordings").mkdir()
     write_wav(tmp_path / "recordings/volodymyr.wav")
     monkeypatch.setattr(audio, "finish", lambda src, dst, fx: shutil.copy(src, dst))
@@ -184,9 +186,13 @@ def test_make_send_and_pick(root):
 
     bot = Bot(root)
     message = audition.send(bot, narrator)
-    assert len(bot.telegram.audios) == 3
-    text, buttons = bot.telegram.messages[-1]
-    assert text.endswith("?") and buttons[0][1] == ("Варіант 2", "vpick:narrator.2")
+    assert len(bot.telegram.audios) == 1  # one take at a time
+    name, text, buttons = bot.telegram.audios[-1]
+    assert name == "take-1.mp3" and text.endswith("?")
+    assert buttons == [[("✅ Беру цей", "vpick:narrator.1")], [("▶️ Наступний", "vnext:narrator")]]
+    assert audition.button(bot, "vnext", "narrator", message) == "Слухай."
+    message = audition.load(root, "narrator").message_id
+    assert bot.telegram.audios[-1][0] == "take-2.mp3"
 
     said = audition.button(bot, "vpick", "narrator.2", message)
     assert said == "Голос обрано."
@@ -220,6 +226,11 @@ def test_more_takes_never_repeat_what_was_offered(root, monkeypatch):
     )
     bot = Bot(root)
     message = audition.send(bot, first)
+    for _ in range(2):
+        audition.button(bot, "vnext", "medunko", message)
+        message = audition.load(root, "medunko").message_id
+    labels = [b[0][0] for b in bot.telegram.audios[-1][2]]
+    assert labels == ["✅ Беру цей", "🔁 Інші три", "⏮ Знову з першого"]
     assert audition.button(bot, "vmore", "medunko", message) == "Роблю інші."
     again = audition.load(root, "medunko")
     now = {audition.pair_key(t.presets()) for t in again.takes}
@@ -244,3 +255,16 @@ def test_take_voice_carries_fx():
     take = Take({"presets": ["A", "B"]}, 0.9, {"pitch": -2, "hoarse": 0.3})
     v = take.voice("medunko")
     assert v.pitch == -2 and v.hoarse == 0.3 and v.speed == 0.9 and v.base.presets == ("A", "B")
+
+
+def test_one_role_at_a_time(root):
+    engines = Engines()
+    audition.make(root, ["narrator", "pylyp"], engines, PITCH)
+    bot = Bot(root)
+    first = audition.send_next(bot)
+    assert audition.load(root, "narrator").message_id == first
+    assert audition.load(root, "pylyp").message_id is None
+    assert audition.send_next(bot) is None  # the narrator still waits for him
+    audition.button(bot, "vpick", "narrator.1", first)
+    assert audition.load(root, "pylyp").message_id is not None
+    assert "Пилип" in bot.telegram.audios[-1][1]

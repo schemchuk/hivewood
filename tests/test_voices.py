@@ -54,7 +54,10 @@ def sample(root: Path) -> dict:
 
 def test_every_hero_has_a_voice(root):
     found = load_voices(root)
-    assert set(found) == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
+    roles = set(
+        yaml.safe_load((root / "characters/cast.yaml").read_text("utf-8")).get("roles") or ()
+    )
+    assert set(found) - roles == {"opanas", "stepan", "odarka", "hryts", "chort", "hnidko"}
     assert found["opanas"].base.clone == "recordings/volodymyr.wav"
     assert found["stepan"].base.name == "mix_wolf" and found["stepan"].hoarse == 0.3
     assert found["hryts"].base.name == "mix_bear" and found["hryts"].speed == 0.85

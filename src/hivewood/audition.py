@@ -37,7 +37,7 @@ PITCH_FILE = WORK / "presets.json"
 TAKES = 3
 MALE_BELOW = 165.0  # Hz: a preset with a lower median F0 counts as a male voice
 REGISTERS = ("low", "male", "female", "any")
-PICK, MORE = "vpick", "vmore"
+PICK, MORE, NEXT, FIRST = "vpick", "vmore", "vnext", "vfirst"
 ROLES_MARK = "# Roles picked by Volodymyr at an audition (T77): written by `hivewood audition`."
 PITCH_LINE = "Добрий день, люди добрі, слухайте мене уважно."
 
@@ -91,7 +91,8 @@ class Audition:
     takes: list[Take]
     state: str = "pending"  # pending, picked
     message_id: int | None = None
-    offered: list[str] = field(default_factory=list)  # every pair and speaker ever offered
+    offered: list[str] = field(default_factory=list)  # pairs, speakers
+    shown: int = 0  # the take on screen, from 0: one at a time (his word 2026-12-21)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -99,19 +100,22 @@ class Audition:
             "state": self.state,
             "message_id": self.message_id,
             "offered": self.offered,
+            "shown": self.shown,
             "takes": [vars(t) for t in self.takes],
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Audition:
         takes = [Take(**t) for t in data.get("takes") or ()]
-        return cls(
+        got = cls(
             data["role"],
             takes,
             data.get("state", "pending"),
             data.get("message_id"),
             list(data.get("offered") or ()),
         )
+        got.shown = int(data.get("shown") or 0)
+        return got
 
 
 # --- roles and the cast ------------------------------------------------------------------
@@ -348,27 +352,40 @@ def _make(root: Path, role_ids: list[str]) -> None:
 
 
 def send(bot: BotController, audition: Audition) -> int:
-    """The takes as audio, then one question with a button per take and one for others."""
-    roles = load_roles(bot.root)
-    role = roles[audition.role]
-    where = folder(bot.root, audition.role)
-    for n, take in enumerate(audition.takes, 1):
-        mp3 = (where / take.file).with_suffix(".mp3")
-        _mp3(where / take.file, mp3)
-        bot.telegram.send_audio(bot.owner_id, mp3, f"🎙 {role.name}, варіант {n}: {take.label()}")
+    """One take at a time (his word 2026-12-21: three in a row played over each other): the
+    take's audio with the question and its buttons: take it, or the next one."""
     from hivewood.telegram import question
 
+    role = load_roles(bot.root)[audition.role]
+    where = folder(bot.root, audition.role)
+    n = audition.shown + 1
+    take = audition.takes[audition.shown]
+    mp3 = (where / take.file).with_suffix(".mp3")
+    _mp3(where / take.file, mp3)
+    total = len(audition.takes)
     text = question(
-        f"🎙 Проба голосу: {role.name}.\nРядок: «{role.line}»",
-        f"Який голос дати ролі {role.name}?",
+        f"🎙 {role.name}: варіант {n} з {total}.\n«{role.line}»",
+        f"Береш цей голос для ролі {role.name}?",
     )
-    buttons = [
-        [(f"Варіант {n}", f"{PICK}:{audition.role}.{n}") for n in range(1, len(audition.takes) + 1)]
-    ]
-    buttons.append([("🔁 Інші три", f"{MORE}:{audition.role}")])
-    audition.message_id = bot.telegram.send_message(bot.owner_id, text, buttons=buttons)
+    buttons = [[("✅ Беру цей", f"{PICK}:{audition.role}.{n}")]]
+    if n < total:
+        buttons.append([("▶️ Наступний", f"{NEXT}:{audition.role}")])
+    else:
+        buttons.append([("🔁 Інші три", f"{MORE}:{audition.role}")])
+        buttons.append([("⏮ Знову з першого", f"{FIRST}:{audition.role}")])
+    audition.message_id = bot.telegram.send_audio(bot.owner_id, mp3, text, buttons=buttons)
     save(bot.root, audition)
     return audition.message_id
+
+
+def send_next(bot: BotController) -> int | None:
+    """One role at a time (his word 2026-12-21): the next made audition is sent only when
+    none waits for his answer, in the order of `characters/audition.yaml`."""
+    waiting = [load(bot.root, r) for r in load_roles(bot.root)]
+    ready = [a for a in waiting if a is not None and a.state == "pending"]
+    if any(a.message_id is not None for a in ready):
+        return None
+    return send(bot, ready[0]) if ready else None
 
 
 def _mp3(wav: Path, mp3: Path) -> None:
@@ -392,7 +409,7 @@ def _mp3(wav: Path, mp3: Path) -> None:
 
 def button(bot: BotController, action: str, key: str, message_id: int | None) -> str | None:
     """His tap at an audition: the answer for the button, None if it is not an audition's."""
-    if action not in (PICK, MORE):
+    if action not in (PICK, MORE, NEXT, FIRST):
         return None
     role, _, number = key.partition(".")
     audition = load(bot.root, role)
@@ -401,6 +418,10 @@ def button(bot: BotController, action: str, key: str, message_id: int | None) ->
     if message_id is not None:
         bot.telegram.remove_buttons(bot.owner_id, message_id)
     name = load_roles(bot.root)[role].name
+    if action in (NEXT, FIRST):
+        audition.shown = 0 if action == FIRST else min(audition.shown + 1, len(audition.takes) - 1)
+        send(bot, audition)
+        return "Слухай."
     if action == MORE:
         bot.telegram.send_message(bot.owner_id, f"🔁 {name}: роблю інші три голоси, кілька хвилин.")
         make_apart(bot.root, [role])
@@ -416,6 +437,7 @@ def button(bot: BotController, action: str, key: str, message_id: int | None) ->
     bot.telegram.send_message(
         bot.owner_id, f"✅ {name}: голос {n} ({audition.takes[n - 1].label()}) записано в акторів."
     )
+    send_next(bot)
     return "Голос обрано."
 
 

@@ -12,6 +12,11 @@ Handoff for the next session (updated 2026-12-10).
   First audition sent 2026-12-21 19:40 (all six roles, three takes each; #134 fixed the pair
   plan: only 27 HolosTTS presets, one named after a person and never offered). Waiting for
   his picks in the bot; each pick commits `content: voice for <role>`. Next: T78.
+  His word 2026-12-21: one role and one take at a time (#135): a take comes alone with
+  "✅ Беру цей" / "▶️ Наступний", the next role only after his pick. The first narrator pick was
+  reverted at his word (d43b5a9); the narrator was sent again 19:50, the rest wait their turn.
+  Lesson: the bot commits content into whatever branch the checkout is on; write code in a
+  separate worktree (`git worktree add ../hivewood-wt <branch>`), never switch the bot's checkout.
 
 - **T79 built (his word 2026-12-21, F33):** heroes improvise. `characters/flavour.yaml` has no
   60 % / 30 % shares: Опанас says at least one `his` line in a reel he speaks in, the others

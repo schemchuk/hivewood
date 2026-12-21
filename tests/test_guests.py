@@ -147,6 +147,18 @@ def test_every_face_part_draws_on_both_builds(root, build):
                 ET.fromstring(svg)  # still well-formed
 
 
+def test_a_guest_of_stepans_build_never_wears_his_goggles(root):
+    """His word 2026-12-21 ("прибери"): the strap's ends showed at a guest's temples."""
+    guest = guests.collect(root, _episode(MYTAR | {"hat": "none"}, "mytar"))
+    for view in guests.VIEWS:
+        svg = (root / guest.svg(view)).read_text(encoding="utf-8")
+        head = re.search(r'<g id="head".*?\n</g>', svg, re.S).group(0)
+        assert "#b08a3a" not in head and "#7da1a0" not in head
+        assert "Q150 66" not in head and "Q150 92 181 80" not in head
+    stepan = (root / "art/drawn/heroes/stepan.svg").read_text(encoding="utf-8")
+    assert "#7da1a0" in stepan  # Степан keeps his own
+
+
 def test_a_jar_guest_from_before_faces_keeps_the_villagers_face(root):
     guests.collect(root, _episode(PARASKA, "paraska"))
     jar = yaml.safe_load((root / guests.JAR).read_text(encoding="utf-8"))

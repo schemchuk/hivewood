@@ -1252,12 +1252,14 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   the engine, at most 300 characters, nobody in it) and `instead` (the listed place the story
   falls back to; it rotates like any scene). `new_place.draw` runs first in the cycle's build,
   before the voices (and at the top of `build.make` for `hivewood build`), in a niced child
-  process (`place_engine.py`: SDXL base 1.0 bf16 + IP-Adapter ViT-H, four of his daytime
-  pictures as the style, 1344 x 768, 24 steps); `place_art.py` is the canvas shared with
+  process (`place_engine.py`: Stable Diffusion 1.5 float32 + IP-Adapter, four of his morning
+  pictures as the style, 576 x 576, 25 steps, ~10 min; SDXL was tried first and cannot run on
+  this computer: no bfloat16 in the CPU, 14 GB RAM, it swapped and did not finish one step in
+  8 min); `place_art.py` is the canvas shared with
   `tools/drawn_locations.py` (his places stay byte for byte). The new place is listed at the end
-  of `scenes`, its record in `new_places` and its rights in `rights_by_scene` (SDXL: CreativeML
-  Open RAIL++-M, IP-Adapter: Apache-2.0); the fingerprint is written anew and the cycle commits
+  of `scenes`, its record in `new_places` and its rights in `rights_by_scene` (SD 1.5: CreativeML
+  OpenRAIL-M, IP-Adapter: Apache-2.0); the fingerprint is written anew and the cycle commits
   it with the episode at once. A failing engine: `scene` becomes `instead`, `new_place` is
   dropped. The preview's first line names the new place or the failure (`out/<id>/place.note.txt`).
-  Weights: `places` extra (diffusers, transformers, accelerate), ~10 GB in the HF cache.
+  Weights: `places` extra (diffusers, transformers, accelerate), ~4.5 GB in the HF cache.
 

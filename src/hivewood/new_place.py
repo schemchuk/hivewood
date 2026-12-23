@@ -5,14 +5,14 @@ A script may give one `new_place` when the story needs a place none of the list 
 for the drawing engine: what is seen, nobody in it) and `instead` (a place of the list the
 story can live in when the drawing fails). Its `scene` is then the new key.
 
-The build draws it before anything else (`draw`, called by `build.make`), never while voices
-or the render run: his pick is our own computer, free (SDXL + IP-Adapter, his pictures in
-`art/reference/scenes/` as the style, `place_engine.py`), 10-20 min a picture on the CPU. The
-picture is set on the 1080 x 1920 canvas like his places (`place_art.compose`: one layer and a
-`still.png`), listed in `scenes/scenes.drawn.yaml` with its own rights and the episode it came
-with, and committed with the episode; a later script takes it by id like any place. At most one
-new place per reel. A drawing that fails is no stop of the day: the episode takes `instead`,
-its `new_place` is dropped, and the preview says so (`note`).
+The build draws it before anything else (`draw`, called by `build.make`), never while voices or
+the render run: his pick is our own computer, free (Stable Diffusion 1.5 + IP-Adapter, his
+pictures in `art/reference/scenes/` as the style, `place_engine.py`), about 10 min a picture on
+the CPU. The picture is set on the 1080 x 1920 canvas like his places (`place_art.compose`: one
+layer and a `still.png`), listed in `scenes/scenes.drawn.yaml` with its own rights and the
+episode it came with, and committed with the episode; a later script takes it by id like any
+place. At most one new place per reel. A drawing that fails is no stop of the day: the episode
+takes `instead`, its `new_place` is dropped, and the preview says so (`note`).
 """
 
 from __future__ import annotations
@@ -38,9 +38,9 @@ LOOK_MAX = 300  # characters of the look: the engine's prompt is short
 BLOCK = "new_places"  # in scenes.drawn.yaml: key -> its look, the episode, the engine
 RIGHTS_BLOCK = "rights_by_scene"  # in scenes.drawn.yaml: a scene's own rights
 RIGHTS = {
-    "source": "drawn on our own computer by SDXL with IP-Adapter, his pictures "
-    "(art/reference/scenes/) as the style, for Hivewood",
-    "licence": "own (SDXL base 1.0: CreativeML Open RAIL++-M; IP-Adapter: Apache-2.0)",
+    "source": "drawn on our own computer by Stable Diffusion 1.5 with IP-Adapter, his "
+    "pictures (art/reference/scenes/) as the style, for Hivewood",
+    "licence": "own (Stable Diffusion 1.5: CreativeML OpenRAIL-M; IP-Adapter: Apache-2.0)",
     "commercial": True,
     "ai_generated": True,
 }
@@ -159,7 +159,7 @@ def draw(root: Path, episode_path: Path, engine: Engine | None = None) -> str:
             raise PlaceError("; ".join(spec_problems(spec, listed)))
         with tempfile.TemporaryDirectory(prefix="hivewood-place-") as tmp:
             picture = (engine or _engine())(prompt(spec), references(root), Path(tmp) / "p.png")
-            add(root, key, name, picture, {"look": spec["look"], "since": ep_id, "engine": "sdxl"})
+            add(root, key, name, picture, {"look": spec["look"], "since": ep_id, "engine": "sd15"})
     except Exception as e:  # any failure of the engine is no stop of the day
         shutil.rmtree(root / scenes.DRAWN_DIR / key, ignore_errors=True)
         instead = spec.get("instead")

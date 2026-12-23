@@ -36,9 +36,9 @@ voices = [
     "vocos @ git+https://github.com/langtech-bsc/vocos.git@matcha",
 ]
 
-# A new place drawn by need on our own computer (T85, his pick 2026-12-23): SDXL base 1.0 with
-# IP-Adapter on the CPU torch above. Not in CI: tests use a fake engine. Weights (~10 GB) go to
-# the Hugging Face cache on the first drawing.
+# A new place drawn by need on our own computer (T85, his pick 2026-12-23): Stable Diffusion 1.5
+# with IP-Adapter on the CPU torch above. Not in CI: tests use a fake engine. Weights (~4.5 GB)
+# go to the Hugging Face cache on the first drawing.
 places = ["diffusers>=0.32", "transformers>=4.45", "accelerate>=1.0", "safetensors"]
 
 # A bare `uv sync` keeps the voices and dev tools in the service's venv (T31).

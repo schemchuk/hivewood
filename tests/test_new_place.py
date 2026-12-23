@@ -103,7 +103,7 @@ def test_the_drawn_place_reaches_assets_with_its_own_rights(root):
     doc = yaml.safe_load(yaml_path.read_text("utf-8"))
     Draft202012Validator(SCHEMA).validate(doc)
     (scene,) = doc["scenes"]
-    assert scene["id"] == "mill" and "SDXL" in scene["source"]
+    assert scene["id"] == "mill" and "Stable Diffusion 1.5" in scene["source"]
     assert scene["commercial"] is True and scene["ai_generated"] is True
     assert (yaml_path.parent / scene["image"]).is_file()
     # every other place keeps his pictures' rights

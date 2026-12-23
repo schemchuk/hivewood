@@ -7,7 +7,9 @@ Handoff for the next session (updated 2026-12-10).
 - **T85 built (his button 2026-12-23, F38):** a new place drawn by need. A script may give one
   `new_place` (`key`, `name`, `look` in English, `instead`: a listed place to fall back to) with
   `scene` set to the key. The cycle draws it first, before the voices, in a niced child process
-  on our own computer (SDXL + IP-Adapter, his pictures as the style, `place_engine.py`), sets it
+  on our own computer (Stable Diffusion 1.5 + IP-Adapter, his pictures as the style,
+  `place_engine.py`, ~10 min; SDXL was tried and cannot run here: no bfloat16 in this CPU, it
+  swapped and did not finish one step in 8 min), sets it
   on the 1080 x 1920 canvas (`place_art.py`, shared with `tools/drawn_locations.py`), lists it
   in `scenes.drawn.yaml` with its own rights and commits it with the episode; later scripts
   take it by id. A failing drawing gives the episode `instead`, no stop. The preview names the

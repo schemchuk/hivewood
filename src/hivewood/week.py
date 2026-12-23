@@ -8,8 +8,8 @@ Saturday and the finale, kept for Sunday's long episode (T68). The plan lives in
 
 Each day the ideas job gets the day's moment; every reel still stands alone (hook, payoff,
 loop, the same virality bar) and names the moment it tells (`week`, `moment` in its
-episode.yaml). The show's mix (`growth.yaml`) holds over the week: the plan is checked
-moment by moment against what the mix asks after the episodes already made. A day whose reel
+episode.yaml). Who appears is the story's choice (spec F37): each moment holds at most the
+stage's heroes (`growth.yaml` `cast.max_on_stage`). A day whose reel
 never reached release (no reel, dropped) is noted on its moment as `left`, so Sunday tells
 around it.
 """
@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from hivewood import growth, mix
+from hivewood import growth
 from hivewood.brain import Brain, Job
 
 EPISODES = Path("episodes")
@@ -77,11 +77,9 @@ def save(root: Path, plan: dict[str, Any]) -> Path:
 # --- the plan ---------------------------------------------------------------------------
 
 
-def problems(
-    answer: dict[str, Any], heroes: set[str], casts: list[set[str]], levers: growth.Growth
-) -> list[str]:
-    """What a planned week breaks: unknown heroes, a moment's hero without a side, and the
-    mix, moment by moment after the episodes already made (`casts`)."""
+def problems(answer: dict[str, Any], heroes: set[str], levers: growth.Growth) -> list[str]:
+    """What a planned week breaks: unknown heroes, a moment's hero without a side, and a
+    moment with more heroes than the stage holds."""
     out = []
     sides = [str(h.get("who", "")) for h in answer.get("heroes") or ()]
     for who in sides:
@@ -92,7 +90,6 @@ def problems(
     moments = answer.get("moments") or []
     if len(moments) != MOMENTS:
         out.append(f"moments: exactly {MOMENTS}, Monday to Saturday")
-    casts = list(casts)
     for n, moment in enumerate(moments, start=1):
         cast = [str(h) for h in moment.get("heroes") or ()]
         for who in cast:
@@ -100,11 +97,7 @@ def problems(
                 out.append(f"moment {n}: unknown hero {who!r}")
             elif who not in sides:
                 out.append(f"moment {n}: {who} has no side in `heroes` (wants, hides)")
-        need = mix.next_need(
-            casts, levers.political_of_4, levers.together, levers.regulars, levers.cast
-        )
-        out += need.problems(cast, f"moment {n}")
-        casts.append(set(cast))
+        out += levers.stage.problems(cast, f"moment {n}")
     return out
 
 
@@ -117,24 +110,17 @@ def plan(brain: Brain, snapshot: Path, day: dt.date) -> dict[str, Any]:
     snapshot = (snapshot if snapshot.is_absolute() else root / snapshot).resolve()
     heroes = set(World.load(root).heroes)
     levers = growth.load(root, heroes)
-    casts = mix.made(root)
-    first = mix.next_need(
-        casts, levers.political_of_4, levers.together, levers.regulars, levers.cast
-    )
     recent = "\n".join(writers.recent_titles(root)) or "(none yet)"
     task = writers._task(
         writers.show(root),
         writers.model(root),
         writers.world_block(root),
         f"Episodes already made (do not repeat their situations):\n{recent}",
-        "The mix, for Monday's moment: "
-        + first.note(levers.political_of_4, levers.together, levers.regulars)
-        + " Each later moment follows the same rules counted after the moments before it;"
-        " a moment that breaks them comes back named.",
+        levers.stage.note(),
         levers.ideas_note(),
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
     )
-    answer = brain.ask_valid(WEEK, task, lambda a: problems(a, heroes, casts, levers))
+    answer = brain.ask_valid(WEEK, task, lambda a: problems(a, heroes, levers))
     start = monday(day)
     return {
         "week": week_id(day),
@@ -187,8 +173,7 @@ class Today:
             f"Today's moment is {self.n} of {MOMENTS}: {moment['title']}: {moment['what']} "
             f"(heroes: {', '.join(moment['heroes'])}). Every idea tells this moment, and is "
             "still a whole joke of its own for a viewer who saw no other reel: its own hook, "
-            "payoff and loop, the same virality bar. The heroes follow the note on the next "
-            "episode where it differs from the moment's."
+            "payoff and loop, the same virality bar."
         )
 
 

@@ -1202,7 +1202,7 @@ director's prompt was fixed in its T29 (English sounds; live clone 031edde).
   (`tests/fixtures/director/shotplan.025.json`): stage `sounds`, every Ukrainian text named,
   no render; a plan whose sounds are made goes on to the render.
 
-### T83 — Free cast: no rule of who appears or when (his word 2026-12-23, F37) · size M · approved 2026-12-23
+### T83 — Free cast: no rule of who appears or when (his word 2026-12-23, F37) · size M · approved 2026-12-23 · **built**
 The factory's heroes (T80: Пилип, Бзинька, Медунко, Сірий, Колючка) have been in no episode:
 the mix filled every seat (Одарка always, two core heroes, the чорт or Гнідко in 3 of 4,
 Гриць Якович in 4 of 6, max 4), and the ideas prompt let them in only "as guests of the core

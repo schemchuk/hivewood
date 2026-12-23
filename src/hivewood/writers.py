@@ -6,9 +6,8 @@ virality model, the cast), so a job never has to read files, and the code checks
 answer:
 
 - `ideas`: 3 ideas from a research snapshot, each naming its snapshot item and its heroes,
-  all fitting what the mix in `growth.yaml` asks of the next episode (T30: plain or with
-  the чорт and/or Гнідко, regulars such as Гриць Якович in or out); a script keeps its
-  idea's cast of these heroes and a rework its episode's;
+  picked by the story from the whole cast (spec F37, his word 2026-12-23), at most
+  `cast.max_on_stage` of `growth.yaml` (the stage); a script and a rework hold the same limit;
 - `script` and `rework`: an episode that passes `hivewood validate` and the flavour rules
   (his words and the folk library, never мат, no strong word in the first seconds);
 - `review`: one verdict per content rule C1-C6 and per virality item V1-V7. The total and
@@ -33,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, guests, mix, week
+from hivewood import growth, guests, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -181,9 +180,7 @@ def ideas(brain: Brain, snapshot: Path, moment: week.Today | None = None) -> lis
     heroes = World.load(root).heroes
     recent = "\n".join(recent_titles(root)) or "(none yet)"
     levers = growth.load(root, set(heroes))
-    need = mix.next_need(
-        mix.made(root), levers.political_of_4, levers.together, levers.regulars, levers.cast
-    )
+    stage = levers.stage
 
     def check(answer: dict[str, Any]) -> list[str]:
         problems = []
@@ -193,7 +190,7 @@ def ideas(brain: Brain, snapshot: Path, moment: week.Today | None = None) -> lis
             for who in idea["heroes"]:
                 if who not in heroes:
                     problems.append(f"idea {n}: unknown hero {who!r}")
-            problems += need.problems(idea["heroes"], f"idea {n}")
+            problems += stage.problems(idea["heroes"], f"idea {n}")
         return problems
 
     task = _task(
@@ -201,7 +198,7 @@ def ideas(brain: Brain, snapshot: Path, moment: week.Today | None = None) -> lis
         model(root),
         world_block(root),
         f"Episodes already made (do not repeat their situations):\n{recent}",
-        need.note(levers.political_of_4, levers.together, levers.regulars),
+        stage.note(),
         levers.ideas_note(),
         moment.note() if moment else "",
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
@@ -370,7 +367,6 @@ def _write_job(
     ep_id: str,
     date: dt.date,
     source: str,
-    need: mix.Need | None,
     keep: tuple[str, ...] = (),
     tag: dict[str, Any] | None = None,
 ) -> Path:
@@ -389,12 +385,12 @@ def _write_job(
             + flavour_problems(episode, items, numbers)
             + kin_problems(episode)
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
-            + (need.problems(_who(episode), "lines") if need else [])
+            + levers.stage.problems(_who(episode), "lines")
             + _guest_voice(root, episode, world)
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
-    aims = levers.script_note()
+    aims = "\n\n".join(a for a in (levers.stage.note(), levers.script_note()) if a)
     world_text = world_block(root) + "\n" + guests.prompt_block(root)
     answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
     episode = _episode(answer, ep_id, date, source, tag)
@@ -423,12 +419,10 @@ def _who(episode: dict[str, Any]) -> list[str]:
 
 def script(brain: Brain, idea: dict[str, Any], ep_id: str, date: dt.date) -> Path:
     """One idea into `episodes/<id>/episode.yaml`, valid and with checked flavour; the
-    чорт and Гнідко stay as the idea has them (the mix, T30)."""
+    heroes are the story's, at most the stage's (spec F37)."""
     source = f"{idea.get('snapshot', 'research')}#{idea['source']}"
     task = f"The idea to write:\n{json.dumps(idea, ensure_ascii=False, indent=2)}"
-    levers = growth.load(brain.root)
-    need = mix.Need.of(idea.get("heroes") or (), levers.regulars, levers.cast)
-    return _write_job(brain, SCRIPT, task, ep_id, date, source, need, tag=_tag(idea))
+    return _write_job(brain, SCRIPT, task, ep_id, date, source, tag=_tag(idea))
 
 
 def rework(brain: Brain, episode_path: Path, note: str) -> Path:
@@ -444,11 +438,7 @@ def rework(brain: Brain, episode_path: Path, note: str) -> Path:
         for line in old.get("lines") or ()
         if str(line.get("flavour", "")).startswith(FOLK)
     )
-    levers = growth.load(brain.root)
-    need = mix.Need.of(_who(old), levers.regulars, levers.cast)
-    return _write_job(
-        brain, REWORK, task, old["id"], date, str(old["source"]), need, used, _tag(old)
-    )
+    return _write_job(brain, REWORK, task, old["id"], date, str(old["source"]), used, _tag(old))
 
 
 def _tag(data: dict[str, Any]) -> dict[str, Any]:

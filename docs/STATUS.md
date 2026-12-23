@@ -4,6 +4,16 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T83 built (his word 2026-12-23, F37):** free cast. `growth.yaml` keeps only
+  `cast.max_on_stage: 4` (the stage); `political`, `regulars`, `cast.always/core/
+  two_out_of_4/away` are lifted and refused by name if they come back. `mix.py` is the stage
+  limit only (`mix.Stage`): ideas, scripts, reworks and the week plan go back only for more
+  than 4 heroes; the prompts offer the whole cast on equal terms, political or plain by the
+  story. Dry build (no release): a script with Пилип and Бзинька at the apiary went through
+  assembly (13.8 s, both drawn and voiced, five ElevenLabs sounds and a bed). Lesson: assembly's
+  ElevenLabs quota knows only this checkout's folder, so a worktree build makes no sounds; dry
+  builds run with `--root` this checkout. Next: T84.
+
 - **T82 built (2026-12-23):** the plans of 023-025 had Ukrainian shot sounds ("тихий тріск
   печі"), which assembly's `sound_id` spells empty, so its check refused and the build fell
   back to our render with only a log line. Now a plan sound that spells no id or that

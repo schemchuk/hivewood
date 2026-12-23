@@ -26,7 +26,8 @@ script: `who`, `ua`, a pose `action` the hero can take, `flavour` (`his` or `fol
 on a line that carries a saying), `pause`, `sfx`. The same heroes, places and rules as the reels: no мат,
 no strong word in the hook or the first line; nobody calls another кум but Опанас, Одарка
 and Степан, and they always with the name ("куме Степане", "кумо Одарко"); the чорт is
-nobody's кум. Each hero sounds like himself in the reels.
+nobody's кум. Each hero sounds like himself in the reels. A new part brings the heroes its
+story needs from the whole cast, on equal terms (his word 2026-12-23), at most 4 in a part.
 
 The narrator (`who: narrator`, spec F32): an off-screen voice, never drawn, no `action`,
 `enter`, `exit` or `flavour`. The moments keep their reels' narrator lines. The opening

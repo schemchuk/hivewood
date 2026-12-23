@@ -98,7 +98,7 @@ const Caption: React.FC<{ line: Line; name: string }> = ({ line, name }) => (
 
 export const Episode: React.FC<Timeline> = (timeline) => (
   <AbsoluteFill style={{ fontFamily, backgroundColor: "#000" }}>
-    {timeline.style?.scenes === "drawn" ? <DrawnScene name={timeline.scene} /> : <Scene name={timeline.scene} />}
+    {timeline.style?.scenes === "drawn" ? <DrawnScene name={timeline.scene} layers={timeline.scene_layers} /> : <Scene name={timeline.scene} />}
     {timeline.style?.heroes === "drawn" && timeline.staging ? (
       <DrawnStage
         lines={timeline.lines}

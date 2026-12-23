@@ -39,12 +39,12 @@ class EngineError(Exception):
 
 def run(prompt: str, style: list[Path], out: Path, timeout: int = TIMEOUT) -> Path:
     """Draw one picture in a child process; the picture, or EngineError."""
-    cmd = [sys.executable, "-m", "hivewood.place_engine", "--prompt", prompt, "--out", str(out)]
+    # niced, and no preexec_fn: the bot has threads
+    cmd = ["nice", "-n", "10", sys.executable, "-m", "hivewood.place_engine"]
+    cmd += ["--prompt", prompt, "--out", str(out)]
     cmd += ["--style", *(str(p) for p in style[:STYLES])]
     try:
-        done = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout, preexec_fn=lambda: os.nice(10)
-        )
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise EngineError(f"no picture in {timeout} s") from None
     if done.returncode != 0 or not out.is_file():

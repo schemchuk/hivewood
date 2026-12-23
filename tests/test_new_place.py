@@ -196,3 +196,23 @@ def test_the_answer_schemas_offer_a_new_place():
 
 def test_the_writer_is_told_of_new_places_in_the_drawn_style():
     assert "`instead`" in new_place.prompt_block() and "one `new_place`" in new_place.prompt_block()
+
+
+def test_our_own_render_gets_the_new_places_layers(root, tmp_path):
+    from hivewood import render
+    from test_render import make_root
+
+    new_place.draw(root, with_place(root), painter())
+    (tmp_path / "reel").mkdir()
+    reel, timeline = make_root(tmp_path / "reel")
+    for rel in ("scenes", "art/drawn/scenes"):
+        shutil.copytree(root / rel, reel / rel)
+    timeline["scene"] = "mill"
+    props_path, public = render.stage(reel, timeline, style.Style(heroes="classic", scenes="drawn"))
+    props = json.loads(props_path.read_text("utf-8"))
+    assert props["scene_layers"] == ["place-mill-layer-1-back.svg"]
+    assert (public / "place-mill-layer-1-back.svg").read_text("utf-8").startswith("<svg")
+    # a place imported by animation/src takes no layers from the props
+    timeline["scene"] = "apiary"
+    props_path, _ = render.stage(reel, timeline, style.Style(heroes="classic", scenes="drawn"))
+    assert "scene_layers" not in json.loads(props_path.read_text("utf-8"))

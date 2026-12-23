@@ -21,7 +21,7 @@ from typing import Any
 
 import yaml
 
-from hivewood import guests
+from hivewood import guests, new_place, scenes
 from hivewood.episode import NARRATOR
 from hivewood.scratch import private_tmp
 from hivewood.timing import FORMAT, OUT_DIR
@@ -114,6 +114,20 @@ def hero_names(root: Path) -> dict[str, dict[str, str]]:
     return names
 
 
+def place_layers(root: Path, scene: str, public: Path) -> list[str]:
+    """A place drawn by need (T85) is not imported by `animation/src`: its layers far to near
+    go into the public dir, named for the props."""
+    folder = root / scenes.DRAWN_DIR / scene
+    layers = sorted(folder.glob("layer-*.svg"), key=lambda p: int(p.name.split("-")[1]))
+    if not layers:
+        raise RenderError(f"scene {scene}: {scenes.DRAWN_DIR / scene} has no layer-<n>-*.svg")
+    names = []
+    for path in layers:
+        shutil.copyfile(path, public / f"place-{scene}-{path.name}")
+        names.append(f"place-{scene}-{path.name}")
+    return names
+
+
 def stage(root: Path, timeline: dict[str, Any], style: Any = None) -> tuple[Path, Path]:
     """Copy the clips into the public dir and write the props; returns (props, public dir).
     `style` (hivewood.style.Style) is written into the props; drawn heroes get the staging."""
@@ -153,6 +167,8 @@ def stage(root: Path, timeline: dict[str, Any], style: Any = None) -> tuple[Path
     props = {**timeline, "lines": lines, "heroes": names}
     if style is not None and style.drawn:
         props["style"] = {"heroes": style.heroes, "scenes": style.scenes}
+        if style.scenes == "drawn" and timeline.get("scene") in new_place.drawn_block(root):
+            props["scene_layers"] = place_layers(root, str(timeline["scene"]), public)
         if style.heroes == "drawn":
             props = staged(props)
     props_path = render_dir / "props.json"

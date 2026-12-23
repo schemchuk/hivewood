@@ -130,11 +130,11 @@ def prompt(spec: Mapping[str, str]) -> str:
 
 
 def references(root: Path) -> list[Path]:
-    """His pictures that carry the style: one of each place, the daytime ones."""
+    """His pictures that carry the style: the morning ones of his outdoor places first."""
     base = root / REF
     picked = [p for p in sorted(base.glob("*")) if p.suffix in {".jpeg", ".jpg", ".png"}]
-    morning = [p for p in picked if "-" not in p.stem or p.stem.endswith("-morning")]
-    return morning or picked
+    morning = [p for p in picked if p.stem.endswith("-morning")]
+    return morning + [p for p in picked if p not in morning]
 
 
 def draw(root: Path, episode_path: Path, engine: Engine | None = None) -> str:

@@ -4,6 +4,14 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T82 built (2026-12-23):** the plans of 023-025 had Ukrainian shot sounds ("тихий тріск
+  печі"), which assembly's `sound_id` spells empty, so its check refused and the build fell
+  back to our render with only a log line. Now a plan sound that spells no id or that
+  ElevenLabs did not make stops the build at stage `sounds`, naming each text
+  (`build.unplayable_sounds`), before assets and render; the preview's fallback note says it.
+  The director's prompt was fixed in its T29 (live clone 031edde). Test: the real 025 plan.
+  Next: the next daily build goes through assembly with English sounds.
+
 - **T81 built (his word 2026-12-21, F36) (#138):** guest heroes by need, kept in a jar. A script may
   give one `guest` (key, name, who, look, and parts from fixed lists: build man/woman, hair,
   hat, beard, clothes colours, voice hint). `hivewood.guests` draws it from Степан's or

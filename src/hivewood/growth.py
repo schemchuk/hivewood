@@ -2,10 +2,10 @@
 
 The values that move promotion live in one plain file at the repo root, so the producer can
 change one of them by a small PR and undo it by a revert: the release time, the episode
-length, the virality weights and bar, the ideas' lean on heroes, the mix of political
-episodes and how often regular heroes appear (T30), who stays in every episode (T30b), the
-hashtag count, short briefs to the writer jobs, and who renders the video (T36). A brief
-says what to aim at; the lines, titles and posts stay the jobs' own.
+length, the virality weights and bar, the ideas' lean on heroes, how many heroes fit the
+stage (the rules of who appears were lifted 2026-12-23, spec F37), the hashtag count,
+short briefs to the writer jobs, and who renders the video (T36). A brief says what to aim
+at; the lines, titles and posts stay the jobs' own.
 `problems` checks every range; `hivewood validate` reports them.
 """
 
@@ -19,7 +19,7 @@ from typing import Any, TypeGuard
 
 import yaml
 
-from hivewood.mix import Cast
+from hivewood.mix import Stage
 
 FILE = Path("growth.yaml")
 ITEMS = tuple(f"V{n}" for n in range(1, 8))
@@ -33,9 +33,10 @@ LENGTH = (8.0, 60.0)
 WEIGHT = (0, 40)
 BAR = (60, 85)
 HERO_WEIGHT = (0, 10)
-OF_4 = (0, 4)
-REGULAR_OF = (2, 10)
 STAGE = (3, 6)
+# The rules of who appears, lifted by his word 2026-12-23 (spec F37): named, not just unknown.
+LIFTED = ("political", "regulars")
+LIFTED_CAST = ("always", "core", "two_out_of_4", "away")
 HASHTAGS = (0, 5)
 HASHTAG = re.compile(r"(?<!\w)#\w+")
 RENDERERS = ("assembly", "own")  # T36: the shared renderer, or our own as the fallback
@@ -62,10 +63,7 @@ class Growth:
     weights: dict[str, int]
     bar: int
     heroes: dict[str, int] = field(default_factory=dict)
-    political_of_4: int = 3
-    together: float = 0.5
-    regulars: dict[str, tuple[int, int]] = field(default_factory=dict)
-    cast: Cast = field(default_factory=Cast)
+    stage: Stage = field(default_factory=Stage)
     hashtags: int = 0
     briefs: dict[str, str] = field(default_factory=dict)
     render: str = "assembly"
@@ -125,11 +123,10 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
     if not isinstance(data, dict):
         return ["growth.yaml must be a mapping"]
     out: list[str] = []
-    known = {"release", "length", "virality", "heroes", "political", "regulars", "cast"}
-    known.add("hashtags")
-    known.add("briefs")
-    known.add("render")
-    out += [f"unknown key {k!r}" for k in sorted(set(data) - known, key=str)]
+    known = {"release", "length", "virality", "heroes", "cast", "hashtags", "briefs", "render"}
+    for k in sorted(set(data) - known, key=str):
+        lifted = k in LIFTED
+        out.append(f"{k}: lifted 2026-12-23 (spec F37)" if lifted else f"unknown key {k!r}")
 
     time = _map(data.get("release")).get("time")
     match = TIME.match(time) if isinstance(time, str) else None
@@ -173,51 +170,18 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
         if lean and not any(_int(w) and w > 0 for w in lean.values()):
             out.append("heroes: at least one weight above 0, or leave it empty")
 
-    political = _map(data.get("political"))
-    of_4, together = political.get("of_4"), political.get("together")
-    if not _int(of_4) or not OF_4[0] <= of_4 <= OF_4[1]:
-        out.append("political.of_4 must be a whole number in 0-4")
-    if not _number(together) or not 0 <= together <= 1:
-        out.append("political.together must be a share in 0-1")
-
-    regulars = data.get("regulars", {})
-    if not isinstance(regulars, dict):
-        out.append("regulars must be a mapping of cast key -> {in, of}")
-    else:
-        for key, rate in regulars.items():
-            if heroes is not None and key not in heroes:
-                out.append(f"regulars.{key}: not in the cast")
-            rate = _map(rate)
-            times, of = rate.get("in"), rate.get("of")
-            if not _int(of) or not REGULAR_OF[0] <= of <= REGULAR_OF[1]:
-                out.append(f"regulars.{key}.of must be a whole number in 2-10")
-            elif not _int(times) or not 0 <= times <= of:
-                out.append(f"regulars.{key}.in must be a whole number in 0-{of}")
-
     cast = data.get("cast", {})
     if not isinstance(cast, dict):
-        out.append("cast must be a mapping with always, core, two_out_of_4")
+        out.append("cast must be a mapping with max_on_stage")
     else:
-        for part in ("always", "core"):
-            keys = cast.get(part, [])
-            if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
-                out.append(f"cast.{part} must be a list of cast keys")
-                continue
-            if heroes is not None:
-                out += [f"cast.{part}.{k}: not in the cast" for k in keys if k not in heroes]
-        both = set(cast.get("always") or []) & set(cast.get("core") or [])
-        out += [f"cast.{k}: both always and core" for k in sorted(both)]
-        two = cast.get("two_out_of_4", 1)
-        if not _int(two) or not OF_4[0] <= two <= OF_4[1]:
-            out.append("cast.two_out_of_4 must be a whole number in 0-4")
+        for k in sorted(set(cast) - {"max_on_stage"}, key=str):
+            lifted = k in LIFTED_CAST
+            out.append(
+                f"cast.{k}: lifted 2026-12-23 (spec F37)" if lifted else f"cast.{k}: unknown"
+            )
         stage = cast.get("max_on_stage", 4)
         if not _int(stage) or not STAGE[0] <= stage <= STAGE[1]:
             out.append("cast.max_on_stage must be a whole number in 3-6")
-        elif _int(stage) and len(set(cast.get("always") or [])) + 3 > stage:
-            out.append("cast.max_on_stage leaves no room for one core hero beside both")
-        away = cast.get("away", 0)
-        if not _int(away) or not 0 <= away <= 6:
-            out.append("cast.away must be a whole number in 0-6 (0: off)")
 
     if data.get("render", "assembly") not in RENDERERS:
         out.append("render must be assembly or own")
@@ -278,16 +242,7 @@ def load(root: Path, heroes: set[str] | None = None) -> Growth:
         weights=dict(data["virality"]["weights"]),
         bar=int(data["virality"]["bar"]),
         heroes=dict(data.get("heroes") or {}),
-        political_of_4=int(data["political"]["of_4"]),
-        together=float(data["political"]["together"]),
-        regulars={k: (int(v["in"]), int(v["of"])) for k, v in (data.get("regulars") or {}).items()},
-        cast=Cast(
-            frozenset((data.get("cast") or {}).get("always") or []),
-            frozenset((data.get("cast") or {}).get("core") or []),
-            int((data.get("cast") or {}).get("two_out_of_4", 1)),
-            int((data.get("cast") or {}).get("max_on_stage", 4)),
-            int((data.get("cast") or {}).get("away", 0)),
-        ),
+        stage=Stage(int((data.get("cast") or {}).get("max_on_stage", 4))),
         hashtags=int(data["hashtags"]),
         briefs={k: str(data["briefs"][k]) for k in BRIEFS},
         render=str(data.get("render", "assembly")),

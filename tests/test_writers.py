@@ -7,7 +7,7 @@ import pytest
 import yaml
 from brain import flavour
 
-from hivewood import mix, writers
+from hivewood import writers
 from hivewood.brain import Brain, BrainError, Run
 from hivewood.cli import build_parser
 from hivewood.episode import validate_path
@@ -212,152 +212,52 @@ def test_idea_with_an_unknown_source_or_hero_goes_back(root, data):
     assert "unknown hero 'vasyl'" in fake.stdins[1]
 
 
-def test_ideas_of_another_kind_than_the_mix_asks_go_back(root, data):
-    made(root, PLAIN, PLAIN, PLAIN)  # no political one lately, none together, no Гриць
-    one = IDEA | {"heroes": CHORT}
-    b, fake = brain(root, data, {"ideas": [IDEA, one, TOGETHER]}, {"ideas": [TOGETHER] * 3})
+NEW_ONLY = IDEA | {"heroes": ["pylyp", "bzynka"]}
+FIVE = ["opanas", "stepan", "odarka", "hryts", "chort"]
+
+
+def test_ideas_with_only_new_heroes_pass(root, data):
+    """His word 2026-12-23 (F37): no rule of who appears; Одарка, Гриць, the чорт, Гнідко
+    and the core heroes are no longer asked for."""
+    made(root, PLAIN, PLAIN, PLAIN)  # before: next had to be political, with Гриць
+    ideas = [NEW_ONLY, IDEA | {"heroes": ["medunko"]}, IDEA | {"heroes": CHORT}]
+    b, fake = brain(root, data, {"ideas": ideas})
     found = writers.ideas(b, root / "research" / SNAPSHOT.name)
-    assert all(set(i["heroes"]) >= {"chort", "hnidko"} for i in found)
-    assert "every idea has the чорт (`chort`) and Гнідко (`hnidko`) together" in fake.stdins[0]
-    assert "Every idea has `hryts`." in fake.stdins[0]
-    assert "`hryts` in 4 of every 6" in fake.stdins[0]
-    assert "idea 1: must have both chort and hnidko (the mix), has plain" in fake.stdins[1]
-    assert "idea 1: must have hryts (the mix)" in fake.stdins[1]
-    assert "idea 2: must have both chort and hnidko (the mix), has one" in fake.stdins[1]
-    assert "idea 3:" not in fake.stdins[1]
+    assert [i["heroes"] for i in found] == [i["heroes"] for i in ideas]
+    assert len(fake.stdins) == 1  # nothing went back
+    assert "Who appears is the story's choice" in fake.stdins[0]
+    assert "At most 4 heroes in an episode" in fake.stdins[0]
+    assert "still carry the show" not in fake.stdins[0]
+    assert "guests of the core" not in fake.stdins[0]
 
 
-@pytest.mark.parametrize(
-    ("kinds", "want"),
-    [
-        ([], "both"),
-        (["plain", "plain", "plain"], "both"),
-        (["one", "plain", "plain", "plain", "plain"], "both"),  # the repo on 2026-12-04
-        (["both"], "one"),
-        (["both", "one"], "both"),
-        (["both", "one", "both"], "plain"),
-        (["one", "both", "plain"], "both"),  # 1 of 2 together, the next makes it 2 of 4
-        (["both", "one", "plain"], "both"),
-    ],
-)
-def test_next_kind_keeps_three_of_four_and_half_together(kinds, want):
-    assert mix.next_kind(kinds, 3, 0.5) == want
-
-
-def test_long_run_holds_the_mix():
-    kinds: list[str] = []
-    for _ in range(40):
-        kinds.append(mix.next_kind(kinds, 3, 0.5))
-    for at in range(len(kinds) - 3):
-        assert sum(k != "plain" for k in kinds[at : at + 4]) == 3
-    political = [k for k in kinds if k != "plain"]
-    assert political.count("both") == len(political) // 2
-
-
-def test_other_levers_of_the_mix():
-    assert mix.next_kind(["both"] * 5, 4, 0.5) == "one"
-    assert mix.next_kind([], 0, 0.5) == "plain"
-    assert mix.next_kind(["plain"] * 3, 1, 0) == "one"
-    assert mix.next_kind(["plain"] * 3, 1, 1) == "both"
-
-
-def test_regular_in_four_of_six():
-    casts: list[set[str]] = []
-    for _ in range(30):
-        casts.append({"hryts"} if mix.next_regular(casts, "hryts", 4, 6) else set())
-    for at in range(len(casts) - 5):
-        assert sum("hryts" in c for c in casts[at : at + 6]) == 4
-    assert mix.next_regular([{"hryts"}] * 4 + [set()], "hryts", 4, 6) is False
-    assert mix.next_regular([set()] * 5, "hryts", 4, 6) is True
-
-
-def test_need_of_a_cast_keeps_its_regulars():
-    need = mix.Need.of(["opanas", "hryts"], ["hryts"])
-    assert need.problems(["opanas", "hryts", "stepan"], "lines") == []
-    assert need.problems(["opanas", "stepan"], "lines") == ["lines: must have hryts (the mix)"]
-    bare = mix.Need.of(["opanas"], ["hryts"])
-    assert bare.problems(["hryts"], "lines") == ["lines: must not have hryts (the mix)"]
-
-
-CAST = mix.Cast(frozenset({"odarka"}), frozenset({"opanas", "stepan", "hryts"}), 1)
-
-
-def test_odarka_always_and_two_core_out_only_once_in_four():
-    two_out = {"odarka", "opanas"}
-    need = mix.next_need([{"odarka", "opanas", "stepan"}] * 3, 3, 0.5, {}, CAST)
-    assert "odarka" in need.has and need.core_min == 1
-    assert need.problems({"opanas", "chort", "hnidko"}, "idea 1") == [
-        "idea 1: must have odarka (the mix)"
-    ]
-    assert need.problems({"odarka", "chort", "hnidko"}, "idea 1") == [
-        "idea 1: must have at least 1 of hryts, opanas, stepan (the mix)"
-    ]
-    full = {"odarka", "opanas", "stepan"}
-    forced = {"odarka", "chort", "hnidko", "opanas"}  # not counted: no room for two
-    after = mix.next_need([forced, two_out, full], 3, 0.5, {}, CAST)
-    assert (after.kind, after.core_min) == ("one", 2)
-    assert after.problems({"odarka", "opanas", "chort"}, "x") == [
-        "x: must have at least 2 of hryts, opanas, stepan (the mix)"
-    ]
-    assert mix.next_need([two_out] + [{"opanas", "stepan"}] * 3, 3, 0.5, {}, CAST).core_min == 1
-
-
-def test_repo_mix_is_always_possible():
-    """His levers together: Одарка, at least one core hero, the political kind, Гриць, and
-    never more than 4 on stage; the number of heroes varies."""
-    casts: list[set[str]] = []
-    for n in range(60):
-        need = mix.next_need(casts, 3, 0.5, {"hryts": (4, 6)}, CAST)
-        pick = set(need.has)
-        pick |= {"both": {"chort", "hnidko"}, "one": {"chort"}, "plain": set()}[need.kind]
-        want = need.core_min + (n % 2)  # one more core hero every other time, if room
-        for hero in ("opanas", "stepan"):
-            if len(CAST.core & pick) < want and len(pick) < 4:
-                pick.add(hero)
-        assert need.problems(pick, "e") == [], (n, need, pick)
-        casts.append(pick)
-    assert all("odarka" in c and len(c) <= 4 for c in casts)
-    assert len({len(c) for c in casts}) >= 2
-
-
-def test_stage_cap_and_forced_two_out():
-    both = {"odarka", "chort", "hnidko", "opanas"}  # only one core hero fits
-    need = mix.next_need([both, both, both], 4, 1, {}, CAST)
-    assert need.kind == "both" and need.core_min == 1  # forced two-out is not counted
-    assert need.problems({"odarka", "chort", "hnidko", "opanas", "stepan"}, "x") == [
-        "x: 5 heroes, at most 4 on stage (the mix)"
-    ]
-    chosen = {"odarka", "opanas"}  # two out with room for more
-    assert mix.next_need([chosen], 3, 0.5, {}, CAST).core_min == 1  # kind both: room 1
-    assert mix.next_need([chosen, set(), set()], 0, 0.5, {}, CAST).core_min == 2
-
-
-def test_made_counts_lines_and_skips_the_sample(root):
-    made(root, PLAIN, BOTH)
-    sample = root / "episodes" / "000-sample" / "episode.yaml"
-    sample.parent.mkdir()
-    sample.write_text(yaml.safe_dump({"lines": [{"who": "chort"}]}), "utf-8")
-    assert mix.made(root) == [set(PLAIN), set(BOTH)]
-
-
-def test_script_keeps_the_ideas_political_heroes(root, data):
+def test_an_idea_with_five_heroes_goes_back(root, data):
     b, fake = brain(
-        root,
-        data,
-        script_answer(),
-        script_answer(
-            political=True,
-            lines=[
-                {"who": "chort", "ua": "Маю вигідну пропозицію, Опанасе.", "flavour": "his"},
-                {"who": "hnidko", "ua": "Іго-го.", "flavour": f"folk:{S1}"},
-                {"who": "hryts", "ua": "Ой, не кажи гоп, чорте!"},
-                {"who": "odarka", "ua": "А я чорту вірю."},
-            ],
-        ),
+        root, data, {"ideas": [IDEA | {"heroes": FIVE}, IDEA, IDEA]}, {"ideas": [IDEA] * 3}
     )
-    path = writers.script(b, TOGETHER, "001-vudka", DATE)
-    assert "lines: must have both chort and hnidko (the mix), has plain" in fake.stdins[1]
-    assert mix.made(root) == [set(TOGETHER["heroes"])] and path.is_file()
+    writers.ideas(b, root / "research" / SNAPSHOT.name)
+    assert "idea 1: 5 heroes, at most 4 on the stage" in fake.stdins[1]
+    assert "idea 2:" not in fake.stdins[1]
+
+
+def test_script_with_five_heroes_goes_back_and_new_heroes_pass(root, data):
+    crowd = [{"who": w, "ua": "Ну."} for w in FIVE[1:]]
+    first = script_answer(lines=[{"who": "opanas", "ua": "Шо ти, куме", "flavour": "his"}, *crowd])
+    b, fake = brain(root, data, first, script_answer())
+    path = writers.script(b, NEW_ONLY, "001-vudka", DATE)
+    assert "lines: 5 heroes, at most 4 on the stage" in fake.stdins[1]
+    assert path.is_file()
+
+
+def test_old_mix_levers_are_refused_as_lifted():
+    from hivewood import growth
+
+    data = yaml.safe_load((REPO / "tests/fixtures/growth.yaml").read_text(encoding="utf-8"))
+    data["political"] = {"of_4": 3, "together": 0.5}
+    data["cast"] = {"always": ["odarka"], "max_on_stage": 4}
+    found = growth.problems(data)
+    assert "political: lifted 2026-12-23 (spec F37)" in found
+    assert "cast.always: lifted 2026-12-23 (spec F37)" in found
 
 
 # --- script and rework ------------------------------------------------------------------
@@ -636,40 +536,6 @@ def test_rework_sends_the_folk_items_the_episode_already_uses(root, data, monkey
     b, fake = brain(root, data, script_answer())
     writers.rework(b, first, "Коротше.")
     assert f"{S1} | saying" in fake.stdins[0]
-
-
-BACK = mix.Cast(frozenset({"odarka"}), frozenset({"opanas", "stepan", "hryts"}), 1, 4, 2)
-
-
-def test_a_core_hero_out_of_two_episodes_comes_back():
-    """His word 2026-12-15: Степан was out of six of nine episodes while Опанас stayed."""
-    no_stepan = {"odarka", "opanas", "chort"}
-    need = mix.next_need([no_stepan, no_stepan], 0, 0.5, {}, BACK)
-    assert "stepan" in need.has
-    assert need.problems({"odarka", "opanas", "hryts"}, "x") == ["x: must have stepan (the mix)"]
-    assert "stepan" not in mix.next_need([no_stepan], 0, 0.5, {}, BACK).has  # one is fine
-    both = {"odarka", "chort", "hnidko", "opanas"}  # room for one core hero only
-    need = mix.next_need([both, both], 3, 1, {"hryts": (4, 6)}, BACK)
-    assert need.kind == "both" and "hryts" in need.has and "stepan" not in need.has
-    longest = mix.next_need([{"odarka"}, {"odarka", "hryts"}, {"odarka"}], 0, 0.5, {}, BACK)
-    assert {"opanas", "stepan"} <= longest.has  # two are out, the plain stage fits both
-
-
-def test_the_writer_keeps_opanas_and_stepan_level():
-    casts: list[set[str]] = []
-    for _ in range(60):
-        need = mix.next_need(casts, 3, 0.5, {"hryts": (4, 6)}, BACK)
-        pick = (
-            set(need.has)
-            | {"both": {"chort", "hnidko"}, "one": {"chort"}, "plain": set()}[need.kind]
-        )
-        for hero in ("opanas", "stepan"):  # a writer who reaches for Опанас first
-            if len(BACK.core & pick) < need.core_min and len(pick) < 4:
-                pick.add(hero)
-        assert need.problems(pick, "e") == []
-        casts.append(pick)
-    assert sum("stepan" in c for c in casts) >= 15
-    assert all(any("stepan" in c for c in casts[at : at + 4]) for at in range(len(casts) - 3))
 
 
 @pytest.mark.parametrize(

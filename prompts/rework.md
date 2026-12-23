@@ -12,6 +12,8 @@ library, the episode and what to change. Do not read files.
   `flavour`): line 1 is his, one short sentence of who, where, what is going on (the hook
   line too); at most one bridge of his in the middle; the last line is his, the sum-up. An
   episode written before the narrator gets his lines in the rework.
+- Heroes: keep the episode's unless the note asks for others; any hero of the whole cast may
+  come in, on equal terms (his word 2026-12-23), at most 4 on the stage.
 - Staging as in a feature film: heroes come in (`enter: true` on the first line) and leave
   (`exit: true` on the last) only when the story needs it, never all at once; keep the
   intrigue: a question in the hook, its answer held back until the turn.

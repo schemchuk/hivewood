@@ -17,7 +17,7 @@ SIDES = [
     {"who": h, "wants": "щоб усі слухали", "hides": "що боїться"}
     for h in ("odarka", "hryts", "opanas", "stepan", "chort", "hnidko")
 ]
-# Six casts the fixture's mix allows one after another, from an empty show (counted in code).
+# Six casts of the week's moments (any heroes, at most 4 on the stage).
 CASTS = [
     ["chort", "hnidko", "hryts", "odarka"],
     ["chort", "hryts", "odarka"],
@@ -67,16 +67,17 @@ def test_a_hero_without_a_side_or_unknown_goes_back(root, data):
     assert "moment 5: stepan has no side" in fake.stdins[1]
 
 
-def test_the_mix_counts_over_the_week(root, data):
-    plain = [["hryts", "odarka", "opanas"]] * 6  # the mix wants politics most days
-    b, fake = brain(root, data, week_answer(casts=plain), week_answer())
+def test_a_week_of_any_heroes_passes_and_a_crowded_moment_goes_back(root, data):
+    """His word 2026-12-23 (F37): no mix of who; only the stage holds at most 4."""
+    plain = [["hryts", "odarka", "opanas"]] * 6  # before: the mix wanted politics most days
+    b, fake = brain(root, data, week_answer(casts=plain))
     planned(root, b)
-    assert "moment 1: must have both chort and hnidko (the mix), has plain" in fake.stdins[1]
-    # moment 2 is judged after moment 1 as planned: after a `both` one it wants exactly one
-    b, fake = brain(root, data, week_answer(casts=[CASTS[0]] + plain[1:]), week_answer())
+    assert len(fake.stdins) == 1 and "Who appears is the story's choice" in fake.stdins[0]
+    crowd = [["chort", "hnidko", "hryts", "odarka", "opanas"]] + plain[1:]
+    b, fake = brain(root, data, week_answer(casts=crowd), week_answer())
     planned(root, b)
-    assert "moment 1:" not in fake.stdins[1]
-    assert "moment 2: must have exactly one of chort and hnidko (the mix)" in fake.stdins[1]
+    assert "moment 1: 5 heroes, at most 4 on the stage" in fake.stdins[1]
+    assert "moment 2:" not in fake.stdins[1]
 
 
 def test_the_ideas_job_gets_the_days_moment_and_the_script_names_it(root, data):

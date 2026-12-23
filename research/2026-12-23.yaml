@@ -1,0 +1,759 @@
+# Market scan by `hivewood monitor` (T05, ADR 006). Items: Shorts sorted by views per
+# day; `rising` = kept its pace since the last snapshot; `was` = views per day before.
+date: '2026-12-23'
+source: YouTube Data API v3, hivewood monitor
+search:
+  region: UA
+  language: uk
+  published_after: '2026-12-16'
+  order: viewCount
+  max_length_s: 180
+quota_units: 2007
+videos:
+  found: 308
+  shorts: 255
+  dropped:
+    long: 7
+    russian: 46
+queries:
+- query: анекдот українською
+  found: 50
+  shorts: 50
+  views_per_day: 1692860
+  was: 1714709
+- query: гумор українською
+  found: 50
+  shorts: 21
+  views_per_day: 559927
+  was: 397831
+- query: приколи українською
+  found: 50
+  shorts: 31
+  views_per_day: 93442
+  was: 99960
+- query: українські жарти
+  found: 50
+  shorts: 28
+  views_per_day: 517669
+  was: 436350
+- query: смішно село
+  found: 4
+  shorts: 3
+  views_per_day: 3617
+  was: 10447
+- query: сільський гумор
+  found: 9
+  shorts: 9
+  views_per_day: 60612
+  was: 16563
+- query: кум кума анекдот
+  found: 6
+  shorts: 4
+  views_per_day: 698
+  was: 1748
+- query: дід баба смішно
+  found: 1
+  shorts: 1
+  views_per_day: 163
+  was: 191
+- query: теща анекдот
+  found: 50
+  shorts: 3
+  views_per_day: 31055
+  was: 46962
+- query: чоловік і жінка гумор
+  found: 20
+  shorts: 17
+  views_per_day: 143808
+  was: 213936
+- query: жарти про русню
+  found: 0
+  shorts: 0
+  views_per_day: 0
+  was: 0
+- query: путін чорт мультик
+  found: 0
+  shorts: 0
+  views_per_day: 0
+  was: 0
+- query: смішний мультик
+  found: 3
+  shorts: 3
+  views_per_day: 116
+  was: 142
+- query: мультик українською
+  found: 50
+  shorts: 41
+  views_per_day: 39794
+  was: 34560
+- query: смішна анімація
+  found: 19
+  shorts: 19
+  views_per_day: 319615
+  was: 392690
+- query: анекдот мультик українською
+  found: 0
+  shorts: 0
+  views_per_day: 0
+  was: 0
+- query: мультик про село українською
+  found: 1
+  shorts: 1
+  views_per_day: 56
+  was: 0
+- query: скетч українською
+  found: 11
+  shorts: 10
+  views_per_day: 2986
+  was: 3942
+- query: озвучка українською смішно
+  found: 0
+  shorts: 0
+  views_per_day: 0
+  was: 0
+- query: смішне відео українською
+  found: 15
+  shorts: 14
+  views_per_day: 35838
+  was: 39178
+items:
+- id: Kw_qJAVHphg
+  title: '1s vs 1h 🍪 Cookie Cooking // Team Fortress Funny Animation #tf2 #memes #animation'
+  channel: MOLDRY
+  views: 874070
+  likes: 23446
+  comments: 357
+  age_days: 2.8
+  views_per_day: 317203
+  length_s: 45
+  query: смішна анімація
+  seen: '2026-12-22'
+  gain_per_day: 209559
+  rising: false
+- id: 3rkqQAk_qAI
+  title: 'Кіт Гопак і фінансовий стан в грудні  #гуморукраїнською #кітгопак'
+  channel: Гумор українською!
+  views: 249133
+  likes: 4275
+  comments: 76
+  age_days: 0.9
+  views_per_day: 263556
+  length_s: 11
+  query: гумор українською
+  new: true
+- id: qSWkpyZT1ec
+  title: А супчик? 🍲 | Сімейний анекдот від КУЛЬБАБИ
+  channel: КУЛЬБАБА
+  views: 140757
+  likes: 1317
+  comments: 17
+  age_days: 0.7
+  views_per_day: 191537
+  length_s: 20
+  query: анекдот українською
+  new: true
+- id: _YISDYQ5MnE
+  title: 'Оце так поворот! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 81405
+  likes: 104
+  comments: 3
+  age_days: 0.5
+  views_per_day: 160977
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: esCOH8TdV6E
+  title: 'Чоловіки, це важливо! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор
+    #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 277676
+  likes: 619
+  comments: 21
+  age_days: 1.9
+  views_per_day: 144518
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 11344
+  rising: false
+- id: XweIPLjrndg
+  title: 'Що у діда у підвалі!😮 #анекдот  #сміх #гумор  #Сміхопад #поліція #прикол
+    #село #закон #жахи #смішно'
+  channel: Сміхопад
+  views: 103535
+  likes: 392
+  comments: 0
+  age_days: 0.8
+  views_per_day: 123406
+  length_s: 11
+  query: українські жарти
+  new: true
+- id: X-AAWFz0Z8U
+  title: 'Оце новина! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 717439
+  likes: 1875
+  comments: 11
+  age_days: 6.7
+  views_per_day: 106862
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 41095
+  rising: false
+- id: a1mn6U9P0Zg
+  title: 'Оце збіг! 😳 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 586641
+  likes: 2664
+  comments: 41
+  age_days: 5.7
+  views_per_day: 102688
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 23864
+  rising: false
+- id: LwKTESTZS0Q
+  title: 'Дідова мудрість! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 419244
+  likes: 588
+  comments: 0
+  age_days: 4.5
+  views_per_day: 93079
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 57501
+  rising: false
+- id: NxRQG5qWTNc
+  title: 'Білка в колесі #приколи #анекдот #жарти #гумор #дружина'
+  channel: Анекдоти від R.K
+  views: 34668
+  likes: 100
+  comments: 1
+  age_days: 0.5
+  views_per_day: 69984
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: KNPYlppZntc
+  title: 'Відчуваєте різницю?! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор
+    #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 117372
+  likes: 130
+  comments: 6
+  age_days: 1.7
+  views_per_day: 68505
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 39895
+  rising: false
+- id: hjQkpbrQXSA
+  title: 'Що я шукаю?! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 62432
+  likes: 117
+  comments: 1
+  age_days: 0.9
+  views_per_day: 67738
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: 18sJLCHj0JE
+  title: Жарти
+  channel: 'Любов '
+  views: 361711
+  likes: 1041
+  comments: 28
+  age_days: 5.6
+  views_per_day: 64392
+  length_s: 5
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 6011
+  rising: false
+- id: 9JXgrqbgTZk
+  title: 'Дідів словник 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 365182
+  likes: 334
+  comments: 2
+  age_days: 5.9
+  views_per_day: 61665
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 11437
+  rising: false
+- id: 28XXD8Tz4gY
+  title: 'Дід і пампушки 🤣#анекдот  #сміх #гумор  #Сміхопад #пампушки #прикол #україна
+    #свято #різдво'
+  channel: Сміхопад
+  views: 227280
+  likes: 1136
+  comments: 9
+  age_days: 3.7
+  views_per_day: 61620
+  length_s: 11
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 39972
+  rising: false
+- id: gnHgYVWz-sU
+  title: 'Оце так відповідь! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 40859
+  likes: 137
+  comments: 5
+  age_days: 0.8
+  views_per_day: 51306
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: dAo7a2S85Ys
+  title: Коли FBI приїхало перевіряти сільський магазин 😂
+  channel: НЕСЕРЙОЗН 😏
+  views: 29338
+  likes: 85
+  comments: 1
+  age_days: 0.6
+  views_per_day: 49343
+  length_s: 16
+  query: сільський гумор
+  new: true
+- id: GaKecWSrgF8
+  title: 'Справжня турбота! 😏 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 147498
+  likes: 286
+  comments: 14
+  age_days: 3.5
+  views_per_day: 42081
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 659
+  rising: false
+- id: hCTCQlwj2-4
+  title: Секретна точка на карті України 😃
+  channel: СмакоТест
+  views: 267429
+  likes: 1496
+  comments: 51
+  age_days: 6.4
+  views_per_day: 41811
+  length_s: 6
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 21730
+  rising: false
+- id: 0pwpLMWsN6w
+  title: Гумор від воїнів ЗСУ
+  channel: ГОРА
+  views: 151150
+  likes: 4443
+  comments: 102
+  age_days: 3.7
+  views_per_day: 41131
+  length_s: 16
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 20130
+  rising: false
+- id: Lz4KpYocjlM
+  title: Жарти
+  channel: 'Любов '
+  views: 147074
+  likes: 4244
+  comments: 314
+  age_days: 3.7
+  views_per_day: 39602
+  length_s: 11
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 8685
+  rising: false
+- id: n0xtVz1z-e4
+  title: 'Вічні красені #приколи #анекдот #жарти #гумор #чоловіки'
+  channel: Анекдоти від R.K
+  views: 31374
+  likes: 301
+  comments: 5
+  age_days: 0.8
+  views_per_day: 37863
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: UjMnU9JCVR0
+  title: 'Коли сперечатися з дружиною небезпечно!🤣 #сімя #чоловік #дружина #анекдоти
+    #гумор #сміх #ПорціяСміху'
+  channel: Порція Сміху
+  views: 96251
+  likes: 656
+  comments: 7
+  age_days: 2.7
+  views_per_day: 36019
+  length_s: 20
+  query: чоловік і жінка гумор
+  seen: '2026-12-22'
+  gain_per_day: 2896
+  rising: false
+- id: B5HmyZk5mOU
+  title: 'Оце так новина! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 49817
+  likes: 114
+  comments: 0
+  age_days: 1.4
+  views_per_day: 35058
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 30161
+  rising: false
+- id: mN0kkozD0aE
+  title: 'Кум і собака 😂 Український анекдот із несподіваним фіналом! #Shorts'
+  channel: 👉 Анекдоты AI | Смешные Видео
+  views: 24826
+  likes: 230
+  comments: 0
+  age_days: 0.7
+  views_per_day: 34783
+  length_s: 11
+  query: анекдот українською
+  new: true
+- id: pUbKRz3CxQo
+  title: 'А після 50?! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 54121
+  likes: 173
+  comments: 5
+  age_days: 1.6
+  views_per_day: 34090
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 23677
+  rising: false
+- id: rGgY6RR-XzI
+  title: 'З легким паром #automobile #дальнобій  #життя #snow #stitch #дорога #гуморукраїнською'
+  channel: 'Юрій Рожко '
+  views: 91690
+  likes: 3032
+  comments: 107
+  age_days: 2.7
+  views_per_day: 33874
+  length_s: 122
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 4166
+  rising: false
+- id: 4hB0NjLNQ_A
+  title: '🤣Як Кум Шукав Свій Телефон! Смішний Анекдот Для Чудового Настрою! #смішніанекдоти
+    #гумор #funny'
+  channel: Смішні Українські Анекдоти!
+  views: 13528
+  likes: 63
+  comments: 1
+  age_days: 0.4
+  views_per_day: 33852
+  length_s: 8
+  query: українські жарти
+  new: true
+- id: IOr9qNsMZJU
+  title: 'Що ж обрати?! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 55755
+  likes: 196
+  comments: 9
+  age_days: 1.8
+  views_per_day: 31030
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 14420
+  rising: false
+- id: lQswCHPWruk
+  title: Атас! Правду розкрито!Навіть закордоном жінка дізналася правду про чоловіка!😁😁😁
+  channel: vi_zirka
+  views: 77821
+  likes: 798
+  comments: 2
+  age_days: 2.7
+  views_per_day: 28446
+  length_s: 98
+  query: чоловік і жінка гумор
+  seen: '2026-12-22'
+  gain_per_day: 13444
+  rising: false
+- id: KXEM1TPnQDk
+  title: 'Цар Соломон #приколи #анекдот #жарти #гумор #куми'
+  channel: Анекдоти від R.K
+  views: 18122
+  likes: 102
+  comments: 0
+  age_days: 0.7
+  views_per_day: 25760
+  length_s: 6
+  query: анекдот українською
+  new: true
+- id: wj8VwqiTMOE
+  title: 'Нічний кошмар #приколи #анекдот #жарти #гумор #теща'
+  channel: Анекдоти від R.K
+  views: 88029
+  likes: 306
+  comments: 2
+  age_days: 3.5
+  views_per_day: 24888
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 4400
+  rising: false
+- id: MPf4ckVfOLM
+  title: Я правильно митися? Чоловіки проти жінок
+  channel: Макс Перевізник
+  views: 106645
+  likes: 4533
+  comments: 81
+  age_days: 4.3
+  views_per_day: 24810
+  length_s: 128
+  query: чоловік і жінка гумор
+  seen: '2026-12-22'
+  gain_per_day: 18712
+  rising: false
+- id: MWHLhnhBC_0
+  title: 'Оце зізнання! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх
+    #комедія'
+  channel: 'OLGA HARISMA '
+  views: 69879
+  likes: 96
+  comments: 0
+  age_days: 2.9
+  views_per_day: 23915
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 245
+  rising: false
+- id: dKPfUlxUAH0
+  title: 'жіночі справи #viralvideo #funny #гуморукраїнською #гумор #прикол #youtubeshorts
+    #fyp #memes #top'
+  channel: Наталья Голубева
+  views: 103811
+  likes: 404
+  comments: 10
+  age_days: 4.8
+  views_per_day: 21432
+  length_s: 10
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 6947
+  rising: false
+- id: MvZd4wgKmN0
+  title: 'Адам жив у раю, бо тещі не мав! 🤣 #теща #діти #батько #мама  #анекдоти #гумор
+    #сміх #ПорціяСміху'
+  channel: Порція Сміху
+  views: 52943
+  likes: 287
+  comments: 1
+  age_days: 2.5
+  views_per_day: 21128
+  length_s: 11
+  query: теща анекдот
+  seen: '2026-12-22'
+  gain_per_day: 1803
+  rising: false
+- id: M98uck-a2t0
+  title: 'А який муд у вас? Готові трохи до свят? #гуморукраїнською #веселівідео #життєво#ялинка#christmasmood'
+  channel: Beba 🪻
+  views: 71853
+  likes: 1450
+  comments: 11
+  age_days: 3.5
+  views_per_day: 20794
+  length_s: 34
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 3253
+  rising: false
+- id: s2aMrsa5cN8
+  title: 'Чоловік відпочиває😂#анекдот  #сміх #гумор  #Сміхопад #прикол #україна #неділя
+    #свято #новини'
+  channel: Сміхопад
+  views: 47691
+  likes: 418
+  comments: 2
+  age_days: 2.4
+  views_per_day: 19790
+  length_s: 11
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 1435
+  rising: false
+- id: 8w-0dR8mlQo
+  title: 'Ніколи не переставай вірити🙏 #гумор #кітперсик #віра   #shorts #cat'
+  channel: Percivald
+  views: 96544
+  likes: 1275
+  comments: 91
+  age_days: 5.0
+  views_per_day: 19128
+  length_s: 6
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 2553
+  rising: false
+- id: nMYLHAIJogA
+  title: 'Оце так сімейна вечеря!🤣 #село #їжа #сімя #чоловік #дружина  #анекдоти #гумор
+    #сміх #ПорціяСміху'
+  channel: Порція Сміху
+  views: 80888
+  likes: 491
+  comments: 4
+  age_days: 4.5
+  views_per_day: 17953
+  length_s: 11
+  query: чоловік і жінка гумор
+  seen: '2026-12-22'
+  gain_per_day: 2944
+  rising: false
+- id: 7B9_6Q-iZW4
+  title: 'В селі добре #село #фазенда #кітблогер #гуморукраїнською #кітукраїнець'
+  channel: TimkaKit
+  views: 60842
+  likes: 697
+  comments: 10
+  age_days: 3.5
+  views_per_day: 17513
+  length_s: 10
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 11075
+  rising: false
+- id: DWP5YbE4Fcg
+  title: 'Зимова мода #приколи #анекдот #жарти #гумор #дівчата'
+  channel: Анекдоти від R.K
+  views: 9527
+  likes: 51
+  comments: 2
+  age_days: 0.6
+  views_per_day: 16459
+  length_s: 6
+  query: приколи українською
+  new: true
+- id: 4B63Nz4QsxE
+  title: 'Коли вона каже «це на Різдво»… 🥗😂 мультик ч.16 #shorts'
+  channel: The hub is different
+  views: 45214
+  likes: 328
+  comments: 5
+  age_days: 2.8
+  views_per_day: 16141
+  length_s: 30
+  query: гумор українською
+  seen: '2026-12-22'
+  gain_per_day: 1873
+  rising: false
+- id: 3A8EbOxaPkI
+  title: 'Фраза #automobile #stitch #дальнобій #music #життя #snow  #travel #crash
+    #гуморукраїнською'
+  channel: 'Юрій Рожко '
+  views: 29602
+  likes: 346
+  comments: 11
+  age_days: 1.8
+  views_per_day: 16138
+  length_s: 11
+  query: гумор українською
+  new: true
+- id: nGg_YSKXlcQ
+  title: 'Глуха бабця #приколи #анекдот #жарти #гумор #автобус'
+  channel: Анекдоти від R.K
+  views: 24674
+  likes: 107
+  comments: 1
+  age_days: 1.6
+  views_per_day: 15628
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 10976
+  rising: false
+- id: I5k6iMWBb9k
+  title: 'Не заради чоловіків #приколи #анекдот #жарти #гумор #жінки'
+  channel: Анекдоти від R.K
+  views: 21412
+  likes: 111
+  comments: 2
+  age_days: 1.4
+  views_per_day: 15507
+  length_s: 6
+  query: приколи українською
+  new: true
+- id: jfBg6T1zIyA
+  title: 'Прикмета #приколи #анекдот #жарти #гумор'
+  channel: Анекдоти від R.K
+  views: 28317
+  likes: 124
+  comments: 3
+  age_days: 1.8
+  views_per_day: 15486
+  length_s: 7
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 3033
+  rising: false
+- id: VDg7jMaYf54
+  title: 'Оце сповідь! 😂 #гумор #анекдоти #жарти #смішно #українськийгумор #сміх #комедія'
+  channel: 'OLGA HARISMA '
+  views: 43133
+  likes: 70
+  comments: 1
+  age_days: 2.8
+  views_per_day: 15424
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 189
+  rising: false
+- id: -HBEjy8cL1A
+  title: 'Не дивись це, якщо не хочеш сміятися 🤣 #гумор #сміхопад #shorts #прикол
+    #україна #росія #війна'
+  channel: Сміхопад
+  views: 60138
+  likes: 362
+  comments: 11
+  age_days: 4.0
+  views_per_day: 15216
+  length_s: 11
+  query: українські жарти
+  seen: '2026-12-22'
+  gain_per_day: 118
+  rising: false
+- id: C03h7PnVzCI
+  title: 'Хитрий лайфхак #приколи #анекдот #жарти #гумор #ресторан'
+  channel: Анекдоти від R.K
+  views: 49571
+  likes: 350
+  comments: 2
+  age_days: 3.4
+  views_per_day: 14708
+  length_s: 6
+  query: анекдот українською
+  seen: '2026-12-22'
+  gain_per_day: 2017
+  rising: false

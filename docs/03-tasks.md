@@ -2,7 +2,7 @@
 
 Small reviewable tasks with owner, acceptance criteria and tests.
 
-Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. T77-T81 (order T79, T77, T78, T80, T81) approved 2026-12-21. T82 (his word 2026-12-23). Sources: `docs/01-spec.md`
+Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. T77-T81 (order T79, T77, T78, T80, T81) approved 2026-12-21. T82 (his word 2026-12-23). T83-T85 (his word and buttons 2026-12-23, producer session). Sources: `docs/01-spec.md`
 (v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
 
 ## How tasks are done
@@ -1201,3 +1201,47 @@ director's prompt was fixed in its T29 (English sounds; live clone 031edde).
 - **Tests:** `tests/test_build.py` with the real 025 plan
   (`tests/fixtures/director/shotplan.025.json`): stage `sounds`, every Ukrainian text named,
   no render; a plan whose sounds are made goes on to the render.
+
+### T83 — Free cast: no rule of who appears or when (his word 2026-12-23, F37) · size M · approved 2026-12-23
+The factory's heroes (T80: Пилип, Бзинька, Медунко, Сірий, Колючка) have been in no episode:
+the mix filled every seat (Одарка always, two core heroes, the чорт or Гнідко in 3 of 4,
+Гриць Якович in 4 of 6, max 4), and the ideas prompt let them in only "as guests of the core
+heroes' story". 021-025 had only the old seven. His word: "зняти правила коли і хто
+появляється, дати режисеру повну свободу".
+- `growth.yaml`: `political`, `regulars`, `cast.always`, `cast.core`, `cast.two_out_of_4`,
+  `cast.away` go; `cast.max_on_stage: 4` stays (the stage, not a rule of who). `growth.load`
+  accepts a file without them; the producer's levers (`heroes` lean) keep working.
+- `mix.py`: the `Need` (kind, has, lacks, core_min, the note on the next episode) is gone or
+  reduced to the stage limit; ideas, scripts, reworks and the week plan are no longer sent
+  back for the mix. The Sunday episode follows the same.
+- Prompts (`ideas.md`, `script.md`, `rework.md`, `week.md`, `week-episode.md`): the whole cast
+  is offered on equal terms, chosen by the story; "Опанас and Степан still carry the show" and
+  "as guests of the core heroes' story" go. Political or plain is the story's choice.
+- Assets, rigs, voices for all twelve heroes are already there (T80); check that a script
+  with Пилип and Бзинька at the apiary builds through assembly (a dry build, no release).
+- **Tests:** an idea with only new heroes passes; an idea with 5 heroes is refused (stage);
+  no test asks for the чорт, Гнідко, Одарка or Гриць any more; the old mix fixtures removed.
+
+### T84 — Places rotate (his button 2026-12-23, F38) · size S · approved 2026-12-23
+023-025 were all in the хата, though 28 drawn places are on the writer's list.
+- The script and rework jobs are told the places of the two episodes before (from
+  `episodes/*/episode.yaml`) and may not take them; `validate` refuses a script that does
+  (times of day count as one place: `hata-*` is the хата).
+- The week plan spreads its days over different places.
+- **Tests:** a script in the place of yesterday's episode goes back; another place passes;
+  `hata-dawn` after `hata-golden-evening` goes back.
+
+### T85 — A new place drawn by need (his button 2026-12-23, F38) · size L · approved 2026-12-23 · **OK** for the engine
+- First (his rule: search before building): find ready ways to draw a place in the show's
+  look (his pictures in `art/reference/scenes/` as the style), free first, each with licence
+  for commercial use and cost; ask him with buttons which one (`hivewood` bot or the
+  producer's `producer ask`). Nothing is built before his pick.
+- Then: a script may give `new_place` (key in latin, name in Ukrainian, a short look in
+  words); the build draws it with the picked engine, makes the 1080 x 1920 canvas like
+  `tools/drawn_locations.py` (one layer and `still.png`), adds it to `scenes/scenes.drawn.yaml`
+  with rights, commits it with the episode, and a later script takes it by id. At most one new
+  place per reel. If drawing fails, the script takes a place of the list (no stop of the day).
+- The preview names a new place so he sees it first.
+- **Tests:** a fake engine gives a picture: the place is in the list and art folder, `assembly
+  check` passes with it; a failing engine falls back to a listed place; two new places are refused.
+

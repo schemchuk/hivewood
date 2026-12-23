@@ -43,5 +43,6 @@ export type Timeline = {
   // a guest of the jar (T81): `art` its villager's rig, `svg` / `side` its own art (public dir)
   heroes: Record<string, { name: string; art?: string; svg?: string; side?: string }>;
   style?: Style; // absent: classic
+  scene_layers?: string[]; // a place drawn by need (T85): its layers in the public dir
   staging?: Staging; // present when the heroes are drawn
 };

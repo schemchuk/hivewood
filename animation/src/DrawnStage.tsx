@@ -109,8 +109,9 @@ export const DRAWN_SCENES: Record<string, string[]> = {
   "den": [den_layer_1_forest, den_layer_2_cave, den_layer_3_nest],
 };
 
-export const DrawnScene: React.FC<{ name: string }> = ({ name }) => {
-  const layers = DRAWN_SCENES[name];
+// A place drawn by need (T85) is not imported here: its layers come in the public dir.
+export const DrawnScene: React.FC<{ name: string; layers?: string[] }> = ({ name, layers: own }) => {
+  const layers = own ? own.map((file) => staticFile(file)) : DRAWN_SCENES[name];
   if (!layers) throw new Error(`unknown drawn scene ${JSON.stringify(name)}`);
   return (
     <AbsoluteFill>

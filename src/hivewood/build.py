@@ -381,9 +381,14 @@ def make(
     assembly: Callable[[], object] | None = None,
     own: Callable[[Path, Path], object] | None = None,
     style: str | None = None,
+    place_engine: Callable[[str, list[Path], Path], Path] | None = None,
 ) -> tuple[Path, StageError | None]:
     """The episode's video and, when assembly failed and our render stepped in, why. `style`
-    is a pilot build's `--style` (T39); it is never set by the daily cycle."""
+    is a pilot build's `--style` (T39); it is never set by the daily cycle. A new place of the
+    script is drawn first, alone (T85); a failed drawing gives the script its listed place."""
+    from hivewood import new_place
+
+    new_place.draw(root, episode_path, place_engine)
     episode = yaml.safe_load(_episode_file(episode_path).read_text(encoding="utf-8"))
     out = root / OUT / str(episode["id"])
     note = out / FALLBACK

@@ -12,6 +12,8 @@ requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6",
     "httpx>=0.27",
+    # the canvas of a place (T47, T85: a new place drawn by need is set on it at build time)
+    "pillow>=10",
     # Shared Claude runner and his words (ADR 003); private repo, CI reads it with a token.
     "brain @ git+https://github.com/schemchuk/brain@b6da77d662c6e2883fe238552a2bbc22fab0774e",
 ]
@@ -34,9 +36,14 @@ voices = [
     "vocos @ git+https://github.com/langtech-bsc/vocos.git@matcha",
 ]
 
+# A new place drawn by need on our own computer (T85, his pick 2026-12-23): Stable Diffusion 1.5
+# with IP-Adapter on the CPU torch above. Not in CI: tests use a fake engine. Weights (~4.5 GB)
+# go to the Hugging Face cache on the first drawing.
+places = ["diffusers>=0.32", "transformers>=4.45", "accelerate>=1.0", "safetensors"]
+
 # A bare `uv sync` keeps the voices and dev tools in the service's venv (T31).
 [dependency-groups]
-local = ["hivewood[dev,voices]"]
+local = ["hivewood[dev,voices,places]"]
 
 [tool.uv]
 default-groups = ["local"]

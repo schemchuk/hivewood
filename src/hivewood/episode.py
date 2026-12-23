@@ -18,6 +18,7 @@ from typing import Any
 import yaml
 
 from hivewood import guests as guests_mod
+from hivewood import new_place
 
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
@@ -44,6 +45,8 @@ class World:
     hero_poses: Mapping[str, frozenset[str]] = field(default_factory=dict)
     narrator: bool = False  # `cast.yaml` has the narrator's role (T78)
     guests: frozenset[str] = frozenset()  # the jar's guests (T81), among `heroes` too
+    drawn: bool = False  # the drawn style's scenes: a new place may be drawn (T85)
+    new_places: Mapping[str, Any] = field(default_factory=dict)  # those drawn so far (T85)
 
     @classmethod
     def load(cls, root: Path) -> World:
@@ -68,6 +71,8 @@ class World:
             scenes=frozenset(scene_names),
             hero_poses=hero_poses,
             narrator=NARRATOR in (cast.get("roles") or {}),
+            drawn=drawn,
+            new_places=new_place.drawn_block(root) if drawn else {},
         )
 
 
@@ -133,8 +138,13 @@ def validate(episode: Any, world: World) -> list[str]:
     scene = episode.get("scene")
     if _blank(scene):
         errors.append("scene: missing")
-    elif not isinstance(scene, str) or scene not in world.scenes:
+    elif not isinstance(scene, str) or (
+        scene not in world.scenes and not new_place.scene_ok(episode, world.scenes)
+    ):
         errors.append(f"scene: unknown scene {scene!r} (known: {_known(world.scenes)})")
+
+    listed = dict.fromkeys(world.scenes, "")
+    errors += new_place.problems(episode, listed, world.new_places, world.drawn)
 
     lines = episode.get("lines")
     if not isinstance(lines, list) or not lines:

@@ -35,6 +35,17 @@
       "required": ["key"],
       "additionalProperties": false
     },
+    "new_place": {
+      "type": "object",
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,23}$"},
+        "name": {"type": "string", "minLength": 1},
+        "look": {"type": "string", "minLength": 1, "maxLength": 300},
+        "instead": {"type": "string", "minLength": 1}
+      },
+      "required": ["key", "name", "look", "instead"],
+      "additionalProperties": false
+    },
     "lines": {
       "type": "array",
       "minItems": 1,

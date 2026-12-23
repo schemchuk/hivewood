@@ -348,3 +348,18 @@ def test_made_plan_sounds_go_on_to_the_render(root, monkeypatch):
     )
     assert failed is None and video.read_bytes() == b"assembly video"
     assert [c[0][0] for c in engine.calls] == ["render"]  # made already: no sfx call
+
+
+def test_many_bad_sounds_still_fit_the_preview(root, monkeypatch, caplog):
+    shots = [{"id": f"s{i}", "sound": f"тріск номер {'і' * i} у печі"} for i in range(1, 16)]
+    shots.append({"id": "s99", "sound": "door creaks open"})
+    planned(monkeypatch, {"shots": shots})
+    with caplog.at_level(logging.WARNING, logger="hivewood.build"):
+        _, failed = build.make(
+            root, episode(root), "assembly", lambda: None, Engine(), own_render([])
+        )
+    assert failed.reason.startswith("plan sounds with no id") and "more" in failed.reason
+    assert "did not make: door-creaks-open" in failed.reason
+    note = build.fallback_note(root, ID)
+    assert "no id" in note and "door-creaks-open" in note  # both kinds reach the preview
+    assert all(repr(s["sound"]) in caplog.text for s in shots[:-1])  # the log has them all

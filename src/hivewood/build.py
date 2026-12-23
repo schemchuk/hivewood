@@ -67,6 +67,7 @@ RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait incl
 LONG_DIRECT_TIMEOUT = 3600  # the Sunday episode (T68): a plan of 4-6 minutes in parts
 LONG_RENDER_TIMEOUT = 7200
 TAIL = 400  # characters of a reason kept
+SOUNDS_ROOM = 280  # characters of the sounds stage's reason: the preview shows 300 (T82)
 
 
 class StageError(Exception):
@@ -324,12 +325,30 @@ def unplayable_sounds(root: Path, plan: Path) -> str:
             no_id.append(repr(text))
         elif eleven.made(root, key) is None:
             unmade.append(key)
-    said = []
-    if no_id:
-        said.append("plan sounds with no id (not English words): " + ", ".join(no_id))
-    if unmade:
-        said.append("plan sounds ElevenLabs did not make: " + ", ".join(unmade))
-    return "; ".join(said)
+    parts = [
+        (head, names)
+        for head, names in (
+            ("plan sounds with no id (not English words): ", no_id),
+            ("plan sounds ElevenLabs did not make: ", unmade),
+        )
+        if names
+    ]
+    if not parts:
+        return ""
+    for head, names in parts:  # the whole list in the log; the reason must fit the preview
+        log.warning("%s%s", head, ", ".join(names))
+    room = SOUNDS_ROOM // len(parts)
+    return "; ".join(_named(head, names, room) for head, names in parts)
+
+
+def _named(head: str, names: list[str], room: int) -> str:
+    """`head` and as many `names` as fit in `room` characters, then "+N more"."""
+    said = head + names[0]
+    for i, name in enumerate(names[1:], 1):
+        if len(said) + len(name) + 2 > room:
+            return f"{said} +{len(names) - i} more"
+        said += ", " + name
+    return said
 
 
 def place_shots(plan: Path, script: Path, episode: dict) -> None:

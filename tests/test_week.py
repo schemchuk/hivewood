@@ -28,13 +28,16 @@ CASTS = [
 ]
 
 
-def week_answer(casts=CASTS, sides=SIDES):
+SCENES = ["fence", "well", "river", "fence", "tavern", "fair"]
+
+
+def week_answer(casts=CASTS, sides=SIDES, scenes=SCENES):
     return {
         "question": "Хто вкрав дзвін із церкви?",
         "heroes": sides,
         "moments": [
-            {"title": f"Момент {n}", "what": "щось стається", "heroes": cast}
-            for n, cast in enumerate(casts, start=1)
+            {"title": f"Момент {n}", "what": "щось стається", "heroes": cast, "scene": scene}
+            for n, (cast, scene) in enumerate(zip(casts, scenes, strict=True), start=1)
         ],
         "finale": "Дзвін весь час був у Гнідка в окулярах.",
     }
@@ -78,6 +81,23 @@ def test_a_week_of_any_heroes_passes_and_a_crowded_moment_goes_back(root, data):
     planned(root, b)
     assert "moment 1: 5 heroes, at most 4 on the stage" in fake.stdins[1]
     assert "moment 2:" not in fake.stdins[1]
+
+
+def test_the_week_spreads_its_days_over_places(root, data):
+    """T84: a moment is not at the place of either of the two days before it, nor Monday at
+    the place of the last two episodes made."""
+    path = root / "episodes" / "001-x" / "episode.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump({"id": "001-x", "scene": "tavern"}), "utf-8")
+    bad = ["tavern", "well", "well", "fence", "nowhere", "fair"]
+    b, fake = brain(root, data, week_answer(scenes=bad), week_answer())
+    planned(root, b)
+    assert "`tavern`. Monday's moment takes another place" in fake.stdins[0]
+    said = fake.stdins[1]
+    assert "moment 1: tavern is the place of one of the two days before" in said
+    assert "moment 3: well is the place" in said
+    assert "moment 5: unknown scene 'nowhere'" in said
+    assert "moment 4:" not in said and "moment 2:" not in said
 
 
 def test_the_ideas_job_gets_the_days_moment_and_the_script_names_it(root, data):

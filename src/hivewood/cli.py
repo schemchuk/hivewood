@@ -426,6 +426,16 @@ def run_release(args: argparse.Namespace) -> int:
     return 0
 
 
+def _place_problems(episode: Path, root: Path) -> list[str]:
+    """Places rotate (T84): an episode dated from the rule on is not at the place of either
+    of the two episodes before it."""
+    from hivewood import places
+    from hivewood.episode import episode_file
+
+    data = yaml.safe_load(episode_file(episode).read_text(encoding="utf-8"))
+    return places.problems(root, data) if places.checked(data) else []
+
+
 def run_validate(episode: Path, root: Path) -> int:
     from hivewood import growth
     from hivewood.episode import World
@@ -436,6 +446,8 @@ def run_validate(episode: Path, root: Path) -> int:
         heroes = None  # validate_path names the broken cast or scenes
     levers = growth.check(root, heroes)
     errors = validate_path(episode, root)
+    if not errors:
+        errors = _place_problems(episode, root)
     for problem in levers:
         print(problem, file=sys.stderr)
     for error in errors:

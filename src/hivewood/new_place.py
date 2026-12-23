@@ -153,7 +153,10 @@ def draw(root: Path, episode_path: Path, engine: Engine | None = None) -> str:
     if spec.get("key") in listed:
         return ""
     ep_id = str(episode.get("id") or file.parent.name)
-    key, name = str(spec["key"]), str(spec["name"]).strip()
+    key, name = str(spec.get("key") or ""), str(spec.get("name") or spec.get("key") or "").strip()
+    listing = root / scenes.SCENES_DRAWN_YAML
+    stamp = root / scenes.DRAWN_FINGERPRINT
+    kept = {path: path.read_bytes() for path in (listing, stamp) if path.is_file()}
     try:
         if spec_problems(spec, listed):
             raise PlaceError("; ".join(spec_problems(spec, listed)))
@@ -161,7 +164,10 @@ def draw(root: Path, episode_path: Path, engine: Engine | None = None) -> str:
             picture = (engine or _engine())(prompt(spec), references(root), Path(tmp) / "p.png")
             add(root, key, name, picture, {"look": spec["look"], "since": ep_id, "engine": "sd15"})
     except Exception as e:  # any failure of the engine is no stop of the day
-        shutil.rmtree(root / scenes.DRAWN_DIR / key, ignore_errors=True)
+        if key and KEY.match(key):
+            shutil.rmtree(root / scenes.DRAWN_DIR / key, ignore_errors=True)
+        for path, data in kept.items():  # the list and its fingerprint as they were
+            path.write_bytes(data)
         instead = spec.get("instead")
         if not isinstance(instead, str) or instead not in listed:
             instead = _free(root, ep_id, listed)
@@ -205,7 +211,7 @@ def add(root: Path, key: str, name: str, picture: Path, record: dict[str, Any]) 
     with Image.open(picture) as im:
         im.load()
         if im.width < im.height:
-            raise PlaceError(f"the engine drew {im.width} x {im.height}, a landscape is needed")
+            raise PlaceError(f"the engine drew {im.width} x {im.height}, not a landscape")
     folder = root / scenes.DRAWN_DIR / key
     written = place_art.write(folder, picture, 0.5, f"{key} (drawn by need, {record['since']})")
     path = root / scenes.SCENES_DRAWN_YAML

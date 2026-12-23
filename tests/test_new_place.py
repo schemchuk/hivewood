@@ -216,3 +216,24 @@ def test_our_own_render_gets_the_new_places_layers(root, tmp_path):
     timeline["scene"] = "apiary"
     props_path, _ = render.stage(reel, timeline, style.Style(heroes="classic", scenes="drawn"))
     assert "scene_layers" not in json.loads(props_path.read_text("utf-8"))
+
+
+def test_a_failure_after_the_list_was_written_leaves_it_as_it_was(root, monkeypatch):
+    listing = (root / scenes.SCENES_DRAWN_YAML).read_bytes()
+    stamp = (root / scenes.DRAWN_FINGERPRINT).read_bytes()
+
+    def no_stamp(root_):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(scenes, "drawn_fingerprint", no_stamp)
+    path = with_place(root)
+    assert new_place.draw(root, path, painter()).startswith("⚠️")
+    assert (root / scenes.SCENES_DRAWN_YAML).read_bytes() == listing
+    assert (root / scenes.DRAWN_FINGERPRINT).read_bytes() == stamp
+    assert not (root / scenes.DRAWN_DIR / "mill").exists()
+
+
+def test_a_new_place_without_its_key_falls_back_instead_of_stopping(root):
+    path = with_place(root, {"name": "млин", "instead": "river-morning"}, scene="mill")
+    assert new_place.draw(root, path, painter()).startswith("⚠️ нове місце «млин»")
+    assert yaml.safe_load(path.read_text("utf-8"))["scene"] == "river-morning"

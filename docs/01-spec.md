@@ -82,7 +82,7 @@ and Степан call each other "куме", Одарка and Степан "ку
 (Опанасе, Степане, Одарко) or their own word. A кум who calls someone кум names him in the
 same line ("куме Степане", "куме Опанасе", "кумо Одарко"), so a bare "куме" is never taken as
 said to the чорт (his word 2026-12-18, after 019: "чорт нікому не кум"). Опанас and Степан both carry the show: the code
-brings back a core hero who has been out of the frame for two episodes in a row (3.4).
+brought back a core hero who had been out of the frame for two episodes in a row (3.4; lifted 2026-12-23).
 
 **Engine of plain episodes.** Опанас and his кум Степан never scheme against Одарка. They live their men's
 pastimes: fishing, hunting, horilka, football and sport (mostly watched, sometimes done in
@@ -119,19 +119,16 @@ den in the forest.
 ### 3.4 Cadence and mix
 
 - 1 episode per day at the start; 2 per day if the format takes off (decided on data).
-- Political episodes (чорт and/or the horse): 3 of every 4, and in half of those both appear
-  together (his word 2026-12-04: "нехай ці герої появляються в трьх із чотирьх серій.
-  також появляються в половині дозволених разом"). The rest is plain village life. The
-  numbers live in `growth.yaml` `political`; the code says which kind comes next (T30).
-- Дід Гриць Якович: 4 of every 6 episodes (his word 2026-12-04: "також Гриць якович має
-  бути в чотирьох з шести серій"); `growth.yaml` `regulars`.
-- Одарка is in every episode; of Опанас, Степан and Гриць Якович usually one is out of the
-  frame, two at once rarely (at most 1 of every 4), never all three (his word 2026-12-04: "з
-  кадру можуть зникати будь які з трох основних героїв, рідше два. мікс повинен бути
-  завжди. лише Одарка незмінна, бо вона найбільше дружить з чортом"); `growth.yaml` `cast`.
-- At most 4 heroes in an episode and their number varies, so the stage is never crowded (his
-  word 2026-12-04: "так число героїв на сцені повинно варюватися так, щоб не було тісно").
-  With the чорт, Гнідко and Одарка only one of the three core heroes fits.
+- **Since 2026-12-23 (his word, producer session): no rule says who appears or when.** His
+  words: "зняти правила коли і хто появляється, дати режисеру повну свободу". The ideas and
+  script jobs pick the heroes the story needs from the whole cast (the village, the чорт and
+  Гнідко, the apiary and the forest, guests of the jar). The earlier rules (political 3 of 4,
+  Гриць Якович 4 of 6, Одарка always, the core heroes' mix, a core hero back after two
+  episodes away; his words of 2026-12-04 and 2026-12-15) are lifted.
+- The stage still fits at most 4 heroes (a limit of the one-frame 2D stage, not a rule of who).
+- **Places rotate** (his button 2026-12-23): an episode does not take the place of either of
+  the two episodes before it (023-025 were all in the хата). A script may ask for a place that
+  is not drawn yet; it is drawn in the show's look and kept for good (F38).
 
 ## 4. Core flow
 
@@ -269,6 +266,15 @@ voice, words, world or heroes (brain stays law there).
   перевикористати"); a later script brings one back by its key, same look and voice. At most
   one guest per reel. Each guest has a face of its own (his word 2026-12-21: "зроби зміну облич
   для героїв-гостей"): skin, nose, brows, eyes and a mark, from fixed lists.
+
+- **F37** **Free cast** (his word 2026-12-23: "зняти правила коли і хто появляється, дати
+  режисеру повну свободу"): no quota of heroes or kinds of episode; the jobs pick by the story.
+  At most 4 on the stage; one guest per reel stays (F36).
+- **F38** **Places by need** (his button 2026-12-23): places rotate (not the place of the two
+  episodes before); a script may name a new place in words, the build draws it in the drawn
+  look, keeps it in `scenes/scenes.drawn.yaml` and `art/drawn/scenes/<id>/` for good, and a
+  later script takes it by its id. The engine that draws it is chosen by him from what is
+  found ready (free or paid, with its licence) before it is built.
 
 ## 6. Content rules (checked for every script and episode)
 

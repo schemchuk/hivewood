@@ -1236,6 +1236,10 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   look (his pictures in `art/reference/scenes/` as the style), free first, each with licence
   for commercial use and cost; ask him with buttons which one (`hivewood` bot or the
   producer's `producer ask`). Nothing is built before his pick.
+  **His pick (button 2026-12-23 16:14): our own computer, free** (SDXL + IP-Adapter, his
+  pictures as the style; open licence, commercial use allowed). Offered: Gemini 2.5 Flash
+  Image (~$0.04), FLUX.1 Kontext pro ($0.04), Claude SVG (free, flat). No GPU, 14 GB RAM:
+  10-20 min a picture on the CPU, never while the build voices or renders.
 - Then: a script may give `new_place` (key in latin, name in Ukrainian, a short look in
   words); the build draws it with the picked engine, makes the 1080 x 1920 canvas like
   `tools/drawn_locations.py` (one layer and `still.png`), adds it to `scenes/scenes.drawn.yaml`

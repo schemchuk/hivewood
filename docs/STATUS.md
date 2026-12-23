@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T85 engine picked (his button 2026-12-23):** a new place is drawn on our own computer,
+  free: SDXL + IP-Adapter with his pictures (`art/reference/scenes/`) as the style. No GPU and
+  14 GB RAM (9 in use): 10-20 min a picture, run apart from voices and render; drawing fails,
+  the script takes a listed place. Next: build T85.
+
 - **T84 built (his button 2026-12-23, F38):** places rotate. `places.py`: an episode does not
   take the place of either of the two episodes before it (a time of day is the same place:
   `hata-dawn` is the хата; the sample and Sunday episodes do not count). The script and

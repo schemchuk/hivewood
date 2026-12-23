@@ -24,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from hivewood import growth
+from hivewood import growth, places
 from hivewood.brain import Brain, Job
 
 EPISODES = Path("episodes")
@@ -77,9 +77,16 @@ def save(root: Path, plan: dict[str, Any]) -> Path:
 # --- the plan ---------------------------------------------------------------------------
 
 
-def problems(answer: dict[str, Any], heroes: set[str], levers: growth.Growth) -> list[str]:
-    """What a planned week breaks: unknown heroes, a moment's hero without a side, and a
-    moment with more heroes than the stage holds."""
+def problems(
+    answer: dict[str, Any],
+    heroes: set[str],
+    levers: growth.Growth,
+    scenes: frozenset[str] = frozenset(),
+    taken: tuple[str, ...] = (),
+) -> list[str]:
+    """What a planned week breaks: unknown heroes, a moment's hero without a side, a moment
+    with more heroes than the stage holds, an unknown scene, and a moment at the place of
+    either of the two before it (T84; `taken`: the scenes of the last episodes made)."""
     out = []
     sides = [str(h.get("who", "")) for h in answer.get("heroes") or ()]
     for who in sides:
@@ -98,6 +105,15 @@ def problems(answer: dict[str, Any], heroes: set[str], levers: growth.Growth) ->
             elif who not in sides:
                 out.append(f"moment {n}: {who} has no side in `heroes` (wants, hides)")
         out += levers.stage.problems(cast, f"moment {n}")
+        scene = str(moment.get("scene", ""))
+        if scenes and scene not in scenes:
+            out.append(f"moment {n}: unknown scene {scene!r}")
+        recent = [*taken, *(str(m.get("scene", "")) for m in moments[: n - 1])][-places.BEFORE :]
+        if any(places.place(s) == places.place(scene) for s in recent):
+            out.append(
+                f"moment {n}: {scene} is the place of one of the two days before; take "
+                "another place (a time of day is the same place)"
+            )
     return out
 
 
@@ -108,8 +124,12 @@ def plan(brain: Brain, snapshot: Path, day: dt.date) -> dict[str, Any]:
 
     root = brain.root.resolve()
     snapshot = (snapshot if snapshot.is_absolute() else root / snapshot).resolve()
-    heroes = set(World.load(root).heroes)
+    world = World.load(root)
+    heroes = set(world.heroes)
     levers = growth.load(root, heroes)
+    start = monday(day)
+    last = places.before(root, "~")  # every episode made: ids sort below "~"
+    taken = tuple(scene for _, scene in last)
     recent = "\n".join(writers.recent_titles(root)) or "(none yet)"
     task = writers._task(
         writers.show(root),
@@ -117,11 +137,13 @@ def plan(brain: Brain, snapshot: Path, day: dt.date) -> dict[str, Any]:
         writers.world_block(root),
         f"Episodes already made (do not repeat their situations):\n{recent}",
         levers.stage.note(),
+        "The last episodes made were at: "
+        + (", ".join(f"`{s}`" for s in taken) or "(none yet)")
+        + ". Monday's moment takes another place.",
         levers.ideas_note(),
         f"Research snapshot `{snapshot.name}`:\n{snapshot.read_text(encoding='utf-8')}",
     )
-    answer = brain.ask_valid(WEEK, task, lambda a: problems(a, heroes, levers))
-    start = monday(day)
+    answer = brain.ask_valid(WEEK, task, lambda a: problems(a, heroes, levers, world.scenes, taken))
     return {
         "week": week_id(day),
         "monday": start,
@@ -165,13 +187,14 @@ class Today:
             mark = f" ({state})" if state else ""
             days.append(f"{m['n']}. {m['title']}{mark}: {m['what']}")
         moment = self.moment
+        place = f"; place: `{moment['scene']}`" if moment.get("scene") else ""
         return (
             f"This week is one story (spec F19). The week's question: {self.plan['question']}\n"
             f"The heroes and their sides:\n{sides}\n"
             "The six moments, Monday to Saturday (the finale is kept for Sunday, never in a "
             "reel):\n" + "\n".join(days) + "\n\n"
             f"Today's moment is {self.n} of {MOMENTS}: {moment['title']}: {moment['what']} "
-            f"(heroes: {', '.join(moment['heroes'])}). Every idea tells this moment, and is "
+            f"(heroes: {', '.join(moment['heroes'])}{place}). Every idea tells this moment, and is "
             "still a whole joke of its own for a viewer who saw no other reel: its own hook, "
             "payoff and loop, the same virality bar."
         )

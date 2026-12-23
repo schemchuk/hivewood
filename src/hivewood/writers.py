@@ -32,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, guests, week
+from hivewood import growth, guests, places, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -386,11 +386,13 @@ def _write_job(
             + kin_problems(episode)
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
             + levers.stage.problems(_who(episode), "lines")
+            + places.problems(root, episode)
             + _guest_voice(root, episode, world)
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
-    aims = "\n\n".join(a for a in (levers.stage.note(), levers.script_note()) if a)
+    notes = (levers.stage.note(), places.note(root, ep_id), levers.script_note())
+    aims = "\n\n".join(a for a in notes if a)
     world_text = world_block(root) + "\n" + guests.prompt_block(root)
     answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
     episode = _episode(answer, ep_id, date, source, tag)

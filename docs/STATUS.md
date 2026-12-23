@@ -4,6 +4,14 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T84 built (his button 2026-12-23, F38):** places rotate. `places.py`: an episode does not
+  take the place of either of the two episodes before it (a time of day is the same place:
+  `hata-dawn` is the хата; the sample and Sunday episodes do not count). The script and
+  rework jobs are told the places taken and go back if they take one; `hivewood validate`
+  refuses it for episodes dated from 2026-12-24 (released reels are not re-checked). The
+  week plan gives each moment a `scene` and spreads the days (Monday after the last two
+  episodes made). Next: T85, his pick of the engine.
+
 - **T83 built (his word 2026-12-23, F37):** free cast. `growth.yaml` keeps only
   `cast.max_on_stage: 4` (the stage); `political`, `regulars`, `cast.always/core/
   two_out_of_4/away` are lifted and refused by name if they come back. `mix.py` is the stage

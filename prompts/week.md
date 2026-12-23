@@ -15,11 +15,15 @@ one moment of the story, and still a whole 20-second joke for a viewer who saw n
   revealed by what they want against what they hide.
 - `moments`: exactly 6, Monday to Saturday in order. Each has a `title`, `what` (what
   happens in it, one or two lines: a step of the story that is also a joke on its own: a
-  hook, a payoff) and `heroes` (cast keys). Every hero of a moment is in `heroes` above.
+  hook, a payoff), `heroes` (cast keys) and `scene` (a scene key of the world, where it
+  happens). Every hero of a moment is in `heroes` above.
   The story moves from moment to moment; none repeats another.
 - Who appears is the story's choice (his word 2026-12-23): any heroes of the whole cast, on
   equal terms, at most 4 on the stage in a moment. Political or plain is the story's choice;
   in political moments the satire targets the figures and their deeds, never a people (C3).
+- Places rotate (his button 2026-12-23): a moment is not at the place of either of the two
+  days before it (Monday counts the last two episodes made, named below); any time of day
+  of a place is the same place. Spread the week over the village, the apiary and the forest.
 - `finale`: how Sunday answers the week's question. It is in no moment: the reels never
   tell it.
 - All text fields in Ukrainian.

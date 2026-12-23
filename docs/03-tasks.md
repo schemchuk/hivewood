@@ -1222,7 +1222,7 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
 - **Tests:** an idea with only new heroes passes; an idea with 5 heroes is refused (stage);
   no test asks for the чорт, Гнідко, Одарка or Гриць any more; the old mix fixtures removed.
 
-### T84 — Places rotate (his button 2026-12-23, F38) · size S · approved 2026-12-23
+### T84 — Places rotate (his button 2026-12-23, F38) · size S · approved 2026-12-23 · **built**
 023-025 were all in the хата, though 28 drawn places are on the writer's list.
 - The script and rework jobs are told the places of the two episodes before (from
   `episodes/*/episode.yaml`) and may not take them; `validate` refuses a script that does

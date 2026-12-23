@@ -249,6 +249,18 @@ def test_script_with_five_heroes_goes_back_and_new_heroes_pass(root, data):
     assert path.is_file()
 
 
+def test_a_script_in_yesterdays_place_goes_back(root, data):
+    """His button 2026-12-23 (F38, T84): places rotate."""
+    path = root / "episodes" / "001-x" / "episode.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump({"id": "001-x", "scene": "fence"}), "utf-8")
+    b, fake = brain(root, data, script_answer(), script_answer(scene="well"))
+    done = writers.script(b, IDEA, "002-vudka", DATE)
+    assert "Places rotate" in fake.stdins[0] and "001-x at `fence`" in fake.stdins[0]
+    assert "scene: fence is the place of episode 001-x" in fake.stdins[1]
+    assert yaml.safe_load(done.read_text(encoding="utf-8"))["scene"] == "well"
+
+
 def test_old_mix_levers_are_refused_as_lifted():
     from hivewood import growth
 

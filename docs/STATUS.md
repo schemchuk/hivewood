@@ -4,10 +4,14 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
-- **T85 engine picked (his button 2026-12-23):** a new place is drawn on our own computer,
-  free: SDXL + IP-Adapter with his pictures (`art/reference/scenes/`) as the style. No GPU and
-  14 GB RAM (9 in use): 10-20 min a picture, run apart from voices and render; drawing fails,
-  the script takes a listed place. Next: build T85.
+- **T85 built (his button 2026-12-23, F38):** a new place drawn by need. A script may give one
+  `new_place` (`key`, `name`, `look` in English, `instead`: a listed place to fall back to) with
+  `scene` set to the key. The cycle draws it first, before the voices, in a niced child process
+  on our own computer (SDXL + IP-Adapter, his pictures as the style, `place_engine.py`), sets it
+  on the 1080 x 1920 canvas (`place_art.py`, shared with `tools/drawn_locations.py`), lists it
+  in `scenes.drawn.yaml` with its own rights and commits it with the episode; later scripts
+  take it by id. A failing drawing gives the episode `instead`, no stop. The preview names the
+  new place (or the failure) first. Next: his eye on the first reel with a new place.
 
 - **T84 built (his button 2026-12-23, F38):** places rotate. `places.py`: an episode does not
   take the place of either of the two episodes before it (a time of day is the same place:

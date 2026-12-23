@@ -82,6 +82,10 @@ def drawn_problems(root: Path) -> list[str]:
     missing = [k for k in RIGHTS if k not in (data.get("rights") or {})]
     if missing:
         found.append(f"{SCENES_DRAWN_YAML}: rights miss {', '.join(missing)}")
+    for scene, own in (data.get("rights_by_scene") or {}).items():
+        gaps = [k for k in RIGHTS if k not in (own or {})]
+        if gaps:
+            found.append(f"{SCENES_DRAWN_YAML}: rights_by_scene {scene} miss {', '.join(gaps)}")
     ids = set(data["scenes"])
     for scene in sorted(ids):
         folder = root / DRAWN_DIR / scene
@@ -124,7 +128,7 @@ def drawn_entry(root: Path, base: Path, scene: str) -> dict[str, Any]:
         "id": scene,
         "image": f"scenes/{scene}/{still.name}",
         "layers": [{"image": f"scenes/{scene}/{p.name}"} for p in layers],
-    } | rights(root, drawn=True)
+    } | rights(root, drawn=True, scene=scene)
 
 
 def image_path(root: Path, scene: str) -> Path:
@@ -146,10 +150,12 @@ def fingerprint(root: Path) -> str:
     return h.hexdigest()
 
 
-def rights(root: Path, drawn: bool = False) -> dict[str, Any]:
-    """The rights every scene image carries (assets/v1 `rights`)."""
+def rights(root: Path, drawn: bool = False, scene: str | None = None) -> dict[str, Any]:
+    """The rights every scene image carries (assets/v1 `rights`); a drawn place drawn by need
+    (T85) has its own, under `rights_by_scene`."""
     file = SCENES_DRAWN_YAML if drawn else SCENES_YAML
-    block = (read_drawn(root) if drawn else read(root)).get("rights") or {}
+    data = read_drawn(root) if drawn else read(root)
+    block = (data.get("rights_by_scene") or {}).get(scene) or data.get("rights") or {}
     missing = [key for key in RIGHTS if key not in block]
     if missing:
         raise SceneError(f"{file}: rights miss {', '.join(missing)}")

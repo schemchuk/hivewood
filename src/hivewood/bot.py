@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import week
+from hivewood import new_place, week
 from hivewood.build import fallback_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
@@ -243,6 +243,9 @@ class BotController:
         note = fallback_note(self.root, episode_id)  # T36: our render stepped in, and why
         if note:
             caption = f"{note}\n\n{caption}"
+        place = new_place.note(self.root, episode_id)  # T85: he sees a new place first
+        if place:
+            caption = f"{place}\n\n{caption}"
         what = "недільну серію" if episode.get("format") == "long" else "ролик"
         caption = question(
             caption, f"{FREE_PREVIEW}\nПогоджуєш {what} {episode_id} до випуску?", MAX_CAPTION

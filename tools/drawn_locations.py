@@ -13,19 +13,16 @@ four pictures (it was drawn by hand in four layers until 2026-12-11).
 
 from __future__ import annotations
 
-import base64
 import hashlib
-import io
+import sys
 from pathlib import Path
 
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parent.parent
-REF = ROOT / "art/reference/scenes"
+sys.path.insert(0, str(ROOT / "src"))
+from hivewood import place_art  # noqa: E402  (the canvas, shared with new places, T85)
+
+REF = ROOT / place_art.REF
 OUT = ROOT / "art/drawn/scenes"
-W, H = 1080, 1920
-BAND_TOP, BAND_H = 560, 1100  # where his picture sits on the canvas (feet of the heroes: y = 1360)
-FEATHER = 90
 
 TIMES = ("dawn", "morning", "golden-evening", "starry-night")
 # scene id -> (picture file, centre of interest as a fraction of the picture's width)
@@ -50,58 +47,9 @@ def sources() -> dict[str, tuple[Path, float]]:
     return found
 
 
-def carry(edge: Image.Image, rows: int) -> Image.Image:
-    """The edge strip of the picture as a smooth wash of its colours, `rows` tall."""
-    row = edge.resize((W // 120, 1), Image.BOX)
-    return row.resize((W, rows), Image.BICUBIC)
-
-
-def compose(path: Path, centre: float, sky: tuple[float, float] | None = None) -> Image.Image:
-    pic = Image.open(path).convert("RGB")
-    scale = BAND_H / pic.height
-    pic = pic.resize((round(pic.width * scale), BAND_H), Image.LANCZOS)
-    left = min(max(round(centre * pic.width - W / 2), 0), pic.width - W)
-    band = pic.crop((left, 0, left + W, BAND_H))
-    canvas = Image.new("RGB", (W, H))
-    # above and below, the picture's own edge stretched and blurred carries it on
-    up = BAND_TOP + FEATHER
-    down = H - BAND_TOP - BAND_H + FEATHER
-    if sky:  # the roof reaches the top edge: the sky above comes from the open part of the sky
-        strip = band.crop((round(sky[0] * W), 0, round(sky[1] * W), 50))
-        top = strip.resize((1, 1), Image.BOX).resize((W, up))
-    else:
-        top = carry(band.crop((0, 0, W, 50)), up)
-    bottom = carry(band.crop((0, BAND_H - 50, W, BAND_H)), down)
-    canvas.paste(top, (0, 0))
-    canvas.paste(bottom, (0, BAND_TOP + BAND_H - FEATHER))
-    # the picture is feathered into the carried-on colour at its top and bottom edge
-    mask = Image.new("L", (W, BAND_H), 255)
-    px = mask.load()
-    for y in range(FEATHER):
-        v = round(255 * y / FEATHER)
-        for x in range(W):
-            px[x, y] = v
-            px[x, BAND_H - 1 - y] = v
-    canvas.paste(band, (0, BAND_TOP), mask)
-    return canvas
-
-
 def write(scene: str, path: Path, centre: float, sky: tuple[float, float] | None = None) -> None:
-    folder = OUT / scene
-    folder.mkdir(parents=True, exist_ok=True)
-    im = compose(path, centre, sky)
-    buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=86, optimize=True)
-    data = base64.b64encode(buf.getvalue()).decode()
-    (folder / "layer-1-back.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n'
-        f"<title>{scene} (his picture, carried on above and below)</title>\n"
-        f'<image width="{W}" height="{H}" href="data:image/jpeg;base64,{data}"/>\n</svg>\n',
-        encoding="utf-8",
-    )
-    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(
-        folder / "still.png", optimize=True
-    )
+    title = f"{scene} (his picture, carried on above and below)"
+    place_art.write(OUT / scene, path, centre, title, sky)
 
 
 def fingerprint() -> str:

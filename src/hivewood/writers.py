@@ -32,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, guests, places, week
+from hivewood import growth, guests, new_place, places, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -387,6 +387,7 @@ def _write_job(
             + growth.hashtag_problems(str(episode.get("post", "")), levers.hashtags)
             + levers.stage.problems(_who(episode), "lines")
             + places.problems(root, episode)
+            + _instead(root, episode)
             + _guest_voice(root, episode, world)
         )
 
@@ -394,10 +395,21 @@ def _write_job(
     notes = (levers.stage.note(), places.note(root, ep_id), levers.script_note())
     aims = "\n\n".join(a for a in notes if a)
     world_text = world_block(root) + "\n" + guests.prompt_block(root)
+    if world.drawn:  # a new place is drawn only in the drawn style (T85)
+        world_text += "\n" + new_place.prompt_block()
     answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
     episode = _episode(answer, ep_id, date, source, tag)
     guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)
     return _write(root, episode)
+
+
+def _instead(root: Path, episode: dict[str, Any]) -> list[str]:
+    """The place a new place falls back to (T85) rotates like any scene (T84)."""
+    spec = episode.get("new_place")
+    if not isinstance(spec, dict) or not isinstance(spec.get("instead"), str):
+        return []
+    found = places.problems(root, episode | {"scene": spec["instead"]})
+    return [f"new_place: instead: {p}" for p in found]
 
 
 def _guest_voice(root: Path, episode: dict[str, Any], world: World) -> list[str]:

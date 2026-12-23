@@ -311,7 +311,7 @@ class DailyCycle:
         return not previewed and (out / FALLBACK).is_file()
 
     def _build(self, episode_path: Path) -> None:
-        from hivewood import growth
+        from hivewood import growth, new_place
         from hivewood.build import make
         from hivewood.check import run as check
         from hivewood.timing import run as timing
@@ -321,6 +321,13 @@ class DailyCycle:
             renderer = growth.load(self.root).render
         except growth.GrowthError:
             raise CycleError("growth.yaml is not valid, run `hivewood validate`") from None
+        # T85: a new place is drawn first, alone, and committed with the episode at once
+        try:
+            drew = new_place.draw(self.root, episode_path)
+        except Exception as exc:
+            raise CycleError(f"new place failed ({type(exc).__name__})") from None
+        if drew:
+            self._commit([episode_path], f"place of {episode_path.parent.name}")
         try:
             voices(episode_path, self.root)
             timing(episode_path, self.root)
@@ -480,9 +487,10 @@ class DailyCycle:
 
     def _commit(self, paths: list[Path], message: str) -> None:
         if any(path.name == EPISODE_FILE for path in paths):
-            from hivewood import guests
+            from hivewood import guests, new_place
 
             paths = [*paths, *guests.paths(self.root)]  # the jar an episode filled (T81)
+            paths = [*paths, *new_place.paths(self.root)]  # a place drawn for it (T85)
         relative = [path.relative_to(self.root).as_posix() for path in paths]
         try:
             status = subprocess.run(

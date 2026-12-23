@@ -185,6 +185,22 @@ def test_an_ordinary_fallback_stays_quiet(tmp_path, monkeypatch):
     assert telegram.sent == []
 
 
+def test_a_new_place_is_drawn_first_and_committed_with_the_episode(tmp_path, monkeypatch):
+    """T85: the drawing runs alone, before the voices, and its files go in with the episode."""
+    import hivewood.new_place
+    import hivewood.voices
+
+    cycle, _ = build_with(tmp_path, monkeypatch, None)
+    order, commits = [], []
+    monkeypatch.setattr(
+        hivewood.new_place, "draw", lambda *a: order.append("draw") or "🆕 нове місце: млин"
+    )
+    monkeypatch.setattr(hivewood.voices, "run_apart", lambda *a: order.append("voices") or 0)
+    monkeypatch.setattr(cycle, "_commit", lambda paths, message: commits.append(message))
+    cycle._build(tmp_path / "011-x" / "episode.yaml")
+    assert order == ["draw", "voices"] and commits == ["place of 011-x"]
+
+
 def needs(tmp_path, queued, video=True, fallback=False):
     """T59: `_needs_build` for episode 014 with what is on disk."""
     out = tmp_path / "out" / "014-20261212"

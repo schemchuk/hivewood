@@ -1248,4 +1248,16 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
 - The preview names a new place so he sees it first.
 - **Tests:** a fake engine gives a picture: the place is in the list and art folder, `assembly
   check` passes with it; a failing engine falls back to a listed place; two new places are refused.
+- **Built (2026-12-23):** `new_place` in the script is `key`, `name`, `look` (English words for
+  the engine, at most 300 characters, nobody in it) and `instead` (the listed place the story
+  falls back to; it rotates like any scene). `new_place.draw` runs first in the cycle's build,
+  before the voices (and at the top of `build.make` for `hivewood build`), in a niced child
+  process (`place_engine.py`: SDXL base 1.0 bf16 + IP-Adapter ViT-H, four of his daytime
+  pictures as the style, 1344 x 768, 24 steps); `place_art.py` is the canvas shared with
+  `tools/drawn_locations.py` (his places stay byte for byte). The new place is listed at the end
+  of `scenes`, its record in `new_places` and its rights in `rights_by_scene` (SDXL: CreativeML
+  Open RAIL++-M, IP-Adapter: Apache-2.0); the fingerprint is written anew and the cycle commits
+  it with the episode at once. A failing engine: `scene` becomes `instead`, `new_place` is
+  dropped. The preview's first line names the new place or the failure (`out/<id>/place.note.txt`).
+  Weights: `places` extra (diffusers, transformers, accelerate), ~10 GB in the HF cache.
 

@@ -15,9 +15,10 @@ every call. ElevenLabs gives sound and music only: the heroes' voices and lines 
 - `sounds/eleven.yaml` `music`: every reel's music bed, `assembly music`, as long as the reel,
   made in `out/<id>/generated/music/`, mixed at the catalogue's `gain_db` / `duck_db`.
 
-**Never a failure:** no key, no quota, an API refusal or a broken call leaves the asset
-unmade; the reel then goes without that sound (assembly skips a generated file that is not
-there) or without music, and the build goes on.
+**Never a failure here:** no key, no quota, an API refusal or a broken call leaves the asset
+unmade; a line's `sfx` then goes without (assembly skips a generated file that is not there),
+the reel without music. A plan's shot `sound` left unmade stops the build by name in
+`build.unplayable_sounds` (T82): assembly's check refuses a shot whose sound is missing.
 """
 
 from __future__ import annotations

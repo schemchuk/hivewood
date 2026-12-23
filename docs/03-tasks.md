@@ -2,7 +2,7 @@
 
 Small reviewable tasks with owner, acceptance criteria and tests.
 
-Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. T77-T81 (order T79, T77, T78, T80, T81) approved 2026-12-21. Sources: `docs/01-spec.md`
+Status: **approved v1 (2026-11-28)**; track E (T39-T50) approved 2026-12-09. T77-T81 (order T79, T77, T78, T80, T81) approved 2026-12-21. T82 (his word 2026-12-23). Sources: `docs/01-spec.md`
 (v1.1), `docs/02-architecture.md` (v1) and ADRs 001-007 (accepted 2026-11-28).
 
 ## How tasks are done
@@ -1187,3 +1187,17 @@ His words: "пошукай якісь безкоштовні бібліотек�
   only in that episode, he may keep it by button"); a later script brings one back by its key.
 - **Tests:** a guest builds and passes the pose check; two guests are refused; a guest of the
   jar comes back with the same look and voice.
+
+### T82 — A plan sound we cannot play stops the build by name (2026-12-23, after T76) · size S · **built**
+The plans of 023-025 gave shot sounds in Ukrainian ("тихий тріск печі"): assembly's
+`sound_id` spells them empty, its check refused the render, and the build only logged "plan
+sounds that fit none of ours" before failing in assembly with a reason that names `''`. The
+director's prompt was fixed in its T29 (English sounds; live clone 031edde).
+- After `assembly sfx`, every shot `sound` of the plan must spell an id and be made in
+  `generated/sfx/`; else the build stops with `StageError("sounds", ...)` naming each sound
+  text and why (no id: not English words; not made: ElevenLabs gave nothing), before assets
+  and render. The fallback (our render, the note in the preview) goes on as for any stage.
+- The warning "plan sounds that fit none of ours" is gone (that case is now the stop).
+- **Tests:** `tests/test_build.py` with the real 025 plan
+  (`tests/fixtures/director/shotplan.025.json`): stage `sounds`, every Ukrainian text named,
+  no render; a plan whose sounds are made goes on to the render.

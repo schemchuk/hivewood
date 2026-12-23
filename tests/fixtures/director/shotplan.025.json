@@ -1,0 +1,218 @@
+{
+  "contract": "shotplan/v1.2",
+  "id": "plan-025-20261223-lively-comedy-20261223T070948Z",
+  "script_id": "025-20261223",
+  "style": "lively-comedy",
+  "made_at": "2026-12-23T07:09:48Z",
+  "length_s": 22.01,
+  "format": {
+    "aspect": "9:16"
+  },
+  "shots": [
+    {
+      "id": "s1",
+      "beat_id": "b1",
+      "start_s": 0,
+      "length_s": 2.78,
+      "size": "medium_close",
+      "angle": "eye",
+      "move": "static",
+      "frame": [
+        {
+          "who": "stepan",
+          "where": "center"
+        },
+        {
+          "who": "narrator",
+          "where": "off_screen"
+        }
+      ],
+      "action": "Степан навпочіпки біля печі незворушно кидає в огонь пачку купюр; полум'я спалахує золотом.",
+      "line_ids": [
+        "l0"
+      ],
+      "action_ids": [
+        "a1"
+      ],
+      "sound": "тріск полум'я, спалах на кожній пачці",
+      "transition": "cut"
+    },
+    {
+      "id": "s2",
+      "beat_id": "b2",
+      "start_s": 2.78,
+      "length_s": 2.98,
+      "size": "medium",
+      "angle": "eye",
+      "move": "handheld",
+      "frame": [
+        {
+          "who": "odarka",
+          "where": "center"
+        }
+      ],
+      "action": "Одарка за столом лущить квасолю, раптом схоплюється з жахом і тицяє пальцем у бік печі; квасоля сиплеться на підлогу.",
+      "line_ids": [
+        "l1"
+      ],
+      "action_ids": [
+        "a2"
+      ],
+      "sound": "квасолини стукають об підлогу",
+      "transition": "cut"
+    },
+    {
+      "id": "s3",
+      "beat_id": "b3",
+      "start_s": 5.76,
+      "length_s": 2.95,
+      "size": "full",
+      "angle": "eye",
+      "move": "static",
+      "frame": [
+        {
+          "who": "odarka",
+          "where": "left"
+        },
+        {
+          "who": "chort",
+          "where": "center"
+        }
+      ],
+      "action": "Чорт бадьоро заходить справа з мішком на плечі й зупиняється посеред хати перед Одаркою.",
+      "line_ids": [
+        "l2"
+      ],
+      "action_ids": [
+        "a4"
+      ],
+      "moves": [
+        {
+          "who": "chort",
+          "move": "walk",
+          "from": "right",
+          "to": "center"
+        }
+      ],
+      "sound": "рипіння дверей",
+      "transition": "cut"
+    },
+    {
+      "id": "s4",
+      "beat_id": "b3",
+      "start_s": 8.71,
+      "length_s": 2.72,
+      "size": "medium_close",
+      "angle": "low",
+      "move": "static",
+      "frame": [
+        {
+          "who": "odarka",
+          "where": "foreground"
+        },
+        {
+          "who": "chort",
+          "where": "background"
+        }
+      ],
+      "action": "Одарка тріумфує й сміється; за її плечем чорт підморгує їй як спільниці.",
+      "line_ids": [
+        "l3"
+      ],
+      "action_ids": [
+        "a5"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s5",
+      "beat_id": "b4",
+      "start_s": 11.43,
+      "length_s": 2.68,
+      "size": "close",
+      "angle": "eye",
+      "move": "static",
+      "frame": [
+        {
+          "who": "hryts",
+          "where": "center"
+        }
+      ],
+      "action": "Дід Гриць Якович гріє долоні біля печі й хитро мружиться на Степана; осідає задоволений, з усмішкою під вусом.",
+      "line_ids": [
+        "l4"
+      ],
+      "action_ids": [
+        "a3"
+      ],
+      "sound": "тихий тріск печі",
+      "transition": "cut"
+    },
+    {
+      "id": "s6",
+      "beat_id": "b4",
+      "start_s": 14.11,
+      "length_s": 3.68,
+      "size": "medium",
+      "angle": "low",
+      "move": "push_in",
+      "frame": [
+        {
+          "who": "stepan",
+          "where": "center"
+        }
+      ],
+      "action": "Степан біля печі сміється й махає чортові: сип ще; наприкінці задоволено плескає себе по коліну.",
+      "line_ids": [
+        "l5"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s7",
+      "beat_id": "b5",
+      "start_s": 17.79,
+      "length_s": 2.72,
+      "size": "insert",
+      "angle": "eye",
+      "move": "static",
+      "frame": [
+        {
+          "who": "narrator",
+          "where": "off_screen"
+        }
+      ],
+      "action": "У печі пачка рублів скручується й рівно горить; поруч на долівці стоїть розв'язаний чортів мішок, повний пачок.",
+      "line_ids": [
+        "l6"
+      ],
+      "sound": "урочистий акорд над тріском полум'я",
+      "transition": "smash_cut"
+    },
+    {
+      "id": "s8",
+      "beat_id": "b5",
+      "start_s": 20.51,
+      "length_s": 1.5,
+      "size": "medium_close",
+      "angle": "eye",
+      "move": "static",
+      "frame": [
+        {
+          "who": "stepan",
+          "where": "center"
+        },
+        {
+          "who": "narrator",
+          "where": "off_screen"
+        }
+      ],
+      "action": "Степан навпочіпки біля печі бере з чортового мішка нову пачку й кидає в огонь; полум'я спалахує, той самий кадр, що й на початку.",
+      "action_ids": [
+        "a6"
+      ],
+      "sound": "тріск полум'я, спалах на пачці",
+      "transition": "match_cut"
+    }
+  ]
+}

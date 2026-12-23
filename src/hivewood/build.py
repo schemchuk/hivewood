@@ -11,7 +11,8 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
    director T17);
 3. `assembly sfx` makes the reel's sounds not made yet (T73, T75: all from ElevenLabs);
 4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
-   its music bed (T73); neither ever fails the build: a fallback sound, or no music;
+   its music bed (T73): no bed, no music, the build goes on; a plan sound that spells no id
+   or was not made stops it by name (T82: stage `sounds`);
 5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
 Any failure on that path is a `StageError` naming the stage; `make` then logs it, keeps the
@@ -66,10 +67,12 @@ RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait incl
 LONG_DIRECT_TIMEOUT = 3600  # the Sunday episode (T68): a plan of 4-6 minutes in parts
 LONG_RENDER_TIMEOUT = 7200
 TAIL = 400  # characters of a reason kept
+SOUNDS_ROOM = 280  # characters of the sounds stage's reason: the preview shows 300 (T82)
 
 
 class StageError(Exception):
-    """One stage of the assembly path failed: `stage` is beats, director, assets or assembly."""
+    """One stage of the assembly path failed: `stage` is beats, director, sounds, assets or
+    assembly."""
 
     def __init__(self, stage: str, reason: str, blocked: str = "") -> None:
         self.stage = stage
@@ -247,11 +250,14 @@ def through_assembly(
     else:
         direct(root, script, plan, caps, style)
     off_screen(plan)  # the narrator is heard, never drawn (T78)
-    # T73, T75: every sound of the reel from ElevenLabs by its quota (never fails)
+    # T73, T75: every sound of the reel from ElevenLabs by its quota
     eleven_sounds(engine, root, plan, episode)
+    unplayable = unplayable_sounds(root, plan)  # T82: stop by name, not a log line
+    if unplayable:
+        raise StageError("sounds", unplayable)
 
     try:
-        yaml_path, lost = assets_mod.write(root, episode_path, plan, style)
+        yaml_path, _ = assets_mod.write(root, episode_path, plan, style)
     except assets_mod.AssetsError as e:
         raise StageError("assets", "; ".join(e.problems)) from None
     except Exception as e:
@@ -264,8 +270,6 @@ def through_assembly(
         unwalked = assets_mod.unwalked(plan_doc, list(dict.fromkeys(movers)))
         if unwalked:
             log.warning("%s: the plan never walks %s", episode["id"], ", ".join(unwalked))
-    if lost:
-        log.warning("%s: plan sounds that fit none of ours: %s", episode["id"], ", ".join(lost))
 
     eleven.add_music(engine, root, plan, yaml_path)  # T73: the bed, or no music
 
@@ -301,6 +305,50 @@ def eleven_sounds(engine: object, root: Path, plan: Path, episode: dict) -> None
         log.warning("ElevenLabs sounds skipped: %s", e)
         return
     eleven.make_sounds(engine, root, sounds)
+
+
+def unplayable_sounds(root: Path, plan: Path) -> str:
+    """The plan's shot sounds assembly could not play, by name (T82); empty: all are there.
+    A text spells no id when it has no a-z or 0-9 (assembly's `sound_id`: Ukrainian words give
+    ''), or ElevenLabs did not make it into `generated/sfx/`."""
+    from hivewood import eleven
+    from hivewood.assets import plan_sounds, sound_id
+
+    try:
+        doc = json.loads(plan.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return f"plan unreadable ({type(e).__name__}: {e})"
+    no_id, unmade = [], []
+    for text in plan_sounds(doc):
+        key = sound_id(text)
+        if not key:
+            no_id.append(repr(text))
+        elif eleven.made(root, key) is None:
+            unmade.append(key)
+    parts = [
+        (head, names)
+        for head, names in (
+            ("plan sounds with no id (not English words): ", no_id),
+            ("plan sounds ElevenLabs did not make: ", unmade),
+        )
+        if names
+    ]
+    if not parts:
+        return ""
+    for head, names in parts:  # the whole list in the log; the reason must fit the preview
+        log.warning("%s%s", head, ", ".join(names))
+    room = SOUNDS_ROOM // len(parts)
+    return "; ".join(_named(head, names, room) for head, names in parts)
+
+
+def _named(head: str, names: list[str], room: int) -> str:
+    """`head` and as many `names` as fit in `room` characters, then "+N more"."""
+    said = head + names[0]
+    for i, name in enumerate(names[1:], 1):
+        if len(said) + len(name) + 2 > room:
+            return f"{said} +{len(names) - i} more"
+        said += ", " + name
+    return said
 
 
 def place_shots(plan: Path, script: Path, episode: dict) -> None:

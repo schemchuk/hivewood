@@ -294,3 +294,72 @@ def test_music_comes_before_the_render(root):
     )
     assert failed is None and video.read_bytes() == b"assembly video"
     assert [c[0][0] for c in engine.calls] == ["music", "render"]  # no plan sound: no sfx
+
+
+# T82: the real plan of 025 (the director before its T29 gave shot sounds in Ukrainian).
+PLAN_025 = REPO / "tests" / "fixtures" / "director" / "shotplan.025.json"
+
+
+def planned(monkeypatch, plan_doc):
+    """The director's plan is `plan_doc`, written where `direct` would write it."""
+
+    def direct(root_, script, plan, caps, style=None, *rest):
+        plan.write_text(json.dumps(plan_doc, ensure_ascii=False), "utf-8")
+
+    monkeypatch.setattr(build, "direct", direct)
+
+
+def test_the_real_025_plan_stops_at_sounds_by_name(root, monkeypatch, caplog):
+    doc = json.loads(PLAN_025.read_text("utf-8"))
+    texts = assets.plan_sounds(doc)
+    assert texts and all(assets.sound_id(t) == "" for t in texts)  # the case of 023-025
+    planned(monkeypatch, doc)
+    engine, calls = Engine(), []
+    with caplog.at_level(logging.WARNING, logger="hivewood.build"):
+        video, failed = build.make(
+            root, episode(root), "assembly", lambda: None, engine, own_render(calls)
+        )
+    assert failed.stage == "sounds" and "no id" in failed.reason
+    for text in texts:
+        assert repr(text) in failed.reason  # each one named, none cut off
+    assert [c[0][0] for c in engine.calls] == []  # no sfx call for no id, no render
+    assert len(calls) == 1 and video.read_bytes() == b"own video"
+    assert build.fallback_note(root, ID).startswith("⚠️ assembly не зібрав відео (sounds:")
+    assert "fit none of ours" not in caplog.text
+
+
+def test_a_plan_sound_not_made_stops_at_sounds(root, monkeypatch):
+    planned(monkeypatch, {"shots": [{"id": "s1", "sound": "door creaks open"}]})
+    engine = Engine()  # its sfx makes nothing, as with no quota
+    _, failed = build.make(root, episode(root), "assembly", lambda: None, engine, own_render([]))
+    assert failed.stage == "sounds" and "did not make: door-creaks-open" in failed.reason
+    assert [c[0][0] for c in engine.calls] == ["sfx"]  # asked for, then stopped before render
+
+
+def test_made_plan_sounds_go_on_to_the_render(root, monkeypatch):
+    planned(monkeypatch, {"shots": [{"id": "s1", "sound": "door creaks open"}]})
+    sfx = root / "generated" / "sfx"
+    sfx.mkdir(parents=True)
+    (sfx / "door-creaks-open.wav").write_bytes(b"RIFF")
+    (sfx / "door-creaks-open.gen.json").write_text("{}")
+    engine = Engine()
+    video, failed = build.make(
+        root, episode(root), "assembly", lambda: None, engine, own_render([])
+    )
+    assert failed is None and video.read_bytes() == b"assembly video"
+    assert [c[0][0] for c in engine.calls] == ["render"]  # made already: no sfx call
+
+
+def test_many_bad_sounds_still_fit_the_preview(root, monkeypatch, caplog):
+    shots = [{"id": f"s{i}", "sound": f"тріск номер {'і' * i} у печі"} for i in range(1, 16)]
+    shots.append({"id": "s99", "sound": "door creaks open"})
+    planned(monkeypatch, {"shots": shots})
+    with caplog.at_level(logging.WARNING, logger="hivewood.build"):
+        _, failed = build.make(
+            root, episode(root), "assembly", lambda: None, Engine(), own_render([])
+        )
+    assert failed.reason.startswith("plan sounds with no id") and "more" in failed.reason
+    assert "did not make: door-creaks-open" in failed.reason
+    note = build.fallback_note(root, ID)
+    assert "no id" in note and "door-creaks-open" in note  # both kinds reach the preview
+    assert all(repr(s["sound"]) in caplog.text for s in shots[:-1])  # the log has them all

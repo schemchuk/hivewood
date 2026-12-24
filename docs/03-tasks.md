@@ -1263,3 +1263,14 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   dropped. The preview's first line names the new place or the failure (`out/<id>/place.note.txt`).
   Weights: `places` extra (diffusers, transformers, accelerate), ~4.5 GB in the HF cache.
 
+
+### T86 — Степан in a grey coverall with a moustache (his word 2026-12-24) · size S · **built**
+- His word: Степан could not be told from Опанас (both had goggles and a white shirt). Степан
+  now wears a grey coverall (collar, buttons, chest pocket with a pencil, belt) and a dark
+  moustache, goggles kept; `tools/drawn_humans.py` `stepan()`, then `tools/drawn_knees.py`.
+  Rig and part ids are unchanged.
+- Guests of his build (T81) are repainted from his old look, frozen in
+  `art/drawn/bases/stepan*.svg` (`guests.BASE_ART`), so guests do not wear his coverall.
+- **Tests:** Степан's art has the grey cloth and moustache and no white shirt; the base keeps
+  shirt and apron; every guest test passes on the base. Also fixed: the places test made an
+  episode 026 that now exists for real.

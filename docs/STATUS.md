@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T86 built (his word 2026-12-24):** Степан wears a grey coverall and a dark moustache, so he
+  is not taken for Опанас. Guests of his build are repainted from his old look, frozen in
+  `art/drawn/bases/`. Next: his eye on the next reel with Степан.
+
 - **T85 built (his button 2026-12-23, F38):** a new place drawn by need. A script may give one
   `new_place` (`key`, `name`, `look` in English, `instead`: a listed place to fall back to) with
   `scene` set to the key. The cycle draws it first, before the voices, in a niced child process

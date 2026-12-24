@@ -108,7 +108,7 @@ def test_a_guest_builds_and_passes_the_pose_check(root):
 def test_the_guest_wears_its_own_colours_hat_and_beard(root):
     guest = guests.collect(root, _episode(MYTAR, "mytar"))
     front = (root / guest.svg()).read_text(encoding="utf-8")
-    stepan = (root / "art/drawn/heroes/stepan.svg").read_text(encoding="utf-8")
+    stepan = (root / "art/drawn/bases/stepan.svg").read_text(encoding="utf-8")
     assert 'id="mytar"' in front and "<title>митар" in front
     assert guests.COLOURS[MYTAR["over"]][0] in front  # the apron is the guest's
     assert "#8a5a3a" not in front and "#2e3b3b" not in front  # none of Степан's cloth
@@ -122,7 +122,7 @@ def test_a_guest_has_a_face_of_its_own(root):
     kum |= {"eyes": "big", "mark": "glasses", "hat": "none", "beard": "none"}
     a = guests.collect(root, _episode(MYTAR, "mytar"))
     b = guests.collect(root, _episode(kum, "kum_ivan"))
-    stepan = (root / "art/drawn/heroes/stepan.svg").read_text(encoding="utf-8")
+    stepan = (root / "art/drawn/bases/stepan.svg").read_text(encoding="utf-8")
     for view in ("front", "side"):
         fa = (root / a.svg(view)).read_text(encoding="utf-8")
         fb = (root / b.svg(view)).read_text(encoding="utf-8")
@@ -155,7 +155,7 @@ def test_a_guest_of_stepans_build_never_wears_his_goggles(root):
         head = re.search(r'<g id="head".*?\n</g>', svg, re.S).group(0)
         assert "#b08a3a" not in head and "#7da1a0" not in head
         assert "Q150 66" not in head and "Q150 92 181 80" not in head
-    stepan = (root / "art/drawn/heroes/stepan.svg").read_text(encoding="utf-8")
+    stepan = (root / "art/drawn/bases/stepan.svg").read_text(encoding="utf-8")
     assert "#7da1a0" in stepan  # Степан keeps his own
 
 
@@ -315,3 +315,15 @@ def test_our_own_render_draws_the_guest_in_its_own_art(tmp_path):
     assert (
         (public / "guest-paraska-side.svg").read_text(encoding="utf-8").count('id="paraska-side"')
     )
+
+
+def test_stepan_wears_his_coverall_and_guests_keep_the_old_base():
+    """His word 2026-12-24: a grey coverall and a moustache, never again taken for Опанас."""
+    for suffix in guests.SUFFIX.values():
+        hero = (ROOT / f"art/drawn/heroes/stepan{suffix}.svg").read_text(encoding="utf-8")
+        base = (ROOT / f"art/drawn/bases/stepan{suffix}.svg").read_text(encoding="utf-8")
+        assert "#8a9096" in hero and "#f7f4ee" not in hero  # grey cloth, no white shirt
+        assert "#8a5a3a" in base and "#f7f4ee" in base  # the guests' base keeps shirt and apron
+    for view in ("", "-side"):
+        hero = (ROOT / f"art/drawn/heroes/stepan{view}.svg").read_text(encoding="utf-8")
+        assert "#5c4630" in hero  # the moustache

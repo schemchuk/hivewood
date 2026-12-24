@@ -275,10 +275,15 @@ def svg(key: str, view: str, title: str, note: str, body: str) -> str:
 
 # ---- Степан ---------------------------------------------------------------------------------
 
-S_CLOTH, S_CLOTH_SHADE = "#2e3b3b", "#222c2c"  # dark trousers
+# His word 2026-12-24: a grey coverall and a moustache, so Степан is never taken for Опанас
+# (both wore goggles and a white shirt). The old look (shirt and apron) stays the base of the
+# guests of his build: art/drawn/bases/stepan*.svg, frozen, read by hivewood.guest_art.
+S_CLOTH, S_CLOTH_SHADE = "#8a9096", "#6c7278"  # the grey coverall
+S_CLOTH_BACK = "#7c8288"  # its far leg and far sleeve
+S_SEAM = "#5a6066"
 S_BOOT, S_BOOT_SHADE = "#7a4a2e", "#5c3720"
 S_HAIR = "#7a6548"
-S_ORN = "#6f82a0"  # grey-blue ornament
+S_TACHE = "#5c4630"  # the moustache, darker than his hair
 
 
 def stepan(view: str) -> str:
@@ -299,7 +304,7 @@ def stepan(view: str) -> str:
         150 - s["hx"] if view != "side" else SIDE_X[1],
         -1 if view == "front" else (1 if view == "side" else 0),
         side=view == "side",
-        cloth="#273232" if view == "side" else S_CLOTH,
+        cloth=S_CLOTH_BACK if view == "side" else S_CLOTH,
         cloth_shade=S_CLOTH_SHADE,
         boot="#6a3f27" if view == "side" else S_BOOT,
         boot_shade=S_BOOT_SHADE,
@@ -307,46 +312,52 @@ def stepan(view: str) -> str:
     ax = lambda w: arm(
         "stepan",
         w,
-        sleeve=WHITE if w == "front" else WHITE_SHADE,
-        shade=WHITE_SHADE,
-        cuff=S_ORN,
+        sleeve=S_CLOTH if w == "front" else S_CLOTH_BACK,
+        shade=S_CLOTH_SHADE,
+        cuff=S_SEAM,
         hand=SKIN if w == "front" else SKIN_SHADE,
         puff=2,
         view=view,
     )  # noqa: E731
-    pocket = f'<path d="M{{x}} 232 L{{x2}} 232 L{{x2}} 262 Q{{xm}} 268 {{x}} 262 Z" fill="{LEATHER_SHADE}" stroke-width="2"/>'
+    belt = lambda x0, w: (  # noqa: E731
+        f'<rect x="{f(x0)}" y="254" width="{f(w)}" height="10" fill="{S_SEAM}" stroke-width="2"/>'
+    )
     if view == "front":
         torso = (
             f'<rect x="{f(cx - 10)}" y="144" width="20" height="26" fill="{SKIN_SHADE}"/>'
-            f'<path d="M112 172 Q150 160 188 172 L187 272 L113 272 Z" fill="{WHITE}"/>'
-            f'<path d="M136 166 Q150 186 164 166" fill="none" stroke="{S_ORN}" stroke-width="3"/>'
-            f'<path d="M142 168 L150 186 L158 168" fill="{WHITE_SHADE}" stroke-width="1.5"/>'
-            # the leather apron: bib, straps over the shoulders, two pockets with tools
-            f'<path d="M128 196 L172 196 L180 276 L180 298 L120 298 L120 276 Z" fill="{LEATHER}"/>'
-            f'<path d="M128 196 L121 172 M172 196 L179 172" fill="none" stroke="{LEATHER_SHADE}" stroke-width="5"/>'
-            f'<path d="M126 242 L148 242 L148 272 Q137 278 126 272 Z M152 242 L174 242 L174 272 Q163 278 152 272 Z" fill="{LEATHER_SHADE}" stroke-width="2"/>'
-            f'<path d="M134 232 L134 252 M130 232 L138 232" fill="none" stroke="#8d8d8b" stroke-width="4"/>'
-            f'<rect x="162" y="228" width="7" height="26" rx="2" fill="#d4b24a" stroke-width="1.5"/>'
-            f'<path d="M126 276 L174 276" fill="none" stroke-width="1.5" stroke="{LEATHER_SHADE}"/>'
+            f'<path d="M112 172 Q150 160 188 172 L187 280 L113 280 Z" fill="{S_CLOTH}"/>'
+            # the collar: a V of skin and two grey points
+            f'<path d="M138 166 L150 188 L162 166 Z" fill="{SKIN_SHADE}" stroke-width="1.5"/>'
+            f'<path d="M136 164 L150 188 L140 194 L126 170 Z M164 164 L150 188 L160 194 L174 170 Z" fill="{S_CLOTH}" stroke-width="2"/>'
+            # the placket with buttons down to the crotch
+            f'<path d="M150 190 L150 278" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
+            + "".join(f'<circle cx="150" cy="{y}" r="2.5" fill="{S_SEAM}" stroke="none"/>' for y in (204, 226, 244))
+            # a chest pocket with a pencil, the belt with a buckle
+            + f'<rect x="164" y="198" width="7" height="14" rx="2" fill="#d4b24a" stroke-width="1.5"/>'
+            f'<path d="M158 206 L180 206 L180 228 L158 228 Z" fill="{S_CLOTH_SHADE}" stroke-width="2"/>'
+            f'<path d="M157 204 L181 204 L181 212 L169 215 L157 212 Z" fill="{S_CLOTH}" stroke-width="2"/>'
+            + belt(113, 74)
+            + f'<rect x="143" y="252" width="14" height="14" rx="2" fill="#c9b27a" stroke-width="2"/>'
+            f'<path d="M150 266 L150 278" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
         )
     elif view == "side":
         torso = (
             f'<rect x="{f(142)}" y="142" width="20" height="28" fill="{SKIN_SHADE}"/>'
-            f'<path d="M124 172 Q150 160 176 170 Q182 176 181 200 L180 272 L120 272 Q118 220 124 172 Z" fill="{WHITE}"/>'
-            f'<path d="M166 166 Q176 170 180 182" fill="none" stroke="{S_ORN}" stroke-width="3"/>'
-            f'<path d="M168 192 L182 198 L182 290 L124 296 L122 200 Z" fill="{LEATHER}"/>'
-            f'<path d="M128 200 L126 172" fill="none" stroke="{LEATHER_SHADE}" stroke-width="5"/>'
-            f'<path d="M158 244 L180 244 L180 274 Q169 280 158 274 Z" fill="{LEATHER_SHADE}" stroke-width="2"/>'
-            f'<path d="M166 236 L166 256 M162 236 L170 236" fill="none" stroke="#8d8d8b" stroke-width="4"/>'
+            f'<path d="M124 172 Q150 160 176 170 Q182 176 181 200 L180 280 L120 280 Q118 220 124 172 Z" fill="{S_CLOTH}"/>'
+            f'<path d="M160 164 L178 172 L170 186 Z" fill="{S_CLOTH}" stroke-width="2"/>'
+            f'<path d="M177 188 L178 276" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
+            f'<rect x="162" y="192" width="6" height="12" rx="2" fill="#d4b24a" stroke-width="1.5"/>'
+            f'<path d="M156 200 L176 200 L176 222 L156 222 Z" fill="{S_CLOTH_SHADE}" stroke-width="2"/>'
+            + belt(120, 61)
         )
     else:
         torso = (
             f'<rect x="{f(cx - 10)}" y="144" width="20" height="26" fill="{SKIN_SHADE}"/>'
-            f'<path d="M112 172 Q150 160 188 172 L187 272 L113 272 Z" fill="{WHITE}"/>'
-            f'<path d="M122 172 L128 214 M178 172 L172 214" fill="none" stroke="{LEATHER_SHADE}" stroke-width="5"/>'
-            f'<path d="M114 258 L186 258" fill="none" stroke="{LEATHER}" stroke-width="8"/>'
-            f'<path d="M136 258 Q150 268 164 258 L170 300 L130 300 Z" fill="{LEATHER}"/>'
-            f'<path d="M126 262 L112 296 M174 262 L188 296" fill="none" stroke="{LEATHER_SHADE}" stroke-width="4"/>'
+            f'<path d="M112 172 Q150 160 188 172 L187 280 L113 280 Z" fill="{S_CLOTH}"/>'
+            f'<path d="M132 166 Q150 178 168 166" fill="none" stroke="{S_SEAM}" stroke-width="5"/>'
+            f'<path d="M114 198 Q150 206 186 198" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
+            + belt(113, 74)
+            + f'<path d="M150 264 L150 280" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
         )
     hair = S_HAIR
     goggles = (
@@ -365,6 +376,7 @@ def stepan(view: str) -> str:
             + eyes_front(150, 104, 14)
             + f'<path d="M150 106 Q156 120 151 124 Q146 124 144 121" fill="{SKIN_SHADE}" stroke-width="1.5"/>'
             + mouths(150, 134)
+            + f'<path d="M150 123 Q140 118 131 124 Q126 132 134 132 Q143 131 150 127 Q157 131 166 132 Q174 132 169 124 Q160 118 150 123 Z" fill="{S_TACHE}" stroke-width="2"/>'
             + goggles
         )
         head = f'<g id="head" {ST}>\n  {head}\n</g>\n'
@@ -378,6 +390,7 @@ def stepan(view: str) -> str:
             f'<g id="eyes-closed" style="display:none" fill="none" stroke-width="3"><path d="M168 103 Q175 109 182 103"/></g>\n  '
             f'<path d="M164 92 Q174 87 184 92" fill="none" stroke="{hair}" stroke-width="4"/>'
             + side_mouth(182, 135)
+            + f'<path d="M190 124 Q197 127 196 132 Q190 135 180 132 Q172 132 168 127 Q176 121 190 124 Z" fill="{S_TACHE}" stroke-width="2"/>'
             + f'<path d="M122 78 Q154 66 188 80" fill="none" stroke="{LEATHER}" stroke-width="9"/><path d="M122 78 Q154 66 188 80" fill="none" stroke-width="1.5"/>'
             f'<ellipse cx="170" cy="72" rx="11" ry="13" fill="#b08a3a"/><ellipse cx="172" cy="72" rx="6" ry="8" fill="#7da1a0" stroke-width="1.5"/>'
         )
@@ -392,9 +405,9 @@ def stepan(view: str) -> str:
         )
         head = f'<g id="head" {ST}>\n  {head}\n</g>\n'
     note = {
-        "front": "Redrawn over his sheet (art/reference/heroes/stepan.jpg): goggles on tousled brown hair, white shirt with a grey-blue ornament, leather apron with tools, dark trousers, brown boots.",
+        "front": "Redrawn over his sheet (art/reference/heroes/stepan.jpg), then by his word 2026-12-24: goggles on tousled brown hair, a dark moustache, a grey coverall with a chest pocket and a belt, brown boots.",
         "side": "The side view of stepan.svg over his side profile; looks right, mirrored to walk left.",
-        "back": "The back view of stepan.svg over his rear view: the goggle strap, the apron strings.",
+        "back": "The back view of stepan.svg over his rear view: the goggle strap, the coverall's yoke and belt.",
     }[view]
     out = (
         group("leg-back", legb)

@@ -73,6 +73,9 @@ def test_validate_checks_episodes_from_the_rule_on(tmp_path, capsys):
         shutil.copytree(REPO / part, tmp_path / part)
     shutil.copy(REPO / "tests/fixtures/growth.yaml", tmp_path / "growth.yaml")
     (tmp_path / "art").symlink_to(REPO / "art")  # the drawn style reads its art
+    for later in (tmp_path / "episodes").glob("*"):  # the real 026 and on came after this test
+        if later.name[:3].isdigit() and later.name > "026":
+            shutil.rmtree(later)
     old = tmp_path / "episodes" / "025-20261223"
     assert main(["validate", str(old), "--root", str(tmp_path)]) == 0  # 023-025 in the хата
     episode = yaml.safe_load((old / "episode.yaml").read_text(encoding="utf-8"))

@@ -28,6 +28,9 @@ from hivewood import guest_art
 JAR = Path("characters/guests.yaml")
 ART = Path("art/drawn/guests")
 HEROES_ART = Path("art/drawn/heroes")
+# The villager art a guest is repainted from. Степан got a grey coverall and a moustache of his
+# own (his word 2026-12-24); his old shirt and apron stay frozen as the base of his build.
+BASE_ART = {"stepan": Path("art/drawn/bases"), "odarka": HEROES_ART}
 VIEWS = ("front", "side", "back")
 SUFFIX = {"front": "", "side": "-side", "back": "-back"}
 KEY = re.compile(r"^[a-z][a-z0-9_]{1,23}$")

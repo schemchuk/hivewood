@@ -372,10 +372,10 @@ def drop_gear(svg: str, base: str) -> str:
 
 def art(root: Path, guest: Guest, view: str) -> str:
     """The guest's SVG of one view, from its villager's art."""
-    from hivewood.guests import CLOTHES, COLOURS, HAIR, HEROES_ART, SKIN, SLOTS, SUFFIX, GuestError
+    from hivewood.guests import BASE_ART, CLOTHES, COLOURS, HAIR, SKIN, SLOTS, SUFFIX, GuestError
 
     base = guest.base
-    src = (root / HEROES_ART / f"{base}{SUFFIX[view]}.svg").read_text(encoding="utf-8")
+    src = (root / BASE_ART[base] / f"{base}{SUFFIX[view]}.svg").read_text(encoding="utf-8")
     src = drop_gear(src, base)
     colours = {part: COLOURS[getattr(guest, part)] for part in CLOTHES}
     hair = HAIR[guest.hair]

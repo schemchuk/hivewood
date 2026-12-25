@@ -1349,3 +1349,14 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   finished video, after either renderer (`hivewood.outro`); a tag keeps a rebuild from adding it twice.
 - The 90 s limit holds for the whole video, so the script's part ends 4 s earlier; 62 s stays.
 - **Tests:** appended once, the clip's length matches the code, a missing clip fails.
+
+### T94 — A failed release does not lose the reel (his word 2026-12-25, F16) · size S · **built**
+- 027 did not release at 19:13: `gh release create` failed and its error was thrown away.
+- The upload is tried three times (pauses 10 and 30 s); `gh`'s error goes to the journal.
+- A draft left by an interrupted upload is deleted and uploaded again: postpilot never sees a
+  draft, so it no longer counts as released.
+- An approved reel not released on its day goes out on the next one, at the first tick.
+- A release failure no longer stops the rest of the cycle; he hears of it on the third failed
+  tick in a row, not the first.
+- **Tests:** retry keeps the error, three uploads at most, a draft is replaced, yesterday's
+  reel goes out and an older one does not, one alert on the third failure.

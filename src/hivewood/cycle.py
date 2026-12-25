@@ -15,6 +15,7 @@ from hivewood.bot import BotController
 from hivewood.episode import EPISODE_FILE, fit_poses
 
 BERLIN = ZoneInfo("Europe/Berlin")
+RELEASE_ALERT_AFTER = 3  # failed ticks, about half an hour
 IDEAS_DIR = Path("ideas")
 EPISODES_DIR = Path("episodes")
 RESEARCH_DIR = Path("research")
@@ -36,6 +37,8 @@ class DailyCycle:
         try:
             release = self._release_time()
             self._rejections(current)
+            # Every tick: today's reel from its slot on, yesterday's unreleased one at once (T94).
+            self._release(current, release)
             if current.time() >= dt.time(6):
                 self._monitor(current)
             if current.time() >= dt.time(6, 30):
@@ -49,10 +52,8 @@ class DailyCycle:
                         self._build(episode)
                     if current.time() >= dt.time(8):
                         self._preview(episode)
-            if current.time() >= release:
-                self._release(current, release)
-                if current.weekday() == 5:  # Saturday: the Sunday episode (T68)
-                    self._sunday(current)
+            if current.time() >= release and current.weekday() == 5:
+                self._sunday(current)  # Saturday: the Sunday episode (T68)
         except CycleError as exc:
             # The alert names only the stage; the cause and its traceback go to the local
             # journal, so the next stop is read there instead of being re-run by hand (T31).
@@ -443,7 +444,9 @@ class DailyCycle:
                 episode = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
             except (OSError, yaml.YAMLError):
                 continue
-            if episode.get("date") != now.date():
+            day = episode.get("date")
+            due = day == now.date() and now.time() >= at
+            if not due and day != now.date() - dt.timedelta(days=1):
                 continue
             # A pose the hero cannot take (a check newer than the approval) is fitted, not a stop.
             if fitted := fit_poses(path, self.root):
@@ -451,7 +454,7 @@ class DailyCycle:
                 self._commit([path], f"fit poses {episode_id}")
             # A slot missed by more than the hour `prepare` allows (the machine or network was
             # down) is released now: late beats a cycle that stops on it every tick.
-            slot = dt.datetime.combine(now.date(), at, BERLIN)
+            slot = dt.datetime.combine(day, at, BERLIN)
             release_at = max(slot, now.astimezone(BERLIN).replace(microsecond=0)).isoformat()
             try:
                 plan = prepare(
@@ -461,12 +464,32 @@ class DailyCycle:
                 send_copy(plan, self.root)
             except ReleaseError as exc:
                 if "already exists" not in str(exc):
-                    raise CycleError(f"release failed ({type(exc).__name__})") from None
+                    self._release_failed(episode_id, exc)
+                    continue  # tried again on the next tick; the rest of the cycle goes on
                 tag = f"reel/{episode_id}"
+            self._failures(episode_id).unlink(missing_ok=True)
             self.bot.store.released(episode_id, tag)
             self.bot.telegram.send_message(
                 self.bot.owner_id, f"🚀 {episode_id}: передано у postpilot."
             )
+
+    def _failures(self, episode_id: str) -> Path:
+        return self.root / "work/telegram" / f"release-failed-{episode_id}"
+
+    def _release_failed(self, episode_id: str, exc: Exception) -> None:
+        """Count the failed ticks; he hears once, when a retry is clearly not enough (T94)."""
+        log.error("%s: release failed: %s", episode_id, exc)
+        marker = self._failures(episode_id)
+        count = int(marker.read_text(encoding="utf-8")) if marker.is_file() else 0
+        count += 1
+        if count == RELEASE_ALERT_AFTER:
+            self.bot.telegram.send_message(
+                self.bot.owner_id,
+                f"⚠️ {episode_id} не випускається вже {count} рази поспіль. Пробую далі кожні "
+                "15 хвилин.\nПричина: journalctl --user -u hivewood -n 80",
+            )
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(str(count), encoding="utf-8")
 
     def _episode_for(self, day: dt.date) -> Path | None:
         for path in sorted((self.root / EPISODES_DIR).glob(f"*/{EPISODE_FILE}")):

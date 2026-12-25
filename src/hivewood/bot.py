@@ -26,6 +26,10 @@ log = logging.getLogger("hivewood.bot")
 QUEUE_FILE = Path("queue.yaml")
 OFFSET_FILE = Path("work/telegram/offset")
 NOTE_DIR = Path("work/queue-notes")
+LOOSE_NOTES = "loose.txt"  # his messages that answer no video
+LOOSE_ANSWER = (
+    "Записав, але з роликом нічого не роблю. Щоб відхилити ролик, відповідай прямо на його відео."
+)
 REPORT_DATE = Path("work/telegram/daily-report-date")
 WEEKLY_NOTE_WEEK = Path("work/telegram/weekly-note-week")
 CHANNEL_ALERT_DATE = Path("work/telegram/channel-alert-date")
@@ -468,6 +472,14 @@ class BotController:
             item = awaiting[0]  # the note as the next message, not only as a reply
         if item is not None:
             self._reject(item, note)
+            return
+        # T92: words that answer no video were dropped in silence; kept locally, and he is told
+        path = self.root / NOTE_DIR / LOOSE_NOTES
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with path.open("a", encoding="utf-8") as notes:
+            notes.write(f"{datetime.now(REPORT_TIMEZONE):%Y-%m-%d %H:%M} {note}\n")
+        os.chmod(path, 0o600)
+        self.telegram.send_message(self.owner_id, LOOSE_ANSWER)
 
     def _reject(self, item: dict[str, Any], note: str) -> None:
         """Keep the note locally, mark the episode rejected and take the buttons away."""

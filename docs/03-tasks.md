@@ -1334,3 +1334,12 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   `sendVideo` failed with `WriteTimeout`; by hand the same file took 52 s.
 - `telegram.UPLOAD_TIMEOUT`: videos and audio get 120 s per write and 180 s for the answer.
 - **Test:** the upload calls carry the long timeout, a text keeps the short one.
+
+### T92 — The preview looks like a phone video (his word 2026-12-25) · size S · **built**
+- Over about 10 MB Telegram reads no size from a bot's video and shows it as a square with no
+  frame. 027 (1080x1920, 20 MB) was the first reel that heavy; the file itself was right.
+- `telegram.video_shape`: `sendVideo` carries width, height, length and a 320 px frame.
+- His plain message to the bot, not a reply to the video, was dropped in silence. Now it is kept
+  in `work/queue-notes/loose.txt` and he is told how to reject; the reel's state is unchanged.
+- **Tests:** a tall reel goes with its size and a JPEG; a file ffmpeg cannot read still goes; a
+  plain message is kept and rejects nothing.

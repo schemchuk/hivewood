@@ -1,4 +1,5 @@
 import json
+import subprocess
 
 import httpx
 import pytest
@@ -143,3 +144,27 @@ def test_a_big_preview_may_stall_longer_than_a_text(tmp_path):
         bot.send_audio(OWNER, clip, "Проба голосу.")
         bot.send_message(OWNER, "Готово.")
     assert waits == {"sendVideo": 120.0, "sendAudio": 120.0, "sendMessage": 10.0}
+
+
+def test_a_tall_reel_goes_with_its_size_and_a_frame(tmp_path):
+    """T92: over about 10 MB Telegram reads no size itself and showed 027 as a square."""
+    seen = []
+
+    def fake(request: httpx.Request) -> httpx.Response:
+        seen.append(request.content)
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 33}})
+
+    reel = tmp_path / "video.mp4"
+    source = ["-f", "lavfi", "-i", "color=c=red:s=1080x1920:d=2:r=10"]
+    subprocess.run(["ffmpeg", "-v", "error", *source, str(reel)], check=True)
+    broken = tmp_path / "broken.mp4"
+    broken.write_bytes(b"MP4-DATA")
+    buttons = [[("Погодити", "approve:001"), ("Відхилити", "reject:001")]]
+    with Telegram(Config(TOKEN, OWNER), transport=httpx.MockTransport(fake)) as bot:
+        bot.send_video(OWNER, reel, "Погоджуєш ролик?", buttons)
+        bot.send_video(OWNER, broken, "Погоджуєш ролик?", buttons)
+    for name, value in {"width": "1080", "height": "1920", "duration": "2"}.items():
+        assert f'name="{name}"\r\n\r\n{value}\r\n'.encode() in seen[0]
+    frame = seen[0].split(b'name="thumbnail"')[1].split(b"\r\n\r\n", 1)[1]
+    assert frame.startswith(b"\xff\xd8")  # a JPEG
+    assert b'name="width"' not in seen[1] and b"MP4-DATA" in seen[1]  # still sent

@@ -152,6 +152,22 @@ def test_reject_requests_reply_and_keeps_note_out_of_git(tmp_path):
     assert state["note_file"].startswith("work/queue-notes/")
 
 
+def test_words_that_answer_no_video_are_kept_and_change_nothing(tmp_path):
+    """T92: his plain message was dropped in silence."""
+    init_repo(tmp_path)
+    telegram = FakeTelegram()
+    bot = BotController(tmp_path, telegram, OWNER)
+    bot.preview(Path("episodes") / EPISODE)
+
+    bot.handle(Update(12, "text", OWNER, OWNER, 53, text="Формат не для телефону"))
+
+    assert get_state(tmp_path)["state"] == "pending"
+    kept = tmp_path / "work/queue-notes/loose.txt"
+    assert kept.read_text(encoding="utf-8").endswith("Формат не для телефону\n")
+    assert kept.stat().st_mode & 0o777 == 0o600
+    assert "відповідай прямо на його відео" in telegram.messages[-1][1]
+
+
 def test_stranger_is_ignored(tmp_path):
     init_repo(tmp_path)
     telegram = FakeTelegram()

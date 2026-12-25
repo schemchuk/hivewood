@@ -267,3 +267,58 @@ def test_the_tick_builds_only_when_needed(tmp_path, monkeypatch):
     monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: True)
     cycle.tick(dt.datetime(2026, 12, 12, 9, 15, tzinfo=BERLIN))
     assert built == [episode]
+
+
+def approved(tmp_path, monkeypatch, day):
+    """One approved episode of `day`; returns the cycle and what got released."""
+    import yaml
+
+    from hivewood import release
+
+    episode = tmp_path / "episodes" / "027-20261225"
+    episode.mkdir(parents=True)
+    (episode / "episode.yaml").write_text(yaml.safe_dump({"date": day}), "utf-8")
+    released = []
+
+    class Queue(Store):
+        def all(self):
+            return [{"episode": "027-20261225", "state": "approved"}]
+
+        def released(self, episode_id, tag):
+            released.append(episode_id)
+
+    owner = Bot(tmp_path)
+    owner.store, owner.telegram, owner.owner_id = Queue(), Telegram(), 1
+    monkeypatch.setattr(release, "prepare", lambda *args, **kwargs: object())
+    monkeypatch.setattr(release, "publish", lambda plan: "reel/027-20261225")
+    monkeypatch.setattr(release, "send_copy", lambda plan, root: None)
+    return DailyCycle(owner), released
+
+
+@pytest.mark.parametrize(
+    ("day", "hour", "goes"),
+    [(25, 12, False), (25, 18, True), (24, 7, True), (23, 19, False)],
+)
+def test_yesterdays_unreleased_reel_still_goes_out(tmp_path, monkeypatch, day, hour, goes):
+    cycle, released = approved(tmp_path, monkeypatch, dt.date(2026, 12, day))
+    cycle._release(dt.datetime(2026, 12, 25, hour, 5, tzinfo=BERLIN), dt.time(18))
+    assert bool(released) is goes
+
+
+def test_he_hears_of_a_failing_release_only_on_the_third_try(tmp_path, monkeypatch):
+    from hivewood import release
+
+    cycle, released = approved(tmp_path, monkeypatch, dt.date(2026, 12, 25))
+
+    def broken(plan):
+        raise release.ReleaseError("GitHub release creation failed")
+
+    monkeypatch.setattr(release, "publish", broken)
+    now = dt.datetime(2026, 12, 25, 18, 5, tzinfo=BERLIN)
+    for tries in range(1, 6):
+        cycle._release(now, dt.time(18))
+        assert len(cycle.bot.telegram.sent) == (1 if tries >= 3 else 0)
+    monkeypatch.setattr(release, "publish", lambda plan: "reel/027-20261225")
+    cycle._release(now, dt.time(18))
+    assert released == ["027-20261225"]
+    assert not cycle._failures("027-20261225").exists()

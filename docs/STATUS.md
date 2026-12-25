@@ -4,6 +4,13 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T94 built (his word 2026-12-25, F16):** a failed release is retried (three uploads per tick,
+  every 15 min, into the next day), a leftover draft is replaced, `gh`'s error is in the journal,
+  and he is told on the third failed tick.
+- **Next, T95 (his word 2026-12-25: in a new window):** the bot is deaf while it releases or
+  builds, because ticks and his taps share one worker (`bot.run_service`); late button answers
+  fail with "query is too old". `repack.py` and `reply.py` also drop `gh`'s error.
+
 - **T91, T92 built:** a long reel is about 20 MB. Uploads to Telegram may stall for 120 s, not
   10, and carry the video's size and a frame, or Telegram shows a square. A plain message to the
   bot is kept in `work/queue-notes/loose.txt` and answered. 027 was rebuilt through assembly

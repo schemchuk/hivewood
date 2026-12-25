@@ -219,9 +219,8 @@ def test_release_waits_for_the_time_in_growth(root, monkeypatch):
     monkeypatch.setattr(cycle, "_monitor", lambda now: None)
     monkeypatch.setattr(cycle, "_write_episode", lambda now: None)
     monkeypatch.setattr(cycle, "_release", lambda now, at: released.append(at))
+    # every tick calls the release, which holds today's reel until the time it is given (T94)
     cycle.tick(dt.datetime(2026, 12, 5, 18, 0, tzinfo=BERLIN))
-    assert released == []
-    cycle.tick(dt.datetime(2026, 12, 5, 20, 15, tzinfo=BERLIN))
     assert released == [dt.time(20, 15)]
 
 

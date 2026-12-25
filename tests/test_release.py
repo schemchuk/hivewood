@@ -247,3 +247,50 @@ def test_a_failed_send_copy_is_logged_not_raised(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv(release.SEND_DIR, str(blocker / "send"))
     assert release.send_copy(send_plan(tmp_path), tmp_path) is None
     assert "send copy of reel/002-20261201 failed" in caplog.text
+
+
+class Gh:
+    """A fake `gh`: `creates` are the exit codes in turn, `draft` what `view` finds."""
+
+    def __init__(self, creates, draft=None):
+        self.creates, self.draft, self.calls = list(creates), draft, []
+
+    def __call__(self, command, **kwargs):
+        self.calls.append(command[2])
+        if command[2] == "view":
+            found = self.draft is not None
+            return subprocess.CompletedProcess(command, 0 if found else 1, self.draft or "", "")
+        if command[2] == "delete":
+            self.draft = None
+            return subprocess.CompletedProcess(command, 0, "", "")
+        return subprocess.CompletedProcess(command, self.creates.pop(0), "", "upload broke")
+
+
+def test_publish_tries_the_upload_again_and_keeps_the_error(tmp_path, caplog):
+    gh, pauses = Gh([1, 0]), []
+    plan = send_plan(tmp_path)
+    plan.cover.write_bytes(b"cover")
+
+    assert publish(plan, runner=gh, sleep=pauses.append) == plan.tag
+    assert gh.calls == ["view", "create", "view", "create"]
+    assert pauses == [release.RETRY_PAUSES[0]]
+    assert "upload broke" in caplog.text
+
+
+def test_publish_gives_up_after_three_uploads(tmp_path):
+    gh = Gh([1, 1, 1])
+    plan = send_plan(tmp_path)
+    plan.cover.write_bytes(b"cover")
+
+    with pytest.raises(ReleaseError, match="creation failed"):
+        publish(plan, runner=gh, sleep=lambda seconds: None)
+    assert gh.calls.count("create") == 3
+
+
+def test_publish_replaces_the_draft_of_an_unfinished_upload(tmp_path):
+    gh = Gh([0], draft="true\n")
+    plan = send_plan(tmp_path)
+    plan.cover.write_bytes(b"cover")
+
+    assert publish(plan, runner=gh) == plan.tag
+    assert gh.calls == ["view", "delete", "create"]

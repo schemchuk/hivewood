@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +36,7 @@ TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 SEND_DIR = "HIVEWOOD_SEND_DIR"
 SEND_SUFFIX = " - Facebook, Instagram.mp4"
+RETRY_PAUSES = (10, 30)  # seconds before the 2nd and 3rd upload (T94)
 log = logging.getLogger("hivewood.release")
 
 
@@ -184,18 +186,47 @@ def prepare(
     )
 
 
-def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
-    """Create one regular GitHub release; an existing tag is an idempotent refusal."""
+def _gh(runner: Runner, *args: str) -> subprocess.CompletedProcess[str]:
     try:
-        view = runner(
-            ["gh", "release", "view", plan.tag, "--repo", REPOSITORY],
+        return runner(
+            ["gh", "release", *args, "--repo", REPOSITORY],
             capture_output=True,
             text=True,
             check=False,
         )
     except OSError as exc:
         raise ReleaseError(f"GitHub CLI could not start ({type(exc).__name__})") from None
-    if view.returncode == 0:
+
+
+def _log_failure(command: str, tag: str, done: subprocess.CompletedProcess[str]) -> None:
+    error = (done.stderr or "").strip()[-1000:]
+    log.warning("gh release %s %s failed (exit %s): %s", command, tag, done.returncode, error)
+
+
+def _published(tag: str, runner: Runner) -> bool:
+    """Whether the release is out. A draft an interrupted upload left is deleted: postpilot
+    never sees a draft, so it must not count as published (T94)."""
+    view = _gh(runner, "view", tag, "--json", "isDraft", "--jq", ".isDraft")
+    if view.returncode != 0:
+        return False
+    if view.stdout.strip() != "true":
+        return True
+    log.warning("%s: deleting the draft of an unfinished upload", tag)
+    delete = _gh(runner, "delete", tag, "--yes")
+    if delete.returncode != 0:
+        _log_failure("delete", tag, delete)
+        raise ReleaseError(f"could not delete the unfinished draft of {tag}")
+    return False
+
+
+def publish(
+    plan: ReleasePlan,
+    *,
+    runner: Runner = subprocess.run,
+    sleep: Callable[[float], None] = time.sleep,
+) -> str:
+    """Create one regular GitHub release; an existing tag is an idempotent refusal."""
+    if _published(plan.tag, runner):
         raise ReleaseError(f"release {plan.tag} already exists; refusing to publish twice")
 
     with tempfile.TemporaryDirectory(prefix="hivewood-release-") as temp_name:
@@ -217,38 +248,34 @@ def publish(plan: ReleasePlan, *, runner: Runner = subprocess.run) -> str:
         if title and title != plan.tag.partition("/")[2] and len(title) <= MAX_TITLE_CHARS:
             (assets / "title_de.txt").write_text(title, encoding="utf-8")
             extra.append(str(assets / "title_de.txt"))
-        try:
-            create = runner(
-                [
-                    "gh",
-                    "release",
-                    "create",
-                    plan.tag,
-                    str(assets / "manifest.json"),
-                    str(assets / "video.mp4"),
-                    str(assets / "cover.png"),
-                    str(assets / "post_de.txt"),
-                    *ua,
-                    *extra,
-                    "--repo",
-                    REPOSITORY,
-                    "--title",
-                    plan.title,
-                    "--notes",
-                    f"Hivewood reel {plan.tag.partition('/')[2]}.",
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-        except OSError as exc:
-            raise ReleaseError(f"GitHub CLI could not start ({type(exc).__name__})") from None
-    if create.returncode != 0:
-        raise ReleaseError(
-            f"GitHub release creation failed (gh exit {create.returncode}); "
-            "check GitHub CLI authentication and repository access"
-        )
-    return plan.tag
+        command = [
+            "create",
+            plan.tag,
+            str(assets / "manifest.json"),
+            str(assets / "video.mp4"),
+            str(assets / "cover.png"),
+            str(assets / "post_de.txt"),
+            *ua,
+            *extra,
+            "--title",
+            plan.title,
+            "--notes",
+            f"Hivewood reel {plan.tag.partition('/')[2]}.",
+        ]
+        for pause in (*RETRY_PAUSES, None):
+            create = _gh(runner, *command)
+            if create.returncode == 0:
+                return plan.tag
+            _log_failure("create", plan.tag, create)
+            if pause is not None:
+                sleep(pause)
+            # The upload may have gone through although gh reported a failure.
+            if _published(plan.tag, runner):
+                return plan.tag
+    raise ReleaseError(
+        f"GitHub release creation failed (gh exit {create.returncode}); "
+        "the gh error is in the journal"
+    )
 
 
 def _send_dir(root: Path) -> Path | None:

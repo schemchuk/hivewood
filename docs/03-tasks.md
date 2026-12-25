@@ -1328,3 +1328,9 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   the reel's few per cent.
 - **Tests:** 027's numbers fit by tempo alone; 35 s and 115 s are refused, not squeezed; `fit`
   changes only `tempo`; a script of 30 s or 100 s goes back to the writer.
+
+### T91 — The preview of a long reel reaches him (his order 2026-12-25) · size XS · **built**
+- 027 is 88.6 s and 20 MB (the reels before it: 6-8 MB). The bot gave a stalled write 10 s, so
+  `sendVideo` failed with `WriteTimeout`; by hand the same file took 52 s.
+- `telegram.UPLOAD_TIMEOUT`: videos and audio get 120 s per write and 180 s for the answer.
+- **Test:** the upload calls carry the long timeout, a text keeps the short one.

@@ -59,7 +59,7 @@ def test_repo_file_is_valid_and_names_every_lever():
 
 def test_today_values_add_nothing_to_the_prompts():
     levers = growth.Growth(
-        release=dt.time(18), min_s=10, max_s=30, weights=TODAY["virality"]["weights"], bar=70
+        release=dt.time(18), min_s=62, max_s=90, weights=TODAY["virality"]["weights"], bar=70
     )
     assert levers.ideas_note() == "" and levers.script_note() == ""
 
@@ -76,7 +76,7 @@ def test_today_values_show_the_model_as_written(root):
         ({"release": {"time": "18.00"}}, "must be HH:MM"),
         ({"length": {"min_s": 5, "max_s": 30}}, "length.min_s must be"),
         ({"length": {"min_s": 30, "max_s": 20}}, "below length.max_s"),
-        ({"length": {"min_s": 10, "max_s": 90}}, "length.max_s must be"),
+        ({"length": {"min_s": 10, "max_s": 200}}, "length.max_s must be"),
         ({"virality": {"weights": TODAY["virality"]["weights"] | {"V2": 20}, "bar": 70}}, "105"),
         ({"virality": {"weights": TODAY["virality"]["weights"] | {"V1": 45}, "bar": 70}}, "0-40"),
         (

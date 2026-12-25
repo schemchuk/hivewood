@@ -41,7 +41,7 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
 - A **village micro-sitcom**: one scene, one situation, two or three heroes. The laugh grows out
   of who the heroes are (Ostap Vyshnia's warm village humour, Ilf and Petrov's schemer,
   Podervianskyi's deadpan), not from a retold anecdote.
-- **Length** 10-30 seconds; the first 1-2 seconds must stop the swipe; the ending feeds back into
+- **Length** 62-90 seconds (his pick 2026-12-25: TikTok pays only for videos over a minute); the first 1-2 seconds must stop the swipe; the ending feeds back into
   the beginning (a loop) wherever the story allows.
 - **Look**: simple, almost schematic 2D animation, flat colours, few moving parts. Recognisable
   heroes beat detailed drawing.
@@ -172,7 +172,9 @@ IDs are referenced by tasks and tests later.
 ### 5.3 Production
 - **F8** Heroes look the same in every episode (one design per hero, reused).
 - **F9** Each line is voiced by its hero's assigned voice; captions match the spoken words.
-- **F10** Episodes fit Shorts: vertical, 10-30 s (longer only by decision).
+- **F10** Episodes fit Shorts and TikTok: vertical, 62-90 s (his pick 2026-12-25: TikTok's
+  Creator Rewards count only videos over 1 minute; 62 s leaves a margin). `hivewood check`
+  refuses a video outside it before it is queued.
 - **F11** Every episode carries the platforms' AI/synthetic-content disclosure where the
   platform requires it.
 
@@ -245,8 +247,8 @@ voice, words, world or heroes (brain stays law there).
 
 - **F32** An off-screen **narrator** (his word 2026-12-21): one opening sentence that says who,
   where and what is going on; at most one bridge in the middle; one closing sentence. Its own
-  voice, heard as nobody in the cast; its lines get captions like the heroes'. The 10-30 s
-  limit stays.
+  voice, heard as nobody in the cast; its lines get captions like the heroes'. The length
+  limit of F10 holds.
 - **F33** **Heroes improvise** (his word 2026-12-21): a line serves a clear, interesting story
   first. His words and the folk library are seasoning, not a quota: Опанас says at least one
   line built on his words per reel, every other hero speaks freely; a saying goes in only

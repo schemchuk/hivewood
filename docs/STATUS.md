@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T87 built (his pick 2026-12-25, F10):** reels are 62-90 s, so TikTok's Creator Rewards
+  (videos over 1 minute) count them; timing and check refuse anything shorter. Episode 027
+  was written under the old 10-30 s. Next: watch the first long script (028): do the heroes
+  carry 65-80 s, does the Sunday episode still fit 4-6 min with longer moments.
+
 - **T86 built (his word 2026-12-24):** Степан wears a grey coverall and a dark moustache, so he
   is not taken for Опанас. Guests of his build are repainted from his old look, frozen in
   `art/drawn/bases/`. Next: his eye on the next reel with Степан.

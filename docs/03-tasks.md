@@ -1274,3 +1274,14 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
 - **Tests:** Степан's art has the grey cloth and moustache and no white shirt; the base keeps
   shirt and apron; every guest test passes on the base. Also fixed: the places test made an
   episode 026 that now exists for real.
+
+### T87 — Reels over a minute for TikTok (his pick 2026-12-25, F10) · size S · **built**
+- His word: the length must suit TikTok and be over 60 s. Checked: TikTok's Creator Rewards
+  Program counts only videos of at least 1 minute (US terms, 2026); a video of exactly 60 s
+  is borderline. His pick (button 2026-12-25): **62-90 s** (Shorts and Reels take up to 3 min).
+- `growth.yaml` `length` 62-90 (hard bounds now 8-180), `growth.TODAY_LENGTH` and spec F10
+  follow; `hivewood timing` refuses a timeline and `hivewood check` a video outside it, so a
+  short reel never reaches the queue. Script, rework and week prompts ask for 10-16 hero lines
+  and 65-80 s spoken.
+- **Tests:** a 61 s video fails `check` by `duration`, 70 s passes, 91 s fails; the repo's
+  growth file is valid; today's values add no note to the prompts.

@@ -13,7 +13,7 @@ needs_ffmpeg = pytest.mark.skipif(not FFMPEG, reason="needs ffmpeg and ffprobe")
 
 def good_info() -> dict:
     return {
-        "format": {"format_name": "mov,mp4,m4a,3gp,3g2,mj2", "duration": "16.75"},
+        "format": {"format_name": "mov,mp4,m4a,3gp,3g2,mj2", "duration": "70.4"},
         "streams": [
             {
                 "codec_type": "video",
@@ -46,8 +46,10 @@ def test_a_good_file_passes():
         ("frame rate", lambda i: i["streams"][0].update(avg_frame_rate="25/1")),
         ("audio codec", lambda i: i["streams"][1].update(codec_name="mp3")),
         ("sample rate", lambda i: i["streams"][1].update(sample_rate="44100")),
+        # TikTok pays only for videos over a minute; 62 s is the margin (F10, 2026-12-25)
+        ("duration", lambda i: i["format"].update(duration="61")),
         ("duration", lambda i: i["format"].update(duration="9.5")),
-        ("duration", lambda i: i["format"].update(duration="31")),
+        ("duration", lambda i: i["format"].update(duration="91")),
     ],
 )
 def test_each_broken_property_fails_by_name(name, breaks):

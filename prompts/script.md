@@ -4,9 +4,10 @@ scenes, the folk library and the idea. Do not read files.
 
 The episode:
 - One scene (a `scene` key), the idea's heroes (`who` keys, each with at least one line, no
-  others), 3-6 hero lines plus the narrator's 2-3, 10-20 seconds spoken
-  (about 2.5 words per second plus pauses; 30 s is the hard limit). `estimate_s` is your
-  estimate in seconds.
+  others), 10-16 hero lines plus the narrator's 2-3, 65-80 seconds spoken
+  (about 2.5 words per second plus pauses; 62 s is the floor, because TikTok pays only for
+  reels over a minute, and 90 s is the hard limit). The story has room to turn twice before
+  the payoff. `estimate_s` is your estimate in seconds.
 - The narrator (his word 2026-12-21, spec F32): an off-screen voice, `who: narrator`, heard
   and captioned, never drawn; his lines have no `action`, `enter`, `exit` or `flavour`.
   Line 1 is his: one short sentence of who, where and what is going on, and it is the hook

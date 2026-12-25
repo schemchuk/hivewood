@@ -5,7 +5,7 @@ Ukrainian viewers watch now. Do not read files.
 
 Plan this week as one story (spec F19). On Sunday a long episode tells the whole story: the
 week's moments, new scenes between them and a finale. Monday to Saturday each daily reel is
-one moment of the story, and still a whole 20-second joke for a viewer who saw nothing else.
+one moment of the story, and still a whole joke of 62-90 seconds for a viewer who saw nothing else.
 
 - `question`: the week's question or trouble in the village, in one line: what the viewer
   wants answered by Sunday. Grow it from what the snapshot says viewers watch now (its

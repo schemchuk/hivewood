@@ -29,7 +29,7 @@ BRIEFS = IDEAS_BRIEFS + SCRIPT_BRIEFS
 BRIEF_MAX = 300
 
 RELEASE = (dt.time(9), dt.time(22))  # after the 08:00 preview
-LENGTH = (8.0, 60.0)
+LENGTH = (8.0, 180.0)  # Shorts and Reels take at most 3 minutes
 WEIGHT = (0, 40)
 BAR = (60, 85)
 HERO_WEIGHT = (0, 10)
@@ -43,7 +43,8 @@ RENDERERS = ("assembly", "own")  # T36: the shared renderer, or our own as the f
 TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 # Today's numbers, the ones the prompts and docs were written for.
-TODAY_LENGTH = (10.0, 30.0)
+# His pick 2026-12-25 (F10): over a minute, so TikTok's Creator Rewards count the reel.
+TODAY_LENGTH = (62.0, 90.0)
 TODAY_HASHTAGS = 0
 
 
@@ -139,7 +140,7 @@ def problems(data: Any, heroes: set[str] | None = None) -> list[str]:
     low, high = length.get("min_s"), length.get("max_s")
     for name, value in (("min_s", low), ("max_s", high)):
         if not _number(value) or not LENGTH[0] <= value <= LENGTH[1]:
-            out.append(f"length.{name} must be a number of seconds in 8-60")
+            out.append(f"length.{name} must be a number of seconds in 8-180")
     if _number(low) and _number(high) and low >= high:
         out.append("length.min_s must be below length.max_s")
 

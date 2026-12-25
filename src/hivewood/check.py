@@ -4,7 +4,7 @@ Every property is checked on its own and named when it fails, so one broken file
 all its problems at once. The first frame is saved as `out/<id>/cover.png` (ADR 005.5: the
 first frame is the cover) and must be small enough for a YouTube thumbnail and not blank.
 
-Limits: spec F10 (vertical, 10-30 s) and postpilot's publishing contract (`video.mp4` at most
+Limits: spec F10 (vertical, 62-90 s) and postpilot's publishing contract (`video.mp4` at most
 100,000,000 bytes, `cover.png` at most 10,000,000; a cover over 2,097,152 bytes skips the
 YouTube thumbnail, so that is the bar here). Needs `ffprobe` and `ffmpeg`.
 """

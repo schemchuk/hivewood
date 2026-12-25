@@ -9,11 +9,12 @@
 release:
   time: "18:00"
 
-# Episode length in seconds, checked by `hivewood timing` and `hivewood check` (8-60).
-# Spec F10 says 10-30; going past it is a change of the spec, by his "так".
+# Episode length in seconds, checked by `hivewood timing` and `hivewood check` (8-180).
+# Spec F10 says 62-90 (his pick 2026-12-25: TikTok's Creator Rewards pay only for videos over
+# a minute; 62 leaves a margin over 60). Any change is a change of the spec, by his "так".
 length:
-  min_s: 10
-  max_s: 30
+  min_s: 62
+  max_s: 90
 
 # The virality model (docs/virality-model.md): the weight of each item (0-40, 100 in all,
 # hook V1 and payoff V3 above 0) and the bar a script needs (60-85). His "так" for any

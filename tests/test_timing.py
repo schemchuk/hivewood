@@ -134,10 +134,10 @@ def test_a_sound_not_made_is_left_out_of_the_timeline(root):
 
 
 def test_too_long_episode_fails_with_its_length(root, capsys):
-    voice(root, 8.0)  # 4 x 8 s + breaths > 30 s
+    voice(root, 8.0)  # 4 x 8 s + breaths > 26 s (30 less the outro)
     assert main(["timing", str(root / EP), "--root", str(root)]) == 1
     err = capsys.readouterr().err
-    assert "episode lasts 33.2 s, longer than 30 s" in err
+    assert "episode lasts 33.2 s, longer than 26 s" in err
     assert (root / "out/000-sample/timeline.json").exists()  # written to look at
 
 
@@ -210,14 +210,14 @@ def test_fit_voices_again_and_keeps_every_word(root):
     def say(path, root_):
         ep = episode(root_)
         voices, out = episode_voices(root_, ep), root_ / "work/000-sample/voices"
-        engine = FakeEngine(6.6 / float(ep.get("tempo") or 1))  # 4 lines: over 26 s, no room left
+        engine = FakeEngine(5.5 / float(ep.get("tempo") or 1))  # 4 lines: over 22 s, no room left
         voice_episode(ep, voices, out, root_, engine, log=lambda m: 0)
 
     assert timing.fit(root / EP, root, say) is True
     after = episode(root)
     assert 1.0 < after.pop("tempo") <= timing.TEMPO[1] and after == before
     tl = json.loads((root / "out/000-sample/timeline.json").read_text("utf-8"))
-    assert tl["seconds"] <= 30 - timing.SHOT_ROOM
+    assert tl["seconds"] <= 26 - timing.SHOT_ROOM
     assert timing.fit(root / EP, root, say) is False  # it fits now: nothing to do
 
 

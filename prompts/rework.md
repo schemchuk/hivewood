@@ -6,7 +6,7 @@ library, the episode and what to change. Do not read files.
 - Change what the note asks for, and only as much else as the note needs. Keep what works.
 - Answer with the whole reworked episode (not a diff), without `id`, `date` and `source`.
 - Every rule of a new script still holds: one scene, 8-16 hero lines, 65-80 s spoken (140-170
-  words in all the lines together at our voices' 2.1 words per second; 62 s is the floor, 90 s the hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
+  words in all the lines together at our voices' 2.1 words per second; 62 s is the floor, 82 s the hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
   pays it off and loops, each line's pose one its own hero can take.
 - The off-screen narrator (`who: narrator`, spec F32, no `action`, `enter`, `exit`,
   `flavour`): line 1 is his, one short sentence of who, where, what is going on (the hook

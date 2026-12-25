@@ -1322,7 +1322,7 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   silent shots) is voiced again at the `tempo` that fits, 0.92-1.1, written into
   `episode.yaml`; further off, the cycle tells him the length and changes nothing.
 - `writers._length`: a script or a rework is counted (0.082 s per character) while it is being
-  written and goes back to the writer outside 62-86 s.
+  written and goes back to the writer outside 62-86 s (62-82 s since T93).
 - Prompts say 2.1 words per second, 140-170 words; V5 of the virality model is 62-90 s.
 - Known: the Sunday episode voices a reel's lines at the plain tempo, so its shots stretch by
   the reel's few per cent.
@@ -1343,3 +1343,9 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   in `work/queue-notes/loose.txt` and he is told how to reject; the reel's state is unchanged.
 - **Tests:** a tall reel goes with its size and a JPEG; a file ffmpeg cannot read still goes; a
   plain message is kept and rejects nothing.
+
+### T93 — Every reel asks for a like and a subscription (his word 2026-12-25) · size S · **built**
+- `assets/outro.mp4` (4 s, Бзинька, made by `tools/make_outro.py`) is appended to every
+  finished video, after either renderer (`hivewood.outro`); a tag keeps a rebuild from adding it twice.
+- The 90 s limit holds for the whole video, so the script's part ends 4 s earlier; 62 s stays.
+- **Tests:** appended once, the clip's length matches the code, a missing clip fails.

@@ -335,7 +335,7 @@ def test_a_script_of_the_wrong_length_goes_back_while_it_is_written(root, data, 
     wrong, right = script_answer(lines=longer(seconds)), script_answer(lines=longer(70))
     b, fake = brain(root, data, wrong, right)
     path = writers.script(b, IDEA, "001-vudka", DATE)
-    assert "length: the lines take about" in fake.stdins[1] and "need 62-86 s" in fake.stdins[1]
+    assert "length: the lines take about" in fake.stdins[1] and "need 62-82 s" in fake.stdins[1]
     assert yaml.safe_load(path.read_text("utf-8"))["lines"] == right["lines"]
 
 

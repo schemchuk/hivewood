@@ -213,7 +213,7 @@ def fit_tempo(timeline: dict[str, Any], low: float, high: float, now: float = 1.
 def fit(episode_path: Path, root: Path, voice: Callable[[Path, Path], object]) -> bool:
     """Voice the episode and lay it out; when it is a little too long or too short, once more at
     the `tempo` that fits, written into `episode.yaml`. True when the file was changed."""
-    from hivewood import growth, sunday
+    from hivewood import growth, outro, sunday
     from hivewood.episode import episode_file
 
     file = episode_file(episode_path)
@@ -231,7 +231,8 @@ def fit(episode_path: Path, root: Path, voice: Callable[[Path, Path], object]) -
         if sunday.is_long(episode):
             return False
     levers = growth.load(root)
-    tempo = fit_tempo(timeline, levers.min_s, levers.max_s, float(episode.get("tempo") or 1.0))
+    top, now = levers.max_s - outro.SECONDS, float(episode.get("tempo") or 1.0)
+    tempo = fit_tempo(timeline, levers.min_s, top, now)
     if tempo is None:
         return False
     log.info("%s: voiced again at tempo %s", episode["id"], tempo)
@@ -298,8 +299,8 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     add_sfx_audio(timeline, root, WORK_DIR / episode["id"] / "sfx")
     path = out_dir / "timeline.json"
     path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    from hivewood import sunday
+    from hivewood import outro, sunday
 
     low, high = sunday.LENGTH if sunday.is_long(episode) else (levers.min_s, levers.max_s)
-    check_length(timeline, low, high)
+    check_length(timeline, low, high - outro.SECONDS)
     return path, timeline

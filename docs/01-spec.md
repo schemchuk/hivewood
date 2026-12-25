@@ -289,7 +289,8 @@ voice, words, world or heroes (brain stays law there).
   no other video is made or released until he says so, for that episode. He can have assembly
   build the episode again as many times as he wants, after a failure or from any preview,
   until it is released. If he
-  taps nothing for a while after a failure, assembly tries again by itself.
+  taps nothing for a while after a failure, assembly tries again by itself, and after three
+  more failed tries he is asked again (his word 2026-12-25).
 
 ## 6. Content rules (checked for every script and episode)
 

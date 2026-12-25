@@ -34,7 +34,7 @@ STEPS: dict[str, str] = {
     "scenes": "export every scene as a PNG for assembly into assets/scenes/ (T33)",
     "heroes": "check the heroes' rigs (characters/rig.yaml) for assembly (T34)",
     "assets": "write the reel's assets.yaml for assembly into out/<id>/ (T35)",
-    "build": "make the video: director plan + assembly, own render as fallback (T36)",
+    "build": "make the video: director plan + assembly (T36, T96)",
     "week-plan": "plan the week as one story into episodes/week-<iso week>.yaml (T67)",
     "week-episode": "write the Sunday episode, the week's whole story of 4-6 min (T68)",
     "audition": "make up to three takes of a new voice per role and send them to him (T77)",
@@ -277,9 +277,14 @@ def run_build(episode: Path, root: Path, renderer: str | None, style: str | None
         return 1
     finally:
         style_mod.set_pilot(None)
-    if failed is not None:
-        print(f"assembly failed at {failed}; rendered by our own render", file=sys.stderr)
-    print(f"{video} ({'own' if failed or chosen == 'own' else 'assembly'})")
+    if video is None:
+        print(
+            f"hivewood build: assembly failed at {failed}; no video "
+            "(our own render only by `--renderer own`)",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"{video} ({chosen})")
     return 0
 
 

@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import locks, new_place, week
+from hivewood import builds, locks, new_place, week
 from hivewood.build import fallback_note, sounds_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
@@ -96,6 +96,27 @@ class QueueStore:
 
     def reject(self, episode_id: str, note_file: str) -> None:
         self._change(episode_id, f"reject {episode_id}", state="rejected", note_file=note_file)
+
+    def building(self, episode_id: str) -> None:
+        """No video to approve or release until a build succeeds (T96)."""
+        with locks.REPO:
+            items = self.all()
+            item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+            if item is None:
+                item = {"episode": episode_id}
+                items.append(item)
+            fields = {"state": "building", "message_id": None, "note_prompt_id": None}
+            if {**item, **fields} == item:
+                return
+            item.update(fields)
+            self._save(items, f"build {episode_id}")
+
+    def rebuilt(self, episode_id: str, day: str) -> None:
+        """A held episode has its video: it waits for a new approval."""
+        self._change(episode_id, f"built {episode_id}", state="pending", built_on=day)
+
+    def count_rework(self, episode_id: str) -> None:
+        self._change(episode_id, f"rework {episode_id}", rework_count=1)
 
     def reopen_for_rework(self, episode_id: str) -> None:
         self._change(
@@ -214,6 +235,10 @@ def preview_copy(video: Path, limit: int = PREVIEW_BYTES) -> Path:
     return small
 
 
+def _rebuild_row(episode_id: str) -> list[tuple[str, str]]:
+    return [(builds.REBUILD_BUTTON, f"{builds.REBUILD}:{episode_id}")]
+
+
 class BotController:
     def __init__(
         self, root: Path, telegram: Telegram, owner_id: int, store: QueueStore | None = None
@@ -222,6 +247,7 @@ class BotController:
         self.telegram = telegram
         self.owner_id = owner_id
         self.store = store or QueueStore(root)
+        self.wake: Callable[[], None] = lambda: None  # a tap that asks the clock for work
 
     def preview(self, episode_path: Path) -> int:
         if not episode_path.is_absolute():
@@ -252,6 +278,7 @@ class BotController:
             caption, f"{FREE_PREVIEW}\nПогоджуєш {what} {episode_id} до випуску?", MAX_CAPTION
         )
         buttons = [[(label, f"{action}:{episode_id}") for label, action in APPROVALS[0]]]
+        buttons.append(_rebuild_row(episode_id))
         message_id = self.telegram.send_video(self.owner_id, video, caption, buttons)
         self.store.set_preview(episode_id, message_id)
         return message_id
@@ -401,6 +428,8 @@ class BotController:
             return
         said = None
         if separator:
+            said = builds.button(self, action, episode_id, update.message_id)
+        if separator and said is None:
             said = repack.button(self, action, episode_id, update.message_id)
             if said is None:
                 said = audition.button(self, action, episode_id, update.message_id)
@@ -421,7 +450,10 @@ class BotController:
         if action == "approve":
             self.store.approve(episode_id)
             self._answer(update.callback_id, "Епізод погоджено.")
-            self.telegram.remove_buttons(self.owner_id, int(update.message_id))
+            # he may still have assembly build it again, until it is released (F39)
+            self.telegram.set_buttons(
+                self.owner_id, int(update.message_id), [_rebuild_row(episode_id)]
+            )
             self.telegram.send_message(self.owner_id, f"✅ {episode_id}: погоджено.")
             return
         self.store.await_note(episode_id)
@@ -516,6 +548,7 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
     offsets = OffsetStore(root / OFFSET_FILE)
     stop = threading.Event()
     due = threading.Event()  # a tick is waiting; ticks do not pile up behind a long one
+    controller.wake = due.set
     ticking = threading.Event()
     handling = threading.Event()
     code = code_fingerprint(root)

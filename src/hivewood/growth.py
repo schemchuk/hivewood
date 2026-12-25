@@ -39,7 +39,7 @@ LIFTED = ("political", "regulars")
 LIFTED_CAST = ("always", "core", "two_out_of_4", "away")
 HASHTAGS = (0, 5)
 HASHTAG = re.compile(r"(?<!\w)#\w+")
-RENDERERS = ("assembly", "own")  # T36: the shared renderer, or our own as the fallback
+RENDERERS = ("assembly", "own")  # the shared renderer, or ours (T36, T96)
 TIME = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 # Today's numbers, the ones the prompts and docs were written for.

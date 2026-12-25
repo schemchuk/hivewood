@@ -4,8 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
-- **T96 next (his word 2026-12-25, F39):** our own render only on his tap; "🔁 Перезібрати"
-  through assembly as often as he wants. Written, not built.
+- **T96 built (his word 2026-12-25, F39):** when assembly fails nothing else is rendered. The
+  episode waits (queue state `building`, job in `work/build/`), he gets "🔁 Зібрати ще раз" /
+  "🧩 Запасна збірка", assembly tries hourly and he is reminded after every three further
+  failures. Every preview has "🔁 Перезібрати", also after approval, until release. Not seen
+  live yet: the next failure or rebuild tap. Next: watch 028.
 
 - **T94 built (his word 2026-12-25, F16):** a failed release is retried (three uploads per tick,
   every 15 min, into the next day), a leftover draft is replaced, `gh`'s error is in the journal,

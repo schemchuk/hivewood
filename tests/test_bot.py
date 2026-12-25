@@ -23,6 +23,7 @@ class FakeTelegram:
         self.messages = []
         self.answered = []
         self.removed = []
+        self.buttons_set = []
 
     def send_video(self, chat_id, path, caption, buttons):
         check_question(caption, buttons)
@@ -36,6 +37,9 @@ class FakeTelegram:
 
     def answer_callback(self, callback_id, text):
         self.answered.append((callback_id, text))
+
+    def set_buttons(self, chat_id, message_id, buttons):
+        self.buttons_set.append((message_id, buttons))
 
     def remove_buttons(self, chat_id, message_id):
         self.removed.append((chat_id, message_id))
@@ -98,12 +102,12 @@ def test_preview_and_approve_commit_state(tmp_path):
         f"Погоджуєш ролик {EPISODE} до випуску?",
     )
     labels = [button[0] for row in telegram.videos[0][3] for button in row]
-    assert labels == ["✅ Погодити", "↩️ Відхилити"]
+    assert labels == ["✅ Погодити", "↩️ Відхилити", "🔁 Перезібрати"]
     assert "autopilot" not in str(telegram.videos[0][3]).lower()
 
     bot.handle(callback(f"approve:{EPISODE}"))
     assert get_state(tmp_path)["state"] == "approved"
-    assert telegram.removed == [(OWNER, 41)]
+    assert telegram.buttons_set == [(41, [[("🔁 Перезібрати", f"rebuild:{EPISODE}")]])]
     latest = subprocess.run(
         ["git", "log", "-1", "--pretty=%s"],
         cwd=tmp_path,
@@ -122,7 +126,9 @@ def test_preview_says_when_our_render_stepped_in(tmp_path):
     telegram = FakeTelegram()
     BotController(tmp_path, telegram, OWNER).preview(Path("episodes") / EPISODE)
     caption = telegram.videos[0][2]
-    assert caption.startswith("⚠️ assembly не зібрав відео (assembly: exit 3: shot 4")
+    assert caption.startswith(
+        "⚠️ Запасна збірка за твоєю кнопкою: assembly не зібрав відео (assembly: exit 3"
+    )
     assert "Тестовий епізод\n\nПрев’ю." in caption
     assert caption.endswith("до випуску?")
 

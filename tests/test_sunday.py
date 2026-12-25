@@ -315,16 +315,17 @@ def saturday_cycle(root, monkeypatch, fail=None):
         written.write_text(yaml.safe_dump(episode), "utf-8")
         return written
 
-    def make(path):
+    def make(path, now=None):
         if fail == "build":
             from hivewood.cycle import CycleError
 
             raise CycleError("output checks failed: duration")
         built.append(path)
+        return True
 
     monkeypatch.setattr(sunday, "write", write)
     monkeypatch.setattr(cycle, "_build", make)
-    monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: True)
+    monkeypatch.setattr(cycle, "_needs_build", lambda path: True)
     monkeypatch.setattr(cycle, "_preview", previews.append)
     monkeypatch.setattr(cycle, "_commit", lambda paths, msg: commits.append(msg))
     monkeypatch.setattr("hivewood.brain.Brain", lambda root: object())

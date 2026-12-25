@@ -1,4 +1,4 @@
-"""T36: the video through assembly, our own render as the fallback (fakes; CI has no clones)."""
+"""T36, T96: through assembly, our own render only when asked (fakes; CI has no clones)."""
 
 import json
 import logging
@@ -158,29 +158,36 @@ def test_assembly_exiting_0_keeps_its_video(root):
     ],
     ids=["non-zero", "timeout", "busy-lock"],
 )
-def test_assembly_failure_falls_back_and_says_so(root, error, caplog):
+def test_assembly_failure_leaves_no_video_and_no_own_render(root, error, caplog):
     calls = []
+    (root / "out" / ID / build.VIDEO).write_bytes(b"an older video")
     with caplog.at_level(logging.WARNING, logger="hivewood.build"):
         video, failed = build.make(
             root, episode(root), "assembly", lambda: None, Engine(error), own_render(calls)
         )
-    assert calls == [episode(root)] and video.read_bytes() == b"own video"
+    assert video is None and calls == []
     assert failed.stage == "assembly" and error.split(": ")[-1] in failed.reason
-    assert "own render instead" in caplog.text
-    note = build.fallback_note(root, ID)
-    assert note.startswith("⚠️ assembly не зібрав відео (assembly:") and "наш рендер" in note
+    assert "no video" in caplog.text
+    assert build.fallback_note(root, ID) == ""
+    assert not (root / "out" / ID / build.VIDEO).exists()
     assert not (root / "out" / ID / build.RECORD).exists()
 
 
-def test_a_failing_director_falls_back_naming_the_stage(root, monkeypatch):
+def test_the_note_of_a_render_he_asked_for_says_why(root):
+    build.write_fallback_note(root, ID, "assembly: exit 3")
+    note = build.fallback_note(root, ID)
+    assert note.startswith("⚠️ Запасна збірка за твоєю кнопкою") and "exit 3" in note
+
+
+def test_a_failing_director_is_named_by_its_stage(root, monkeypatch):
     fake_uv(root, monkeypatch, code=2)
     engine, calls = Engine(), []
     _, failed = build.make(root, episode(root), "assembly", lambda: None, engine, own_render(calls))
     assert failed.stage == "director" and "shot 3" in failed.reason
-    assert engine.calls == [] and len(calls) == 1
+    assert engine.calls == [] and calls == []
 
 
-def test_a_failing_beats_job_falls_back(root, monkeypatch):
+def test_a_failing_beats_job_is_named(root, monkeypatch):
     def broken(brain, episode_path, style=None):
         raise ValueError("beats answer has no payoff")
 
@@ -189,7 +196,7 @@ def test_a_failing_beats_job_falls_back(root, monkeypatch):
     _, failed = build.make(
         root, episode(root), "assembly", lambda: None, Engine(), own_render(calls)
     )
-    assert (failed.stage, len(calls)) == ("beats", 1) and "no payoff" in failed.reason
+    assert (failed.stage, len(calls)) == ("beats", 0) and "no payoff" in failed.reason
 
 
 def test_the_lever_own_skips_assembly(root):
@@ -247,7 +254,7 @@ def test_drawn_with_an_assembly_that_has_no_movements_fails_by_name(root, caplog
     )
     assert failed.stage == "assembly" and "meet none of assembly's movements" in failed.reason
     assert not (root / "director-args.txt").exists()  # the director was never asked
-    assert len(calls) == 1  # the fallback render still ran
+    assert calls == []  # our render waits for his word
 
 
 def test_the_reason_is_taken_from_assemblys_record():
@@ -263,7 +270,7 @@ def test_the_reason_is_taken_from_assemblys_record():
 
 
 def test_a_logged_out_claude_is_named_for_him(root, monkeypatch):
-    """T57: the fallback still renders, and the failure carries the line for Volodymyr."""
+    """T57: the failure carries the line for Volodymyr."""
     from hivewood.brain import AUTH_MESSAGE, BrainAuthError
 
     def logged_out(brain, episode_path, style=None):
@@ -274,7 +281,7 @@ def test_a_logged_out_claude_is_named_for_him(root, monkeypatch):
     _, failed = build.make(
         root, episode(root), "assembly", lambda: None, Engine(), own_render(calls)
     )
-    assert failed.stage == "beats" and failed.blocked == AUTH_MESSAGE and len(calls) == 1
+    assert failed.stage == "beats" and failed.blocked == AUTH_MESSAGE and calls == []
 
 
 def test_an_ordinary_failure_is_not_blocked(root, monkeypatch):

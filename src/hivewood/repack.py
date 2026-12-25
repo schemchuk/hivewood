@@ -32,7 +32,7 @@ from brain import flavour
 from hivewood import growth, writers
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, World, validate
-from hivewood.release import REPOSITORY, TAG_ID_RE, UA_VIDEO_LABEL, VIDEO_LABEL, Runner
+from hivewood.release import REPOSITORY, TAG_ID_RE, UA_VIDEO_LABEL, VIDEO_LABEL, Runner, log_failure
 from hivewood.telegram import question
 
 if TYPE_CHECKING:
@@ -282,6 +282,7 @@ def publish(edit: Edit, *, now: dt.datetime, runner: Runner = subprocess.run) ->
             check=False,
         )
     if create.returncode != 0:
+        log_failure("create", tag, create)
         raise RepackError(f"GitHub release creation failed (gh exit {create.returncode})")
     return tag
 

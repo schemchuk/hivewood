@@ -1,14 +1,17 @@
 import datetime as dt
 import subprocess
+import threading
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import pytest
 import yaml
 
+from hivewood import bot as bot_module
 from hivewood import stats, weekly
 from hivewood.bot import BotController, OffsetStore
 from hivewood.stats import DailyReport
-from hivewood.telegram import Update, check_question, check_statement
+from hivewood.telegram import TelegramError, Update, check_question, check_statement
 
 OWNER = 4242
 EPISODE = "001-test"
@@ -239,3 +242,60 @@ def test_weekly_note_is_sent_and_kept_for_the_producer(tmp_path, monkeypatch):
     assert [message[1] for message in telegram.messages] == ["Тиждень: 3 відео"]
     assert (tmp_path / "stats/notes/2026-W49.md").read_text("utf-8") == "Тиждень: 3 відео\n"
     assert not list((tmp_path / "stats/notes").glob("*.tmp"))
+
+
+def test_a_tap_is_handled_while_the_tick_is_busy(tmp_path, monkeypatch):
+    """T95: a build or a release takes minutes; his button must not wait for it."""
+    building, tapped, finished = threading.Event(), threading.Event(), threading.Event()
+    seen = []
+
+    class Controller:
+        def __init__(self, root, telegram, owner_id):
+            pass
+
+        def tick(self):
+            building.set()
+            seen.append(tapped.wait(5))  # the long work, still going when he taps
+            finished.set()
+
+        def handle(self, update):
+            seen.append("tap")
+            tapped.set()
+
+    class Telegram:
+        sent = False
+
+        def get_updates(self, offset):
+            building.wait(5)
+            if self.sent:
+                return [], None
+            self.sent = True
+            return [callback("approve:001-test")], 11
+
+    # the service leaves through its own "code changed" exit once both are done
+    clock = iter(range(0, 10_000_000, 60))
+    monkeypatch.setattr(bot_module.time, "time", lambda: next(clock))
+    monkeypatch.setattr(bot_module, "code_fingerprint", lambda root: finished.is_set())
+    monkeypatch.setattr(bot_module, "BotController", Controller)
+    with pytest.raises(SystemExit):
+        bot_module.run_service(tmp_path, Telegram(), OWNER)
+
+    assert seen == ["tap", True]
+    assert OffsetStore(tmp_path / bot_module.OFFSET_FILE).load() == 11
+
+
+def test_a_late_button_answer_keeps_the_decision_and_is_not_replayed(tmp_path):
+    init_repo(tmp_path)
+
+    class Late(FakeTelegram):
+        def answer_callback(self, callback_id, text):
+            raise TelegramError("answerCallbackQuery: query is too old")
+
+    telegram = Late()
+    bot = BotController(tmp_path, telegram, OWNER)
+    bot.preview(Path("episodes") / EPISODE)
+
+    bot.handle(callback(f"approve:{EPISODE}"))  # no error: the poller moves past it
+
+    assert get_state(tmp_path)["state"] == "approved"
+    assert telegram.messages[-1][1] == f"✅ {EPISODE}: погоджено."

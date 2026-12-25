@@ -198,7 +198,7 @@ def _gh(runner: Runner, *args: str) -> subprocess.CompletedProcess[str]:
         raise ReleaseError(f"GitHub CLI could not start ({type(exc).__name__})") from None
 
 
-def _log_failure(command: str, tag: str, done: subprocess.CompletedProcess[str]) -> None:
+def log_failure(command: str, tag: str, done: subprocess.CompletedProcess[str]) -> None:
     error = (done.stderr or "").strip()[-1000:]
     log.warning("gh release %s %s failed (exit %s): %s", command, tag, done.returncode, error)
 
@@ -214,7 +214,7 @@ def _published(tag: str, runner: Runner) -> bool:
     log.warning("%s: deleting the draft of an unfinished upload", tag)
     delete = _gh(runner, "delete", tag, "--yes")
     if delete.returncode != 0:
-        _log_failure("delete", tag, delete)
+        log_failure("delete", tag, delete)
         raise ReleaseError(f"could not delete the unfinished draft of {tag}")
     return False
 
@@ -266,7 +266,7 @@ def publish(
             create = _gh(runner, *command)
             if create.returncode == 0:
                 return plan.tag
-            _log_failure("create", plan.tag, create)
+            log_failure("create", plan.tag, create)
             if pause is not None:
                 sleep(pause)
             # The upload may have gone through although gh reported a failure.

@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from hivewood import voices
+from hivewood import locks, voices
 from hivewood.episode import CAST_PATH
 
 if TYPE_CHECKING:
@@ -470,13 +470,14 @@ def pick(root: Path, audition: Audition, take: Take, name: str, commit: bool = T
     save(root, audition)
     if commit:
         rel = CAST_PATH.as_posix()
-        subprocess.run(["git", "add", "--", rel], cwd=root, check=True, capture_output=True)
-        subprocess.run(
-            ["git", "commit", "--only", "-m", f"content: voice for {audition.role}", "--", rel],
-            cwd=root,
-            check=True,
-            capture_output=True,
-        )
+        with locks.REPO:
+            subprocess.run(["git", "add", "--", rel], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "commit", "--only", "-m", f"content: voice for {audition.role}", "--", rel],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
 
 
 def write_roles(text: str, roles: dict[str, Any]) -> str:

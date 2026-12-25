@@ -1370,3 +1370,21 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
 - Known: "🔁 Інші три" of a voice audition still synthesizes in the poller, a few minutes.
 - **Tests:** a tap is handled while the tick runs; a late answer keeps the decision; the
   journal has `gh`'s error.
+
+### T96 — Fallback render only on his tap, assembly rebuild at will (his word 2026-12-25, F39) · size M
+- His words: "запасну збірку використовувати лише з моєї згоди. а я маю мати право заставити
+  перезбирати асемблер ще скільки потрібно разів."
+- Replaces T36's automatic fallback. When assembly fails after its tries, `build.make` renders
+  nothing else; he gets the reason once, with "🔁 Зібрати ще раз" and "🧩 Запасна збірка". The
+  second is consent for this episode and this build only. The cycle waits for his tap: no
+  retry loop on later ticks, and nothing is released meanwhile. A blocked Claude is the same
+  case. The Sunday episode follows the same rule.
+- Every preview also gets "🔁 Перезібрати": assembly runs anew, any number of times; voices and
+  sounds already made are not paid for twice. The new preview needs its own approval, the old
+  one's buttons no longer act. Not after the release.
+- A rebuild runs beside the poller (T95), one at a time per episode; a second tap says it is
+  already building.
+- CLI: `hivewood build` never falls back by itself; `--renderer own` typed by hand is consent.
+- **Tests:** a failed assembly leaves no video and sends one question; ticks after it build
+  nothing; the own render runs only after his tap; rebuild works three times in a row and a
+  stale approval releases nothing; a released episode refuses a rebuild.

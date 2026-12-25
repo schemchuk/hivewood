@@ -4,6 +4,9 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T96 next (his word 2026-12-25, F39):** our own render only on his tap; "🔁 Перезібрати"
+  through assembly as often as he wants. Written, not built.
+
 - **T94 built (his word 2026-12-25, F16):** a failed release is retried (three uploads per tick,
   every 15 min, into the next day), a leftover draft is replaced, `gh`'s error is in the journal,
   and he is told on the third failed tick.

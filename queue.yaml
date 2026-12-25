@@ -103,3 +103,5 @@ items:
   state: released
   message_id: 185
   release_tag: reel/026-20261224
+- episode: 027-20261225
+  state: pending

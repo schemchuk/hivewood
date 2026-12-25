@@ -47,9 +47,9 @@ The studio stores no personal data of viewers beyond what the platforms' own sta
   heroes beat detailed drawing.
 - **Language**: Ukrainian; burned-in Ukrainian captions on every line (many watch without sound).
 - **Audience**: adults and teenagers. Not "made for kids".
-- **Narrator** (his word 2026-12-21, F32): an off-screen voice opens each reel with one
-  sentence (who, where, what is going on), may bridge once in the middle and sums up at the
-  end. The heroes carry the scene; the narrator makes it clear.
+- **Narrator** (his word 2026-12-21, F32; free since 2026-12-25): an off-screen voice opens
+  each reel (who, where, what is going on), speaks in the middle as often and as long as the
+  story needs, and sums up at the end. The reel must make sense and meet the standards.
 
 ### 3.2 Heroes (the circle may grow)
 
@@ -245,10 +245,13 @@ voice, words, world or heroes (brain stays law there).
 - **F31** Sound effects and music come through ElevenLabs by the assembler (assembly#15) and
   start only when he puts the API key in; nothing is spent before.
 
-- **F32** An off-screen **narrator** (his word 2026-12-21): one opening sentence that says who,
-  where and what is going on; at most one bridge in the middle; one closing sentence. Its own
-  voice, heard as nobody in the cast; its lines get captions like the heroes'. The length
-  limit of F10 holds.
+- **F32** An off-screen **narrator** (his word 2026-12-21): opens with who, where and what is
+  going on, and has the last line. Its own voice, heard as nobody in the cast; its lines get
+  captions like the heroes'. The length limit of F10 holds. Since 2026-12-25 (his word: the
+  reels grew longer, give the narrator more time, no limit on the number or length of his
+  lines; what matters is that the video makes sense and meets the standards) he speaks in
+  the middle as often and as long as the story needs; only the hook stays short (the first
+  line stops the swipe in 1-2 s).
 - **F33** **Heroes improvise** (his word 2026-12-21): a line serves a clear, interesting story
   first. His words and the folk library are seasoning, not a quota: Опанас says at least one
   line built on his words per reel, every other hero speaks freely; a saying goes in only

@@ -1285,3 +1285,15 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   and 65-80 s spoken.
 - **Tests:** a 61 s video fails `check` by `duration`, 70 s passes, 91 s fails; the repo's
   growth file is valid; today's values add no note to the prompts.
+
+### T88 — The narrator speaks as much as the story needs (his word 2026-12-25, F32) · size S
+- His word: the reels grew longer (T87), so the narrator gets more time; no limit on the
+  number or length of his lines; the video must make sense and meet the standards.
+- `episode.narration` keeps only: the narrator opens the reel and has the last line. The
+  "one bridge at most" check goes. Script, rework and week prompts drop "2-3 lines", "one
+  sentence", "one bridge", "never more than one in a row": he speaks where the story needs
+  it (sets the scene, passes time, says what a viewer would miss, comments with a wink).
+  Heroes take 8-16 lines (was 10-16) so his time fits 65-80 s. The hook rule stays: line 1
+  about 5 words, under 2 s.
+- **Tests:** a reel with three narrator lines in the middle and a long closing line passes;
+  a reel without his first or last line still fails.

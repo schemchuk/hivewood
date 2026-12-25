@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T88 built (his word 2026-12-25, F32):** the narrator speaks as often and as long as the
+  story needs; only his first line (the hook, ~5 words) and the last line (the sum-up) are
+  fixed. Heroes take 8-16 lines. Next: watch 028: does the narrator make the story clearer,
+  not retell it.
+
 - **T87 built (his pick 2026-12-25, F10):** reels are 62-90 s, so TikTok's Creator Rewards
   (videos over 1 minute) count them; timing and check refuse anything shorter. Episode 027
   was written under the old 10-30 s. Next: watch the first long script (028): do the heroes

@@ -209,9 +209,16 @@ def test_the_narrator_opens_and_closes_the_reel(episode):
     assert any("closes" in p for p in problems)
 
 
-def test_the_narrator_bridges_once_at_most(episode):
-    ep = narrated(episode, 0, 1)
-    assert any("bridges" in p for p in narration(ep["lines"]))
+def test_the_narrator_speaks_as_much_as_the_story_needs(world, episode):
+    """His word 2026-12-25 (T88): no limit on the number or length of his lines."""
+    ep = narrated(episode, 0, 1, 2)
+    ep["lines"].insert(2, {"who": NARRATOR, "ua": "А тим часом на пасіці..."})
+    ep["lines"][-1]["ua"] = (
+        "Так і рибалять досі: Опанас чекає на рибу, риба чекає на Опанаса, "
+        "а Одарка давно вже купила карасів на базарі і мовчить."
+    )
+    assert narration(ep["lines"]) == []
+    assert validate(ep, world) == []
 
 
 def test_the_narrator_takes_no_pose_and_never_walks(world, episode):

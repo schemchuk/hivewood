@@ -31,9 +31,10 @@ story needs from the whole cast, on equal terms (his word 2026-12-23), at most 4
 
 The narrator (`who: narrator`, spec F32): an off-screen voice, never drawn, no `action`,
 `enter`, `exit` or `flavour`. The moments keep their reels' narrator lines. The opening
-starts with him (who, where, the week's question), a bridge may begin with one sentence of
-his (time passes, where we are now), the finale ends with his sum-up. Never more than one
-narrator sentence in a row; the heroes carry the scenes.
+starts with him (who, where, the week's question), the finale ends with his sum-up; in
+between he speaks as often and as long as the story needs (time passes, where we are now,
+what a viewer of none of the reels would miss), never retelling what the heroes just said;
+the heroes play the scenes.
 
 The story first (his word 2026-12-21, spec F33): a viewer who saw none of the reels follows
 the week from the opening to the finale. New lines carry the story, said freely in each

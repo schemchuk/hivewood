@@ -10,7 +10,9 @@ ADR 006), keeps state in git (ADR 007) and hands reels to postpilot by GitHub re
 
 ## Decision
 1. One systemd user service `hivewood`: Telegram poller, a clock (every 15 min and on wake,
-   catches up after sleep), one worker for long jobs.
+   catches up after sleep), one worker for long jobs. Amended 2026-12-25 (T95): his taps and
+   messages are handled by the poller at once, not behind the long jobs; the two threads share
+   one lock for `queue.yaml` and git.
 2. Its own Telegram bot (token in `.env`), only Volodymyr's user ID allowed. Buttons: approve,
    reject (asks for a note), autopilot on/off. The first 10-20 episodes need approve (F14);
    until then the autopilot button is hidden.

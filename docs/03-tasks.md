@@ -1360,3 +1360,13 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   tick in a row, not the first.
 - **Tests:** retry keeps the error, three uploads at most, a draft is replaced, yesterday's
   reel goes out and an older one does not, one alert on the third failure.
+
+### T95 — The bot hears him while it works (his word 2026-12-25) · size S · **built**
+- Ticks and his taps shared one worker: during a build or a release a tap waited, Telegram
+  refused the late answer ("query is too old") and the same tap was replayed again and again.
+- The poller handles taps and messages itself; the clock's work runs in its own thread.
+  `locks.py` keeps `queue.yaml` and git to one writer. A refused button answer only logs.
+- `gh`'s error of a failed edit or reply release goes to the journal.
+- Known: "🔁 Інші три" of a voice audition still synthesizes in the poller, a few minutes.
+- **Tests:** a tap is handled while the tick runs; a late answer keeps the decision; the
+  journal has `gh`'s error.

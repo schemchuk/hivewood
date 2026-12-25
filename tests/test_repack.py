@@ -200,6 +200,17 @@ def test_a_failed_release_is_reported_not_raised(repo, monkeypatch):
     assert "gh exit 1" in telegram.messages[-1][1]
 
 
+def test_gh_error_of_a_failed_release_reaches_the_journal(caplog):
+    edit = repack.Edit(EP, 1, "r", brief="b", state="approved", title="T", post="P")
+
+    def gh(command, **kwargs):
+        return subprocess.CompletedProcess(command, 1, "", "HTTP 502: upload failed")
+
+    with pytest.raises(repack.RepackError):
+        repack.publish(edit, now=NOW, runner=gh)
+    assert "HTTP 502: upload failed" in caplog.text
+
+
 def test_undo_puts_back_what_the_edit_replaced_without_a_tap(repo, monkeypatch):
     first = repack.Edit(EP, 1, "r", brief="b", state="released", title="Нова", post="Новий опис")
     first.old_title, first.old_post = "Стара", POST

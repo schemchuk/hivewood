@@ -31,7 +31,7 @@ from brain import flavour
 
 from hivewood import writers
 from hivewood.brain import Brain, Job
-from hivewood.release import REPOSITORY, TAG_ID_RE, Runner
+from hivewood.release import REPOSITORY, TAG_ID_RE, Runner, log_failure
 from hivewood.repack import RepackError, _episode, _released
 from hivewood.telegram import question
 
@@ -231,6 +231,7 @@ def publish(reply: Reply, *, now: dt.datetime, runner: Runner = subprocess.run) 
             check=False,
         )
     if create.returncode != 0:
+        log_failure("create", tag, create)
         raise ReplyError(f"GitHub release creation failed (gh exit {create.returncode})")
     return tag
 

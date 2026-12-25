@@ -1,22 +1,23 @@
-"""Telegram approval flow and single-worker runtime (T16, ADR 007)."""
+"""Telegram approval flow and two-thread runtime (T16, T95, ADR 007)."""
 
 from __future__ import annotations
 
 import logging
 import os
-import queue
 import subprocess
 import threading
 import time
-from dataclasses import dataclass, field, replace
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import new_place, week
+from hivewood import locks, new_place, week
 from hivewood.build import fallback_note, sounds_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
@@ -70,12 +71,13 @@ class QueueStore:
         return next((item for item in self.all() if item.get("episode") == episode_id), None)
 
     def ensure_pending(self, episode_id: str) -> dict[str, Any]:
-        items = self.all()
-        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
-        if item is None:
-            item = {"episode": episode_id, "state": "pending"}
-            items.append(item)
-            self._save(items, f"queue {episode_id}")
+        with locks.REPO:
+            items = self.all()
+            item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+            if item is None:
+                item = {"episode": episode_id, "state": "pending"}
+                items.append(item)
+                self._save(items, f"queue {episode_id}")
         if item.get("state") != "pending":
             raise BotError(f"{episode_id}: state is {item.get('state')}, not pending")
         return item
@@ -115,23 +117,25 @@ class QueueStore:
         self._change(episode_id, f"release {episode_id}", state="released", release_tag=tag)
 
     def record_dropped(self, episode_id: str) -> None:
-        items = self.all()
-        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
-        if item is None:
-            items.append({"episode": episode_id, "state": "dropped"})
-        else:
-            item["state"] = "dropped"
-        self._save(items, f"drop {episode_id}")
+        with locks.REPO:
+            items = self.all()
+            item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+            if item is None:
+                items.append({"episode": episode_id, "state": "dropped"})
+            else:
+                item["state"] = "dropped"
+            self._save(items, f"drop {episode_id}")
 
     def _change(self, episode_id: str, message: str, **fields: Any) -> None:
-        items = self.all()
-        item = next((entry for entry in items if entry.get("episode") == episode_id), None)
-        if item is None:
-            raise BotError(f"{episode_id}: not found in the queue")
-        if {**item, **fields} == item:
-            return
-        item.update(fields)
-        self._save(items, message)
+        with locks.REPO:
+            items = self.all()
+            item = next((entry for entry in items if entry.get("episode") == episode_id), None)
+            if item is None:
+                raise BotError(f"{episode_id}: not found in the queue")
+            if {**item, **fields} == item:
+                return
+            item.update(fields)
+            self._save(items, message)
 
     def _save(self, items: list[dict[str, Any]], message: str) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -174,14 +178,6 @@ class OffsetStore:
         temp = self.path.with_suffix(".tmp")
         temp.write_text(f"{offset}\n", encoding="utf-8")
         temp.replace(self.path)
-
-
-@dataclass
-class WorkItem:
-    update: Update | None = None
-    tick: bool = False
-    done: threading.Event = field(default_factory=threading.Event)
-    ok: bool = False
 
 
 PREVIEW_BYTES = 48_000_000  # a Telegram bot sends a video of at most 50 MB
@@ -275,7 +271,10 @@ class BotController:
             if item.get("state") == "pending" and not item.get("message_id"):
                 self.preview(self.root / "episodes" / item["episode"])
             elif item.get("state") == "awaiting_note" and not item.get("note_prompt_id"):
-                self._ask_for_note(item["episode"])
+                with locks.DECISION:  # a tap may be asking for this note right now
+                    fresh = self.store.get(item["episode"]) or {}
+                    if fresh.get("state") == "awaiting_note" and not fresh.get("note_prompt_id"):
+                        self._ask_for_note(item["episode"])
 
     def tick(self, now: datetime | None = None) -> None:
         """Recover approvals, send the report, and advance the daily cycle."""
@@ -385,6 +384,14 @@ class BotController:
         temp.write_text(week + "\n", encoding="utf-8")
         temp.replace(marker)
 
+    def _answer(self, callback_id: str, text: str) -> None:
+        """The small notice over a tapped button. Telegram refuses a late one; the decision
+        still counts, and a failure here must not replay the tap for ever (T95)."""
+        try:
+            self.telegram.answer_callback(callback_id, text)
+        except TelegramError as exc:
+            log.warning("button not answered: %s", exc)
+
     def _button(self, update: Update) -> None:
         action, separator, episode_id = update.data.partition(":")
         from hivewood import audition, repack, reply
@@ -400,7 +407,7 @@ class BotController:
             if said is None:
                 said = reply.button(self, action, episode_id, update.message_id)
         if said is not None:
-            self.telegram.answer_callback(update.callback_id, said)
+            self._answer(update.callback_id, said)
             return
         item = self.store.get(episode_id) if separator else None
         if (
@@ -409,16 +416,16 @@ class BotController:
             or item.get("message_id") != update.message_id
             or action not in {"approve", "reject"}
         ):
-            self.telegram.answer_callback(update.callback_id, "Ця кнопка вже не активна.")
+            self._answer(update.callback_id, "Ця кнопка вже не активна.")
             return
         if action == "approve":
             self.store.approve(episode_id)
-            self.telegram.answer_callback(update.callback_id, "Епізод погоджено.")
+            self._answer(update.callback_id, "Епізод погоджено.")
             self.telegram.remove_buttons(self.owner_id, int(update.message_id))
             self.telegram.send_message(self.owner_id, f"✅ {episode_id}: погоджено.")
             return
         self.store.await_note(episode_id)
-        self.telegram.answer_callback(update.callback_id, "Обери причину нижче.")
+        self._answer(update.callback_id, "Обери причину нижче.")
         self.telegram.remove_buttons(self.owner_id, int(update.message_id))
         self._ask_for_note(episode_id)
 
@@ -440,12 +447,12 @@ class BotController:
             or item.get("state") != "awaiting_note"
             or item.get("note_prompt_id") != update.message_id
         ):
-            self.telegram.answer_callback(update.callback_id, "Ця кнопка вже не активна.")
+            self._answer(update.callback_id, "Ця кнопка вже не активна.")
             return
         if action == OWN_WORDS[1]:
-            self.telegram.answer_callback(update.callback_id, "Пиши наступним повідомленням.")
+            self._answer(update.callback_id, "Пиши наступним повідомленням.")
             return
-        self.telegram.answer_callback(update.callback_id, "Відхилено.")
+        self._answer(update.callback_id, "Відхилено.")
         self._reject(item, REASONS[action][1])
 
     def _text(self, update: Update) -> None:
@@ -503,35 +510,42 @@ class BotController:
 
 
 def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
-    """Long poller, 15-minute clock and one serial worker in a single systemd service."""
+    """One systemd service: the poller handles his taps at once, a second thread does the
+    clock's long work (build, release), so the bot hears him while it works (T95)."""
     controller = BotController(root, telegram, owner_id)
     offsets = OffsetStore(root / OFFSET_FILE)
-    jobs: queue.Queue[WorkItem] = queue.Queue()
     stop = threading.Event()
-
-    busy = threading.Event()
+    due = threading.Event()  # a tick is waiting; ticks do not pile up behind a long one
+    ticking = threading.Event()
+    handling = threading.Event()
     code = code_fingerprint(root)
+
+    def guarded(work: Callable[[], None]) -> bool:
+        try:
+            work()
+            return True
+        except (BotError, TelegramError, AnalyticsError, OSError) as exc:
+            log.warning("bot work failed: %s", exc)
+        except Exception as exc:
+            # Keep the threads alive without logging potentially private payloads.
+            log.error("bot work failed (%s)", type(exc).__name__)
+        return False
 
     def worker() -> None:
         while not stop.is_set():
-            job = jobs.get()
-            busy.set()
+            if not due.wait(1):
+                continue
+            ticking.set()
+            due.clear()
             try:
-                if job.tick:
-                    controller.tick()
-                elif job.update is not None:
-                    controller.handle(job.update)
-                    offsets.save(job.update.update_id + 1)
-                job.ok = True
-            except (BotError, TelegramError, AnalyticsError, OSError) as exc:
-                log.warning("bot work failed: %s", exc)
-            except Exception as exc:
-                # Keep the single worker alive without logging potentially private payloads.
-                log.error("bot work failed (%s)", type(exc).__name__)
+                guarded(controller.tick)
             finally:
-                busy.clear()
-                job.done.set()
-                jobs.task_done()
+                ticking.clear()
+
+    def decide(update: Update) -> None:
+        with locks.DECISION:
+            controller.handle(update)
+        offsets.save(update.update_id + 1)
 
     def poller() -> None:
         offset = offsets.load()
@@ -539,10 +553,12 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
             try:
                 updates, next_offset = telegram.get_updates(offset)
                 for update in updates:
-                    job = WorkItem(update=update)
-                    jobs.put(job)
-                    job.done.wait()
-                    if not job.ok:
+                    handling.set()
+                    try:
+                        done = guarded(partial(decide, update))
+                    finally:
+                        handling.clear()
+                    if not done:
                         break
                     offset = update.update_id + 1
                 else:
@@ -557,18 +573,18 @@ def run_service(root: Path, telegram: Telegram, owner_id: int) -> None:
 
     worker_thread = threading.Thread(target=worker, name="hivewood-worker", daemon=True)
     poll_thread = threading.Thread(target=poller, name="hivewood-poller", daemon=True)
+    due.set()  # catch up once at startup or after sleep
     worker_thread.start()
     poll_thread.start()
-    jobs.put(WorkItem(tick=True))  # catch up once at startup or after sleep
     next_tick = time.time() + 900
     next_look = time.time() + 60
     try:
         while not stop.wait(1):
             now = time.time()
             if now >= next_tick:
-                jobs.put(WorkItem(tick=True))
+                due.set()
                 next_tick = now + 900
-            if now < next_look or busy.is_set() or not jobs.empty():
+            if now < next_look or due.is_set() or ticking.is_set() or handling.is_set():
                 continue
             next_look = now + 60
             if code_fingerprint(root) != code:

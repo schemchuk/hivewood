@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from hivewood import locks
 from hivewood.bot import BotController
 from hivewood.episode import EPISODE_FILE, fit_poses
 
@@ -520,28 +521,29 @@ class DailyCycle:
             paths = [*paths, *guests.paths(self.root)]  # the jar an episode filled (T81)
             paths = [*paths, *new_place.paths(self.root)]  # a place drawn for it (T85)
         relative = [path.relative_to(self.root).as_posix() for path in paths]
-        try:
-            status = subprocess.run(
-                ["git", "status", "--porcelain", "--", *relative],
-                cwd=self.root,
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            if not status.stdout.strip():
-                return
-            subprocess.run(
-                ["git", "add", "--", *relative], cwd=self.root, capture_output=True, check=True
-            )
-            subprocess.run(
-                ["git", "commit", "--only", "-m", f"content: {message}", "--", *relative],
-                cwd=self.root,
-                capture_output=True,
-                check=True,
-            )
-        except (OSError, subprocess.CalledProcessError) as exc:
-            log.error("git: %s", getattr(exc, "stderr", None) or exc)
-            raise CycleError("could not commit generated content") from None
+        with locks.REPO:
+            try:
+                status = subprocess.run(
+                    ["git", "status", "--porcelain", "--", *relative],
+                    cwd=self.root,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                if not status.stdout.strip():
+                    return
+                subprocess.run(
+                    ["git", "add", "--", *relative], cwd=self.root, capture_output=True, check=True
+                )
+                subprocess.run(
+                    ["git", "commit", "--only", "-m", f"content: {message}", "--", *relative],
+                    cwd=self.root,
+                    capture_output=True,
+                    check=True,
+                )
+            except (OSError, subprocess.CalledProcessError) as exc:
+                log.error("git: %s", getattr(exc, "stderr", None) or exc)
+                raise CycleError("could not commit generated content") from None
 
     def _alert_once(self, day: dt.date, message: str, kind: str = "cycle-error") -> None:
         marker = self.root / "work/telegram" / f"{kind}-{day.isoformat()}"

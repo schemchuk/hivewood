@@ -34,7 +34,7 @@ import yaml
 from hivewood import eleven, heroes, scenes, style
 from hivewood.episode import NARRATOR, validate_path
 from hivewood.timing import FPS, TimingError, check_clips, frames, load_clips, mouth_levels
-from hivewood.voices import TTS_UK, WORK_DIR, CastError, Voice, clip_key, load_voices
+from hivewood.voices import TTS_UK, WORK_DIR, CastError, Voice, clip_key, episode_voices
 
 CONTRACT = "assets/v1.2"
 CONTRACT_DRAWN = "assets/v1.5"  # a drawn hero or scene needs parts, points, moves, layers (T51)
@@ -137,7 +137,7 @@ def build(
 
     voices_dir = root / WORK_DIR / episode["id"] / "voices"
     try:
-        voices = load_voices(root)
+        voices = episode_voices(root, episode)
         clips = load_clips(voices_dir)
         keys = {
             i: clip_key(str(line["ua"]).strip(), voices[line["who"]], root)

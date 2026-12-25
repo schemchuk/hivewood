@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T90 built (his word 2026-12-25, F10):** a finished script is never cut. A reel a little off
+  62-90 s is voiced again at its own `tempo` (0.92-1.1); scripts are counted while written, at
+  the voices' real 2.1 words per second. 027 was rewritten from 28 s to the new length. Next:
+  watch 028, the first script written to length from the start.
+
 - **T89 built (his word 2026-12-25):** one sound ElevenLabs did not make sent 027 to our
   fallback render. Now a missing sound is asked for twice, then left out of its shot and named
   in the preview; the assembly path gets two tries before our render. This replaces T82's stop.

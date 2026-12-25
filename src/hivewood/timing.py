@@ -13,17 +13,21 @@ voices`) and writes `out/<id>/timeline.json` for the render step (T10).
 from __future__ import annotations
 
 import json
+import logging
 import math
 import shutil
 import wave
 from array import array
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from hivewood.voices import WORK_DIR, CastError, clip_key, load_voices
+from hivewood.voices import WORK_DIR, CastError, clip_key, episode_voices
+
+log = logging.getLogger("hivewood.timing")
 
 FORMAT = 1  # timeline JSON version, read by the Remotion project (T10)
 FPS = 30
@@ -31,6 +35,10 @@ GAP = 0.25  # breath between two lines, seconds, before the next line's own `pau
 MOUTH_OPEN = 0.18  # frame loudness (share of the clip's loud level) that opens the mouth
 MOUTH_WIDE = 0.85  # ... and that opens it wide
 OUT_DIR = Path("out")
+# T90: a reel a little over or under the range is voiced again faster or slower, every word kept.
+SHOT_ROOM = 4.0  # seconds the director's silent shots may add (2.4 on the first long reel)
+TEMPO = (0.92, 1.1)  # as far as the voices still sound themselves
+SECONDS_PER_CHAR = 0.082  # the reels' voiced seconds per character, breaths included (2026-12-25)
 
 
 class TimingError(Exception):
@@ -39,6 +47,10 @@ class TimingError(Exception):
     def __init__(self, problems: list[str]):
         self.problems = problems
         super().__init__("\n".join(problems))
+
+
+class LengthError(TimingError):
+    """The voiced episode is outside its length range."""
 
 
 @dataclass(frozen=True)
@@ -168,9 +180,66 @@ def check_length(timeline: dict[str, Any], low: float, high: float) -> None:
     """The episode lasts `low`-`high` seconds (growth.yaml `length`)."""
     seconds = timeline["duration"] / FPS
     if seconds > high:
-        raise TimingError([f"episode lasts {seconds:.1f} s, longer than {high:g} s"])
+        raise LengthError([f"episode lasts {seconds:.1f} s, longer than {high:g} s"])
     if seconds < low:
-        raise TimingError([f"episode lasts {seconds:.1f} s, shorter than {low:g} s"])
+        raise LengthError([f"episode lasts {seconds:.1f} s, shorter than {low:g} s"])
+
+
+def estimate(lines: list[dict[str, Any]]) -> float:
+    """Seconds a script will take to say, counted before any voice is made."""
+    chars = sum(len(str(line.get("ua") or "").strip()) for line in lines)
+    return chars * SECONDS_PER_CHAR + sum(float(line.get("pause") or 0) for line in lines)
+
+
+def fit_tempo(timeline: dict[str, Any], low: float, high: float, now: float = 1.0) -> float | None:
+    """The tempo at which the reel fits `low`..`high` with room for the director's silent
+    shots; None when it fits as it is. LengthError when no tempo in `TEMPO` is enough: then
+    the script is for him to judge, it is never cut here (his word 2026-12-25)."""
+    fps, seconds = timeline["fps"], timeline["duration"] / timeline["fps"]
+    top = high - SHOT_ROOM
+    if low <= seconds <= top:
+        return None
+    spoken = sum(line["end"] - line["start"] for line in timeline["lines"]) / fps
+    aim = top - 0.5 if seconds > top else low + 0.5  # clips round up to whole frames
+    room = aim - (seconds - spoken)  # the breaths and pauses keep their length
+    tempo = round(now * spoken / room, 3) if room > 0 else 0.0
+    if not TEMPO[0] <= tempo <= TEMPO[1]:
+        raise LengthError(
+            [f"episode lasts {seconds:.1f} s, need {low:g}-{high:g} s: too far for the tempo"]
+        )
+    return tempo
+
+
+def fit(episode_path: Path, root: Path, voice: Callable[[Path, Path], object]) -> bool:
+    """Voice the episode and lay it out; when it is a little too long or too short, once more at
+    the `tempo` that fits, written into `episode.yaml`. True when the file was changed."""
+    from hivewood import growth, sunday
+    from hivewood.episode import episode_file
+
+    file = episode_file(episode_path)
+    voice(episode_path, root)
+    try:
+        _, timeline = run(episode_path, root)
+    except LengthError:
+        episode = yaml.safe_load(file.read_text(encoding="utf-8"))
+        path = root / OUT_DIR / episode["id"] / "timeline.json"
+        timeline = json.loads(path.read_text(encoding="utf-8"))
+        if sunday.is_long(episode):
+            raise  # its moments keep the reels' own clips
+    else:
+        episode = yaml.safe_load(file.read_text(encoding="utf-8"))
+        if sunday.is_long(episode):
+            return False
+    levers = growth.load(root)
+    tempo = fit_tempo(timeline, levers.min_s, levers.max_s, float(episode.get("tempo") or 1.0))
+    if tempo is None:
+        return False
+    log.info("%s: voiced again at tempo %s", episode["id"], tempo)
+    episode["tempo"] = tempo
+    file.write_text(yaml.safe_dump(episode, allow_unicode=True, sort_keys=False), "utf-8")
+    voice(episode_path, root)
+    run(episode_path, root)
+    return True
 
 
 def add_sfx_audio(timeline: dict[str, Any], root: Path, rel_dir: Path) -> None:
@@ -214,7 +283,7 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     voices_dir = root / rel_voices
     clips = load_clips(voices_dir)
     try:
-        voices = load_voices(root)
+        voices = episode_voices(root, episode)
     except CastError as e:
         raise TimingError([str(e)]) from e
     keys = {

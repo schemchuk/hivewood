@@ -9,7 +9,7 @@ Be a strict editor, not a fan. A weak episode costs a day; a bad one costs the c
    naming the line or the reason.
 2. `items`: one mark for each virality item, in order V1..V7: 0 missing, 1 partly there,
    2 clearly there, as the model defines "2 means". Judge V5 by the spoken length of the
-   lines (about 2.5 words per second plus pauses), not by `estimate_s`. `why`: one line in
+   lines (about 2.1 words per second, breaths included), not by `estimate_s`. `why`: one line in
    Ukrainian.
 
 3. `flow` (rubric `flow/2`, spec F30, F33): one mark for how the lines tell the story read

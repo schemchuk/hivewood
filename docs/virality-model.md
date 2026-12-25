@@ -19,7 +19,7 @@ Each item gets 0 (missing), 1 (partly there) or 2 (clearly there). Points = mark
 | V2 | **Clear situation at a glance** | 15 | A viewer with no sound gets who, where and what's wrong within about 3 s | research §2.5: clear topic in one glance; spec 3.1: captions, many watch muted |
 | V3 | **Payoff** | 20 | The ending pays off the hook: a twist or a verdict that makes the viewer glad they watched | research §2.4: clickbait without payoff gets throttled |
 | V4 | **Loop** | 10 | The last frame or line leads back into the first, so a replay feels natural | research §2.2: under 30 s, replays push average viewed past 100%; §2.3: the shortest clips loop the most |
-| V5 | **Length** | 10 | 10-20 s; 1 if 21-30 s; 0 over 30 s | research §2.2: average watch about 16 s; §2.3: top Shorts 20-40 s, very short ones loop most; spec F10: 10-30 s |
+| V5 | **Length** | 10 | 62-90 s and no line that could go; 1 if 62-90 s but it drags in one place; 0 outside 62-90 s | spec F10 (his pick 2026-12-25): TikTok pays only for videos over a minute; one reel for TikTok, YouTube, Instagram and Facebook, whose API takes at most 90 s |
 | V6 | **Heroes carry it** | 10 | The laugh comes from who the heroes are (Опанас's idea, Степан's hands, Одарка's tongue, the verdict of Гриць Якович), not from a retold joke | research §1.2 and §7: recurring heroes and a real voice set us apart from generic, repetitive content; §9: situations from characters |
 | V7 | **Topic with demand** | 10 | A topic the data shows Ukrainians watch (village life, men's pastimes, the wife, kums, satire of the enemy as a guest) and that stays funny for months; a rising trend counts too | research §3 and §7: steady demand for village and family humour; §6.3: satire in a minority; §2.6: evergreen keeps earning, most views in 3 days |
 
@@ -64,5 +64,7 @@ pass or fail, next to the C1-C6 verdicts. The JSON shape is set in T06.
   and bar are unchanged, and the writer's aim for it is the `flow` brief in `growth.yaml`.
 - 2026-12-21: `flow/2` (T79, spec F33): the same mark also weighs whether a viewer with no
   context follows the story; a string of sayings is 0. Weights, total and bar unchanged.
+- 2026-12-25: V5 follows spec F10 (T90): 62-90 s is full marks. The old 10-20 s cost every
+  reel of the new length 10 points. Weights and bar unchanged.
 - 2026-12-04: weights and bar moved to `growth.yaml` (T26), values unchanged; a change there
   still needs his "так".

@@ -1311,3 +1311,20 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
 - **Tests:** one sound not made: assembly renders, only that shot is silent; a sound refused
   once is asked for again, alone; the real 025 plan (Ukrainian sounds) goes through assembly;
   a render that fails once gets its second try.
+
+### T90 — A long reel fits 62-90 s with every word kept (his word 2026-12-25, F10) · size S · **built**
+- The first script of the new length was voiced at 91.5 s, and `timing` refused it: the daily
+  cycle would have stopped there every day. The prompts promised 2.5 words per second, our
+  voices say 2.1; the review still gave full marks (V5) only to 10-20 s.
+- His word: a finished script is never cut. One reel for TikTok, YouTube, Instagram and
+  Facebook: 62-90 s stays (Facebook's API takes no more than 90 s, postpilot refuses more).
+- `timing.fit` (the cycle's build): a reel outside 62-86 s (4 s are kept for the director's
+  silent shots) is voiced again at the `tempo` that fits, 0.92-1.1, written into
+  `episode.yaml`; further off, the cycle tells him the length and changes nothing.
+- `writers._length`: a script or a rework is counted (0.082 s per character) while it is being
+  written and goes back to the writer outside 62-86 s.
+- Prompts say 2.1 words per second, 140-170 words; V5 of the virality model is 62-90 s.
+- Known: the Sunday episode voices a reel's lines at the plain tempo, so its shots stretch by
+  the reel's few per cent.
+- **Tests:** 027's numbers fit by tempo alone; 35 s and 115 s are refused, not squeezed; `fit`
+  changes only `tempo`; a script of 30 s or 100 s goes back to the writer.

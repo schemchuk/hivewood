@@ -11,6 +11,7 @@ from hivewood import writers
 from hivewood.brain import Brain, BrainError, Run
 from hivewood.cli import build_parser
 from hivewood.episode import validate_path
+from hivewood.timing import estimate
 
 REPO = Path(__file__).resolve().parent.parent
 SNAPSHOT = REPO / "research" / "2026-11-27-hand.yaml"
@@ -311,9 +312,31 @@ def test_no_aims_without_growth_changes(root, data):
     levers["briefs"]["flow"] = ""  # the flow brief (T50) is the one aim set today
     levers["length"] = {"min_s": 62, "max_s": 90}  # the fixture keeps the short reels of old
     (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
-    b, fake = brain(root, data, script_answer())
+    b, fake = brain(root, data, script_answer(lines=longer(70)))
     writers.script(b, IDEA, "001-vudka", DATE)
     assert "Aims for now" not in fake.stdins[0]
+
+
+def longer(seconds):
+    """The answer's lines, its middle one repeated to about `seconds` of speech."""
+    lines = script_answer()["lines"]
+    while estimate(lines) < seconds:
+        lines.insert(1, {"who": "stepan", "ua": "Та я ж кажу, що воно саме так і було."})
+    return lines
+
+
+@pytest.mark.parametrize("seconds", [30, 100])
+def test_a_script_of_the_wrong_length_goes_back_while_it_is_written(root, data, seconds):
+    """T90: the first long script was voiced at 91.5 s; nothing is cut after, so it is
+    written to length."""
+    levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
+    levers["length"] = {"min_s": 62, "max_s": 90}
+    (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
+    wrong, right = script_answer(lines=longer(seconds)), script_answer(lines=longer(70))
+    b, fake = brain(root, data, wrong, right)
+    path = writers.script(b, IDEA, "001-vudka", DATE)
+    assert "length: the lines take about" in fake.stdins[1] and "need 62-86 s" in fake.stdins[1]
+    assert yaml.safe_load(path.read_text("utf-8"))["lines"] == right["lines"]
 
 
 def test_flow_brief_reaches_the_script_and_rework_prompts(root, data):

@@ -173,8 +173,10 @@ IDs are referenced by tasks and tests later.
 - **F8** Heroes look the same in every episode (one design per hero, reused).
 - **F9** Each line is voiced by its hero's assigned voice; captions match the spoken words.
 - **F10** Episodes fit Shorts and TikTok: vertical, 62-90 s (his pick 2026-12-25: TikTok's
-  Creator Rewards count only videos over 1 minute; 62 s leaves a margin). `hivewood check`
-  refuses a video outside it before it is queued.
+  Creator Rewards count only videos over 1 minute; 62 s leaves a margin; 90 s is what
+  Facebook's API takes, so one reel fits every network). `hivewood check` refuses a video
+  outside it before it is queued. A finished script is never cut to fit (his word 2026-12-25):
+  a reel a little too long or too short is voiced 8 % slower to 10 % faster, every word kept.
 - **F11** Every episode carries the platforms' AI/synthetic-content disclosure where the
   platform requires it.
 

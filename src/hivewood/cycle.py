@@ -314,7 +314,7 @@ class DailyCycle:
         from hivewood import growth, new_place
         from hivewood.build import make
         from hivewood.check import run as check
-        from hivewood.timing import run as timing
+        from hivewood.timing import LengthError, fit
         from hivewood.voices import run_apart as voices
 
         try:
@@ -329,8 +329,13 @@ class DailyCycle:
         if drew:
             self._commit([episode_path], f"place of {episode_path.parent.name}")
         try:
-            voices(episode_path, self.root)
-            timing(episode_path, self.root)
+            if fit(episode_path, self.root, voices):  # T90: its tempo goes in with the episode
+                self._commit([episode_path], f"tempo of {episode_path.parent.name}")
+        except LengthError as exc:
+            raise CycleError(f"{episode_path.parent.name}: {exc}") from None
+        except Exception as exc:
+            raise CycleError(f"build failed ({type(exc).__name__})") from None
+        try:
             # assembly, or our render as fallback (T36)
             _, failed = make(self.root, episode_path, renderer)
             failures = [item.name for item in check(episode_path, self.root) if not item.ok]

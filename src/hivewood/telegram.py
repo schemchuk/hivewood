@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -147,6 +148,28 @@ def check_statement(text: str) -> None:
         raise TelegramError("a question needs its answers as buttons; use buttons")
 
 
+def video_shape(path: Path) -> tuple[dict[str, str], bytes | None]:
+    """The size, length and a small frame `sendVideo` needs (T92): over about 10 MB Telegram
+    reads none of them itself and shows a tall reel as a square. Nothing when ffmpeg cannot
+    read the file: the video goes as before."""
+    probe = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "json"]
+    probe += ["-show_entries", "stream=width,height:format=duration", str(path)]
+    frame = ["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(path), "-frames:v", "1"]
+    frame += ["-vf", "scale=320:320:force_original_aspect_ratio=decrease", "-f", "mjpeg", "-"]
+    try:
+        info = json.loads(subprocess.run(probe, capture_output=True, timeout=30).stdout)
+        stream, seconds = info["streams"][0], float(info["format"]["duration"])
+        shape = {
+            "width": str(stream["width"]),
+            "height": str(stream["height"]),
+            "duration": str(round(seconds)),
+            "supports_streaming": "true",
+        }
+        return shape, subprocess.run(frame, capture_output=True, timeout=30).stdout or None
+    except (OSError, subprocess.TimeoutExpired, ValueError, LookupError, TypeError):
+        return {}, None
+
+
 def question(context: str, ask: str, limit: int = MAX_TEXT) -> str:
     """The context, cut to fit `limit`, then the question as the last line."""
     ask = ask.strip()
@@ -236,12 +259,17 @@ class Telegram:
         check_question(caption, buttons)
         markup = json.dumps(keyboard(buttons), ensure_ascii=False)
         url = f"{API}/bot{self.config.token}/sendVideo"
+        shape, frame = video_shape(path)
+        data = {"chat_id": str(chat_id), "caption": caption, "reply_markup": markup, **shape}
         try:
             with path.open("rb") as video:
+                files: dict[str, Any] = {"video": (path.name, video, "video/mp4")}
+                if frame:
+                    files["thumbnail"] = ("frame.jpg", frame, "image/jpeg")
                 response = self._http.post(
                     url,
-                    data={"chat_id": str(chat_id), "caption": caption, "reply_markup": markup},
-                    files={"video": (path.name, video, "video/mp4")},
+                    data=data,
+                    files=files,
                     timeout=UPLOAD_TIMEOUT,
                 )
         except OSError as exc:

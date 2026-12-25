@@ -4,9 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
-- **T91 built:** a long reel is about 20 MB, so uploads to Telegram may stall for 120 s, not 10.
-  027 was rebuilt through assembly (88.6 s, tempo 1.075, no word cut); its preview went out at
-  11:47 Kyiv, message 190.
+- **T91, T92 built:** a long reel is about 20 MB. Uploads to Telegram may stall for 120 s, not
+  10, and carry the video's size and a frame, or Telegram shows a square. A plain message to the
+  bot is kept in `work/queue-notes/loose.txt` and answered. 027 was rebuilt through assembly
+  (88.6 s, tempo 1.075, no word cut).
 
 - **T90 built (his word 2026-12-25, F10):** a finished script is never cut. A reel a little off
   62-90 s is voiced again at its own `tempo` (0.92-1.1); scripts are counted while written, at

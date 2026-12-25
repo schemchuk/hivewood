@@ -16,7 +16,7 @@ import os
 import shutil
 import tempfile
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -89,6 +89,14 @@ class Clip:
     duration: float
     cached: bool
     stand_in: bool
+
+
+def episode_voices(root: Path, episode: dict[str, Any]) -> dict[str, Voice]:
+    """The voices at this episode's own `tempo` (T90, set by `timing.fit`); 1 when it has none."""
+    voices, tempo = load_voices(root), float(episode.get("tempo") or 1.0)
+    if tempo == 1.0:
+        return voices
+    return {who: replace(v, tempo=v.tempo * tempo) for who, v in voices.items()}
 
 
 def load_voices(root: Path) -> dict[str, Voice]:
@@ -364,7 +372,7 @@ def run(episode_path: Path, root: Path, engine: Engine | None = None) -> list[Cl
         raise CastError("episode is not valid: " + "; ".join(errors))
     episode = yaml.safe_load(episode_file(episode_path).read_text(encoding="utf-8"))
     out_dir = root / WORK_DIR / episode["id"] / "voices"
-    voices = load_voices(root)
+    voices = episode_voices(root, episode)
     reel_clips(episode, voices, out_dir, root)
     return voice_episode(episode, voices, out_dir, root, engine or Engines())
 

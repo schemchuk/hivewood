@@ -159,7 +159,8 @@ def build_with(tmp_path, monkeypatch, failed):
 
     monkeypatch.setattr(hivewood.growth, "load", lambda root: Growth())
     monkeypatch.setattr(hivewood.voices, "run_apart", lambda *a: 0)
-    monkeypatch.setattr(hivewood.timing, "run", lambda *a: None)
+    monkeypatch.setattr(hivewood.timing, "run", lambda *a: (None, None))
+    monkeypatch.setattr(hivewood.timing, "fit", lambda path, root, voice: bool(voice(path, root)))
     monkeypatch.setattr(hivewood.check, "run", lambda *a: [])
     monkeypatch.setattr(hivewood.build, "make", lambda *a: (tmp_path / "video.mp4", failed))
     return cycle, owner.telegram
@@ -199,6 +200,20 @@ def test_a_new_place_is_drawn_first_and_committed_with_the_episode(tmp_path, mon
     monkeypatch.setattr(cycle, "_commit", lambda paths, message: commits.append(message))
     cycle._build(tmp_path / "011-x" / "episode.yaml")
     assert order == ["draw", "voices"] and commits == ["place of 011-x"]
+
+
+def test_a_length_no_tempo_can_fit_is_named_for_him(tmp_path, monkeypatch):
+    """T90: the script is never cut; he reads the length, not a bare `TimingError`."""
+    import hivewood.timing
+
+    cycle, _ = build_with(tmp_path, monkeypatch, None)
+
+    def fit(*args):
+        raise hivewood.timing.LengthError(["episode lasts 120.0 s, need 62-90 s"])
+
+    monkeypatch.setattr(hivewood.timing, "fit", fit)
+    with pytest.raises(CycleError, match=r"011-x: episode lasts 120\.0 s, need 62-90 s"):
+        cycle._build(tmp_path / "011-x" / "episode.yaml")
 
 
 def needs(tmp_path, queued, video=True, fallback=False):

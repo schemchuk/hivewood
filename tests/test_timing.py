@@ -10,8 +10,8 @@ import yaml
 
 from hivewood import audio, timing
 from hivewood.cli import main
-from hivewood.timing import FPS, ClipInfo, TimingError, build_timeline, frames
-from hivewood.voices import load_voices, voice_episode
+from hivewood.timing import FPS, ClipInfo, LengthError, TimingError, build_timeline, frames
+from hivewood.voices import episode_voices, load_voices, voice_episode
 
 REPO = Path(__file__).resolve().parents[1]
 EP = "episodes/000-sample"
@@ -179,3 +179,49 @@ def test_length_comes_from_growth(root, capsys):
     growth["length"]["max_s"] = 40
     (root / "growth.yaml").write_text(yaml.safe_dump(growth), "utf-8")
     assert main(["timing", str(root / EP), "--root", str(root)]) == 0
+
+
+# --- T90: the tempo that fits a reel into its range ---------------------------------------
+
+
+def laid_out(spoken: float, rest: float) -> dict:
+    lines = [{"start": 0, "end": round(spoken * FPS)}]
+    return {"fps": FPS, "duration": round((spoken + rest) * FPS), "lines": lines}
+
+
+def test_the_first_long_reel_fits_by_tempo_alone():
+    """027: 85.7 s of speech and 5.8 s of breaths, 91.5 s against 62-90."""
+    tempo = timing.fit_tempo(laid_out(85.7, 5.8), 62, 90)
+    assert 1.05 < tempo < 1.08
+    assert 85.7 / tempo + 5.8 <= 90 - timing.SHOT_ROOM  # room for the silent payoff
+    assert timing.fit_tempo(laid_out(56, 4), 62, 90) < 1  # 60 s: a little slower
+    assert timing.fit_tempo(laid_out(70, 5), 62, 90) is None
+
+
+@pytest.mark.parametrize("spoken", [30.0, 110.0])
+def test_a_reel_too_far_off_is_never_squeezed(spoken):
+    with pytest.raises(LengthError, match="too far for the tempo"):
+        timing.fit_tempo(laid_out(spoken, 5), 62, 90)
+
+
+def test_fit_voices_again_and_keeps_every_word(root):
+    before = episode(root)
+
+    def say(path, root_):
+        ep = episode(root_)
+        voices, out = episode_voices(root_, ep), root_ / "work/000-sample/voices"
+        engine = FakeEngine(6.6 / float(ep.get("tempo") or 1))  # 4 lines: over 26 s, no room left
+        voice_episode(ep, voices, out, root_, engine, log=lambda m: 0)
+
+    assert timing.fit(root / EP, root, say) is True
+    after = episode(root)
+    assert 1.0 < after.pop("tempo") <= timing.TEMPO[1] and after == before
+    tl = json.loads((root / "out/000-sample/timeline.json").read_text("utf-8"))
+    assert tl["seconds"] <= 30 - timing.SHOT_ROOM
+    assert timing.fit(root / EP, root, say) is False  # it fits now: nothing to do
+
+
+def test_the_episode_tempo_changes_every_clip(root):
+    plain, fast = load_voices(root), episode_voices(root, {"tempo": 1.05})
+    assert all(fast[who].tempo == pytest.approx(v.tempo * 1.05) for who, v in plain.items())
+    assert episode_voices(root, {}) == plain

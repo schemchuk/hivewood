@@ -135,6 +135,12 @@ def validate(episode: Any, world: World) -> list[str]:
     if not isinstance(episode.get("political"), bool):
         errors.append("political: must be true or false")
 
+    tempo = episode.get("tempo")  # T90: how much faster or slower the reel is voiced
+    if tempo is not None and (
+        isinstance(tempo, bool) or not isinstance(tempo, int | float) or not 0.8 <= tempo <= 1.25
+    ):
+        errors.append("tempo: must be a number in 0.8-1.25")
+
     scene = episode.get("scene")
     if _blank(scene):
         errors.append("scene: missing")

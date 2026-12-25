@@ -389,6 +389,7 @@ def _write_job(
             + places.problems(root, episode)
             + _instead(root, episode)
             + _guest_voice(root, episode, world)
+            + _length(episode, levers)
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
@@ -401,6 +402,16 @@ def _write_job(
     episode = _episode(answer, ep_id, date, source, tag)
     guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)
     return _write(root, episode)
+
+
+def _length(episode: dict[str, Any], levers: growth.Growth) -> list[str]:
+    """A script is written to length from the start (T90), so nothing is cut after."""
+    from hivewood.timing import SHOT_ROOM, estimate
+
+    seconds, top = estimate(episode.get("lines") or []), levers.max_s - SHOT_ROOM
+    if levers.min_s <= seconds <= top:
+        return []
+    return [f"length: the lines take about {seconds:.0f} s, need {levers.min_s:g}-{top:g} s"]
 
 
 def _instead(root: Path, episode: dict[str, Any]) -> list[str]:

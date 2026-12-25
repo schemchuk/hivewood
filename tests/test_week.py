@@ -114,8 +114,8 @@ def test_the_ideas_job_gets_the_days_moment_and_the_script_names_it(root, data):
     assert all(i["week"] == "2026-W52" and i["moment"] == 1 for i in found)
 
     lines = [
-        {"who": "hryts", "ua": "Хто дзвін узяв?"},
-        {"who": "chort", "ua": "Не я, слово честі."},
+        {"who": "hryts", "ua": "Хто дзвін узяв? Признавайтеся, поки не смеркло!"},
+        {"who": "chort", "ua": "Не я, слово честі. Я тієї ночі з печі не злазив."},
         {"who": "hnidko", "ua": "Не кажи гоп.", "flavour": "folk:01S0000000000000000000000S"},
         {"who": "odarka", "ua": "А корову хто доїтиме?", "flavour": "his"},
     ]

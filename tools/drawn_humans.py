@@ -331,7 +331,10 @@ def stepan(view: str) -> str:
             f'<path d="M136 164 L150 188 L140 194 L126 170 Z M164 164 L150 188 L160 194 L174 170 Z" fill="{S_CLOTH}" stroke-width="2"/>'
             # the placket with buttons down to the crotch
             f'<path d="M150 190 L150 278" fill="none" stroke="{S_SEAM}" stroke-width="2"/>'
-            + "".join(f'<circle cx="150" cy="{y}" r="2.5" fill="{S_SEAM}" stroke="none"/>' for y in (204, 226, 244))
+            + "".join(
+                f'<circle cx="150" cy="{y}" r="2.5" fill="{S_SEAM}" stroke="none"/>'
+                for y in (204, 226, 244)
+            )
             # a chest pocket with a pencil, the belt with a buckle
             + f'<rect x="164" y="198" width="7" height="14" rx="2" fill="#d4b24a" stroke-width="1.5"/>'
             f'<path d="M158 206 L180 206 L180 228 L158 228 Z" fill="{S_CLOTH_SHADE}" stroke-width="2"/>'

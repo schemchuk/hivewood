@@ -22,6 +22,8 @@ ENV_FILE = Path(".env")
 MAX_TEXT = 4096
 MAX_CALLBACK_DATA = 64
 MAX_CAPTION = 1024
+# T91: a long reel is about 20 MB; a write that stalled over 10 s lost its preview
+UPLOAD_TIMEOUT = httpx.Timeout(10.0, write=120.0, read=180.0)
 ANSWERS = (2, 4)  # a question offers this many answers, as buttons
 ANSWER_LEN = 40
 Buttons = Sequence[Sequence[tuple[str, str]]]
@@ -240,6 +242,7 @@ class Telegram:
                     url,
                     data={"chat_id": str(chat_id), "caption": caption, "reply_markup": markup},
                     files={"video": (path.name, video, "video/mp4")},
+                    timeout=UPLOAD_TIMEOUT,
                 )
         except OSError as exc:
             raise TelegramError(f"sendVideo: {type(exc).__name__}") from None
@@ -268,6 +271,7 @@ class Telegram:
                     url,
                     data=data,
                     files={"audio": (path.name, audio, "audio/mpeg")},
+                    timeout=UPLOAD_TIMEOUT,
                 )
         except OSError as exc:
             raise TelegramError(f"sendAudio: {type(exc).__name__}") from None

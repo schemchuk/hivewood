@@ -125,3 +125,21 @@ def test_api_error_redacts_bot_token():
         with pytest.raises(TelegramError, match="bad request") as err:
             bot.send_message(OWNER, "hello")
     assert "SECRET" not in str(err.value)
+
+
+def test_a_big_preview_may_stall_longer_than_a_text(tmp_path):
+    """T91: 027 (20 MB) hit the 10 s write timeout, so its preview never came."""
+    waits = {}
+
+    def fake(request: httpx.Request) -> httpx.Response:
+        waits[request.url.path.rsplit("/", 1)[1]] = request.extensions["timeout"]["write"]
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 33}})
+
+    clip = tmp_path / "clip"
+    clip.write_bytes(b"x")
+    buttons = [[("Погодити", "approve:001"), ("Відхилити", "reject:001")]]
+    with Telegram(Config(TOKEN, OWNER), transport=httpx.MockTransport(fake)) as bot:
+        bot.send_video(OWNER, clip, "Погоджуєш ролик?", buttons)
+        bot.send_audio(OWNER, clip, "Проба голосу.")
+        bot.send_message(OWNER, "Готово.")
+    assert waits == {"sendVideo": 120.0, "sendAudio": 120.0, "sendMessage": 10.0}

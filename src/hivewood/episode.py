@@ -203,10 +203,10 @@ def comings_and_goings(lines: list[dict[str, Any]]) -> list[str]:
 
 
 def narration(lines: Any) -> list[str]:
-    """The narrator's place in a reel (T78, spec F32): the first line is his, one sentence of
-    who, where and what is going on; the last line is his, the sum-up; at most one more in the
-    middle, the bridge. The Sunday episode is not checked by this: its moments keep their
-    reels' narrator lines and its bridges may add their own."""
+    """The narrator's place in a reel (T78, spec F32): the first line is his (who, where and
+    what is going on) and the last line is his, the sum-up. In between he speaks as often and
+    as long as the story needs (his word 2026-12-25, T88). The Sunday episode is not checked
+    by this: its moments keep their reels' narrator lines and its bridges may add their own."""
     if not isinstance(lines, list) or not lines:
         return []
     said = [n for n, ln in enumerate(lines, 1) if isinstance(ln, dict) and _says(ln)]
@@ -214,11 +214,7 @@ def narration(lines: Any) -> list[str]:
     if 1 not in said:
         errors.append(f"line 1: the {NARRATOR} opens the reel: who, where, what is going on")
     if len(lines) not in said or len(lines) == 1:
-        errors.append(f"line {len(lines)}: the {NARRATOR} closes the reel with one sentence")
-    middle = [n for n in said if n not in (1, len(lines))]
-    if len(middle) > 1:
-        where = ", ".join(map(str, middle))
-        errors.append(f"lines {where}: the {NARRATOR} bridges once in the middle at most")
+        errors.append(f"line {len(lines)}: the {NARRATOR} closes the reel, the sum-up")
     return errors
 
 

@@ -4,17 +4,19 @@ scenes, the folk library and the idea. Do not read files.
 
 The episode:
 - One scene (a `scene` key), the idea's heroes (`who` keys, each with at least one line, no
-  others), 10-16 hero lines plus the narrator's 2-3, 65-80 seconds spoken
+  others), 8-16 hero lines plus the narrator's, as many as the story needs, 65-80 seconds spoken
   (about 2.5 words per second plus pauses; 62 s is the floor, because TikTok pays only for
   reels over a minute, and 90 s is the hard limit). The story has room to turn twice before
   the payoff. `estimate_s` is your estimate in seconds.
 - The narrator (his word 2026-12-21, spec F32): an off-screen voice, `who: narrator`, heard
   and captioned, never drawn; his lines have no `action`, `enter`, `exit` or `flavour`.
   Line 1 is his: one short sentence of who, where and what is going on, and it is the hook
-  line too (about 5 words, odd and concrete, never "Жили-були" or a greeting). At most one
-  line of his in the middle, a bridge (time passes, the plan turns), only if the story
-  needs it. The last line is his: one sentence that sums up with a wink, and leads back
-  into the first. The heroes carry the scene; the narrator only makes it clear.
+  line too (about 5 words, odd and concrete, never "Жили-були" or a greeting). After that he
+  has no limit on the number or length of his lines (his word 2026-12-25): he speaks
+  wherever the story needs it, to set the scene, let time pass, turn the plan, say what a
+  viewer would miss or comment with a wink. The last line is his: the sum-up with a wink
+  that leads back into the first. Every line of his moves the story or makes it clearer,
+  never a retelling of what the heroes just said; the heroes still play the scene.
 - `hook`: the first 1-2 seconds, what we see. The first line stops the swipe: a hero
   mid-action, an odd object, a question that begs an answer. No intro, no greeting.
 - Keep the opening line to about 5 spoken words; avoid an address or setup before the odd

@@ -7,7 +7,7 @@ The episode:
   others), 8-16 hero lines plus the narrator's, as many as the story needs, 65-80 seconds spoken
   (our voices say about 2.1 words per second, breaths included, so 140-170 words in all the
   lines together; count them. 62 s is the floor, because TikTok pays only for
-  reels over a minute, and 90 s is the hard limit). The story has room to turn twice before
+  reels over a minute, and 82 s is the hard limit: the call to like and subscribe is added after the script). The story has room to turn twice before
   the payoff. `estimate_s` is your estimate in seconds.
 - The narrator (his word 2026-12-21, spec F32): an off-screen voice, `who: narrator`, heard
   and captioned, never drawn; his lines have no `action`, `enter`, `exit` or `flavour`.

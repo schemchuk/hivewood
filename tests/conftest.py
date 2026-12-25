@@ -35,3 +35,11 @@ def _classic_session():
 def _shipped_when_marked(request, monkeypatch):
     if request.node.get_closest_marker("shipped_style") is not None:
         monkeypatch.setattr(style, "STYLE_YAML", SHIPPED)
+
+
+@pytest.fixture(autouse=True)
+def _no_outro(request, monkeypatch):
+    """Most tests build fake videos; only `test_outro.py` appends the real clip (T93)."""
+    if request.module.__name__.endswith("test_outro"):
+        return
+    monkeypatch.setattr("hivewood.outro.append", lambda video, clip: False)

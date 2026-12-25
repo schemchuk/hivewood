@@ -172,6 +172,8 @@ IDs are referenced by tasks and tests later.
 ### 5.3 Production
 - **F8** Heroes look the same in every episode (one design per hero, reused).
 - **F9** Each line is voiced by its hero's assigned voice; captions match the spoken words.
+- **F35** (his word 2026-12-25) Every reel ends with a direct call to like and subscribe, said
+  and written on screen, by Бзинька.
 - **F10** Episodes fit Shorts and TikTok: vertical, 62-90 s (his pick 2026-12-25: TikTok's
   Creator Rewards count only videos over 1 minute; 62 s leaves a margin; 90 s is what
   Facebook's API takes, so one reel fits every network). `hivewood check` refuses a video

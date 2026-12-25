@@ -34,6 +34,8 @@ from typing import TYPE_CHECKING
 
 import yaml
 
+from hivewood import outro
+
 if TYPE_CHECKING:
     from hivewood.assembly import Capabilities
 
@@ -384,7 +386,14 @@ def failures(said: str) -> str:
     return "; ".join(found)
 
 
-def make(
+def make(root: Path, episode_path: Path, *args, **kwargs) -> tuple[Path, StageError | None]:
+    """The rendered video (`_render`) with the call to action after it (`outro`)."""
+    video, failed = _render(root, episode_path, *args, **kwargs)
+    outro.append(video, root / outro.CLIP)
+    return video, failed
+
+
+def _render(
     root: Path,
     episode_path: Path,
     renderer: str = "assembly",

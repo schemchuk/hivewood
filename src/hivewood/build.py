@@ -12,10 +12,11 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 3. `assembly sfx` makes the reel's sounds not made yet (T73, T75: all from ElevenLabs);
 4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
    its music bed (T73): no bed, no music, the build goes on; a plan sound that spells no id
-   or was not made stops it by name (T82: stage `sounds`);
+   or was not made is taken out of its shot and named in the preview (T89);
 5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
-Any failure on that path is a `StageError` naming the stage; `make` then logs it, keeps the
+Any failure on that path is a `StageError` naming the stage; `make` tries the path once more
+(T89; not when Claude itself is blocked), then logs it, keeps the
 reason in `out/<id>/render.fallback.txt` (the preview tells him) and renders with our own
 `hivewood render`, so preview and release go on. `growth.yaml` `render: own` skips assembly.
 """
@@ -42,6 +43,7 @@ __all__ = [
     "StageError",
     "fallback_note",
     "make",
+    "sounds_note",
     "through_assembly",
 ]
 
@@ -53,6 +55,8 @@ VIDEO = "video.mp4"
 RECORD = "video.mp4.render.json"  # assembly's record, next to the video
 STAMP = "video.mp4.hash"  # our own render's cache stamp
 FALLBACK = "render.fallback.txt"
+MUTED = "sounds.note.txt"  # the plan's sounds the reel goes without (T89), for the preview
+ASSEMBLY_TRIES = 2  # T89: a chance failure (a plan, the network) does not cost the reel assembly
 # A shot field of the director's plan and the capabilities list that says what assembly renders.
 AVOID_FIELDS = {
     "size": "sizes",
@@ -67,7 +71,7 @@ RENDER_TIMEOUT = 1500  # seconds for the whole `assembly render` call, wait incl
 LONG_DIRECT_TIMEOUT = 3600  # the Sunday episode (T68): a plan of 4-6 minutes in parts
 LONG_RENDER_TIMEOUT = 7200
 TAIL = 400  # characters of a reason kept
-SOUNDS_ROOM = 280  # characters of the sounds stage's reason: the preview shows 300 (T82)
+SOUNDS_ROOM = 280  # characters of the muted sounds' names in the preview (T82)
 
 
 class StageError(Exception):
@@ -252,9 +256,9 @@ def through_assembly(
     off_screen(plan)  # the narrator is heard, never drawn (T78)
     # T73, T75: every sound of the reel from ElevenLabs by its quota
     eleven_sounds(engine, root, plan, episode)
-    unplayable = unplayable_sounds(root, plan)  # T82: stop by name, not a log line
-    if unplayable:
-        raise StageError("sounds", unplayable)
+    muted = mute_unplayable(root, plan)  # T89: one lost sound never costs the reel assembly
+    if muted:
+        (out / MUTED).write_text(f"{muted}\n", encoding="utf-8")
 
     try:
         yaml_path, _ = assets_mod.write(root, episode_path, plan, style)
@@ -307,36 +311,43 @@ def eleven_sounds(engine: object, root: Path, plan: Path, episode: dict) -> None
     eleven.make_sounds(engine, root, sounds)
 
 
-def unplayable_sounds(root: Path, plan: Path) -> str:
-    """The plan's shot sounds assembly could not play, by name (T82); empty: all are there.
-    A text spells no id when it has no a-z or 0-9 (assembly's `sound_id`: Ukrainian words give
-    ''), or ElevenLabs did not make it into `generated/sfx/`."""
+def mute_unplayable(root: Path, plan: Path) -> str:
+    """Take the shot sounds assembly could not play out of the plan (T89): assembly's check
+    refuses a shot whose sound is missing, and one sound is not worth the reel's render. A text
+    spells no id when it has no a-z or 0-9 (assembly's `sound_id`: Ukrainian words give ''), or
+    ElevenLabs did not make it into `generated/sfx/`. Returns them by name; empty: all play."""
     from hivewood import eleven
-    from hivewood.assets import plan_sounds, sound_id
+    from hivewood.assets import sound_id
 
     try:
         doc = json.loads(plan.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        return f"plan unreadable ({type(e).__name__}: {e})"
-    no_id, unmade = [], []
-    for text in plan_sounds(doc):
-        key = sound_id(text)
-        if not key:
-            no_id.append(repr(text))
-        elif eleven.made(root, key) is None:
-            unmade.append(key)
+        raise StageError("sounds", f"plan unreadable ({type(e).__name__}: {e})") from None
+    no_id: dict[str, None] = {}
+    unmade: dict[str, None] = {}
+    for shot in doc.get("shots") or ():
+        text = shot.get("sound")
+        key = sound_id(text) if text else ""
+        if not text or (key and eleven.made(root, key) is not None):
+            continue
+        if key:
+            unmade[key] = None
+        else:
+            no_id[repr(text)] = None
+        del shot["sound"]
     parts = [
-        (head, names)
+        (head, list(names))
         for head, names in (
-            ("plan sounds with no id (not English words): ", no_id),
-            ("plan sounds ElevenLabs did not make: ", unmade),
+            ("not English words: ", no_id),
+            ("ElevenLabs did not make: ", unmade),
         )
         if names
     ]
     if not parts:
         return ""
-    for head, names in parts:  # the whole list in the log; the reason must fit the preview
-        log.warning("%s%s", head, ", ".join(names))
+    plan.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for head, names in parts:  # the whole list in the log; the note must fit the preview
+        log.warning("plan sounds left out, %s%s", head, ", ".join(names))
     room = SOUNDS_ROOM // len(parts)
     return "; ".join(_named(head, names, room) for head, names in parts)
 
@@ -394,16 +405,21 @@ def make(
     note = out / FALLBACK
     note.unlink(missing_ok=True)
     failed: StageError | None = None
-    if renderer == "assembly":
+    for left in reversed(range(ASSEMBLY_TRIES if renderer == "assembly" else 0)):
+        (out / MUTED).unlink(missing_ok=True)
         try:
             video = through_assembly(root, episode_path, brain, assembly, style)
             log.info("%s: rendered by assembly", episode["id"])
             return video, None
         except StageError as e:
             failed = e
+            if left and not e.blocked:  # a blocked Claude answers the same a minute later
+                log.warning("%s: assembly path failed, one more try: %s", episode["id"], e)
+                continue
             log.warning("%s: assembly path failed, own render instead: %s", episode["id"], e)
             out.mkdir(parents=True, exist_ok=True)
             note.write_text(f"{e}\n", encoding="utf-8")
+            break
     # Assembly's record would describe a video that is not this one.
     (out / RECORD).unlink(missing_ok=True)
     if own is None:
@@ -423,6 +439,14 @@ def fallback_note(root: Path, episode_id: str) -> str:
         return ""
     reason = path.read_text(encoding="utf-8").strip()
     return f"⚠️ assembly не зібрав відео ({reason[:300]}); зібрав наш рендер."
+
+
+def sounds_note(root: Path, episode_id: str) -> str:
+    """The preview's line about plan sounds the reel goes without (T89); empty when all play."""
+    path = root / OUT / episode_id / MUTED
+    if not path.is_file():
+        return ""
+    return f"🔇 Частина кадрів без звуку ({path.read_text(encoding='utf-8').strip()})."
 
 
 def _episode_file(episode_path: Path) -> Path:

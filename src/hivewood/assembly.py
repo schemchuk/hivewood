@@ -13,6 +13,7 @@ is refused by name, so a breaking change never reaches a reel unseen.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -30,6 +31,8 @@ __all__ = [
     "assembly_home",
 ]
 
+log = logging.getLogger("hivewood.assembly")
+
 ASSEMBLY_HOME = Path("~/.local/share/assembly")
 CONTRACTS = {"assets": 1, "render": 1}  # the majors Hivewood speaks
 CLONE_HINT = (
@@ -37,6 +40,7 @@ CLONE_HINT = (
     "uv run --project ~/.local/share/assembly assembly setup"
 )
 TIMEOUT = 120  # seconds; a render passes its own
+NOT_MADE = ": not made: "  # how `assembly sfx` / `music` says a file was not made, and why
 TAIL = 600  # characters of a failing run's output kept in the error
 
 
@@ -113,6 +117,9 @@ class Assembly:
         if done.returncode != 0:
             said = (done.stderr.strip() or done.stdout.strip())[-TAIL:]
             raise AssemblyError(f"{what}: exit {done.returncode}: {said}")
+        for line in done.stderr.splitlines():
+            if NOT_MADE in line:  # exit 0 all the same: the reason must reach the journal (T89)
+                log.warning("%s", line.strip())
         return done.stdout
 
     def capabilities(self) -> Capabilities:

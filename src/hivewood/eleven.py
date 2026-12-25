@@ -16,9 +16,10 @@ every call. ElevenLabs gives sound and music only: the heroes' voices and lines 
   made in `out/<id>/generated/music/`, mixed at the catalogue's `gain_db` / `duck_db`.
 
 **Never a failure here:** no key, no quota, an API refusal or a broken call leaves the asset
-unmade; a line's `sfx` then goes without (assembly skips a generated file that is not there),
-the reel without music. A plan's shot `sound` left unmade stops the build by name in
-`build.unplayable_sounds` (T82): assembly's check refuses a shot whose sound is missing.
+unmade; what one call left unmade is asked for once more (T89). A line's `sfx` still not made
+goes without (assembly skips a generated file that is not there), the reel without music. A
+plan's shot `sound` left unmade is taken out of the plan by `build.mute_unplayable` (T89):
+assembly's check refuses a shot whose sound is missing.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,6 +46,8 @@ PENDING_LICENCE = "ElevenLabs paid plan terms (commercial use)"
 # A plan sound the catalogue lacks is made from its own text, in the reels' manner.
 NEW_PROMPT = "{text}: one short comic sound effect for a Ukrainian village cartoon"
 SFX_TIMEOUT_EACH = 240  # seconds a sound may take: the call and up to 120 s of counter reads
+SFX_TRIES = 2  # T89: one refused call (a network blip) is asked for once more
+SFX_RETRY_WAIT = 20.0  # seconds before the second try
 MUSIC_TIMEOUT = 900
 
 
@@ -124,10 +128,25 @@ def made(root: Path, sound: str) -> Path | None:
 
 
 def make_sounds(engine: Any, root: Path, sounds: list[Sound]) -> None:
-    """Make every sound not made yet. Never raises."""
-    missing = list({s.id: s for s in sounds if made(root, s.id) is None}.values())
-    if not missing:
-        return
+    """Make every sound not made yet, in up to `SFX_TRIES` calls. Never raises."""
+    wanted = {s.id: s for s in sounds}
+    for attempt in range(SFX_TRIES):
+        missing = [s for s in wanted.values() if made(root, s.id) is None]
+        if not missing:
+            return
+        if attempt:
+            time.sleep(SFX_RETRY_WAIT)
+        _ask(engine, root, missing)
+    left = [s.id for s in wanted.values() if made(root, s.id) is None]
+    if left:
+        log.warning(
+            "ElevenLabs made none of %s (no key, no quota or refused): the reel goes without",
+            ", ".join(left),
+        )
+
+
+def _ask(engine: Any, root: Path, missing: list[Sound]) -> None:
+    """One `assembly sfx --list` call for `missing`; a failure is only logged."""
     items = []
     for sound in missing:
         item: dict[str, Any] = {"id": sound.id, "prompt": sound.prompt}
@@ -150,12 +169,6 @@ def make_sounds(engine: Any, root: Path, sounds: list[Sound]) -> None:
         )
     except Exception as e:  # never a failure: the reel goes without them
         log.warning("ElevenLabs sounds not made (%s: %s)", type(e).__name__, e)
-    left = [s.id for s in missing if made(root, s.id) is None]
-    if left:
-        log.warning(
-            "ElevenLabs made none of %s (no key, no quota or refused): the reel goes without",
-            ", ".join(left),
-        )
 
 
 def entry(root: Path, base: Path, asked: str, sound: Sound) -> dict[str, Any]:

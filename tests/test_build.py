@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hivewood import assets, beats, build, style
+from hivewood import assets, beats, build, eleven, style
 from hivewood.assembly import AssemblyError, Capabilities
 
 REPO = Path(__file__).resolve().parent.parent
@@ -300,6 +300,13 @@ def test_music_comes_before_the_render(root):
 PLAN_025 = REPO / "tests" / "fixtures" / "director" / "shotplan.025.json"
 
 
+def made_sound(root, sound):
+    sfx = root / "generated" / "sfx"
+    sfx.mkdir(parents=True)
+    (sfx / f"{sound}.wav").write_bytes(b"RIFF")
+    (sfx / f"{sound}.gen.json").write_text("{}")
+
+
 def planned(monkeypatch, plan_doc):
     """The director's plan is `plan_doc`, written where `direct` would write it."""
 
@@ -309,7 +316,12 @@ def planned(monkeypatch, plan_doc):
     monkeypatch.setattr(build, "direct", direct)
 
 
-def test_the_real_025_plan_stops_at_sounds_by_name(root, monkeypatch, caplog):
+def left_sounds(root):
+    doc = json.loads((root / "out" / ID / build.PLAN).read_text("utf-8"))
+    return [shot.get("sound") for shot in doc["shots"]]
+
+
+def test_the_real_025_plan_goes_through_assembly_without_its_sounds(root, monkeypatch, caplog):
     doc = json.loads(PLAN_025.read_text("utf-8"))
     texts = assets.plan_sounds(doc)
     assert texts and all(assets.sound_id(t) == "" for t in texts)  # the case of 023-025
@@ -319,47 +331,66 @@ def test_the_real_025_plan_stops_at_sounds_by_name(root, monkeypatch, caplog):
         video, failed = build.make(
             root, episode(root), "assembly", lambda: None, engine, own_render(calls)
         )
-    assert failed.stage == "sounds" and "no id" in failed.reason
-    for text in texts:
-        assert repr(text) in failed.reason  # each one named, none cut off
-    assert [c[0][0] for c in engine.calls] == []  # no sfx call for no id, no render
-    assert len(calls) == 1 and video.read_bytes() == b"own video"
-    assert build.fallback_note(root, ID).startswith("⚠️ assembly не зібрав відео (sounds:")
-    assert "fit none of ours" not in caplog.text
+    assert failed is None and calls == [] and video.read_bytes() == b"assembly video"
+    assert [c[0][0] for c in engine.calls] == ["render"]  # no sfx call for no id
+    assert set(left_sounds(root)) == {None}
+    assert all(repr(text) in caplog.text for text in texts)
+    assert build.fallback_note(root, ID) == ""
+    assert "not English words" in build.sounds_note(root, ID)  # he hears of it in the preview
 
 
-def test_a_plan_sound_not_made_stops_at_sounds(root, monkeypatch):
-    planned(monkeypatch, {"shots": [{"id": "s1", "sound": "door creaks open"}]})
-    engine = Engine()  # its sfx makes nothing, as with no quota
-    _, failed = build.make(root, episode(root), "assembly", lambda: None, engine, own_render([]))
-    assert failed.stage == "sounds" and "did not make: door-creaks-open" in failed.reason
-    assert [c[0][0] for c in engine.calls] == ["sfx"]  # asked for, then stopped before render
+def test_one_sound_not_made_never_costs_the_reel_assembly(root, monkeypatch):
+    """T89: 027 went out by our own render because of one `faint liquid slosh`."""
+    shots = [{"id": "s1", "sound": "door creaks open"}, {"id": "s2", "sound": "faint liquid slosh"}]
+    planned(monkeypatch, {"shots": shots})
+    monkeypatch.setattr(eleven, "SFX_RETRY_WAIT", 0)
+    made_sound(root, "door-creaks-open")
+    engine, calls = Engine(), []  # its sfx makes nothing, as with no quota
+    video, failed = build.make(
+        root, episode(root), "assembly", lambda: None, engine, own_render(calls)
+    )
+    assert failed is None and calls == [] and video.read_bytes() == b"assembly video"
+    assert [c[0][0] for c in engine.calls] == ["sfx", "sfx", "render"]
+    assert left_sounds(root) == ["door creaks open", None]  # only the lost one is silent
+    assert "faint-liquid-slosh" in build.sounds_note(root, ID)
+
+
+def test_a_chance_failure_gets_assembly_once_more(root, monkeypatch):
+    class Once(Engine):
+        def run(self, *args, timeout):
+            if args[0] == "render" and not any(c[0][0] == "render" for c in self.calls):
+                self.calls.append((args, timeout))
+                raise AssemblyError("network down")
+            return super().run(*args, timeout=timeout)
+
+    engine, calls = Once(), []
+    video, failed = build.make(
+        root, episode(root), "assembly", lambda: None, engine, own_render(calls)
+    )
+    assert failed is None and calls == [] and video.read_bytes() == b"assembly video"
+    assert build.fallback_note(root, ID) == ""
 
 
 def test_made_plan_sounds_go_on_to_the_render(root, monkeypatch):
     planned(monkeypatch, {"shots": [{"id": "s1", "sound": "door creaks open"}]})
-    sfx = root / "generated" / "sfx"
-    sfx.mkdir(parents=True)
-    (sfx / "door-creaks-open.wav").write_bytes(b"RIFF")
-    (sfx / "door-creaks-open.gen.json").write_text("{}")
+    made_sound(root, "door-creaks-open")
     engine = Engine()
     video, failed = build.make(
         root, episode(root), "assembly", lambda: None, engine, own_render([])
     )
     assert failed is None and video.read_bytes() == b"assembly video"
     assert [c[0][0] for c in engine.calls] == ["render"]  # made already: no sfx call
+    assert left_sounds(root) == ["door creaks open"] and build.sounds_note(root, ID) == ""
 
 
 def test_many_bad_sounds_still_fit_the_preview(root, monkeypatch, caplog):
+    monkeypatch.setattr(eleven, "SFX_RETRY_WAIT", 0)
     shots = [{"id": f"s{i}", "sound": f"тріск номер {'і' * i} у печі"} for i in range(1, 16)]
     shots.append({"id": "s99", "sound": "door creaks open"})
     planned(monkeypatch, {"shots": shots})
     with caplog.at_level(logging.WARNING, logger="hivewood.build"):
-        _, failed = build.make(
-            root, episode(root), "assembly", lambda: None, Engine(), own_render([])
-        )
-    assert failed.reason.startswith("plan sounds with no id") and "more" in failed.reason
-    assert "did not make: door-creaks-open" in failed.reason
-    note = build.fallback_note(root, ID)
-    assert "no id" in note and "door-creaks-open" in note  # both kinds reach the preview
+        build.make(root, episode(root), "assembly", lambda: None, Engine(), own_render([]))
+    note = build.sounds_note(root, ID)
+    assert "not English words" in note and "more" in note and len(note) < 400
+    assert "did not make: door-creaks-open" in note  # both kinds reach the preview
     assert all(repr(s["sound"]) in caplog.text for s in shots[:-1])  # the log has them all

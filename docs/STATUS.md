@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T89 built (his word 2026-12-25):** one sound ElevenLabs did not make sent 027 to our
+  fallback render. Now a missing sound is asked for twice, then left out of its shot and named
+  in the preview; the assembly path gets two tries before our render. This replaces T82's stop.
+
 - **T88 built (his word 2026-12-25, F32):** the narrator speaks as often and as long as the
   story needs; only his first line (the hook, ~5 words) and the last line (the sum-up) are
   fixed. Heroes take 8-16 lines. Next: watch 028: does the narrator make the story clearer,

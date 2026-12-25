@@ -30,6 +30,11 @@ def root(tmp_path, monkeypatch):
     return make_root(tmp_path, monkeypatch)
 
 
+@pytest.fixture(autouse=True)
+def no_wait(monkeypatch):
+    monkeypatch.setattr(eleven, "SFX_RETRY_WAIT", 0)
+
+
 def tone(path: Path, seconds: float = 0.5) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
@@ -160,7 +165,7 @@ def test_quota_0_left_renders_without_the_sounds_and_music(root, caplog):
     assert [s["id"] for s in asked] == ASKED
     thunder = asked[-1]
     assert "distant thunder" in thunder["prompt"] and "duration" not in thunder
-    assert [c[0] for c in engine.calls] == ["sfx", "music"]
+    assert [c[0] for c in engine.calls] == ["sfx", "sfx", "music"]  # T89: asked twice, no more
 
 
 def test_with_credits_the_generated_files_are_used_and_the_bed_is_loud(root):
@@ -191,6 +196,27 @@ def test_a_made_sound_is_reused_with_no_call(root):
     doc = build_reel(root, again)
     assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "generated/sfx/steps.wav"
     assert [c[0] for c in again.calls] == ["music"]  # no sfx call: every sound is made
+
+
+def test_a_sound_refused_once_is_asked_for_again(root, caplog):
+    """T89: 027 lost assembly to one refused call; the same call a while later made it."""
+
+    class Blip(Quota):
+        def run(self, *args, timeout):
+            out = super().run(*args, timeout=timeout)
+            if args[0] == "sfx" and len(self.calls) == 1:
+                (root / "generated/sfx/creak.wav").unlink()
+                (root / "generated/sfx/creak.gen.json").unlink()
+            return out
+
+    voice(root)
+    engine = Blip(left=11960)
+    with caplog.at_level(logging.WARNING, logger="hivewood.eleven"):
+        build_reel(root, engine)
+    assert [c[0] for c in engine.calls] == ["sfx", "sfx", "music"]
+    asked = yaml.safe_load((root / eleven.LIST).read_text("utf-8"))["sounds"]
+    assert [s["id"] for s in asked] == ["creak"]  # only what the first call left unmade
+    assert (root / "generated/sfx/creak.wav").is_file() and "goes without" not in caplog.text
 
 
 def test_a_broken_engine_never_fails_the_build(root):

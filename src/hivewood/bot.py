@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from hivewood import new_place, week
-from hivewood.build import fallback_note
+from hivewood.build import fallback_note, sounds_note
 from hivewood.episode import episode_file, validate_path
 from hivewood.stats import AnalyticsError, WrongChannelError
 from hivewood.telegram import MAX_CAPTION, Telegram, TelegramError, Update, question
@@ -240,7 +240,8 @@ class BotController:
         if episode.get("format") == "long":  # the Sunday episode (T68)
             video = preview_copy(video)
             caption = f"🎬 Недільна серія тижня, на YouTube як звичайне відео.\n\n{caption}"
-        note = fallback_note(self.root, episode_id)  # T36: our render stepped in, and why
+        # T36: our render stepped in, and why; T89: else, the shots left without their sound
+        note = fallback_note(self.root, episode_id) or sounds_note(self.root, episode_id)
         if note:
             caption = f"{note}\n\n{caption}"
         place = new_place.note(self.root, episode_id)  # T85: he sees a new place first

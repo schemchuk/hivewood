@@ -1188,7 +1188,7 @@ His words: "пошукай якісь безкоштовні бібліотек�
 - **Tests:** a guest builds and passes the pose check; two guests are refused; a guest of the
   jar comes back with the same look and voice.
 
-### T82 — A plan sound we cannot play stops the build by name (2026-12-23, after T76) · size S · **built**
+### T82 — A plan sound we cannot play stops the build by name (2026-12-23, after T76) · size S · **built**, the stop replaced by T89
 The plans of 023-025 gave shot sounds in Ukrainian ("тихий тріск печі"): assembly's
 `sound_id` spells them empty, its check refused the render, and the build only logged "plan
 sounds that fit none of ours" before failing in assembly with a reason that names `''`. The
@@ -1297,3 +1297,17 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   about 5 words, under 2 s.
 - **Tests:** a reel with three narrator lines in the middle and a long closing line passes;
   a reel without his first or last line still fails.
+
+### T89 — One lost sound never costs the reel assembly (his word 2026-12-25) · size S · **built**
+- What happened: ElevenLabs made 10 of the 11 sounds of 027 and refused one ("faint liquid
+  slosh"; the same call made it an hour later). T82 stopped the assembly path for it, the
+  preview hour had passed, so the first try was the last and he got our fallback render.
+- `eleven.make_sounds` asks once more for what the first call left unmade; the reason
+  `assembly sfx` / `music` prints for a file not made goes to the journal (it was thrown away).
+- `build.mute_unplayable` replaces T82's stop: a plan sound that spells no id or was not made
+  is taken out of its shot, the reel goes through assembly, and the preview says which sounds
+  are missing (`out/<id>/sounds.note.txt`).
+- `build.make` tries the assembly path twice before our own render, unless Claude is blocked.
+- **Tests:** one sound not made: assembly renders, only that shot is silent; a sound refused
+  once is asked for again, alone; the real 025 plan (Ukrainian sounds) goes through assembly;
+  a render that fails once gets its second try.

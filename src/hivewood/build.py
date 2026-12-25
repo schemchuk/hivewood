@@ -1,4 +1,4 @@
-"""The video of a voiced and timed episode: through assembly, our own render as fallback (T36).
+"""The video of a voiced and timed episode: through assembly; our own render when he says (T96).
 
 The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 
@@ -16,9 +16,11 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
 Any failure on that path is a `StageError` naming the stage; `make` tries the path once more
-(T89; not when Claude itself is blocked), then logs it, keeps the
-reason in `out/<id>/render.fallback.txt` (the preview tells him) and renders with our own
-`hivewood render`, so preview and release go on. `growth.yaml` `render: own` skips assembly.
+(T89; not when Claude itself is blocked), then returns it with no video: nothing else is
+rendered without his consent (spec F39; the cycle asks him, `builds`). Our own
+`hivewood render` runs only for `renderer="own"`: his tap, `--renderer own` typed by hand, or
+`growth.yaml` `render: own`. The preview of a render he tapped for says why
+(`out/<id>/render.fallback.txt`).
 """
 
 from __future__ import annotations
@@ -47,6 +49,7 @@ __all__ = [
     "make",
     "sounds_note",
     "through_assembly",
+    "write_fallback_note",
 ]
 
 log = logging.getLogger("hivewood.build")
@@ -386,10 +389,11 @@ def failures(said: str) -> str:
     return "; ".join(found)
 
 
-def make(root: Path, episode_path: Path, *args, **kwargs) -> tuple[Path, StageError | None]:
+def make(root: Path, episode_path: Path, *args, **kwargs) -> tuple[Path | None, StageError | None]:
     """The rendered video (`_render`) with the call to action after it (`outro`)."""
     video, failed = _render(root, episode_path, *args, **kwargs)
-    outro.append(video, root / outro.CLIP)
+    if video is not None:
+        outro.append(video, root / outro.CLIP)
     return video, failed
 
 
@@ -402,33 +406,32 @@ def _render(
     own: Callable[[Path, Path], object] | None = None,
     style: str | None = None,
     place_engine: Callable[[str, list[Path], Path], Path] | None = None,
-) -> tuple[Path, StageError | None]:
-    """The episode's video and, when assembly failed and our render stepped in, why. `style`
-    is a pilot build's `--style` (T39); it is never set by the daily cycle. A new place of the
-    script is drawn first, alone (T85); a failed drawing gives the script its listed place."""
+) -> tuple[Path | None, StageError | None]:
+    """The episode's video, or no video and why assembly failed. `style` is a pilot build's
+    `--style` (T39); it is never set by the daily cycle. A new place of the script is drawn
+    first, alone (T85); a failed drawing gives the script its listed place."""
     from hivewood import new_place
 
     new_place.draw(root, episode_path, place_engine)
     episode = yaml.safe_load(_episode_file(episode_path).read_text(encoding="utf-8"))
     out = root / OUT / str(episode["id"])
-    note = out / FALLBACK
-    note.unlink(missing_ok=True)
-    failed: StageError | None = None
-    for left in reversed(range(ASSEMBLY_TRIES if renderer == "assembly" else 0)):
-        (out / MUTED).unlink(missing_ok=True)
-        try:
-            video = through_assembly(root, episode_path, brain, assembly, style)
-            log.info("%s: rendered by assembly", episode["id"])
-            return video, None
-        except StageError as e:
-            failed = e
-            if left and not e.blocked:  # a blocked Claude answers the same a minute later
-                log.warning("%s: assembly path failed, one more try: %s", episode["id"], e)
-                continue
-            log.warning("%s: assembly path failed, own render instead: %s", episode["id"], e)
-            out.mkdir(parents=True, exist_ok=True)
-            note.write_text(f"{e}\n", encoding="utf-8")
-            break
+    (out / FALLBACK).unlink(missing_ok=True)
+    if renderer == "assembly":
+        for left in reversed(range(ASSEMBLY_TRIES)):
+            (out / MUTED).unlink(missing_ok=True)
+            try:
+                video = through_assembly(root, episode_path, brain, assembly, style)
+                log.info("%s: rendered by assembly", episode["id"])
+                return video, None
+            except StageError as e:
+                if left and not e.blocked:  # a blocked Claude answers the same a minute later
+                    log.warning("%s: assembly path failed, one more try: %s", episode["id"], e)
+                    continue
+                log.warning("%s: assembly path failed, no video: %s", episode["id"], e)
+                # A half-written or older video must not pass for this build.
+                for name in (VIDEO, RECORD, STAMP):
+                    (out / name).unlink(missing_ok=True)
+                return None, e
     # Assembly's record would describe a video that is not this one.
     (out / RECORD).unlink(missing_ok=True)
     if own is None:
@@ -438,16 +441,23 @@ def _render(
         own_render(episode_path, root, style_override=style)
     else:
         own(episode_path, root)
-    return out / VIDEO, failed
+    return out / VIDEO, None
+
+
+def write_fallback_note(root: Path, episode_id: str, reason: str) -> None:
+    """Why the preview's video is our render: assembly's failure he answered with a tap."""
+    out = root / OUT / episode_id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / FALLBACK).write_text(f"{reason}\n", encoding="utf-8")
 
 
 def fallback_note(root: Path, episode_id: str) -> str:
-    """The line for the preview when our own render stepped in; empty otherwise."""
+    """The line for the preview of our own render he asked for; empty otherwise."""
     path = root / OUT / episode_id / FALLBACK
     if not path.is_file():
         return ""
     reason = path.read_text(encoding="utf-8").strip()
-    return f"⚠️ assembly не зібрав відео ({reason[:300]}); зібрав наш рендер."
+    return f"⚠️ Запасна збірка за твоєю кнопкою: assembly не зібрав відео ({reason[:300]})."
 
 
 def sounds_note(root: Path, episode_id: str) -> str:

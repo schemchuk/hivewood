@@ -312,6 +312,17 @@ class Telegram:
             "answerCallbackQuery", json_body={"callback_query_id": callback_id, "text": text}
         )
 
+    def set_buttons(self, chat_id: int, message_id: int, buttons: Buttons) -> None:
+        """Replace a sent message's buttons; the text stays."""
+        self._call(
+            "editMessageReplyMarkup",
+            json_body={
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": keyboard(buttons),
+            },
+        )
+
     def remove_buttons(self, chat_id: int, message_id: int) -> None:
         self._call(
             "editMessageReplyMarkup",

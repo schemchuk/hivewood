@@ -11,9 +11,10 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import locks
+from hivewood import builds, locks
 from hivewood.bot import BotController
 from hivewood.episode import EPISODE_FILE, fit_poses
+from hivewood.telegram import TelegramError
 
 BERLIN = ZoneInfo("Europe/Berlin")
 RELEASE_ALERT_AFTER = 3  # failed ticks, about half an hour
@@ -40,6 +41,7 @@ class DailyCycle:
             self._rejections(current)
             # Every tick: today's reel from its slot on, yesterday's unreleased one at once (T94).
             self._release(current, release)
+            self._builds(current)  # held episodes: his tap, or the hourly try (T96)
             if current.time() >= dt.time(6):
                 self._monitor(current)
             if current.time() >= dt.time(6, 30):
@@ -48,10 +50,11 @@ class DailyCycle:
                 episode = self._episode_for(current.date())
             if episode is not None and current.time() >= dt.time(7):
                 queued = self.bot.store.get(episode.parent.name)
-                if queued is None or queued.get("state") not in {"dropped", "released"}:
-                    if self._needs_build(episode, queued):
-                        self._build(episode)
-                    if current.time() >= dt.time(8):
+                if queued is None or queued.get("state") not in {"dropped", "released", "building"}:
+                    ready = True
+                    if self._needs_build(episode):
+                        ready = self._build(episode, current)
+                    if ready and current.time() >= dt.time(8):
                         self._preview(episode)
             if current.time() >= release and current.weekday() == 5:
                 self._sunday(current)  # Saturday: the Sunday episode (T68)
@@ -200,10 +203,10 @@ class DailyCycle:
                 path = sunday.write(Brain(self.root), day, states)
                 self._commit([path], f"episode {path.parent.name} (week {plan['week']})")
             queued = self.bot.store.get(path.parent.name)
-            if queued is not None and queued.get("state") in {"dropped", "released"}:
+            if queued is not None and queued.get("state") in {"dropped", "released", "building"}:
                 return
-            if self._needs_build(path, queued):
-                self._build(path)
+            if self._needs_build(path) and not self._build(path, now):
+                return
             self._preview(path)
         except (ClaudeAuthError, ClaudeLimitError):
             log.warning("sunday episode: Claude is blocked; next tick tries again")
@@ -299,30 +302,29 @@ class DailyCycle:
             except Exception as exc:
                 raise CycleError(f"Telegram preview failed ({type(exc).__name__})") from None
 
-    def _needs_build(self, episode_path: Path, queued: dict | None) -> bool:
-        """T59: a reel is built once, not every tick. Built again only while it has no video,
-        or while our fallback made it and he has not seen it yet (assembly gets another try
-        before the preview). Once previewed, the video he saw is the one released; a rework
-        builds it again itself. Every build runs beats and the director on Claude."""
-        from hivewood.build import FALLBACK, OUT, VIDEO
+    def _needs_build(self, episode_path: Path) -> bool:
+        """T59: a reel is built once, not every tick; the video he saw is the one released.
+        Every build runs beats and the director on Claude."""
+        from hivewood.build import OUT, VIDEO
 
-        out = self.root / OUT / episode_path.parent.name
-        if not (out / VIDEO).is_file():
-            return True
-        previewed = queued is not None and bool(queued.get("message_id"))
-        return not previewed and (out / FALLBACK).is_file()
+        return not (self.root / OUT / episode_path.parent.name / VIDEO).is_file()
 
-    def _build(self, episode_path: Path) -> None:
+    def _build(
+        self, episode_path: Path, now: dt.datetime | None = None, renderer: str | None = None
+    ) -> bool:
+        """Voice and render the episode; False when assembly made no video and the episode now
+        waits for him or for the next try (T96). `renderer` defaults to growth.yaml's."""
         from hivewood import growth, new_place
         from hivewood.build import make
         from hivewood.check import run as check
         from hivewood.timing import LengthError, fit
         from hivewood.voices import run_apart as voices
 
-        try:
-            renderer = growth.load(self.root).render
-        except growth.GrowthError:
-            raise CycleError("growth.yaml is not valid, run `hivewood validate`") from None
+        if renderer is None:
+            try:
+                renderer = growth.load(self.root).render
+            except growth.GrowthError:
+                raise CycleError("growth.yaml is not valid, run `hivewood validate`") from None
         # T85: a new place is drawn first, alone, and committed with the episode at once
         try:
             drew = new_place.draw(self.root, episode_path)
@@ -338,16 +340,51 @@ class DailyCycle:
         except Exception as exc:
             raise CycleError(f"build failed ({type(exc).__name__})") from None
         try:
-            # assembly, or our render as fallback (T36)
-            _, failed = make(self.root, episode_path, renderer)
-            failures = [item.name for item in check(episode_path, self.root) if not item.ok]
+            video, failed = make(self.root, episode_path, renderer)
+            if video is not None:
+                failures = [item.name for item in check(episode_path, self.root) if not item.ok]
         except Exception as exc:
             raise CycleError(f"build failed ({type(exc).__name__})") from None
-        if failed is not None and failed.blocked:
-            # T57: the fallback keeps the day going, but he must hear that Claude is down
-            self._alert_once(dt.datetime.now(BERLIN).date(), failed.blocked, kind="claude-blocked")
+        if video is None:
+            now = now or dt.datetime.now(BERLIN)
+            builds.failed(self.bot, episode_path.parent.name, str(failed), failed.blocked, now)
+            return False
         if failures:
             raise CycleError("output checks failed: " + ", ".join(failures))
+        return True
+
+    def _builds(self, now: dt.datetime) -> None:
+        """Every held episode that is due, one at a time: what he tapped for, or assembly again
+        an hour after the last failure (T96). Success sends the usual preview."""
+        for item in self.bot.store.all():
+            if item.get("state") != "building":
+                continue
+            episode_id = str(item.get("episode", ""))
+            with locks.DECISION:  # from here on a tap hears "already building"
+                job = builds.load(self.root, episode_id)
+                if not job.due(now):
+                    continue
+                job.want = job.want or "assembly"
+                builds.save(self.root, episode_id, job)
+            self._held(episode_id, job, now)
+
+    def _held(self, episode_id: str, job: builds.Job, now: dt.datetime) -> None:
+        from hivewood.build import write_fallback_note
+
+        path = self.root / EPISODES_DIR / episode_id / EPISODE_FILE
+        try:
+            # our render only for his tap; else assembly, whatever growth.yaml says by now
+            if not self._build(path, now, job.want):
+                return
+        except CycleError as exc:
+            log.error("%s: %s", episode_id, exc)
+            builds.failed(self.bot, episode_id, str(exc), "", now)
+            return
+        if job.want == "own":
+            write_fallback_note(self.root, episode_id, job.reason)
+        builds.finished(self.bot, episode_id)
+        self.bot.store.rebuilt(episode_id, now.date().isoformat())
+        self._preview(path)
 
     def _rejections(self, now: dt.datetime) -> None:
         for item in self.bot.store.all():
@@ -401,10 +438,13 @@ class DailyCycle:
                 writers.rework(Brain(self.root), episode_path, note_path.read_text("utf-8"))
                 verdict = writers.review(Brain(self.root), episode_path)
                 if verdict.get("pass"):
-                    self._build(episode_path)
+                    built = self._build(episode_path, now)
                     self._commit(
                         [episode_path, episode_path.parent / "review.yaml"], f"rework {episode_id}"
                     )
+                    if not built:  # held: he has the question, the preview comes later
+                        self.bot.store.count_rework(episode_id)
+                        continue
                     self.bot.store.reopen_for_rework(episode_id)
                     self.bot.preview(episode_path)
                 else:
@@ -446,8 +486,12 @@ class DailyCycle:
             except (OSError, yaml.YAMLError):
                 continue
             day = episode.get("date")
+            # An episode held for its video (T96) is as fresh as the day it was built.
+            built = item.get("built_on")
+            fresh = max(day, dt.date.fromisoformat(built)) if built else day
             due = day == now.date() and now.time() >= at
-            if not due and day != now.date() - dt.timedelta(days=1):
+            late = day < now.date() and fresh >= now.date() - dt.timedelta(days=1)
+            if not due and not late:
                 continue
             # A pose the hero cannot take (a check newer than the approval) is fitted, not a stop.
             if fitted := fit_poses(path, self.root):
@@ -470,9 +514,17 @@ class DailyCycle:
                 tag = f"reel/{episode_id}"
             self._failures(episode_id).unlink(missing_ok=True)
             self.bot.store.released(episode_id, tag)
+            if message_id := item.get("message_id"):  # nothing to rebuild any more
+                self._unbutton(int(message_id))
             self.bot.telegram.send_message(
                 self.bot.owner_id, f"🚀 {episode_id}: передано у postpilot."
             )
+
+    def _unbutton(self, message_id: int) -> None:
+        try:
+            self.bot.telegram.remove_buttons(self.bot.owner_id, message_id)
+        except TelegramError as exc:
+            log.warning("buttons not removed: %s", exc)
 
     def _failures(self, episode_id: str) -> Path:
         return self.root / "work/telegram" / f"release-failed-{episode_id}"
@@ -545,20 +597,11 @@ class DailyCycle:
                 log.error("git: %s", getattr(exc, "stderr", None) or exc)
                 raise CycleError("could not commit generated content") from None
 
-    def _alert_once(self, day: dt.date, message: str, kind: str = "cycle-error") -> None:
-        marker = self.root / "work/telegram" / f"{kind}-{day.isoformat()}"
+    def _alert_once(self, day: dt.date, message: str) -> None:
+        marker = self.root / "work/telegram" / f"cycle-error-{day.isoformat()}"
         if marker.is_file() and marker.read_text(encoding="utf-8") == message:
             return
-        if kind == "claude-blocked":
-            text = (
-                f"⚠️ {message}\nЦей ролик зібрав запасний рендер, не assembly; "
-                "до перегляду assembly пробує ще раз."
-            )
-        else:
-            text = (
-                f"⚠️ Щоденний цикл зупинився: {message}\n"
-                "Причина: journalctl --user -u hivewood -n 80"
-            )
+        text = f"⚠️ Щоденний цикл зупинився: {message}\nПричина: journalctl --user -u hivewood -n 80"
         self.bot.telegram.send_message(self.bot.owner_id, text)
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(message, encoding="utf-8")

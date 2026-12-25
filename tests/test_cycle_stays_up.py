@@ -142,8 +142,8 @@ class Telegram:
         self.sent.append(text)
 
 
-def build_with(tmp_path, monkeypatch, failed):
-    """T57: `_build` with every stage stubbed; `make` reports `failed`."""
+def build_with(tmp_path, monkeypatch):
+    """`_build` with every stage stubbed."""
     import hivewood.build
     import hivewood.check
     import hivewood.growth
@@ -162,28 +162,8 @@ def build_with(tmp_path, monkeypatch, failed):
     monkeypatch.setattr(hivewood.timing, "run", lambda *a: (None, None))
     monkeypatch.setattr(hivewood.timing, "fit", lambda path, root, voice: bool(voice(path, root)))
     monkeypatch.setattr(hivewood.check, "run", lambda *a: [])
-    monkeypatch.setattr(hivewood.build, "make", lambda *a: (tmp_path / "video.mp4", failed))
+    monkeypatch.setattr(hivewood.build, "make", lambda *a: (tmp_path / "video.mp4", None))
     return cycle, owner.telegram
-
-
-def test_a_logged_out_claude_tells_him_once_a_day(tmp_path, monkeypatch):
-    from hivewood.brain import AUTH_MESSAGE
-    from hivewood.build import StageError
-
-    failed = StageError("beats", f"BrainAuthError: {AUTH_MESSAGE}", AUTH_MESSAGE)
-    cycle, telegram = build_with(tmp_path, monkeypatch, failed)
-    for _ in range(3):  # a rework, or ticks before the preview, build again
-        cycle._build(tmp_path / "episode.yaml")
-    assert len(telegram.sent) == 1
-    assert AUTH_MESSAGE in telegram.sent[0] and "запасний рендер" in telegram.sent[0]
-
-
-def test_an_ordinary_fallback_stays_quiet(tmp_path, monkeypatch):
-    from hivewood.build import StageError
-
-    cycle, telegram = build_with(tmp_path, monkeypatch, StageError("director", "shot 3"))
-    cycle._build(tmp_path / "episode.yaml")
-    assert telegram.sent == []
 
 
 def test_a_new_place_is_drawn_first_and_committed_with_the_episode(tmp_path, monkeypatch):
@@ -191,7 +171,7 @@ def test_a_new_place_is_drawn_first_and_committed_with_the_episode(tmp_path, mon
     import hivewood.new_place
     import hivewood.voices
 
-    cycle, _ = build_with(tmp_path, monkeypatch, None)
+    cycle, _ = build_with(tmp_path, monkeypatch)
     order, commits = [], []
     monkeypatch.setattr(
         hivewood.new_place, "draw", lambda *a: order.append("draw") or "🆕 нове місце: млин"
@@ -206,7 +186,7 @@ def test_a_length_no_tempo_can_fit_is_named_for_him(tmp_path, monkeypatch):
     """T90: the script is never cut; he reads the length, not a bare `TimingError`."""
     import hivewood.timing
 
-    cycle, _ = build_with(tmp_path, monkeypatch, None)
+    cycle, _ = build_with(tmp_path, monkeypatch)
 
     def fit(*args):
         raise hivewood.timing.LengthError(["episode lasts 120.0 s, need 62-90 s"])
@@ -216,35 +196,23 @@ def test_a_length_no_tempo_can_fit_is_named_for_him(tmp_path, monkeypatch):
         cycle._build(tmp_path / "011-x" / "episode.yaml")
 
 
-def needs(tmp_path, queued, video=True, fallback=False):
+def needs(tmp_path, video=True):
     """T59: `_needs_build` for episode 014 with what is on disk."""
     out = tmp_path / "out" / "014-20261212"
     out.mkdir(parents=True, exist_ok=True)
     if video:
         (out / "video.mp4").write_bytes(b"v")
-    if fallback:
-        (out / "render.fallback.txt").write_text("beats: limit\n", "utf-8")
     episode = tmp_path / "episodes" / "014-20261212" / "episode.yaml"
-    return DailyCycle(Bot(tmp_path))._needs_build(episode, queued)
+    return DailyCycle(Bot(tmp_path))._needs_build(episode)
 
 
 def test_a_reel_with_no_video_is_built(tmp_path):
-    assert needs(tmp_path, None, video=False)
+    assert needs(tmp_path, video=False)
 
 
-def test_a_reel_built_by_assembly_is_not_built_again(tmp_path):
+def test_a_built_reel_is_not_built_again(tmp_path):
     """Every build runs beats and the director on Claude: 44 ticks a day drained its limit."""
-    assert not needs(tmp_path, None)
-
-
-def test_a_fallback_gets_assembly_again_before_the_preview(tmp_path):
-    assert needs(tmp_path, None, fallback=True)
-    assert needs(tmp_path, {"state": "pending"}, fallback=True)
-
-
-def test_what_he_saw_is_what_is_released(tmp_path):
-    seen = {"state": "approved", "message_id": 7}
-    assert not needs(tmp_path, seen, fallback=True)
+    assert not needs(tmp_path)
 
 
 def test_the_tick_builds_only_when_needed(tmp_path, monkeypatch):
@@ -260,11 +228,11 @@ def test_the_tick_builds_only_when_needed(tmp_path, monkeypatch):
     monkeypatch.setattr(cycle, "_monitor", lambda now: None)
     monkeypatch.setattr(cycle, "_write_episode", lambda now: episode)
     monkeypatch.setattr(cycle, "_preview", lambda path: None)
-    monkeypatch.setattr(cycle, "_build", lambda path: built.append(path))
-    monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: False)
+    monkeypatch.setattr(cycle, "_build", lambda path, now: built.append(path))
+    monkeypatch.setattr(cycle, "_needs_build", lambda path: False)
     cycle.tick(dt.datetime(2026, 12, 12, 9, 0, tzinfo=BERLIN))
     assert built == []
-    monkeypatch.setattr(cycle, "_needs_build", lambda path, queued: True)
+    monkeypatch.setattr(cycle, "_needs_build", lambda path: True)
     cycle.tick(dt.datetime(2026, 12, 12, 9, 15, tzinfo=BERLIN))
     assert built == [episode]
 

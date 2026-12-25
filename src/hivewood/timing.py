@@ -4,7 +4,7 @@ Everything is counted in whole frames at 30 fps from a running cursor, so nothin
 A line starts where the previous one ended, plus a short breath, plus its own `pause`
 (silence before the line, prompts/script.md). Speech is never cut: a line lasts as long as
 its wav, rounded up to a frame. The episode's length range comes from `growth.yaml` (T26;
-10-30 s today, spec F10).
+62-90 s today, spec F10).
 
 `hivewood timing <episode>` reads `work/<id>/voices/voices.json` (written by `hivewood
 voices`) and writes `out/<id>/timeline.json` for the render step (T10).

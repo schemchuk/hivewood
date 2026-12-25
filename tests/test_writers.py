@@ -309,6 +309,7 @@ def test_growth_brief_reaches_the_script_and_hashtags_are_counted(root, data):
 def test_no_aims_without_growth_changes(root, data):
     levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
     levers["briefs"]["flow"] = ""  # the flow brief (T50) is the one aim set today
+    levers["length"] = {"min_s": 62, "max_s": 90}  # the fixture keeps the short reels of old
     (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
     b, fake = brain(root, data, script_answer())
     writers.script(b, IDEA, "001-vudka", DATE)

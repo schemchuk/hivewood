@@ -108,3 +108,5 @@ items:
   message_id: 192
   note_prompt_id: null
   release_tag: reel/027-20261225
+- episode: 028-20261226
+  state: pending

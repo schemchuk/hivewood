@@ -114,5 +114,6 @@ items:
   note_prompt_id: 202
   note_file: work/queue-notes/028-20261226.txt
 - episode: 029-20261226
-  state: pending
-  message_id: 206
+  state: building
+  message_id: null
+  note_prompt_id: null

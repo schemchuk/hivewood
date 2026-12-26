@@ -113,3 +113,5 @@ items:
   message_id: 199
   note_prompt_id: 202
   note_file: work/queue-notes/028-20261226.txt
+- episode: 029-20261226
+  state: pending

@@ -114,7 +114,7 @@ items:
   note_prompt_id: 202
   note_file: work/queue-notes/028-20261226.txt
 - episode: 029-20261226
-  state: pending
+  state: approved
   message_id: 208
   note_prompt_id: null
   built_on: '2026-12-26'

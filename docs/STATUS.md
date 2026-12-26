@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T98 merged (#159, his word 2026-12-26):** a note on the picture keeps the text; a failed
+  rework never drops his reel; no `insert` shots, no empty frames, the speaker is seen; fps
+  slack 0.05. Seen on a test render of 029; the preview he has (206) is older: "🔁 Перезібрати".
+  Owed by assembly: captions cover faces in medium and full shots.
+
 - **T97 built (his word 2026-12-26):** the service runs niced, at most half the laptop's CPU,
   after the desktop stopped answering clicks during a render. The cause is not proven; `atop`
   now records every 20 s: read it on the next freeze.

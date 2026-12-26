@@ -4,6 +4,10 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T97 built (his word 2026-12-26):** the service runs niced, at most half the laptop's CPU,
+  after the desktop stopped answering clicks during a render. The cause is not proven; `atop`
+  now records every 20 s: read it on the next freeze.
+
 - **T96 built (his word 2026-12-25, F39):** when assembly fails nothing else is rendered. The
   episode waits (queue state `building`, job in `work/build/`), he gets "🔁 Зібрати ще раз" /
   "🧩 Запасна збірка", assembly tries hourly and he is reminded after every three further

@@ -9,6 +9,11 @@ WorkingDirectory=%h/VS_Code_projects/hivewood
 ExecStart=%h/VS_Code_projects/hivewood/.venv/bin/hivewood bot run
 Restart=on-failure
 RestartSec=5
+# His desktop stays usable while we render on the same laptop (16 threads): at most half of
+# them, and behind whatever he is doing (T97). Children (assembly, ffmpeg) inherit both.
+Nice=10
+CPUWeight=50
+CPUQuota=800%
 UMask=0077
 NoNewPrivileges=true
 

@@ -44,6 +44,7 @@ def test_a_good_file_passes():
         ("pixel format", lambda i: i["streams"][0].update(pix_fmt="yuv444p")),
         ("frame size", lambda i: i["streams"][0].update(width=1920, height=1080)),
         ("frame rate", lambda i: i["streams"][0].update(avg_frame_rate="25/1")),
+        ("frame rate", lambda i: i["streams"][0].update(avg_frame_rate="299/10")),
         ("audio codec", lambda i: i["streams"][1].update(codec_name="mp3")),
         ("sample rate", lambda i: i["streams"][1].update(sample_rate="44100")),
         # TikTok pays only for videos over a minute; 62 s is the margin (F10, 2026-12-25)

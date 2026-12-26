@@ -210,6 +210,16 @@ def off_screen(plan: Path) -> None:
     plan.write_text(json.dumps(voice_over(doc), ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 
+def watchable(plan: Path, script: Path) -> None:
+    """Rewrite the director's plan so that the viewer sees who speaks (`staging.for_viewer`)."""
+    from hivewood import staging
+
+    doc = json.loads(plan.read_text(encoding="utf-8"))
+    told = json.loads(script.read_text(encoding="utf-8"))
+    fixed = staging.for_viewer(doc, told)
+    plan.write_text(json.dumps(fixed, ensure_ascii=False, indent=2) + "\n", "utf-8")
+
+
 def through_assembly(
     root: Path,
     episode_path: Path,
@@ -259,6 +269,7 @@ def through_assembly(
     else:
         direct(root, script, plan, caps, style)
     off_screen(plan)  # the narrator is heard, never drawn (T78)
+    watchable(plan, script)  # T98: no cropped bodies, no empty frames, the speaker is seen
     # T73, T75: every sound of the reel from ElevenLabs by its quota
     eleven_sounds(engine, root, plan, episode)
     muted = mute_unplayable(root, plan)  # T89: one lost sound never costs the reel assembly

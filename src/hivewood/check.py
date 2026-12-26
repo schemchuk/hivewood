@@ -22,6 +22,8 @@ from hivewood.growth import TODAY_LENGTH
 from hivewood.timing import FPS, OUT_DIR
 
 WIDTH, HEIGHT = 1080, 1920
+# The average rate of a good video is off by one frame's share of its length (29.987, T98).
+FPS_SLACK = 0.05
 SAMPLE_RATE = 48000
 MAX_VIDEO_BYTES = 100_000_000
 MAX_LONG_VIDEO_BYTES = 500_000_000  # postpilot T40: a `format: long` video
@@ -90,7 +92,7 @@ def check_video(
             (video.get("width"), video.get("height")) == (WIDTH, HEIGHT),
             f"{video.get('width')}x{video.get('height')}",
         ),
-        r("frame rate", abs(fps - FPS) < 0.01, f"{fps:g} fps"),
+        r("frame rate", abs(fps - FPS) < FPS_SLACK, f"{fps:g} fps"),
         r("audio codec", audio.get("codec_name") == "aac", audio.get("codec_name", "none")),
         r(
             "sample rate",

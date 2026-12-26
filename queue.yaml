@@ -109,7 +109,7 @@ items:
   note_prompt_id: null
   release_tag: reel/027-20261225
 - episode: 028-20261226
-  state: rejected
+  state: reworking
   message_id: 199
   note_prompt_id: 202
   note_file: work/queue-notes/028-20261226.txt

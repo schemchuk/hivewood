@@ -389,13 +389,10 @@ class DailyCycle:
     def _rejections(self, now: dt.datetime) -> None:
         for item in self.bot.store.all():
             state = item.get("state")
-            if state == "reworking":
+            if state == "reworking":  # a restart cut it: build what the episode now says
                 episode_id = str(item.get("episode", ""))
-                self.bot.store.drop(episode_id)
-                self.bot.telegram.send_message(
-                    self.bot.owner_id,
-                    f"⛔ {episode_id}: переробка перервалася; денний слот закрито.",
-                )
+                self.bot.store.count_rework(episode_id)
+                builds.failed(self.bot, episode_id, "переробка перервалася", "", now)
                 continue
             if state != "rejected":
                 continue
@@ -423,55 +420,63 @@ class DailyCycle:
                 self.bot.store.drop(episode_id)
                 self.bot.telegram.send_message(
                     self.bot.owner_id,
-                    f"⏭️ {episode_id}: друге відхилення, денний слот закрито.",
+                    f"⏭️ {episode_id}: друге відхилення, знімаю; напишу іншу серію.",
                 )
                 continue
             note_path = self.root / str(item.get("note_file", ""))
             if not note_path.is_file() or not episode_path.is_file():
                 self.bot.store.drop(episode_id)
                 raise CycleError(f"rework inputs missing for {episode_id}")
-            from hivewood import writers
-            from hivewood.brain import Brain
+            self._rework(episode_path, note_path.read_text("utf-8"), now)
 
-            self.bot.store.begin_rework(episode_id)
-            try:
-                writers.rework(Brain(self.root), episode_path, note_path.read_text("utf-8"))
-                verdict = writers.review(Brain(self.root), episode_path)
-                if verdict.get("pass"):
-                    built = self._build(episode_path, now)
-                    self._commit(
-                        [episode_path, episode_path.parent / "review.yaml"], f"rework {episode_id}"
-                    )
-                    if not built:  # held: he has the question, the preview comes later
-                        self.bot.store.count_rework(episode_id)
-                        continue
-                    self.bot.store.reopen_for_rework(episode_id)
-                    self.bot.preview(episode_path)
-                else:
-                    self.bot.store.drop(episode_id)
-                    self.bot.telegram.send_message(
-                        self.bot.owner_id,
-                        f"⛔ {episode_id}: переробка не пройшла перевірку; слот порожній.",
-                    )
-                    continue
-            except CycleError:
-                self.bot.store.drop(episode_id)
-                self.bot.telegram.send_message(
-                    self.bot.owner_id,
-                    f"⛔ {episode_id}: переробка не завершилась; денний слот закрито.",
-                )
-                continue
-            except Exception as exc:
-                self.bot.store.drop(episode_id)
-                self.bot.telegram.send_message(
-                    self.bot.owner_id,
-                    f"⛔ {episode_id}: переробка не завершилась ({type(exc).__name__}); "
-                    "слот закрито.",
-                )
-                continue
+    def _rework(self, episode_path: Path, note: str, now: dt.datetime) -> None:
+        """His note on one reel. A note on the picture keeps every word (T98). A rework that
+        fails never throws his reel away: the old one comes back, or the new one waits."""
+        from hivewood import writers
+        from hivewood.brain import Brain
+
+        episode_id = episode_path.parent.name
+        review_path = episode_path.parent / "review.yaml"
+        old = {p: p.read_bytes() for p in (episode_path, review_path) if p.is_file()}
+        self.bot.store.begin_rework(episode_id)
+        try:
+            picture = writers.about_picture(Brain(self.root), note)
+            why = ""
+            if not picture:
+                writers.rework(Brain(self.root), episode_path, note)
+                if not writers.review(Brain(self.root), episode_path).get("pass"):
+                    why = "новий текст не пройшов перевірку"
+        except Exception as exc:
+            log.error("%s: rework failed", episode_id, exc_info=True)
+            why = f"сценарист не впорався ({type(exc).__name__})"
+        if why:
+            for path, content in old.items():
+                path.write_bytes(content)
+            self.bot.store.reopen_for_rework(episode_id)
             self.bot.telegram.send_message(
-                self.bot.owner_id, f"🔁 {episode_id}: перероблений епізод надіслано на перегляд."
+                self.bot.owner_id,
+                f"⚠️ {episode_id}: {why}. Повертаю попередню версію: погодь її, "
+                "або відхили, тоді напишу іншу серію.",
             )
+            self.bot.preview(episode_path)
+            return
+        try:
+            built = self._build(episode_path, now)
+            self._commit([episode_path, review_path], f"rework {episode_id}")
+        except CycleError as exc:
+            log.error("%s: %s", episode_id, exc)
+            self.bot.store.count_rework(episode_id)
+            builds.failed(self.bot, episode_id, str(exc), "", now)
+            return
+        if not built:  # held: he has the question, the preview comes later
+            self.bot.store.count_rework(episode_id)
+            return
+        self.bot.store.reopen_for_rework(episode_id)
+        self.bot.preview(episode_path)
+        kept = " Текст не змінював, зібрав картинку наново." if picture else ""
+        self.bot.telegram.send_message(
+            self.bot.owner_id, f"🔁 {episode_id}: перероблений епізод надіслано на перегляд.{kept}"
+        )
 
     def _release(self, now: dt.datetime, at: dt.time) -> None:
         from hivewood.release import ReleaseError, prepare, publish, send_copy

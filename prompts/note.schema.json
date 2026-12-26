@@ -1,0 +1,6 @@
+{
+  "type": "object",
+  "properties": {"picture_only": {"type": "boolean"}},
+  "required": ["picture_only"],
+  "additionalProperties": false
+}

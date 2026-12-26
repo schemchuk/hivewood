@@ -1399,3 +1399,15 @@ The user service runs with `Nice=10`, `CPUWeight=50`, `CPUQuota=800%`; everythin
 inherits them. A build may take longer and stays within its timeouts.
 
 - **Tests:** the unit file carries the three limits.
+
+### T98 — His note never costs him the reel (his word 2026-12-26) · size S · **built**
+
+- On 028 he wrote that Одарка was not seen. The writer rewrote the story, the new video
+  averaged 29.987 fps, failed the check, was dropped unseen, and another episode was written.
+- A note only about the picture keeps every word: the reel is staged and rendered anew.
+- A rework whose text fails brings the old reel back. A failed build or check waits for him
+  with the buttons of T96. Nothing is dropped without his second rejection.
+- The finished plan is made watchable (`staging.py`): no `insert` (assembly crops a body to
+  a hand), no empty frame, the speaker is never behind the horse, in the background or absent.
+- The frame rate may differ from 30 by 0.05.
+- **Tests:** `test_staging.py`, `test_rejections.py`, `test_check.py`.

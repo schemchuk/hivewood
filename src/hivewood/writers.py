@@ -45,6 +45,7 @@ REVIEW_FILE = "review.yaml"
 IDEAS = Job("ideas", timeout=5 * 60)
 SCRIPT = Job("script", voice=True)
 REWORK = Job("rework", voice=True)
+NOTE = Job("note", timeout=5 * 60)
 REVIEW = Job("review", timeout=5 * 60)
 
 RULES = ("C1", "C2", "C3", "C4", "C5", "C6")
@@ -449,6 +450,12 @@ def script(brain: Brain, idea: dict[str, Any], ep_id: str, date: dt.date) -> Pat
     source = f"{idea.get('snapshot', 'research')}#{idea['source']}"
     task = f"The idea to write:\n{json.dumps(idea, ensure_ascii=False, indent=2)}"
     return _write_job(brain, SCRIPT, task, ep_id, date, source, tag=_tag(idea))
+
+
+def about_picture(brain: Brain, note: str) -> bool:
+    """His reject note asks nothing of the script, only of the picture (T98)."""
+    answer = brain.ask_valid(NOTE, f"His note:\n{note}", lambda _: [])
+    return bool(answer["picture_only"])
 
 
 def rework(brain: Brain, episode_path: Path, note: str) -> Path:

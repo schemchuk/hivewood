@@ -1392,3 +1392,10 @@ heroes' story". 021-025 had only the old seven. His word: "зняти прави
   hour builds nothing, a tick after it builds through assembly once, the reminder comes after
   three more failures; the own render runs only after his tap; rebuild works three times in a row and a
   stale approval releases nothing; a released episode refuses a rebuild.
+
+### T97 — The render leaves him his desktop (his word 2026-12-26) · size S · **built**
+
+The user service runs with `Nice=10`, `CPUWeight=50`, `CPUQuota=800%`; everything it starts
+inherits them. A build may take longer and stays within its timeouts.
+
+- **Tests:** the unit file carries the three limits.

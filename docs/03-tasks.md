@@ -1411,3 +1411,37 @@ inherits them. A build may take longer and stays within its timeouts.
   a hand), no empty frame, the speaker is never behind the horse, in the background or absent.
 - The frame rate may differ from 30 by 0.05.
 - **Tests:** `test_staging.py`, `test_rejections.py`, `test_check.py`.
+
+### T99 — The week's plan is not lost to one failure; a folder of each platform (his word 2026-12-27) · size S · **built**
+
+- The first Sunday episode (2026-12-27) was never made: on Monday 2026-12-21 the week's plan
+  failed once (`ClaudeError`), was not asked again, and Saturday passed silently.
+- The plan is asked twice, then again on Tuesday and Wednesday; the days gone are `left`. If
+  Wednesday fails too he is told that Sunday has a reel. The journal carries the real error.
+- Each release is also copied to `YouTube/` and `TikTok/` inside `HIVEWOOD_SEND_DIR`; a long
+  episode to `YouTube/` only. Hivewood does it, not postpilot: postpilot runs on GitHub and
+  cannot reach his desktop.
+- **Tests:** `test_week.py`, `test_release.py`.
+
+### T100 — Two versions of a reel: short for YouTube, long for TikTok (his word 2026-12-27, F10) · size L
+
+- **Why:** 21-29 s reels got about 1 000 views each on YouTube, the first two of 83-89 s got 218
+  and 249 (2026-12-27). TikTok pays only for videos over a minute. One length cannot serve both.
+- **Change:**
+  - The writer writes the 62-90 s script and marks its short version, `short`: the numbers of
+    the lines that make a whole joke of 20-30 s by themselves (the hook first, the payoff, the
+    loop). Counted and reviewed like a script; no new words.
+  - The short version is a build of its own (beats, director, assembly) with the same voice
+    clips, never a cut of the long video. One render at a time (T97).
+  - One preview message carries both; his one "так" approves both.
+  - Two releases, postpilot unchanged (manifest `channels`): `reel/<id>` to TikTok, Facebook and
+    Instagram, `reel/<id>-short` to YouTube. A rerun never releases one twice.
+  - `stats/` of a YouTube video names the short version's plan, timeline and length; replies
+    and edits (T36) aim at the release its video came from.
+  - `YouTube/` in his send folder gets the short version, `TikTok/` the long one.
+  - The Sunday episode tells its moments from the short versions: six reels of 62-90 s are
+    6-9 minutes alone, over its 4-6.
+- **Accept:** one real episode seen by him in both versions and out on both platforms.
+- **Tests:** a `short` without the hook or payoff, or outside 20-30 s, goes back; both releases
+  carry their own channels; a half-done pair is finished, not repeated; a week of long reels
+  fits a Sunday episode. No network.

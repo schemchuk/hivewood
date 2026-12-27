@@ -7,6 +7,7 @@ import logging
 import re
 import subprocess
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -136,17 +137,18 @@ class DailyCycle:
         raise CycleError("no idea of today passed the script review; the slot is empty")
 
     def _moment(self, day: dt.date, snapshot: Path):
-        """The day's moment of the week's story (T67). On Monday the week is planned first;
-        on later days the past moments whose reel left the plan are noted. A plan that
-        cannot be made or read leaves the day's reel alone, never stops the cycle."""
+        """The day's moment of the week's story (T67). On Monday the week is planned first,
+        or on Tuesday or Wednesday when that failed (T99): without a plan Sunday has no long
+        episode. On later days the past moments whose reel left the plan are noted. A plan
+        that cannot be made or read leaves the day's reel alone, never stops the cycle."""
         from hivewood import week
         from hivewood.brain import Brain
 
         try:
             if week.load(self.root, day) is None:
-                if day.weekday() != 0:
+                if day.weekday() > week.LAST_PLAN_DAY:
                     return None
-                plan = week.plan(Brain(self.root), snapshot, day)
+                plan = self._plan_week(Brain(self.root), snapshot, day)
                 self._commit([week.save(self.root, plan)], f"week {plan['week']}")
             states = {str(i.get("episode")): str(i.get("state")) for i in self.bot.store.all()}
             changed = week.settle(self.root, day, states)
@@ -156,8 +158,33 @@ class DailyCycle:
         except CycleError:
             raise
         except Exception as exc:
-            log.warning("week plan: %s; today's reel stands alone", type(exc).__name__)
+            log.warning(
+                "week plan: %s: %s; today's reel stands alone",
+                type(exc).__name__,
+                exc,
+                exc_info=True,
+            )
             return None
+
+    def _plan_week(self, brain: Any, snapshot: Path, day: dt.date) -> dict[str, Any]:
+        """The week's plan, asked twice. After the last day it may be made he is told that
+        this Sunday has no long episode (T99)."""
+        from hivewood import week
+
+        try:
+            return week.plan(brain, snapshot, day)
+        except Exception as exc:
+            log.warning("week plan: %s: %s; asked once more", type(exc).__name__, exc)
+        try:
+            return week.plan(brain, snapshot, day)
+        except Exception:
+            if day.weekday() == week.LAST_PLAN_DAY:
+                self.bot.telegram.send_message(
+                    self.bot.owner_id,
+                    f"ℹ️ План тижня {week.week_id(day)} не склався за три дні: цієї неділі "
+                    "довгої серії не буде, вийде звичайний ролик. Робити нічого не треба.",
+                )
+            raise
 
     def _told(self, day: dt.date, n: int, episode_id: str) -> None:
         from hivewood import week

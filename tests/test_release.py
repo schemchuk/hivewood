@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -220,20 +221,33 @@ def send_plan(tmp_path: Path, title: str = "Пенальті на педалях
     )
 
 
-def test_send_copy_puts_only_the_facebook_reel_in_the_folder(tmp_path, monkeypatch):
+def test_send_copy_fills_his_folder_and_one_of_each_platform(tmp_path, monkeypatch):
     folder = tmp_path / "send"
     monkeypatch.setenv(release.SEND_DIR, str(folder))
-    copy = release.send_copy(send_plan(tmp_path), tmp_path)
-    assert copy == folder / "002-20261201 Пенальті на педалях - Facebook, Instagram.mp4"
-    assert copy.read_bytes() == b"video"
-    assert [p.name for p in folder.iterdir()] == [copy.name]
+    name = "002-20261201 Пенальті на педалях"
+    assert release.send_copy(send_plan(tmp_path), tmp_path) == folder / "YouTube" / f"{name}.mp4"
+    files = {p.relative_to(folder).as_posix() for p in folder.rglob("*.mp4")}
+    assert files == {
+        f"{name} - Facebook, Instagram.mp4",
+        f"YouTube/{name}.mp4",
+        f"TikTok/{name}.mp4",
+    }
+    assert all((folder / f).read_bytes() == b"video" for f in files)
+
+
+def test_send_copy_of_a_long_episode_goes_to_youtube_only(tmp_path, monkeypatch):
+    folder = tmp_path / "send"
+    monkeypatch.setenv(release.SEND_DIR, str(folder))
+    plan = replace(send_plan(tmp_path), long=True)
+    copy = release.send_copy(plan, tmp_path)
+    assert list(folder.rglob("*.mp4")) == [copy] and copy.parent.name == "YouTube"
 
 
 def test_send_copy_reads_the_folder_from_dotenv(tmp_path, monkeypatch):
     monkeypatch.delenv(release.SEND_DIR, raising=False)
     (tmp_path / ".env").write_text(f'{release.SEND_DIR}="{tmp_path / "send"}"\n', "utf-8")
     copy = release.send_copy(send_plan(tmp_path, "a/b"), tmp_path)
-    assert copy is not None and copy.name == "002-20261201 a b - Facebook, Instagram.mp4"
+    assert copy is not None and copy.name == "002-20261201 a b.mp4"
 
 
 def test_send_copy_without_a_folder_does_nothing(tmp_path, monkeypatch):

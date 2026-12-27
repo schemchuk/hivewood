@@ -4,6 +4,8 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T101 built (his word 2026-12-27, F17):** the daily report is conclusions from `stats/`
+  (`verdict.py`), the weekly note is kept, not sent. Next: his eye on the one of 2026-12-28.
 - **T99 built (his word 2026-12-27):** the week's plan is asked twice and until Wednesday (one
   failure on 2026-12-21 cost the first Sunday episode); copies go to `YouTube/` and `TikTok/` in
   his send folder. **Next: T100**, two versions of each reel (YouTube 20-30 s, TikTok 62-90 s),

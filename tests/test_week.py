@@ -8,7 +8,6 @@ import yaml
 
 from hivewood import week, writers
 from hivewood.cycle import BERLIN, DailyCycle
-from hivewood.stats import DailyReport, format_report
 from test_auto_rework import FAIL, Bot, StoreWithGet
 from test_writers import IDEA, SNAPSHOT, brain, data, root, script_answer  # noqa: F401 - fixtures
 
@@ -162,8 +161,6 @@ def test_the_daily_report_names_the_week_and_the_moment(root, data):
     line = week.report_line(root, MONDAY + dt.timedelta(days=2))
     assert line == "🧵 тиждень: Хто вкрав дзвін із церкви?, момент 3 з 6"
     assert "фінал" in week.report_line(root, MONDAY + dt.timedelta(days=6))
-    report = DailyReport(MONDAY, [], [], None, None, story=line)
-    assert line in format_report(report)
 
 
 # --- the cycle ----------------------------------------------------------------------------

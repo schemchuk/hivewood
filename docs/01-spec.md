@@ -197,12 +197,11 @@ IDs are referenced by tasks and tests later.
 - **F16** An episode is never published twice; a failed publish can be retried safely.
 
 ### 5.6 Reports
-- **F17** A daily report for Volodymyr, readable in about 5 minutes: yesterday's episode(s),
-  views, viewed vs swiped away, average percentage viewed, subscribers, progress to 20M in 90
-  days, the best and the worst episode of the week and why.
-- **F18** A weekly note proposes changes to the show (heroes, topics, length) based on data.
-
-### 5.7 Later (designed now, built after milestone 1 is in sight)
+- **F17** A daily report for Volodymyr in conclusions, few numbers (his word 2026-12-27): how
+  each of the last reels behaves next to the usual, what was different about it, where the
+  channel goes, and the weak spot. A cause is named as likely until it is proven.
+- **F18** A weekly note proposes changes to the show (heroes, topics, length) based on data;
+  it is kept for the producer (`stats/notes/`), not sent to him.
 - **F19** Long-form compilations (several episodes, 60+ s for TikTok, several minutes for
   YouTube). *Now, not later (his "так" 2026-12-15, tasks T67-T68):* a week is one story. On
   Monday the week's story is planned; each daily reel is one of its moments and still a whole

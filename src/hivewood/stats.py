@@ -19,7 +19,6 @@ HANDLE = "@plitkivtsi"
 SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
 PACIFIC = ZoneInfo("America/Los_Angeles")
 REPORT_ZONE = ZoneInfo("Europe/Berlin")
-GOAL = 20_000_000
 
 
 class AnalyticsError(RuntimeError):
@@ -250,8 +249,6 @@ class DailyReport:
     subscribers_gained: int | None
     # The last day YouTube Analytics has answered for (it lags two to three days, T60).
     channel_day: dict[str, Any] | None = None
-    # The week's story and the day's moment (T67): "тиждень: <питання>, момент n з 6".
-    story: str | None = None
 
 
 def build_report(api: YouTubeAnalytics, now: dt.datetime | None = None) -> DailyReport:
@@ -321,67 +318,3 @@ def build_report(api: YouTubeAnalytics, now: dt.datetime | None = None) -> Daily
         subscribers_gained=int(subscribers) if subscribers is not None else None,
         channel_day=channel_day,
     )
-
-
-def _number(value: Any) -> str:
-    return f"{int(float(value)):,}".replace(",", " ")
-
-
-def _date(value: Any) -> str:
-    return dt.date.fromisoformat(str(value)).strftime("%d.%m")
-
-
-def format_report(report: DailyReport) -> str:
-    """Numbers only: what YouTube did not give yet is left out, never written as unknown (T60)."""
-    lines = [f"📊 Плітківці — звіт за {report.day:%d.%m.%Y}"]
-    if report.story:
-        lines.append(report.story)
-    if report.episodes:
-        lines.append("\nУчорашні епізоди:")
-        for item in report.episodes[:5]:
-            lines.append(f"• {item['title']}")
-            if item.get("views") is not None:
-                parts = [f"{_number(item['views'])} переглядів"]
-                if item.get("engagedViews") is not None:
-                    parts.append(f"{_number(item['engagedViews'])} зацікавлених")
-                if item.get("averageViewPercentage") is not None:
-                    parts.append(f"досмотр {float(item['averageViewPercentage']):.1f}%")
-                if item.get("subscribersGained") is not None:
-                    parts.append(f"+{_number(item['subscribersGained'])} підписників")
-                lines.append("  " + ", ".join(parts))
-            elif item.get("public"):
-                public = item["public"]
-                parts = [f"{_number(public['views'])} переглядів"]
-                if "likes" in public:
-                    parts.append(f"{_number(public['likes'])} лайків")
-                if "comments" in public:
-                    parts.append(f"{_number(public['comments'])} коментарів")
-                lines.append("  " + ", ".join(parts) + " (лічильник на сторінці відео)")
-    if report.channel_day:
-        row = report.channel_day
-        parts = [f"{_number(row['views'])} переглядів"]
-        if row.get("engagedViews") is not None:
-            parts.append(f"{_number(row['engagedViews'])} зацікавлених")
-        if row.get("subscribersGained") is not None:
-            parts.append(f"+{_number(row['subscribersGained'])} підписників")
-        lines.append(f"\nКанал за {_date(row['day'])}: " + ", ".join(parts) + ".")
-        if str(row["day"]) != report.day.isoformat():
-            lines.append("(YouTube Analytics віддає день із запізненням 2–3 дні.)")
-    if report.shorts_engaged_90d is not None:
-        pct = report.shorts_engaged_90d / GOAL * 100
-        lines.append(
-            f"\nЦіль 20 млн зацікавлених переглядів Shorts за 90 днів: "
-            f"{_number(report.shorts_engaged_90d)} ({pct:.3f}%)."
-        )
-    if report.week:
-        best, worst = report.week[0], report.week[-1]
-        lines.append("\nТиждень, зацікавлені перегляди:")
-        if len(report.week) == 1:
-            lines.append(f"Єдине відео: {best['title']} — {_number(best['engagedViews'])}.")
-        else:
-            lines.append(f"🏆 {best['title']} — {_number(best['engagedViews'])}.")
-            lines.append(f"📉 {worst['title']} — {_number(worst['engagedViews'])}.")
-            retention = best.get("averageViewPercentage")
-            if retention is not None:
-                lines.append(f"Досмотр у найкращого: {float(retention):.1f}%.")
-    return "\n".join(lines)

@@ -1466,3 +1466,13 @@ inherits them. A build may take longer and stays within its timeouts.
   trend of the last five against the ten before, the seconds where the most viewers leave.
 - The counters' report is gone; the weekly note is kept for the producer and no longer sent.
 - **Tests:** `test_verdict.py`, `test_bot.py`.
+
+### T102 — A folder of each platform in his send folder (his word 2026-12-27) · size S · **built**
+
+- His word: every reel is laid out in three folders, for TikTok, YouTube and Instagram, and goes
+  to postpilot as before.
+- `Instagram/` replaces the copy in `HIVEWOOD_SEND_DIR` itself (T37, T99); the 30 files that lay
+  there were moved into it, names kept. The short version goes to `YouTube/`, the long one to
+  `TikTok/` and `Instagram/`; Facebook takes the file of `Instagram/`. The Sunday episode goes to
+  `YouTube/` only. Releases and postpilot are unchanged.
+- **Tests:** `test_release.py`.

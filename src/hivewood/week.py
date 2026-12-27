@@ -30,6 +30,7 @@ from hivewood.brain import Brain, Job
 EPISODES = Path("episodes")
 WEEK = Job("week", timeout=5 * 60)
 MOMENTS = 6  # Monday to Saturday; Sunday is the long episode
+LAST_PLAN_DAY = 2  # Wednesday: later too few moments are left for a week's story (T99)
 
 
 class WeekError(RuntimeError):

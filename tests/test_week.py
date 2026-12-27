@@ -242,8 +242,42 @@ def test_a_failed_plan_leaves_the_day_alone(root, monkeypatch):
     assert calls["ideas"] == [None]
 
 
-@pytest.mark.parametrize("days", [1, 6])
-def test_no_plan_is_made_after_monday(root, monkeypatch, days):
+def test_a_plan_that_fails_once_is_asked_again_at_once(root, monkeypatch):
+    cycle, now, calls, _ = cycle_on(root, monkeypatch, MONDAY, stored_plan(), [{"pass": True}])
+    good, tries = week.plan, []
+
+    def flaky(brain, snapshot, d):
+        tries.append(d)
+        if len(tries) == 1:
+            raise RuntimeError("no answer")
+        return good(brain, snapshot, d)
+
+    monkeypatch.setattr(week, "plan", flaky)
+    cycle._write_episode(now)
+    assert len(tries) == 2 and calls["ideas"][0].n == 1
+
+
+@pytest.mark.parametrize("days", [1, 2])
+def test_a_week_without_a_plan_is_planned_until_wednesday(root, monkeypatch, days):
+    day = MONDAY + dt.timedelta(days=days)
+    cycle, now, calls, _ = cycle_on(root, monkeypatch, day, stored_plan(), [{"pass": True}])
+    cycle._write_episode(now)
+    assert calls["plans"] == 1 and calls["ideas"][0].n == days + 1
+    moments = week.load(root, day)["moments"]
+    assert [bool(m.get("left")) for m in moments[: days + 1]] == [True] * days + [False]
+
+
+@pytest.mark.parametrize(("days", "told"), [(0, 0), (1, 0), (2, 1)])
+def test_he_is_told_when_the_week_stays_without_a_plan(root, monkeypatch, days, told):
+    day = MONDAY + dt.timedelta(days=days)
+    cycle, now, calls, _ = cycle_on(root, monkeypatch, day, RuntimeError("no"), [{"pass": True}])
+    cycle._write_episode(now)
+    assert calls["plans"] == 2 and calls["ideas"] == [None]
+    assert len(cycle.bot.telegram.sent) == told
+
+
+@pytest.mark.parametrize("days", [3, 6])
+def test_no_plan_is_made_after_wednesday(root, monkeypatch, days):
     day = MONDAY + dt.timedelta(days=days)
     cycle, now, calls, _ = cycle_on(root, monkeypatch, day, stored_plan(), [{"pass": True}])
     cycle._write_episode(now)

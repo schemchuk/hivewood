@@ -36,6 +36,7 @@ TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 SEND_DIR = "HIVEWOOD_SEND_DIR"
 SEND_SUFFIX = " - Facebook, Instagram.mp4"
+YOUTUBE_DIR, TIKTOK_DIR = "YouTube", "TikTok"  # his folders in it (T99)
 RETRY_PAUSES = (10, 30)  # seconds before the 2nd and 3rd upload (T94)
 log = logging.getLogger("hivewood.release")
 
@@ -290,13 +291,13 @@ def _send_dir(root: Path) -> Path | None:
 
 
 def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
-    """Copy the Facebook/Instagram video of a fresh release into his send folder (T37).
+    """Copy the video of a fresh release into his send folder: for Facebook and Instagram
+    in the folder itself (T37), and a duplicate of what went to YouTube and to TikTok in a
+    folder of each (T99). A long episode goes to YouTube only.
 
     The folder is a machine setting (`HIVEWOOD_SEND_DIR`, environment or .env); unset means
-    no copy. A failed copy is logged and never stops the release.
+    no copy. A failed copy is logged and never stops the release. Returns the YouTube copy.
     """
-    if plan.long:  # YouTube only: nothing to send to Facebook or Instagram
-        return None
     try:
         folder = _send_dir(root)
         if folder is None:
@@ -304,10 +305,13 @@ def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
         episode_id = plan.tag.partition("/")[2]
         title = re.sub(r"[/\\\0]", " ", plan.title).strip()
         name = episode_id if title in ("", episode_id) else f"{episode_id} {title}"
-        folder.mkdir(parents=True, exist_ok=True)
-        target = folder / (name + SEND_SUFFIX)
-        shutil.copyfile(plan.video, target)
+        targets = [folder / YOUTUBE_DIR / f"{name}.mp4"]
+        if not plan.long:
+            targets += [folder / TIKTOK_DIR / f"{name}.mp4", folder / (name + SEND_SUFFIX)]
+        for target in targets:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(plan.video, target)
     except OSError as exc:
         log.warning("send copy of %s failed: %s", plan.tag, exc)
         return None
-    return target
+    return targets[0]

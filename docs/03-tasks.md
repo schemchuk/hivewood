@@ -1492,7 +1492,7 @@ inherits them. A build may take longer and stays within its timeouts.
     another mood (uneasy, tender, festive) from what the sounds of the days left will not need,
     within the plan's 17 minutes; a script may name its mood (`music`) once there is more than
     one. **built**
-- **Producer:** its T53, Hivewood 50% of the credits, history-en 40%.
+- **Producer:** its T53, Hivewood 60% of the credits, history-en 30%.
 - **Accept:** reel 031 plays `playful-1` with no music credits spent; the Sunday episode of
   2027-01-03 plays the melodies of its week.
 - **Tests:** `test_melodies.py`, `test_leftover.py`, `test_eleven.py`, `test_short.py`.

@@ -36,8 +36,8 @@ MAX_TITLE_CHARS = 100  # YouTube, postpilot publishing contract `title_de.txt`
 TAG_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 SEND_DIR = "HIVEWOOD_SEND_DIR"
-SEND_SUFFIX = " - Facebook, Instagram.mp4"
-YOUTUBE_DIR, TIKTOK_DIR = "YouTube", "TikTok"  # his folders in it (T99)
+# His folders in it, one per platform (T99, T102); Facebook takes the one of Instagram.
+YOUTUBE_DIR, TIKTOK_DIR, INSTAGRAM_DIR = "YouTube", "TikTok", "Instagram"
 RETRY_PAUSES = (10, 30)  # seconds before the 2nd and 3rd upload (T94)
 # Who gets which version of an episode that has two (T100), by postpilot's logical names: it
 # takes the project's own account of each.
@@ -363,10 +363,9 @@ def _send_dir(root: Path) -> Path | None:
 
 
 def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
-    """Copy the video of a fresh release into his send folder: for Facebook and Instagram
-    in the folder itself (T37), and a duplicate of what went to YouTube and to TikTok in a
-    folder of each (T99): of two versions each lies where it went (T100). A long episode goes
-    to YouTube only.
+    """Copy the video of a fresh release into his send folder, a folder of each platform
+    (T102): of two versions the short one lies in `YouTube/`, the long one in `TikTok/` and
+    `Instagram/` (T100). A long episode goes to YouTube only.
 
     The folder is a machine setting (`HIVEWOOD_SEND_DIR`, environment or .env); unset means
     no copy. A failed copy is logged and never stops the release. Returns the first copy.
@@ -378,11 +377,12 @@ def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
         episode_id = plan.tag.partition("/")[2]
         title = re.sub(r"[/\\\0]", " ", plan.title).strip()
         name = episode_id if title in ("", episode_id) else f"{episode_id} {title}"
-        targets = []
+        platforms = []
         if plan.channels != LONG_CHANNELS:
-            targets.append(folder / YOUTUBE_DIR / f"{name}.mp4")
+            platforms.append(YOUTUBE_DIR)
         if not plan.long and plan.channels != SHORT_CHANNELS:
-            targets += [folder / TIKTOK_DIR / f"{name}.mp4", folder / (name + SEND_SUFFIX)]
+            platforms += [TIKTOK_DIR, INSTAGRAM_DIR]
+        targets = [folder / platform / f"{name}.mp4" for platform in platforms]
         for target in targets:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(plan.video, target)

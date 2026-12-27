@@ -221,16 +221,16 @@ def send_plan(tmp_path: Path, title: str = "Пенальті на педалях
     )
 
 
-def test_send_copy_fills_his_folder_and_one_of_each_platform(tmp_path, monkeypatch):
+def test_send_copy_fills_a_folder_of_each_platform(tmp_path, monkeypatch):
     folder = tmp_path / "send"
     monkeypatch.setenv(release.SEND_DIR, str(folder))
     name = "002-20261201 Пенальті на педалях"
     assert release.send_copy(send_plan(tmp_path), tmp_path) == folder / "YouTube" / f"{name}.mp4"
     files = {p.relative_to(folder).as_posix() for p in folder.rglob("*.mp4")}
     assert files == {
-        f"{name} - Facebook, Instagram.mp4",
         f"YouTube/{name}.mp4",
         f"TikTok/{name}.mp4",
+        f"Instagram/{name}.mp4",
     }
     assert all((folder / f).read_bytes() == b"video" for f in files)
 
@@ -273,7 +273,7 @@ def test_send_copy_puts_each_version_where_it_went(tmp_path, monkeypatch):  # T1
     assert {p.relative_to(folder).as_posix() for p in folder.rglob("*.mp4")} == {
         "YouTube/002-20261201-short Т.mp4",
         "TikTok/002-20261201 Т.mp4",
-        "002-20261201 Т - Facebook, Instagram.mp4",
+        "Instagram/002-20261201 Т.mp4",
     }
 
 

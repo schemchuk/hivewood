@@ -123,6 +123,23 @@ def test_it_is_written_under_work_only_when_marked(tmp_path):
     assert short.write(tmp_path, tmp_path / "none.yaml") is None
 
 
+def test_its_own_tempo_outlives_the_release(tmp_path):
+    """Its clips are voiced at the tempo `timing.fit` gave it, and Sunday looks for them."""
+    folder = tmp_path / "episodes" / "031-x"
+    folder.mkdir(parents=True)
+    path = folder / "episode.yaml"
+    path.write_text(yaml.safe_dump(told()), "utf-8")
+    assert short.voiced_at(tmp_path, told())["tempo"] == 1.05  # not built: the long one's
+    cut = short.write(tmp_path, path)
+    cut.write_text(yaml.safe_dump(short.derive(told()) | {"tempo": 0.96}), "utf-8")
+    assert short.built(tmp_path, path) == cut  # the release checks it and keeps it as it is
+    assert short.voiced_at(tmp_path, told())["tempo"] == 0.96
+    plain = {"id": "031-x", "tempo": 1.02, "lines": []}
+    assert short.voiced_at(tmp_path, plain) == plain
+    cut.unlink()
+    assert short.built(tmp_path, path) == cut and cut.is_file()
+
+
 def test_it_takes_the_long_versions_voice_clips(tmp_path):
     cut = short.derive(told())
     voices = {w: Voice(w, Base(w, presets=("p",))) for w in ("narrator", "opanas", "stepan")}

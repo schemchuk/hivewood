@@ -150,7 +150,7 @@ def prepare(
 
     two, version, name = bool(episode.get(short.KEY)), episode_path, episode_id
     if cut:
-        made = short.write(root, path)
+        made = short.built(root, path)
         if made is None:
             raise ReleaseError(f"{episode_id}: no short version is marked in it")
         version, name = made, short.version_id(episode_id)

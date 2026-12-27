@@ -73,7 +73,7 @@ def reels(root: Path, plan: dict[str, Any], states: dict[str, str]) -> dict[int,
         if states.get(str(data.get("id"))) != "released":
             continue
         # a later one of the same moment wins
-        found[int(data["moment"])] = short.on_youtube(data)
+        found[int(data["moment"])] = short.voiced_at(root, data)
     return dict(sorted(found.items()))
 
 

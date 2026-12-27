@@ -5,15 +5,15 @@ A bed of its own for every reel took two thirds of a long reel's ElevenLabs cred
 So the melodies are kept in `generated/music/` of this checkout (`<mood>-<n>.wav` and its
 sidecar, local like the sounds), and a reel's bed is put together from them with no call:
 
-- a daily reel plays one melody, the one not heard the longest (`pick`), from its start again
-  if the reel is longer;
+- a daily reel plays one melody of its mood (the script's `music`, else the usual one), the
+  one not heard the longest (`pick`), from its start again if the reel is longer;
 - its short version plays the same bed (`share`, T100);
 - the Sunday episode plays the melodies of its week's reels one after another (`of_week`).
 
 A bed's sidecar names its melodies (`parameters.melodies`) and says 0 credits: the producer
 counted each when it was made. With no melody at all (a new machine) one is made (`make`) and
-kept. **Never a failure:** no melody, no key, no credits or a broken call: no music, and the
-reel goes on.
+kept; the credits left at the end of the month make more (`leftover.py`). **Never a failure:**
+no melody, no key, no credits or a broken call: no music, and the reel goes on.
 """
 
 from __future__ import annotations
@@ -76,14 +76,18 @@ def heard(folder: Path) -> list[str]:
         return []
 
 
-def pick(root: Path, episode_id: str) -> Melody | None:
-    """The melody the reels before this one have not played the longest: a second build of the
-    same reel gets the same one. The Sunday episodes, with several, do not count."""
+def pick(root: Path, episode_id: str, mood: str | None = None) -> Melody | None:
+    """The melody of the mood (none made: of the usual one) the reels before this one have not
+    played the longest: a second build of the same reel gets the same one. The Sunday episodes,
+    with several, do not count."""
+    have = bank(root)
+    usual = next(iter(load(root).moods), None)
+    fits = next((f for m in (mood, usual) if (f := [x for x in have if x.mood == m])), have)
     last: dict[str, str] = {}
     for folder in sorted((root / OUT).glob("*-*")):
         if REEL.match(folder.name) and folder.name < episode_id and len(heard(folder)) == 1:
             last[heard(folder)[0]] = folder.name
-    return min(bank(root), key=lambda m: last.get(m.id, ""), default=None)
+    return min(fits, key=lambda m: last.get(m.id, ""), default=None)
 
 
 def of_week(root: Path, episode: dict[str, Any]) -> list[Melody]:
@@ -93,6 +97,20 @@ def of_week(root: Path, episode: dict[str, Any]) -> list[Melody]:
     told = [p["reel"] for p in episode.get("parts") or () if p.get("reel")]
     names = dict.fromkeys(name for reel in told for name in heard(root / OUT / str(reel)))
     return [have[name] for name in names if name in have] or list(have.values())
+
+
+def prompt_block(root: Path) -> str:
+    """What a script writer is told of the music; nothing while there is only one mood."""
+    made = {m.mood for m in bank(root)}
+    moods = {mood: brief for mood, brief in load(root).moods.items() if mood in made}
+    if len(moods) < 2:
+        return ""
+    usual, *others = moods
+    rows = "\n".join(f"- `{mood}`: {moods[mood]}" for mood in others)
+    return (
+        f"Music: a quiet melody plays under the voices, `{usual}` as a rule. Only when the whole "
+        f"story is plainly of another mood, give the episode `music`, one of:\n{rows}\n"
+    )
 
 
 def join(melodies: list[Melody], seconds: float, target: Path) -> None:
@@ -152,7 +170,7 @@ def add(engine: Any, root: Path, plan: Path, assets_yaml: Path, episode: dict[st
         if episode.get("format") == "long":
             chosen = of_week(root, episode)
         else:
-            one = pick(root, str(episode["id"]))
+            one = pick(root, str(episode["id"]), episode.get("music"))
             chosen = [one] if one else []
         if not chosen:
             log.warning("%s: no melody (no key, quota or refused): no music", folder.name)

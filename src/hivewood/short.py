@@ -146,6 +146,11 @@ def derive(episode: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def on_youtube(episode: dict[str, Any]) -> dict[str, Any]:
+    """What the viewers of the episode saw on YouTube: its short version, when it has one."""
+    return derive(episode) if episode.get(KEY) else episode
+
+
 def write(root: Path, episode_path: Path) -> Path | None:
     """`work/<id>-short/episode.yaml` made anew from the episode; None when it has no short
     version. Not under `episodes/`: it is no episode of the day, only a second build."""

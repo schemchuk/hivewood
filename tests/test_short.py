@@ -15,7 +15,7 @@ import hivewood.build
 import hivewood.check
 import hivewood.timing
 import hivewood.voices
-from hivewood import beats, builds, eleven, growth, release, short, timing
+from hivewood import beats, builds, eleven, growth, release, short, timing, weekly
 from hivewood import episode as episode_mod
 from hivewood.bot import BotError, both_versions
 from hivewood.build import StageError
@@ -361,6 +361,17 @@ def test_one_preview_carries_both_versions(day, monkeypatch):
     (root / "out" / CUT / "video.mp4").unlink()
     with pytest.raises(BotError, match="has no video"):
         both_versions(root, EPISODE)
+
+
+def test_the_weekly_note_reads_the_youtube_version(day):  # T100d
+    root, path, bot, cycle, telegram, make = day
+    for name, seconds in ((EPISODE, 78.0), (CUT, 23.5)):
+        out = root / "out" / name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "timeline.json").write_text(json.dumps({"seconds": seconds}), "utf-8")
+    report = SimpleNamespace(week=[{"title": "Тестовий епізод"}])
+    episodes = weekly._episodes(root, dt.date(2026, 11, 30), dt.date(2026, 11, 30))
+    assert weekly._match_channel_videos(report, episodes, root)[0]["seconds"] == 23.5
 
 
 def test_his_one_yes_releases_both(day, monkeypatch):

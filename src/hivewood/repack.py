@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 from brain import flavour
 
-from hivewood import growth, writers
+from hivewood import growth, short, writers
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, World, validate
 from hivewood.release import REPOSITORY, TAG_ID_RE, UA_VIDEO_LABEL, VIDEO_LABEL, Runner, log_failure
@@ -215,7 +215,8 @@ def write(brain: Brain, edit: Edit) -> Edit:
     def check(answer: dict[str, Any]) -> list[str]:
         return problems(str(answer["title"]), str(answer["post"]), episode, world, folk, root)
 
-    shown = {k: v for k, v in episode.items() if k not in ("date", "source")}
+    seen = short.on_youtube(episode)
+    shown = {k: v for k, v in seen.items() if k not in ("date", "source")}
     task = writers._task(
         writers.show(root),
         f"The released episode:\n{yaml.safe_dump(shown, allow_unicode=True, sort_keys=False)}",
@@ -233,8 +234,12 @@ def write(brain: Brain, edit: Edit) -> Edit:
 # --- the release ------------------------------------------------------------------------
 
 
-def publish(edit: Edit, *, now: dt.datetime, runner: Runner = subprocess.run) -> str:
-    """Create the `edit/<episode>-<n>` release; an existing tag counts as done."""
+def publish(
+    edit: Edit, *, now: dt.datetime, target: str = "", runner: Runner = subprocess.run
+) -> str:
+    """Create the `edit/<episode>-<n>` release; an existing tag counts as done. `target`: the
+    release of the video on YouTube, `reel/<episode>` when not given."""
+    target = target or f"reel/{edit.episode}"
     tag = edit.release_tag
     view = runner(
         ["gh", "release", "view", tag, "--repo", REPOSITORY],
@@ -250,7 +255,7 @@ def publish(edit: Edit, *, now: dt.datetime, runner: Runner = subprocess.run) ->
         "id": edit.key,
         "release_at": now.astimezone(dt.UTC).replace(microsecond=0).isoformat(),
         "ai": True,
-        "target": f"reel/{edit.episode}",
+        "target": target,
     }
     with tempfile.TemporaryDirectory(prefix="hivewood-edit-") as temp_name:
         assets = Path(temp_name)
@@ -274,8 +279,7 @@ def publish(edit: Edit, *, now: dt.datetime, runner: Runner = subprocess.run) ->
                 "--title",
                 f"Edit {edit.key}",
                 "--notes",
-                f"New YouTube title and description for reel/{edit.episode} ({what}). "
-                f"Why: {edit.reason}",
+                f"New YouTube title and description for {target} ({what}). Why: {edit.reason}",
             ],
             capture_output=True,
             text=True,
@@ -305,7 +309,7 @@ def _preview(bot: BotController, edit: Edit) -> None:
 
 def _release(bot: BotController, edit: Edit, now: dt.datetime) -> None:
     try:
-        edit.tag = publish(edit, now=now)
+        edit.tag = publish(edit, now=now, target=bot.store.youtube_tag(edit.episode))
     except (OSError, RepackError) as exc:
         edit.state, edit.problem = "failed", str(exc)
         save(bot.root, edit)

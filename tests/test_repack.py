@@ -179,7 +179,7 @@ def test_reject_leaves_youtube_alone(repo, data):  # noqa: F811
 def test_approved_edit_is_released_by_the_worker(repo, monkeypatch):
     edit = repack.Edit(EP, 1, "r", brief="b", state="approved", title="T", post="P")
     repack.save(repo, edit)
-    monkeypatch.setattr(repack, "publish", lambda e, now: e.release_tag)
+    monkeypatch.setattr(repack, "publish", lambda e, now, target: e.release_tag)
     telegram = FakeTelegram()
     repack.tick(bot_with(repo, telegram), NOW)
     done = repack.load(repo / "work/edits" / f"{EP}-1.yaml")
@@ -187,10 +187,36 @@ def test_approved_edit_is_released_by_the_worker(repo, monkeypatch):
     assert "передано у postpilot" in telegram.messages[-1][1]
 
 
+def two_versions(repo):
+    """The episode as released in two versions (T100)."""
+    path = repo / "episodes" / EP / "episode.yaml"
+    episode = yaml.safe_load(path.read_text("utf-8"))
+    episode["lines"] = [{"who": "opanas", "ua": f"Рядок {n}."} for n in range(1, 5)]
+    path.write_text(yaml.safe_dump(episode | {"short": [1, 2, 4]}, allow_unicode=True), "utf-8")
+    tags = {"release_tag": f"reel/{EP}", "short_tag": f"reel/{EP}-short"}
+    queue = {"items": [{"episode": EP, "state": "released"} | tags]}
+    (repo / "queue.yaml").write_text(yaml.safe_dump(queue), "utf-8")
+
+
+def test_an_edit_of_a_pair_goes_to_its_youtube_release(repo, data, monkeypatch):  # noqa: F811
+    two_versions(repo)
+    gh, publish = Gh(), repack.publish
+    monkeypatch.setattr(repack, "publish", lambda e, **k: publish(e, **k, runner=gh))
+    fake, bot = Fake(new()), bot_with(repo)
+    repack.ask(repo, EP, brief="жарт про рибалку", reason="CTR 2.1%")
+    repack.tick(bot, NOW, Brain(root=repo, runner=fake, data=data))
+    assert "Рядок 4." in fake.stdins[0] and "Рядок 3." not in fake.stdins[0]
+    tap(bot, "eok", f"{EP}-1")
+    repack.tick(bot, NOW)
+    tag, files, _ = gh.created[0]
+    assert tag == f"edit/{EP}-1"
+    assert json.loads(files["manifest.json"])["target"] == f"reel/{EP}-short"
+
+
 def test_a_failed_release_is_reported_not_raised(repo, monkeypatch):
     repack.save(repo, repack.Edit(EP, 1, "r", brief="b", state="approved", title="T", post="P"))
 
-    def boom(e, now):
+    def boom(e, now, target):
         raise repack.RepackError("gh exit 1")
 
     monkeypatch.setattr(repack, "publish", boom)
@@ -217,7 +243,7 @@ def test_undo_puts_back_what_the_edit_replaced_without_a_tap(repo, monkeypatch):
     repack.save(repo, first)
     undo = repack.undo(repo, EP, 1, reason="views fell")
     assert undo.release_tag == f"edit/{EP}-2"
-    monkeypatch.setattr(repack, "publish", lambda e, now: e.release_tag)
+    monkeypatch.setattr(repack, "publish", lambda e, now, target: e.release_tag)
     repack.tick(bot_with(repo), NOW)
     done = repack.load(repo / "work/edits" / f"{EP}-2.yaml")
     assert (done.state, done.title, done.post) == ("released", "Стара", POST)

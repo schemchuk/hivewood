@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 from brain import flavour
 
-from hivewood import writers
+from hivewood import short, writers
 from hivewood.brain import Brain, Job
 from hivewood.release import REPOSITORY, TAG_ID_RE, Runner, log_failure
 from hivewood.repack import RepackError, _episode, _released
@@ -165,7 +165,8 @@ def write(brain: Brain, reply: Reply) -> Reply:
     root = brain.root
     episode = _episode(root, reply.episode)
     folk = flavour.load(brain.data)
-    shown = {k: v for k, v in episode.items() if k not in ("date", "source")}
+    seen = short.on_youtube(episode)
+    shown = {k: v for k, v in seen.items() if k not in ("date", "source")}
     task = writers._task(
         writers.show(root),
         f"The released episode:\n{yaml.safe_dump(shown, allow_unicode=True, sort_keys=False)}",
@@ -182,10 +183,14 @@ def write(brain: Brain, reply: Reply) -> Reply:
 # --- the release ------------------------------------------------------------------------
 
 
-def publish(reply: Reply, *, now: dt.datetime, runner: Runner = subprocess.run) -> str:
-    """Create the `reply/<episode>-r<n>` release; an existing tag counts as done."""
+def publish(
+    reply: Reply, *, now: dt.datetime, target: str = "", runner: Runner = subprocess.run
+) -> str:
+    """Create the `reply/<episode>-r<n>` release; an existing tag counts as done. `target`: the
+    release of the video on YouTube, `reel/<episode>` when not given."""
     if reply.state != "approved" or not reply.text:
         raise ReplyError(f"{reply.key}: only an approved reply is released")
+    target = target or f"reel/{reply.episode}"
     tag = reply.release_tag
     view = runner(
         ["gh", "release", "view", tag, "--repo", REPOSITORY],
@@ -201,7 +206,7 @@ def publish(reply: Reply, *, now: dt.datetime, runner: Runner = subprocess.run) 
         "id": reply.key,
         "release_at": now.astimezone(dt.UTC).replace(microsecond=0).isoformat(),
         "ai": True,
-        "target": f"reel/{reply.episode}",
+        "target": target,
         "comment": reply.comment,
     }
     with tempfile.TemporaryDirectory(prefix="hivewood-reply-") as temp_name:
@@ -224,7 +229,7 @@ def publish(reply: Reply, *, now: dt.datetime, runner: Runner = subprocess.run) 
                 "--title",
                 f"Reply {reply.key}",
                 "--notes",
-                f"Reply to comment {reply.comment} on reel/{reply.episode}, approved by Volodymyr.",
+                f"Reply to comment {reply.comment} on {target}, approved by Volodymyr.",
             ],
             capture_output=True,
             text=True,
@@ -254,7 +259,7 @@ def _preview(bot: BotController, reply: Reply) -> None:
 
 def _release(bot: BotController, reply: Reply, now: dt.datetime) -> None:
     try:
-        reply.tag = publish(reply, now=now)
+        reply.tag = publish(reply, now=now, target=bot.store.youtube_tag(reply.episode))
     except (OSError, ReplyError) as exc:
         reply.state, reply.problem = "failed", str(exc)
         save(bot.root, reply)

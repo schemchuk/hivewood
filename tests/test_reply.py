@@ -8,7 +8,7 @@ from hivewood import reply
 from hivewood.brain import Brain
 from hivewood.cli import main
 from test_bot import FakeTelegram
-from test_repack import EP, NOW, Gh, bot_with, repo, tap  # noqa: F401 - fixtures
+from test_repack import EP, NOW, Gh, bot_with, repo, tap, two_versions  # noqa: F401 - fixtures
 from test_writers import Fake, data, root  # noqa: F401 - fixtures
 
 TODAY = dt.date(2026, 12, 5)
@@ -156,12 +156,25 @@ def test_reject_posts_nothing(repo, data):  # noqa: F811
 
 def test_approved_reply_is_released_by_the_worker(repo, monkeypatch):  # noqa: F811
     reply.save(repo, reply.Reply(EP, 1, THREAD, SAID, "r", state="approved", text=TEXT))
-    monkeypatch.setattr(reply, "publish", lambda r, now: r.release_tag)
+    monkeypatch.setattr(reply, "publish", lambda r, now, target: r.release_tag)
     telegram = FakeTelegram()
     reply.tick(bot_with(repo, telegram), NOW)
     done = reply.load(path(repo))
     assert (done.state, done.tag) == ("released", f"reply/{EP}-r1")
     assert "передано у postpilot" in telegram.messages[-1][1]
+
+
+def test_a_reply_under_a_pair_goes_to_its_youtube_release(repo, data, monkeypatch):  # noqa: F811
+    two_versions(repo)
+    gh, publish = Gh(), reply.publish
+    monkeypatch.setattr(reply, "publish", lambda r, **k: publish(r, **k, runner=gh))
+    fake, bot = Fake({"text": TEXT}), bot_with(repo)
+    ask(repo)
+    reply.tick(bot, NOW, Brain(root=repo, runner=fake, data=data))
+    assert "Рядок 4." in fake.stdins[0] and "Рядок 3." not in fake.stdins[0]  # what they saw
+    tap(bot, "rok", f"{EP}-r1")
+    reply.tick(bot, NOW)
+    assert json.loads(gh.created[0][1]["manifest.json"])["target"] == f"reel/{EP}-short"
 
 
 def test_a_failed_job_is_reported_not_raised(repo, data):  # noqa: F811

@@ -69,6 +69,10 @@ class QueueStore:
     def get(self, episode_id: str) -> dict[str, Any] | None:
         return next((item for item in self.all() if item.get("episode") == episode_id), None)
 
+    def youtube_tag(self, episode_id: str) -> str:
+        """The release whose video is on YouTube: the short version's of two (T100)."""
+        return str((self.get(episode_id) or {}).get("short_tag") or f"reel/{episode_id}")
+
     def ensure_pending(self, episode_id: str) -> dict[str, Any]:
         with locks.REPO:
             items = self.all()

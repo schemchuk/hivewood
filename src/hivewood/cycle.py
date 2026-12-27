@@ -318,6 +318,9 @@ class DailyCycle:
         flow = (verdict.get("flow") or {}).get("why")
         if flow:
             lines.append(f"Flow: {flow}")
+        cut = verdict.get("short") or {}
+        if cut.get("mark", 2) < 2:
+            lines.append(f"The short version (the lines marked `short`): {cut.get('why')}")
         lines.append("Fix exactly these, keep what already works, keep the same source.")
         return "\n".join(lines)
 

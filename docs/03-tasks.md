@@ -1441,6 +1441,15 @@ inherits them. A build may take longer and stays within its timeouts.
   - `YouTube/` in his send folder gets the short version, `TikTok/` the long one.
   - The Sunday episode tells its moments from the short versions: six reels of 62-90 s are
     6-9 minutes alone, over its 4-6.
+- **Parts** (one PR each, ADR 010):
+  - **T100a** the script: the writer flags the lines (`short: true`), the code keeps their
+    numbers in `short`, counts 18-24 s and the review marks the short version by itself.
+    **built**
+  - **T100b** the build: `<id>-short` under `work/`, the long version's voice clips and music
+    bed (no second ElevenLabs bed), a check at 20-30 s; a missing version is built alone.
+  - **T100c** one preview with both, two releases, `YouTube/` and `TikTok/` folders. Also the
+    Ukrainian pair for a `long` release: postpilot refuses the Sunday episode without it.
+  - **T100d** `stats/`, replies and edits by the YouTube release; Sunday from the short versions.
 - **Accept:** one real episode seen by him in both versions and out on both platforms.
 - **Tests:** a `short` without the hook or payoff, or outside 20-30 s, goes back; both releases
   carry their own channels; a half-done pair is finished, not repeated; a week of long reels

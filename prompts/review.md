@@ -23,4 +23,10 @@ Be a strict editor, not a fan. A weak episode costs a day; a bad one costs the c
    humour or the heroes' words; the mark is not part of the virality total. `why`: one line
    in Ukrainian naming the loosest join or the unclear place (the line numbers).
 
+4. `short` (only when the short version is given below the episode; spec F10): one mark for
+   those lines as a reel of their own on YouTube, read in a row by someone who never sees the
+   rest. 2: a whole joke, the hook opens it, every line follows from the one before, the end
+   pays it off; 1: it works, but a line needs something that was left out; 0: a viewer does
+   not follow it, or there is no payoff. `why`: one line in Ukrainian naming the weak place.
+
 Do not count points or decide pass or fail: the studio counts them from your marks.

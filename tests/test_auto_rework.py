@@ -74,6 +74,13 @@ def test_the_slot_is_dropped_after_the_reworks_fail(tmp_path, monkeypatch):
     assert "наступну ідею" in bot.telegram.sent[0]
 
 
+def test_the_note_names_a_weak_short_version():  # T100
+    weak = FAIL | {"short": {"mark": 0, "why": "нема розв'язки"}}
+    assert "The short version" in DailyCycle._review_note(weak)
+    assert "нема розв'язки" in DailyCycle._review_note(weak)
+    assert "short version" not in DailyCycle._review_note(FAIL)
+
+
 # --- the next idea takes the slot ---------------------------------------------------------
 
 

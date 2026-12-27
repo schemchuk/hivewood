@@ -47,6 +47,7 @@ class Job:
     asked: int = 0  # the message with the two buttons; 0: none is live
     asked_at: int = 0  # `failures` when it was sent
     reason: str = ""  # why assembly failed last, for the preview of our render
+    anew: bool = False  # his rebuild of finished videos: the old ones go first (T100)
 
     def due(self, now: dt.datetime) -> bool:
         if self.want or not self.retry_at:
@@ -144,6 +145,7 @@ def button(bot: BotController, action: str, episode_id: str, message_id: int | N
     if action == OWN and state != "building":
         return "Ця кнопка вже не активна."
     job.want = "own" if action == OWN else "assembly"
+    job.anew = state != "building"  # after a failure only the missing version is built
     job.retry_at, job.failures, job.asked, job.asked_at = "", 0, 0, 0
     save(bot.root, episode_id, job)  # before the state: the worker never sees one without it
     bot.store.building(episode_id)  # the old preview's approval and buttons are void

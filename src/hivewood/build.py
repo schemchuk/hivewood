@@ -291,7 +291,10 @@ def through_assembly(
         if unwalked:
             log.warning("%s: the plan never walks %s", episode["id"], ", ".join(unwalked))
 
-    eleven.add_music(engine, root, plan, yaml_path)  # T73: the bed, or no music
+    if episode.get("short_of"):  # T100: the long version's bed, never a second one
+        eleven.share_music(root / OUT / str(episode["short_of"]), yaml_path)
+    else:
+        eleven.add_music(engine, root, plan, yaml_path)  # T73: the bed, or no music
 
     # Our render's stamp must never vouch for assembly's video (or a half-written one).
     (out / STAMP).unlink(missing_ok=True)

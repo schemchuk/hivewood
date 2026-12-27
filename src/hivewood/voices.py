@@ -400,10 +400,12 @@ def reel_clips(
     """The Sunday episode (T68): each moment's lines take its reel's own clips, so they sound
     as released and last exactly as long as the shots the director keeps from the reel. A
     clip is taken only under the same key (same text, same voice); the rest are voiced."""
+    lines, taken = episode.get("lines") or [], []
+    if episode.get("short_of"):
+        return _long_clips(str(episode["short_of"]), lines, voices, out_dir, root)
     if episode.get("format") != "long":
         return []
     out_dir.mkdir(parents=True, exist_ok=True)
-    lines, taken = episode.get("lines") or [], []
     for part in episode.get("parts") or ():
         reel = part.get("reel")
         if not reel:
@@ -420,4 +422,24 @@ def reel_clips(
             if src.is_file() and not dst.exists():
                 shutil.copyfile(src, dst)
                 taken.append(dst.name)
+    return taken
+
+
+def _long_clips(
+    long_id: str, lines: list[dict[str, Any]], voices: dict[str, Voice], out_dir: Path, root: Path
+) -> list[str]:
+    """A short version (T100) sounds as its long one: the same clips under its own line
+    numbers, found by their key (same text, same voice, same tempo)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    taken = []
+    for i, line in enumerate(lines):
+        voice = voices.get(line["who"])
+        if voice is None:
+            continue
+        name = f"{line['who']}-{clip_key(str(line['ua']).strip(), voice, root)}.wav"
+        src = next((root / WORK_DIR / long_id / "voices").glob(f"[0-9]*-{name}"), None)
+        dst = out_dir / f"{i:02d}-{name}"
+        if src is not None and not dst.exists():
+            shutil.copyfile(src, dst)
+            taken.append(dst.name)
     return taken

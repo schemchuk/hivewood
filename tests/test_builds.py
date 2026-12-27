@@ -79,6 +79,7 @@ def questions(telegram):
 
 def fail_first(root, cycle):
     """The day's first build fails; returns the question's message id."""
+    (root / "out" / EPISODE / "video.mp4").unlink()  # the fixture's ready one
     assert cycle._build(episode(root), NOON, "assembly") is False
     return builds.load(root, EPISODE).asked
 
@@ -200,7 +201,7 @@ def test_a_logged_out_claude_is_in_the_question(setup, monkeypatch):
     root, bot, cycle, telegram, make = setup
     failed = StageError("beats", "BrainAuthError", AUTH_MESSAGE)
     monkeypatch.setattr(hivewood.build, "make", lambda *a: (None, failed))
-    cycle._build(episode(root), NOON, "assembly")
+    fail_first(root, cycle)
     assert AUTH_MESSAGE in questions(telegram)[0][1]
 
 

@@ -20,6 +20,7 @@ STEPS: dict[str, str] = {
     "script": "write one idea as episodes/<id>/episode.yaml (T06)",
     "review": "score an episode and check the content rules (T06)",
     "rework": "rewrite an episode after a reject note (T06)",
+    "short": "write an episode's short version as an episode in work/<id>-short (T100)",
     "voices": "voice every line of an episode (T07)",
     "timing": "lay out lines from real audio durations (T09)",
     "render": "render the episode to MP4 with Remotion (T10)",
@@ -40,6 +41,10 @@ STEPS: dict[str, str] = {
     "audition": "make up to three takes of a new voice per role and send them to him (T77)",
     "guests": "list the jar of guest heroes, or put an episode's guest into it (T81)",
 }
+
+
+# The steps whose one argument is an episode folder or file.
+EPISODE_STEPS = ("review", "rework", "short", "voices", "timing", "check", "beats", "assets")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -104,7 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
             step.add_argument(
                 "--snapshot", type=Path, help="research/YYYY-MM-DD.yaml (default: the newest)"
             )
-        if name in ("review", "rework", "voices", "timing", "check", "beats", "assets"):
+        if name in EPISODE_STEPS:
             step.add_argument("episode", type=Path, help="episode folder or its episode.yaml")
         if name == "rework":
             step.add_argument("note", help="what to change, in plain words")
@@ -227,6 +232,18 @@ def run_beats(episode: Path, root: Path) -> int:
     if said:
         print(said, file=sys.stderr if not ok else sys.stdout)
     return 0 if ok else 1
+
+
+def run_short(episode: Path, root: Path) -> int:
+    """T100: the short version for YouTube; voices, timing, build and check take its path."""
+    from hivewood import short
+
+    path = short.write(root, episode)
+    if path is None:
+        print(f"{episode}: no short version marked in it", file=sys.stderr)
+        return 1
+    print(path)
+    return 0
 
 
 def run_voices(episode: Path, root: Path) -> int:
@@ -646,6 +663,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_assets(args.episode, args.root, args.plan, args.check)
     if args.command == "beats":
         return run_beats(args.episode, args.root)
+    if args.command == "short":
+        return run_short(args.episode, args.root)
     if args.command == "voices":
         return run_voices(args.episode, args.root)
     if args.command == "audition":

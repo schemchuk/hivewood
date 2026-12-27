@@ -385,7 +385,10 @@ def test_his_one_yes_releases_both(day, monkeypatch):
     monkeypatch.setattr(release, "send_copy", lambda plan, root_: None)
     evening = dt.datetime.combine(dt.date(2026, 11, 30), dt.time(18, 5), BERLIN)
     cycle._release(evening, dt.time(18))
-    assert get_state(root)["state"] == "approved" and made == [f"reel/{EPISODE}"]
+    half = get_state(root)
+    assert half["state"] == "approved" and made == [half["release_tag"]] == [f"reel/{EPISODE}"]
+    # no new long video may take the place of the one that is out
+    assert "Уже випущено" in builds.button(bot, builds.REBUILD, EPISODE, None)
     broken.clear()
     cycle._release(evening, dt.time(18))
     cycle._release(evening, dt.time(18))

@@ -344,8 +344,9 @@ class Hub:
 @pytest.mark.parametrize("broken", ["reel/001-test", "reel/001-test-short"])
 def test_a_half_done_pair_is_finished_not_repeated(tmp_path, monkeypatch, broken):
     episode, hub = pair_repo(tmp_path), Hub(monkeypatch, broken)
-    with pytest.raises(ReleaseError, match="creation failed"):
+    with pytest.raises(release.HalfReleased, match="creation failed") as half:
         release.hand_over(episode, tmp_path, queue=ApprovedQueue())
+    assert hub.made == [half.value.tag]
     assert len(hub.made) == 1 and broken not in hub.made  # one broken never holds the other
     hub.broken.clear()
     out = release.hand_over(episode, tmp_path, queue=ApprovedQueue())

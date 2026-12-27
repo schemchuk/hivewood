@@ -133,7 +133,7 @@ def button(bot: BotController, action: str, episode_id: str, message_id: int | N
         return None
     item = bot.store.get(episode_id)
     state = (item or {}).get("state")
-    if state == "released":
+    if state == "released" or (item or {}).keys() & {"release_tag", "short_tag"}:
         return "Уже випущено, не перезбираю."
     if item is None or state not in {"pending", "approved", "building"}:
         return "Ця кнопка вже не активна."

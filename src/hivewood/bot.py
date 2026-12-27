@@ -138,6 +138,11 @@ class QueueStore:
         tags = {"release_tag": tag} | ({"short_tag": short_tag} if short_tag else {})
         self._change(episode_id, f"release {episode_id}", state="released", **tags)
 
+    def half_released(self, episode_id: str, tag: str) -> None:
+        """One version of the pair is out (T100): the other must follow as he approved it."""
+        key = "short_tag" if tag == f"reel/{short.version_id(episode_id)}" else "release_tag"
+        self._change(episode_id, f"release one version of {episode_id}", **{key: tag})
+
     def record_dropped(self, episode_id: str) -> None:
         with locks.REPO:
             items = self.all()

@@ -278,8 +278,9 @@ def through_assembly(
         direct(root, script, plan, caps, style, sounds=sounds)
     off_screen(plan)  # the narrator is heard, never drawn (T78)
     watchable(plan, script)  # T98: no cropped bodies, no empty frames, the speaker is seen
-    # T73, T75: every sound of the reel from ElevenLabs by its quota
-    eleven_sounds(engine, root, plan, episode)
+    if not episode.get("short_of"):  # T100: a short version never buys a sound
+        # T73, T75: every sound of the reel from ElevenLabs by its quota
+        eleven_sounds(engine, root, plan, episode)
     muted = mute_unplayable(root, plan)  # T89: one lost sound never costs the reel assembly
     if muted:
         (out / MUTED).write_text(f"{muted}\n", encoding="utf-8")

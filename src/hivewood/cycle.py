@@ -581,7 +581,7 @@ class DailyCycle:
         )
 
     def _release(self, now: dt.datetime, at: dt.time) -> None:
-        from hivewood.release import ReleaseError, hand_over
+        from hivewood.release import HalfReleased, ReleaseError, hand_over
 
         for item in self.bot.store.all():
             if item.get("state") != "approved":
@@ -613,6 +613,8 @@ class DailyCycle:
                     path, self.root, release_at=release_at, now=now, queue=self.bot.store
                 )
             except ReleaseError as exc:
+                if isinstance(exc, HalfReleased):  # from now on nothing rebuilds the pair
+                    self.bot.store.half_released(episode_id, exc.tag)
                 self._release_failed(episode_id, exc)
                 continue  # tried again on the next tick; the rest of the cycle goes on
             self._failures(episode_id).unlink(missing_ok=True)

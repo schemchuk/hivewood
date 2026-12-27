@@ -54,6 +54,14 @@ class AlreadyReleased(ReleaseError):
     """The tag is out: nothing is published twice."""
 
 
+class HalfReleased(ReleaseError):
+    """One version of the pair is out (`tag`), the other failed and is still to come."""
+
+    def __init__(self, tag: str, why: ReleaseError) -> None:
+        self.tag = tag
+        super().__init__(f"{tag} is out, the other version is not: {why}")
+
+
 @dataclass(frozen=True)
 class ReleasePlan:
     tag: str
@@ -336,6 +344,8 @@ def hand_over(
             failed = failed or exc
         else:
             out.append(Handed(tag, fresh=True, copy=send_copy(plan, root)))
+    if failed and out:
+        raise HalfReleased(out[0].tag, failed)
     if failed:
         raise failed
     return out

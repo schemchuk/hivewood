@@ -1,4 +1,4 @@
-"""Every sound and the music from ElevenLabs, by its quota (T73, T75; producer T49, assembly T23).
+"""Every sound from ElevenLabs, by its quota (T73, T75; producer T49, assembly T23).
 
 Hivewood's share of the month's ElevenLabs credits is counted by the producer
 (`producer eleven`, `~/.local/share/producer/elevenlabs-quota.json`); assembly checks it before
@@ -12,14 +12,13 @@ every call. ElevenLabs gives sound and music only: the heroes' voices and lines 
   `generated/sfx/` of this checkout (the producer counts the files under the checkout as
   Hivewood's); every later reel reuses it with no call. A reel's folder gets a copy whose
   sidecar says 0 credits, so the call is counted once.
-- `sounds/eleven.yaml` `music`: every reel's music bed, `assembly music`, as long as the reel,
-  made in `out/<id>/generated/music/`, mixed at the catalogue's `gain_db` / `duck_db`.
+- The music is `melodies.py` (T103): made melodies played in turn, no call for each reel.
 
 **Never a failure here:** no key, no quota, an API refusal or a broken call leaves the asset
 unmade; what one call left unmade is asked for once more (T89). A line's `sfx` still not made
-goes without (assembly skips a generated file that is not there), the reel without music. A
-plan's shot `sound` left unmade is taken out of the plan by `build.mute_unplayable` (T89):
-assembly's check refuses a shot whose sound is missing.
+goes without (assembly skips a generated file that is not there). A plan's shot `sound` left
+unmade is taken out of the plan by `build.mute_unplayable` (T89): assembly's check refuses a
+shot whose sound is missing.
 """
 
 from __future__ import annotations
@@ -48,7 +47,6 @@ NEW_PROMPT = "{text}: one short comic sound effect for a Ukrainian village carto
 SFX_TIMEOUT_EACH = 240  # seconds a sound may take: the call and up to 120 s of counter reads
 SFX_TRIES = 2  # T89: one refused call (a network blip) is asked for once more
 SFX_RETRY_WAIT = 20.0  # seconds before the second try
-MUSIC_TIMEOUT = 900
 
 
 @dataclass(frozen=True)
@@ -61,7 +59,7 @@ class Sound:
 @dataclass(frozen=True)
 class Catalogue:
     sounds: dict[str, Sound]
-    brief: str | None  # the music bed's brief; None: no music
+    moods: dict[str, str]  # a melody's mood and its brief, the usual one first; empty: no music
     levels: dict[str, float]  # the bed's gain_db / duck_db in assets.yaml
 
 
@@ -69,7 +67,7 @@ def load(root: Path) -> Catalogue:
     """`sounds/eleven.yaml`; no file: no sounds, no music."""
     path = root / CATALOGUE
     if not path.is_file():
-        return Catalogue({}, None, {})
+        return Catalogue({}, {}, {})
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     sounds = {}
     for item in data.get("sounds") or ():
@@ -78,9 +76,9 @@ def load(root: Path) -> Catalogue:
             str(item["id"]), str(item["prompt"]), None if duration is None else float(duration)
         )
     music = data.get("music") or {}
-    brief = str(music.get("brief") or "").strip() or None
+    moods = {str(m["id"]): str(m["brief"]).strip() for m in music.get("moods") or ()}
     levels = {k: float(music[k]) for k in ("gain_db", "duck_db") if music.get(k) is not None}
-    return Catalogue(sounds, brief, levels)
+    return Catalogue(sounds, moods, levels)
 
 
 def sound_ids(root: Path) -> list[str]:
@@ -194,7 +192,7 @@ def entry(root: Path, base: Path, asked: str, sound: Sound) -> dict[str, Any]:
     wav = made(root, sound.id)
     if wav is not None:
         try:
-            licence = str(_copy_free(wav, base / rel).get("licence") or PENDING_LICENCE)
+            licence = str(copy_free(wav, base / rel).get("licence") or PENDING_LICENCE)
         except (OSError, ValueError) as e:  # never a failure: the reel goes without it
             log.warning("%s not copied (%s): the reel goes without it", sound.id, e)
     return {
@@ -207,7 +205,7 @@ def entry(root: Path, base: Path, asked: str, sound: Sound) -> dict[str, Any]:
     }
 
 
-def _copy_free(wav: Path, target: Path) -> dict[str, Any]:
+def copy_free(wav: Path, target: Path) -> dict[str, Any]:
     """A made file and its sidecar copied to `target`; the copy says 0 credits (unmeasured), so
     the producer counts the call once. Returns the copy's sidecar."""
     side = json.loads(wav.with_name(wav.stem + SIDECAR).read_text(encoding="utf-8"))
@@ -220,76 +218,6 @@ def _copy_free(wav: Path, target: Path) -> dict[str, Any]:
         json.dumps(side, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return side
-
-
-def _put_music(assets_yaml: Path, beds: list[dict[str, Any]]) -> None:
-    doc = yaml.safe_load(assets_yaml.read_text(encoding="utf-8"))
-    doc["music"] = beds
-    doc["contract"] = at_least(str(doc.get("contract", "")), 4)
-    assets_yaml.write_text(
-        yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
-    )
-
-
-def share_music(reel: Path, assets_yaml: Path) -> bool:
-    """A short version (T100) plays the music bed of its long one (`reel`, its folder in
-    `out/`) with no call and no credits: assembly takes as much of a bed as the video lasts and
-    fades it out. The long one has none: no music. Never raises."""
-    try:
-        doc = yaml.safe_load((reel / assets_yaml.name).read_text(encoding="utf-8")) or {}
-        beds = doc.get("music") or []
-        for bed in beds:
-            _copy_free(reel / bed["audio"], assets_yaml.parent / bed["audio"])
-        if beds:
-            _put_music(assets_yaml, beds)
-        return bool(beds)
-    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as e:
-        log.warning("%s: its music not taken (%s: %s): no music", reel.name, type(e).__name__, e)
-        return False
-
-
-def add_music(engine: Any, root: Path, plan: Path, assets_yaml: Path) -> bool:
-    """Make the reel's music bed and add it to its `assets.yaml` at the catalogue's levels;
-    True when it is in. No brief, no file made or any failure: no music. Never raises."""
-    catalogue = load(root)
-    if catalogue.brief is None:
-        return False
-    folder = assets_yaml.parent
-    env, key = folder / ENV, root / ENV
-    linked = False
-    try:
-        # assembly reads the key from the assets folder's .env; the reel's folder gets a link
-        # to the checkout's for the call, never a copy of the key.
-        if key.is_file() and not env.exists() and not env.is_symlink():
-            env.symlink_to(key.resolve())
-            linked = True
-        out = engine.run(
-            "music",
-            "--plan",
-            str(plan.resolve()),
-            "--assets",
-            str(assets_yaml.resolve()),
-            "--brief",
-            catalogue.brief,
-            timeout=MUSIC_TIMEOUT,
-        )
-        entries = (yaml.safe_load(out) or {}).get("music") or []
-        beds = [
-            e | catalogue.levels
-            for e in entries
-            if isinstance(e, dict) and (folder / e["audio"]).is_file()
-        ]
-        if not beds:
-            log.warning("%s: no music bed made (no key, quota or refused): no music", folder.name)
-            return False
-        _put_music(assets_yaml, beds)
-        return True
-    except Exception as e:  # never a failure: the reel goes without music
-        log.warning("%s: music bed not made (%s: %s): no music", folder.name, type(e).__name__, e)
-        return False
-    finally:
-        if linked:
-            env.unlink(missing_ok=True)
 
 
 def at_least(contract: str, minor: int) -> str:

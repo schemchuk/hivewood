@@ -9,9 +9,9 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
    for the long one (`--sounds`, T100), and, with the drawn style, only our
    movements (`--moves`: the rig file's, as far as assembly renders them, director T17);
 3. `assembly sfx` makes the reel's sounds not made yet (T73, T75: all from ElevenLabs);
-4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
-   its music bed (T73): no bed, no music, the build goes on; a plan sound that spells no id
-   or was not made is taken out of its shot and named in the preview (T89);
+4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `melodies` adds its
+   music bed of melodies made before (T103): no bed, no music, the build goes on; a plan sound
+   that spells no id or was not made is taken out of its shot and named in the preview (T89);
 5. `assembly render` writes `out/<id>/video.mp4` and its record `video.mp4.render.json`.
 
 Any failure on that path is a `StageError` naming the stage; `make` tries the path once more
@@ -235,7 +235,7 @@ def through_assembly(
     """beats -> director -> assets -> assembly render; the video, or StageError. `style` is a
     pilot build's override of `characters/style.yaml` (T39)."""
     from hivewood import assets as assets_mod
-    from hivewood import beats, eleven
+    from hivewood import beats, eleven, melodies
     from hivewood.assembly import Assembly, AssemblyError
 
     episode_path = _episode_file(episode_path)  # beats reads the file, not the folder
@@ -301,9 +301,9 @@ def through_assembly(
             log.warning("%s: the plan never walks %s", episode["id"], ", ".join(unwalked))
 
     if episode.get("short_of"):  # T100: the long version's bed, never a second one
-        eleven.share_music(root / OUT / str(episode["short_of"]), yaml_path)
+        melodies.share(root / OUT / str(episode["short_of"]), yaml_path)
     else:
-        eleven.add_music(engine, root, plan, yaml_path)  # T73: the bed, or no music
+        melodies.add(engine, root, plan, yaml_path, episode)  # T103: made melodies, or no music
 
     # Our render's stamp must never vouch for assembly's video (or a half-written one).
     (out / STAMP).unlink(missing_ok=True)

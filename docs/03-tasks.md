@@ -1476,3 +1476,21 @@ inherits them. A build may take longer and stays within its timeouts.
   `TikTok/` and `Instagram/`; Facebook takes the file of `Instagram/`. The Sunday episode goes to
   `YouTube/` only. Releases and postpilot are unchanged.
 - **Tests:** `test_release.py`.
+
+### T103 — Made melodies in turn, not a new one for each reel (his word 2026-12-27, F31) · size M
+
+- **Why:** a bed took about 1 000 of a long reel's 1 500 ElevenLabs credits, and the Sunday
+  episode would buy 3 000-4 500 at once; Hivewood's share could not carry it. The plan's terms
+  allow 17 minutes of new music a month, a bed a day is 40. Our views show no gain from music
+  (YouTube medians: 1 017 without, 966 with; few reels). His word: never save on the sounds.
+- **Parts** (one PR each):
+  - **T103a** `melodies.py`: the melodies live in `generated/music/` (`<mood>-<n>.wav`, local);
+    a reel plays the one not heard the longest, Sunday those of its week's reels one after
+    another, joined by ffmpeg, no call. The beds of 027-030 are `playful-1`..`playful-4`.
+    **built**
+  - **T103b** at the end of the credits' month a new melody of another mood is made from what
+    the sounds will not need; a script names its mood once there is more than one.
+- **Producer:** its T53, Hivewood 50% of the credits, history-en 40%.
+- **Accept:** reel 031 plays `playful-1` with no music credits spent; the Sunday episode of
+  2027-01-03 plays the melodies of its week.
+- **Tests:** `test_melodies.py`, `test_eleven.py`, `test_short.py`.

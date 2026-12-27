@@ -28,7 +28,7 @@ def finish(src: Path, dst: Path, fx: list[str]) -> None:
     """Trim silence, apply fx filters, normalise loudness, write 48 kHz mono 16-bit wav."""
     chain = ",".join([TRIM, *fx, LOUDNESS])
     rate = str(SAMPLE_RATE)
-    _ffmpeg("-i", str(src), "-af", chain, "-ar", rate, "-ac", "1", "-c:a", "pcm_s16le", str(dst))
+    ffmpeg("-i", str(src), "-af", chain, "-ar", rate, "-ac", "1", "-c:a", "pcm_s16le", str(dst))
 
 
 def duration(path: Path) -> float:
@@ -41,7 +41,7 @@ def duration(path: Path) -> float:
     return float(out.stdout.strip())
 
 
-def _ffmpeg(*args: str) -> None:
+def ffmpeg(*args: str) -> None:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg not found")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)

@@ -7,9 +7,11 @@
 # any other text is made from its own words. `assembly sfx` makes each once, the first time a
 # reel needs it, into `generated/sfx/` of this checkout; every later reel reuses it.
 # Not made (no key, no quota, the API refused): the reel goes without that sound.
-# `music`: every reel's bed (`assembly music`, as long as the reel) and its level: `gain_db`
-# between lines, `duck_db` a further drop while a line plays (the bed comes out as loud as
-# the voices; assembly's own -18 / -10 left it almost unheard, his word 2026-12-20).
+# `music`: the melodies (T103, his word 2026-12-27): `moods`, the usual one first, are the briefs
+# they are made by; made ones are kept in `generated/music/` and played in turn, no call for
+# each reel. The level: `gain_db` between lines, `duck_db` a further drop while a line plays
+# (the melodies come out as loud as the voices; assembly's own -18 / -10 left them almost
+# unheard, his word 2026-12-20).
 sounds:
   - id: alarm
     about: старий будильник дзеленчить
@@ -92,8 +94,10 @@ sounds:
     prompt: a gust of wind over an open field
     duration: 3.0
 music:
-  brief: >-
-    light instrumental bed for a Ukrainian village comedy: accordion, fiddle and tsymbaly,
-    playful and warm, medium-slow tempo, clear under speech
+  moods:
+    - id: playful
+      brief: >-
+        light instrumental bed for a Ukrainian village comedy: accordion, fiddle and tsymbaly,
+        playful and warm, medium-slow tempo, clear under speech
   gain_db: -6
   duck_db: -4

@@ -146,6 +146,11 @@ def derive(episode: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def on_youtube(episode: dict[str, Any]) -> dict[str, Any]:
+    """What the viewers of the episode saw on YouTube: its short version, when it has one."""
+    return derive(episode) if episode.get(KEY) else episode
+
+
 def write(root: Path, episode_path: Path) -> Path | None:
     """`work/<id>-short/episode.yaml` made anew from the episode; None when it has no short
     version. Not under `episodes/`: it is no episode of the day, only a second build."""
@@ -159,3 +164,17 @@ def write(root: Path, episode_path: Path) -> Path | None:
     text = yaml.safe_dump(derive(episode), allow_unicode=True, sort_keys=False)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def built(root: Path, episode_path: Path) -> Path | None:
+    """The file the short version was built from, with the tempo it was voiced at
+    (`timing.fit`); made anew only when it is gone."""
+    path = root / WORK / version_id(episode_path.parent.name) / episode_path.name
+    return path if path.is_file() else write(root, episode_path)
+
+
+def voiced_at(root: Path, episode: dict[str, Any]) -> dict[str, Any]:
+    """`on_youtube`, with the tempo its clips have: a short version may get one of its own."""
+    seen = on_youtube(episode)
+    kept = _load(root / WORK / str(seen["id"])) if is_short(seen) else {}
+    return seen | ({"tempo": kept["tempo"]} if kept.get("tempo") else {})

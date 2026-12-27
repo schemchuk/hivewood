@@ -1453,6 +1453,7 @@ inherits them. A build may take longer and stays within its timeouts.
     Ukrainian pair for a `long` release: postpilot refuses the Sunday episode without it.
     **built**
   - **T100d** `stats/`, replies and edits by the YouTube release; Sunday from the short versions.
+    **built**
 - **Accept:** one real episode seen by him in both versions and out on both platforms.
 - **Tests:** a `short` without the hook or payoff, or outside 20-30 s, goes back; both releases
   carry their own channels; a half-done pair is finished, not repeated; a week of long reels

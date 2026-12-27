@@ -399,7 +399,8 @@ def reel_clips(
 ) -> list[str]:
     """The Sunday episode (T68): each moment's lines take its reel's own clips, so they sound
     as released and last exactly as long as the shots the director keeps from the reel. A
-    clip is taken only under the same key (same text, same voice); the rest are voiced."""
+    clip is taken only under the same key (same text, same voice, the reel's tempo); the rest
+    are voiced."""
     lines, taken = episode.get("lines") or [], []
     if episode.get("short_of"):
         return _long_clips(str(episode["short_of"]), lines, voices, out_dir, root)
@@ -416,8 +417,11 @@ def reel_clips(
             voice = voices.get(line["who"])
             if voice is None:
                 continue
-            key = clip_key(str(line["ua"]).strip(), voice, root)
-            src = root / WORK_DIR / reel / "voices" / f"{j:02d}-{line['who']}-{key}.wav"
+            text = str(line["ua"]).strip()
+            key = clip_key(text, voice, root)
+            released = replace(voice, tempo=voice.tempo * float(part.get("tempo") or 1.0))
+            was = clip_key(text, released, root)
+            src = root / WORK_DIR / reel / "voices" / f"{j:02d}-{line['who']}-{was}.wav"
             dst = out_dir / f"{i:02d}-{line['who']}-{key}.wav"
             if src.is_file() and not dst.exists():
                 shutil.copyfile(src, dst)

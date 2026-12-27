@@ -179,8 +179,9 @@ IDs are referenced by tasks and tests later.
   Facebook's API takes, so one reel fits every network). `hivewood check` refuses a video
   outside it before it is queued. A finished script is never cut to fit (his word 2026-12-25):
   a reel a little too long or too short is voiced 8 % slower to 10 % faster, every word kept.
-  *From T100 (his word 2026-12-27):* two versions of each reel, 20-30 s for YouTube and 62-90 s
-  for TikTok; Facebook and Instagram take the long one.
+  Each reel has two versions (his word 2026-12-27, T100, ADR 010): 20-30 s for YouTube, made of
+  the script's own lines, and 62-90 s for TikTok, Facebook and Instagram. He sees and approves
+  both in one message.
 - **F11** Every episode carries the platforms' AI/synthetic-content disclosure where the
   platform requires it.
 

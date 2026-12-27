@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from hivewood import short
 from hivewood.episode import NARRATOR
 from hivewood.stats import DailyReport, YouTubeAnalytics, build_report
 
@@ -261,15 +262,16 @@ def _match_channel_videos(
         episode = episodes.get(str(row.get("title", "")).strip().casefold())
         if not episode:
             continue
+        told = short.on_youtube(episode)  # T100: the numbers are the short version's
         details: dict[str, Any] = row | {
-            "heroes": sorted(
-                {str(line.get("who")) for line in episode.get("lines", [])} - {NARRATOR}
-            ),
+            "heroes": sorted({str(line.get("who")) for line in told.get("lines", [])} - {NARRATOR}),
             "topic": _source_query(root, episode),
             "marks": _review_marks(episode),
         }
         path: Path = episode["_path"]
-        timeline = root / "out" / path.parent.name / "timeline.json"
+        name = path.parent.name
+        built = short.version_id(name) if short.is_short(told) else name
+        timeline = root / "out" / built / "timeline.json"
         try:
             seconds = yaml.safe_load(timeline.read_text(encoding="utf-8")).get("seconds")
             if seconds:

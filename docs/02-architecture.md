@@ -39,7 +39,7 @@ cadence and the virality checks. No code is shared by copy without a reason writ
 | Monitoring and stats | YouTube Data API v3 with a free API key for the market scan (region UA, language uk, recent, sorted by views); YouTube Analytics API (read-only, own channel) for the daily report. | ADR 006 |
 | Bot and runtime | One systemd user service on the laptop: Telegram long poller, 15-minute clock (including startup/wake catch-up), one serial worker for the long jobs, his taps handled at once by the poller. Owner-only buttons: approve or reject with a note; autopilot stays hidden. | ADR 007 |
 | State | Queue decisions commit to `queue.yaml`; episode files and research snapshots stay in git. Free-text rejection notes, caches and the Telegram offset stay local. | ADR 007 |
-| Publishing | GitHub release `reel/<id>` with `manifest.json` (contract v2) in Hivewood's own public repo; postpilot project `hivewood`, approval `auto` (approval happens in Hivewood's bot), `max_per_day = 2`. | ADR 007 |
+| Publishing | GitHub releases `reel/<id>` (TikTok, Facebook, Instagram) and `reel/<id>-short` (YouTube, T100, ADR 010) with `manifest.json` (contract v2) in Hivewood's own public repo; postpilot project `hivewood`, approval `auto` (approval happens in Hivewood's bot), `max_per_day = 3`. | ADR 007 |
 
 ## 3. Daily cycle (one episode per day)
 

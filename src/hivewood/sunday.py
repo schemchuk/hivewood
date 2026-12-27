@@ -29,7 +29,7 @@ from typing import Any
 import yaml
 from brain import flavour
 
-from hivewood import mix, week, writers
+from hivewood import mix, short, week, writers
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, validate
 
@@ -63,7 +63,8 @@ def parts(episode: dict[str, Any]) -> list[tuple[dict[str, Any], list[dict[str, 
 
 
 def reels(root: Path, plan: dict[str, Any], states: dict[str, str]) -> dict[int, dict[str, Any]]:
-    """Moment number -> the released episode that told it this week (`states`: queue)."""
+    """Moment number -> the released episode that told it this week (`states`: queue), its
+    short version when it has one (T100): six reels of 62-90 s are 6-9 minutes alone."""
     found: dict[int, dict[str, Any]] = {}
     for path in sorted((root / EPISODES).glob(f"*/{EPISODE_FILE}")):
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -71,7 +72,8 @@ def reels(root: Path, plan: dict[str, Any], states: dict[str, str]) -> dict[int,
             continue
         if states.get(str(data.get("id"))) != "released":
             continue
-        found[int(data["moment"])] = data  # a later one of the same moment wins
+        # a later one of the same moment wins
+        found[int(data["moment"])] = short.voiced_at(root, data)
     return dict(sorted(found.items()))
 
 
@@ -114,6 +116,8 @@ def assemble(
             entry["moment"] = int(part.get("moment") or 0)
             if reel:
                 entry["reel"] = reel["id"]
+                if reel.get("tempo"):  # its clips are voiced at it (T90)
+                    entry["tempo"] = reel["tempo"]
                 entry["scene"] = reel.get("scene", part["scene"])
         else:
             got = [dict(ln) for ln in part.get("lines") or ()]

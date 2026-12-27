@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import shutil
 import subprocess
+from dataclasses import replace
 
 import pytest
 import yaml
@@ -119,6 +120,53 @@ def test_the_long_script_keeps_every_released_line_in_order(root, data):
     assert 255 <= episode["estimate_s"] <= 330
     assert "Момент 3, каже" not in fake.stdins[0]  # the dropped reel is told around
     assert "Ролик 4" in fake.stdins[0] and "Хто вкрав дзвін" in fake.stdins[0]
+
+
+def setup_long_week(root):
+    """Six reels of 78 s, each with a short version of 21 s (T100)."""
+    (root / "episodes").mkdir(exist_ok=True)
+    week.save(root, stored_plan())
+    states = {}
+    for n in range(1, 7):
+        day = MONDAY + dt.timedelta(days=n - 1)
+        ep_id = f"00{n}-{day:%Y%m%d}"
+        lines = [
+            {"who": ["odarka", "opanas"][i % 2], "ua": f"Ролик {n}, рядок {i + 1}."}
+            for i in range(20)
+        ]
+        episode = {"id": ep_id, "title": f"Ролик {n}", "date": day, "week": "2026-W52"}
+        episode |= {"moment": n, "scene": "fence", "tempo": 1.05, "short": [1, 2, 5, 20]}
+        path = root / "episodes" / ep_id / "episode.yaml"
+        path.parent.mkdir(parents=True)
+        path.write_text(yaml.safe_dump(episode | {"lines": lines}, allow_unicode=True), "utf-8")
+        for name, seconds in ((ep_id, 78.0), (f"{ep_id}-short", 21.0)):
+            (root / "out" / name).mkdir(parents=True)
+            timeline = root / "out" / name / "timeline.json"
+            timeline.write_text(json.dumps({"seconds": seconds}), "utf-8")
+        states[ep_id] = "released"
+    return states
+
+
+def test_a_week_of_long_reels_fits_by_their_short_versions(root, data):  # T100
+    states = setup_long_week(root)
+
+    def part(kind, **more):
+        return {"kind": kind, "title": f"{kind} тижня", "scene": "fence"} | more
+
+    parts = [part("opening", what="питання", lines=new(["odarka"], 3))]
+    for n in range(1, 7):
+        parts.append(part("moment", moment=n))
+        parts.append(part("bridge", what="чому", lines=new(["hryts"], 3)))
+    parts[-1]["kind"] = "finale"
+    b, fake = brain(root, data, answer(parts=parts))
+    episode = yaml.safe_load(sunday.write(b, SATURDAY, states).read_text("utf-8"))
+    assert len(fake.stdins) == 1  # taken at once: 6 x 21 s and the new lines
+    assert sunday.LENGTH[0] <= episode["estimate_s"] <= sunday.LENGTH[1]
+    moments = [(p, lines) for p, lines in sunday.parts(episode) if p["kind"] == "moment"]
+    assert [p["reel"] for p, _ in moments][:2] == ["001-20261221-short", "002-20261222-short"]
+    assert [ln["ua"] for ln in moments[0][1]] == [f"Ролик 1, рядок {n}." for n in (1, 2, 5, 20)]
+    assert all(p["tempo"] == 1.05 for p, _ in moments)  # their clips keep their tempo
+    assert "Ролик 1, рядок 3." not in fake.stdins[0]
 
 
 @pytest.mark.parametrize(("count", "why"), [(2, "add new lines"), (20, "cut new lines")])
@@ -431,3 +479,12 @@ def test_a_moment_takes_its_reels_own_voice_clips(tmp_path):
     assert reel_clips(episode, voices, out, tmp_path) == [f"01-odarka-{key}.wav"]
     assert (out / f"01-odarka-{key}.wav").read_bytes() == b"RIFF reel"
     assert reel_clips(episode | {"format": None}, voices, out, tmp_path) == []
+
+    # T90, T100: a reel voiced at its own tempo keeps it in the week's episode
+    fast = replace(voices["odarka"], tempo=1.05)
+    was = clip_key("Як у ролику.", fast, tmp_path)
+    (reel / f"00-odarka-{was}.wav").write_bytes(b"RIFF fast")
+    episode["parts"][1]["tempo"] = 1.05
+    (out / f"01-odarka-{key}.wav").unlink()
+    assert reel_clips(episode, voices, out, tmp_path) == [f"01-odarka-{key}.wav"]
+    assert (out / f"01-odarka-{key}.wav").read_bytes() == b"RIFF fast"

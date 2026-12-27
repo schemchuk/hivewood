@@ -105,6 +105,32 @@ def _read(root: Path, video: str) -> dict:
     return doc
 
 
+def test_a_pair_is_told_by_its_short_version(root):  # T100
+    """YouTube has the short one: the long one's length and plan would misread its numbers."""
+    queue = root / "queue.yaml"
+    tag = "release_tag: reel/003-20261202"
+    text = queue.read_text("utf-8").replace(tag, f"{tag}, short_tag: reel/003-20261202-short")
+    queue.write_text(text, "utf-8")
+    for name, seconds, plan in (
+        ("003-20261202", 78.0, "plan-long"),
+        ("003-20261202-short", 23.5, "plan-short"),
+    ):
+        out = root / "out" / name
+        out.mkdir(exist_ok=True)
+        lines = [{"index": 0, "start": 0, "end": 60}]
+        (out / "timeline.json").write_text(
+            json.dumps({"fps": 30, "seconds": seconds, "lines": lines}), "utf-8"
+        )
+        (out / "shotplan.json").write_text(
+            json.dumps({"contract": "shotplan/v1.2", "id": plan}), "utf-8"
+        )
+    export(_api(root, Recorded()), root, NOW)
+    doc = _read(root, "vidRich0001")
+    assert (doc["duration_s"], doc["plan_id"]) == (23.5, "plan-short")
+    assert doc["timeline"] == [{"kind": "line", "id": "l0", "start_s": 0.0, "end_s": 2.0}]
+    assert doc["episode_id"] == "003-20261202"  # still the episode of the queue
+
+
 def test_recorded_answer_becomes_a_valid_file(root):
     result = export(_api(root, Recorded()), root, NOW)
 

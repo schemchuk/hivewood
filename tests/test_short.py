@@ -15,7 +15,7 @@ import hivewood.build
 import hivewood.check
 import hivewood.timing
 import hivewood.voices
-from hivewood import beats, builds, eleven, growth, release, short, timing
+from hivewood import beats, builds, eleven, growth, release, short, timing, weekly
 from hivewood import episode as episode_mod
 from hivewood.bot import BotError, both_versions
 from hivewood.build import StageError
@@ -121,6 +121,23 @@ def test_it_is_written_under_work_only_when_marked(tmp_path):
     path.write_text(yaml.safe_dump(plain), "utf-8")
     assert not short.marked(path) and short.write(tmp_path, path) is None
     assert short.write(tmp_path, tmp_path / "none.yaml") is None
+
+
+def test_its_own_tempo_outlives_the_release(tmp_path):
+    """Its clips are voiced at the tempo `timing.fit` gave it, and Sunday looks for them."""
+    folder = tmp_path / "episodes" / "031-x"
+    folder.mkdir(parents=True)
+    path = folder / "episode.yaml"
+    path.write_text(yaml.safe_dump(told()), "utf-8")
+    assert short.voiced_at(tmp_path, told())["tempo"] == 1.05  # not built: the long one's
+    cut = short.write(tmp_path, path)
+    cut.write_text(yaml.safe_dump(short.derive(told()) | {"tempo": 0.96}), "utf-8")
+    assert short.built(tmp_path, path) == cut  # the release checks it and keeps it as it is
+    assert short.voiced_at(tmp_path, told())["tempo"] == 0.96
+    plain = {"id": "031-x", "tempo": 1.02, "lines": []}
+    assert short.voiced_at(tmp_path, plain) == plain
+    cut.unlink()
+    assert short.built(tmp_path, path) == cut and cut.is_file()
 
 
 def test_it_takes_the_long_versions_voice_clips(tmp_path):
@@ -361,6 +378,17 @@ def test_one_preview_carries_both_versions(day, monkeypatch):
     (root / "out" / CUT / "video.mp4").unlink()
     with pytest.raises(BotError, match="has no video"):
         both_versions(root, EPISODE)
+
+
+def test_the_weekly_note_reads_the_youtube_version(day):  # T100d
+    root, path, bot, cycle, telegram, make = day
+    for name, seconds in ((EPISODE, 78.0), (CUT, 23.5)):
+        out = root / "out" / name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "timeline.json").write_text(json.dumps({"seconds": seconds}), "utf-8")
+    report = SimpleNamespace(week=[{"title": "Тестовий епізод"}])
+    episodes = weekly._episodes(root, dt.date(2026, 11, 30), dt.date(2026, 11, 30))
+    assert weekly._match_channel_videos(report, episodes, root)[0]["seconds"] == 23.5
 
 
 def test_his_one_yes_releases_both(day, monkeypatch):

@@ -4,8 +4,9 @@ One file per published video, `stats/<video_id>.json`, in the producer's contrac
 `stats/v1.3` (schemchuk/producer, ADR 011, its T20, T43): ids, the format (`short`, or `long`
 for the Sunday episode, T68), totals with the minutes watched, likes, comments,
 shares and subscribers gained, views by traffic source, the retention curve and the
-timeline of lines by id. Never the text of a line or a title, never a token. Read-only:
-the same YouTube Analytics token as the daily report (H7, T18).
+timeline of lines by id. An episode with two versions (T100) has its short one on YouTube:
+the length, the timeline and the plan are that one's. Never the text of a line or a title,
+never a token. Read-only: the same YouTube Analytics token as the daily report (H7, T18).
 """
 
 from __future__ import annotations
@@ -68,6 +69,8 @@ def _released(root: Path) -> list[dict[str, Any]]:
             found.append(
                 {
                     "id": episode_id,
+                    # the folder of the video on YouTube: the short version's, if there is one
+                    "built": str(item.get("short_tag") or "").partition("/")[2] or episode_id,
                     "date": episode["date"],
                     "title": episode.get("title"),
                     "format": "long" if episode.get("format") == "long" else "short",
@@ -272,13 +275,13 @@ def export(api: YouTubeAnalytics, root: Path, now: dt.datetime | None = None) ->
     out = root / STATS_DIR
     out.mkdir(parents=True, exist_ok=True)
     for episode, upload in matched:
-        timeline, seconds = _timeline(root, episode["id"])
+        timeline, seconds = _timeline(root, episode["built"])
         duration = seconds or durations.get(upload["id"])
         if not duration:
             result.skipped[episode["id"]] = "length unknown"
             continue
         doc = build_stats(
-            api, episode, upload, duration, timeline, current, _plan_id(root, episode["id"])
+            api, episode, upload, duration, timeline, current, _plan_id(root, episode["built"])
         )
         if doc is None:
             result.skipped[episode["id"]] = "YouTube has no numbers for it yet"

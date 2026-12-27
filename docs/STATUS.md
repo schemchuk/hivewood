@@ -17,11 +17,15 @@ Handoff for the next session (updated 2026-12-10).
   about 1 500 (bed 980, ten sounds): from 031 on reels go with no music, then no new sounds.
   The account itself has about 27 600 unused; the shares are the producer's (his decision).
 
+- **T102 merged (#166, his word 2026-12-27):** releases are copied to `YouTube/` (short),
+  `TikTok/` and `Instagram/` (long; Facebook takes the same file) in his send folder, nothing
+  lies in the folder itself. The 30 old files are in `Instagram/`; the trial short of 030 is in
+  `TikTok/` at his ask. **Next:** after 18:00 on 2026-12-27 reel 030 (one version) is in all three.
+
 - **T101 built (his word 2026-12-27, F17):** the daily report is conclusions from `stats/`
   (`verdict.py`), the weekly note is kept, not sent. Next: his eye on the one of 2026-12-28.
 - **T99 built (his word 2026-12-27):** the week's plan is asked twice and until Wednesday (one
-  failure on 2026-12-21 cost the first Sunday episode); copies go to `YouTube/` and `TikTok/` in
-  his send folder.
+  failure on 2026-12-21 cost the first Sunday episode); copies by platform, see T102.
 
 - **T98 merged (#159, his word 2026-12-26):** a note on the picture keeps the text; a failed
   rework never drops his reel; no `insert` shots, no empty frames, the speaker is seen; fps

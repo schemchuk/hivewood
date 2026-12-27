@@ -119,3 +119,5 @@ items:
   note_prompt_id: null
   built_on: '2026-12-26'
   release_tag: reel/029-20261226
+- episode: 030-20261227
+  state: pending

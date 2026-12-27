@@ -1488,9 +1488,11 @@ inherits them. A build may take longer and stays within its timeouts.
     a reel plays the one not heard the longest, Sunday those of its week's reels one after
     another, joined by ffmpeg, no call. The beds of 027-030 are `playful-1`..`playful-4`.
     **built**
-  - **T103b** at the end of the credits' month a new melody of another mood is made from what
-    the sounds will not need; a script names its mood once there is more than one.
+  - **T103b** `leftover.py`: in the last 3 days of the credits' month, one a day, a melody of
+    another mood (uneasy, tender, festive) from what the sounds of the days left will not need,
+    within the plan's 17 minutes; a script may name its mood (`music`) once there is more than
+    one. **built**
 - **Producer:** its T53, Hivewood 50% of the credits, history-en 40%.
 - **Accept:** reel 031 plays `playful-1` with no music credits spent; the Sunday episode of
   2027-01-03 plays the melodies of its week.
-- **Tests:** `test_melodies.py`, `test_eleven.py`, `test_short.py`.
+- **Tests:** `test_melodies.py`, `test_leftover.py`, `test_eleven.py`, `test_short.py`.

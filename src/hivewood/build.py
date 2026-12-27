@@ -235,7 +235,7 @@ def through_assembly(
     """beats -> director -> assets -> assembly render; the video, or StageError. `style` is a
     pilot build's override of `characters/style.yaml` (T39)."""
     from hivewood import assets as assets_mod
-    from hivewood import beats, eleven, melodies
+    from hivewood import beats, eleven, leftover, melodies
     from hivewood.assembly import Assembly, AssemblyError
 
     episode_path = _episode_file(episode_path)  # beats reads the file, not the folder
@@ -304,6 +304,8 @@ def through_assembly(
         melodies.share(root / OUT / str(episode["short_of"]), yaml_path)
     else:
         melodies.add(engine, root, plan, yaml_path, episode)  # T103: made melodies, or no music
+        if not long:
+            leftover.top_up(engine, root, plan, yaml_path)  # from what the month's end leaves
 
     # Our render's stamp must never vouch for assembly's video (or a half-written one).
     (out / STAMP).unlink(missing_ok=True)

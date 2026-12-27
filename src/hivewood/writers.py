@@ -32,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, guests, new_place, places, short, week
+from hivewood import growth, guests, melodies, new_place, places, short, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -406,6 +406,7 @@ def _write_job(
     world_text = world_block(root) + "\n" + guests.prompt_block(root)
     if world.drawn:  # a new place is drawn only in the drawn style (T85)
         world_text += "\n" + new_place.prompt_block()
+    world_text += "\n" + melodies.prompt_block(root)  # T103: once there is more than one mood
     answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
     episode = _episode(answer, ep_id, date, source, tag, two)
     guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)

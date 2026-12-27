@@ -9,9 +9,10 @@
 # Not made (no key, no quota, the API refused): the reel goes without that sound.
 # `music`: the melodies (T103, his word 2026-12-27): `moods`, the usual one first, are the briefs
 # they are made by; made ones are kept in `generated/music/` and played in turn, no call for
-# each reel. The level: `gain_db` between lines, `duck_db` a further drop while a line plays
-# (the melodies come out as loud as the voices; assembly's own -18 / -10 left them almost
-# unheard, his word 2026-12-20).
+# each reel; new ones only from credits left at the end of the month (`leftover.py`).
+# The level: `gain_db` between lines, `duck_db` a further drop while a line plays (the melodies
+# come out as loud as the voices; assembly's own -18 / -10 left them almost unheard, his word
+# 2026-12-20).
 sounds:
   - id: alarm
     about: старий будильник дзеленчить
@@ -99,5 +100,17 @@ music:
       brief: >-
         light instrumental bed for a Ukrainian village comedy: accordion, fiddle and tsymbaly,
         playful and warm, medium-slow tempo, clear under speech
+    - id: uneasy
+      brief: >-
+        light instrumental bed for a Ukrainian village comedy: low plucked strings, soft clarinet
+        and a ticking shaker, sneaking and uneasy but comic, medium tempo, clear under speech
+    - id: tender
+      brief: >-
+        light instrumental bed for a Ukrainian village comedy: solo fiddle, bandura and soft
+        accordion, tender and a little sad, slow tempo, clear under speech
+    - id: festive
+      brief: >-
+        light instrumental bed for a Ukrainian village comedy: fiddle, tsymbaly, sopilka and a
+        frame drum, festive village dance, lively tempo, clear under speech
   gain_db: -6
   duck_db: -4

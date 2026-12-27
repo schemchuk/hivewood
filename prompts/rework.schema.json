@@ -35,6 +35,10 @@
       "required": ["key"],
       "additionalProperties": false
     },
+    "music": {
+      "type": "string",
+      "pattern": "^[a-z]+$"
+    },
     "new_place": {
       "type": "object",
       "properties": {

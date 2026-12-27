@@ -1445,3 +1445,11 @@ inherits them. A build may take longer and stays within its timeouts.
 - **Tests:** a `short` without the hook or payoff, or outside 20-30 s, goes back; both releases
   carry their own channels; a half-done pair is finished, not repeated; a week of long reels
   fits a Sunday episode. No network.
+
+### T101 — The daily report says what it means (his word 2026-12-27, F17) · size S · **built**
+
+- His word: few numbers, only the conclusion: how a video behaves and the trend of the efforts.
+- `verdict.py` reads `stats/`, exported just before: a line for each of the last three reels, the
+  trend of the last five against the ten before, the seconds where the most viewers leave.
+- The counters' report is gone; the weekly note is kept for the producer and no longer sent.
+- **Tests:** `test_verdict.py`, `test_bot.py`.

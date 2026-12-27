@@ -13,7 +13,6 @@ from hivewood.stats import (
     WrongChannelError,
     YouTubeAnalytics,
     build_report,
-    format_report,
 )
 
 ANSWERS = json.loads(
@@ -83,14 +82,6 @@ def test_report_uses_only_short_engaged_views_and_maps_episode_titles(api):
     assert any(r.url.params.get("filters") == "video==yesterday-id,week-id" for r in queries)
     assert any(r.url.params.get("dimensions") == "creatorContentType" for r in queries)
 
-    text = format_report(report)
-    assert "120 переглядів, 80 зацікавлених, досмотр 63.5%" in text
-    assert "Канал за 29.11: 789 переглядів, 214 зацікавлених, +4 підписників." in text
-    assert "запізненням" not in text  # the day asked for is the day answered
-    assert ": 1\u00a0234 (" in text
-    assert "🏆 Епізод тижня — 420." in text
-    assert "немає" not in text and "невідом" not in text
-
 
 def test_lagging_analytics_gives_public_counters_and_the_last_answered_day(api):
     """T60: Analytics has no row for yesterday yet; the report still carries numbers."""
@@ -109,11 +100,7 @@ def test_lagging_analytics_gives_public_counters_and_the_last_answered_day(api):
     client.client = httpx.Client(transport=httpx.MockTransport(lagging))
     report = build_report(client, NOW)
     assert report.episodes[0]["public"] == {"views": 459, "likes": 4, "comments": 0}
-    text = format_report(report)
-    assert "459 переглядів, 4 лайків, 0 коментарів (лічильник на сторінці відео)" in text
-    assert "Канал за 28.11: 700 переглядів" in text
-    assert "запізненням 2–3 дні" in text
-    assert "немає" not in text
+    assert report.channel_day["day"] == "2026-11-28"
 
 
 def test_every_query_names_the_channel_not_mine(api):
@@ -149,7 +136,6 @@ def test_empty_channel_without_uploads_playlist_still_reports(api):
     report = build_report(client, NOW)
 
     assert report.episodes == []
-    assert format_report(report)
 
 
 def test_api_error_does_not_echo_credentials(tmp_path, monkeypatch):

@@ -8,9 +8,8 @@ import pytest
 import yaml
 
 from hivewood import bot as bot_module
-from hivewood import stats, weekly
+from hivewood import stats, verdict, weekly
 from hivewood.bot import BotController, OffsetStore
-from hivewood.stats import DailyReport
 from hivewood.telegram import TelegramError, Update, check_question, check_statement
 
 OWNER = 4242
@@ -200,13 +199,10 @@ def test_offset_is_local_and_atomic(tmp_path):
 def test_daily_report_sends_once_after_eight_in_berlin(tmp_path, monkeypatch):
     telegram = FakeTelegram()
     bot = BotController(tmp_path, telegram, OWNER)
-    monkeypatch.setattr(
-        stats,
-        "build_report",
-        lambda _api, now: DailyReport(
-            day=now.date(), episodes=[], week=[], shorts_engaged_90d=0, subscribers_gained=0
-        ),
-    )
+    done = []
+    monkeypatch.setattr(stats.YouTubeAnalytics, "verify_channel", lambda api: None)
+    monkeypatch.setattr(bot, "_export_stats", lambda api, now: done.append("numbers"))
+    monkeypatch.setattr(verdict, "text", lambda *_: done.append("report") or "Тенденція: вгору")
     zone = ZoneInfo("Europe/Berlin")
 
     bot.tick(dt.datetime(2026, 11, 30, 7, 59, tzinfo=zone))
@@ -215,7 +211,8 @@ def test_daily_report_sends_once_after_eight_in_berlin(tmp_path, monkeypatch):
     bot.tick(dt.datetime(2026, 11, 30, 8, 15, tzinfo=zone))
 
     assert len(telegram.messages) == 1
-    assert "Ціль 20 млн" in telegram.messages[0][1]
+    assert telegram.messages[0][1] == "Тенденція: вгору"
+    assert done == ["numbers", "report"]  # the conclusions are read from fresh numbers
     assert (tmp_path / "work/telegram/daily-report-date").read_text("utf-8") == "2026-11-30\n"
 
 
@@ -223,10 +220,10 @@ def test_wrong_channel_token_stops_the_report_and_tells_him_once_a_day(tmp_path,
     telegram = FakeTelegram()
     bot = BotController(tmp_path, telegram, OWNER)
 
-    def wrong(_api, now):
+    def wrong(_api):
         raise stats.WrongChannelError("the token cannot read the channel")
 
-    monkeypatch.setattr(stats, "build_report", wrong)
+    monkeypatch.setattr(stats.YouTubeAnalytics, "verify_channel", wrong)
     zone = ZoneInfo("Europe/Berlin")
     bot.tick(dt.datetime(2026, 11, 30, 8, 0, tzinfo=zone))
     bot.tick(dt.datetime(2026, 11, 30, 8, 15, tzinfo=zone))
@@ -236,7 +233,7 @@ def test_wrong_channel_token_stops_the_report_and_tells_him_once_a_day(tmp_path,
     assert not (tmp_path / "work/telegram/daily-report-date").exists()
 
 
-def test_weekly_note_is_sent_and_kept_for_the_producer(tmp_path, monkeypatch):
+def test_weekly_note_is_kept_for_the_producer_not_sent(tmp_path, monkeypatch):
     telegram = FakeTelegram()
     bot = BotController(tmp_path, telegram, OWNER)
     monkeypatch.setattr(weekly, "build_note", lambda _api, _root, _now: "Тиждень: 3 відео")
@@ -245,7 +242,7 @@ def test_weekly_note_is_sent_and_kept_for_the_producer(tmp_path, monkeypatch):
     bot._weekly_note(current)
     bot._weekly_note(current)
 
-    assert [message[1] for message in telegram.messages] == ["Тиждень: 3 відео"]
+    assert telegram.messages == []
     assert (tmp_path / "stats/notes/2026-W49.md").read_text("utf-8") == "Тиждень: 3 відео\n"
     assert not list((tmp_path / "stats/notes").glob("*.tmp"))
 

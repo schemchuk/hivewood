@@ -8,7 +8,6 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import replace
 from datetime import datetime
 from functools import partial
 from pathlib import Path
@@ -312,29 +311,28 @@ class BotController:
             marker = self.root / REPORT_DATE
             day = current.date().isoformat()
             if not marker.is_file() or marker.read_text(encoding="utf-8").strip() != day:
-                from hivewood.stats import YouTubeAnalytics, build_report, format_report
+                from hivewood import verdict
+                from hivewood.stats import YouTubeAnalytics
 
                 api = YouTubeAnalytics(self.root)
                 try:
-                    try:
-                        report = build_report(api, now=current)
-                        story = week.report_line(self.root, current.date())
-                        report = replace(report, story=story)
-                        self.telegram.send_message(self.owner_id, format_report(report))
-                    except AnalyticsError as exc:
-                        log.warning("daily report failed: %s", exc)
-                        report = None
-                        if isinstance(exc, WrongChannelError):
-                            self._channel_alert(day, str(exc))
+                    api.verify_channel()
+                    self._export_stats(api, current)  # the conclusions are read from it (T101)
+                except AnalyticsError as exc:
+                    log.warning("daily report failed: %s", exc)
+                    if isinstance(exc, WrongChannelError):
+                        self._channel_alert(day, str(exc))
+                else:
+                    story = week.report_line(self.root, current.date())
+                    report = verdict.text(self.root, verdict.titles(self.root), story)
                     if report is not None:
-                        self._export_stats(api, current)
-                finally:
-                    api.client.close()
-                if report is not None:
+                        self.telegram.send_message(self.owner_id, report)
                     marker.parent.mkdir(parents=True, exist_ok=True)
                     temp = marker.with_suffix(".tmp")
                     temp.write_text(day + "\n", encoding="utf-8")
                     temp.replace(marker)
+                finally:
+                    api.client.close()
 
         if current.weekday() == 6 and current.hour >= 8:
             self._weekly_note(current)
@@ -399,7 +397,7 @@ class BotController:
         api = YouTubeAnalytics(self.root)
         try:
             note = build_note(api, self.root, current)
-            self.telegram.send_message(self.owner_id, note)
+            # Kept for the producer, not sent: he asked for conclusions, not numbers (T101).
             _keep_note(self.root / WEEKLY_NOTES / f"{week}.md", note)
         except AnalyticsError as exc:
             log.warning("weekly note failed: %s", exc)

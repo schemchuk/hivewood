@@ -348,10 +348,14 @@ def _episode(
     date: dt.date,
     source: str,
     tag: dict[str, Any] | None = None,
+    two: bool = True,
 ) -> dict[str, Any]:
+    """`two`: the reel has a short version (T100); reels short themselves need none, though
+    the prompt always asks the writer to mark one."""
     head = {"id": ep_id, "title": answer["title"], "date": date, "source": source} | (tag or {})
     marked = short.numbered(answer)  # T100: its lines for YouTube, by number
-    rest = {k: v for k, v in marked.items() if k != "title" and k not in MOMENT_KEYS}
+    drop = {"title", *MOMENT_KEYS} | (set() if two else {short.KEY})
+    rest = {k: v for k, v in marked.items() if k not in drop}
     return head | rest
 
 
@@ -378,9 +382,10 @@ def _write_job(
     sent = flavour.pick(items or {}, task, ep_id, keep, PICK)
     numbers = rules(root)
     levers = growth.load(root, set(world.heroes))
+    two = short.needed(levers.min_s)
 
     def check(answer: dict[str, Any]) -> list[str]:
-        episode = _episode(answer, ep_id, date, source, tag)
+        episode = _episode(answer, ep_id, date, source, tag, two)
         return (
             validate(episode, world)
             + (narration(episode.get("lines")) if world.narrator else [])
@@ -392,7 +397,7 @@ def _write_job(
             + _instead(root, episode)
             + _guest_voice(root, episode, world)
             + _length(episode, levers)
-            + (short.script_problems(episode) if short.needed(levers.min_s) else [])
+            + (short.script_problems(episode) if two else [])
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
@@ -402,7 +407,7 @@ def _write_job(
     if world.drawn:  # a new place is drawn only in the drawn style (T85)
         world_text += "\n" + new_place.prompt_block()
     answer = brain.ask_valid(job, _task(show(root), world_text, folk, task, aims), check)
-    episode = _episode(answer, ep_id, date, source, tag)
+    episode = _episode(answer, ep_id, date, source, tag, two)
     guests.collect(root, episode)  # a new guest goes into the jar for good (T81, his word)
     return _write(root, episode)
 
@@ -506,6 +511,8 @@ def review(brain: Brain, episode_path: Path) -> dict[str, Any]:
         f"Its short version for YouTube, as it is heard:\n{cut}" if cut else "",
     )
     answer = brain.ask_valid(REVIEW, task, check)
+    if not cut:  # a mark for a version that is not there must not fail the script
+        answer.pop("short", None)
     local = flavour_problems(episode, flavour.load(brain.data), rules(root))
     verdict = score(answer, weight, bar, local)
     (episode_path.parent / REVIEW_FILE).write_text(

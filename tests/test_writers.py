@@ -370,6 +370,13 @@ def test_a_script_keeps_the_numbers_of_its_short_version(root, data):  # T100
     assert validate_path(path, root) == []
 
 
+def test_reels_short_themselves_keep_no_marks(root, data):  # T100: the levers of old
+    lines = [line | {"short": n == 1} for n, line in enumerate(script_answer()["lines"])]
+    b, _ = brain(root, data, script_answer(lines=lines))
+    path = writers.script(b, IDEA, "001-vudka", DATE)
+    assert "short" not in yaml.safe_load(path.read_text("utf-8"))
+
+
 @pytest.mark.parametrize(
     ("change", "why"),
     [
@@ -582,6 +589,12 @@ def test_review_judges_the_short_version_by_itself(root, data):  # T100
     assert "give `short`" in fake.stdins[1]
     assert result["pass"] is False and result["short"]["mark"] == 0
     assert result["total"] == 85  # the whole script's score stays its own
+
+
+def test_a_mark_of_a_short_version_that_is_not_there_is_dropped(root, data):  # T100
+    b, _ = brain(root, data, verdict() | {"short": {"mark": 0, "why": "немає"}})
+    result = writers.review(b, write_episode(root))
+    assert result["pass"] is True and "short" not in result
 
 
 def test_review_schema_wants_the_flow_mark():

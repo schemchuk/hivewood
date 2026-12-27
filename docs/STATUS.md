@@ -4,6 +4,15 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T103 merged (#167, #168; producer T53, his word 2026-12-27, F31):** no new music for each
+  reel. Four melodies (`generated/music/playful-1..4`, the beds of 027-030) play in turn, Sunday
+  takes those of its week; new moods are made only from credits left in the last 3 days of the
+  credits' month (`leftover.py`). Shares: Hivewood 50%, history-en 40%. Checked: 030 rendered
+  again with `playful-1`, 0 credits. **Next:** 031 on 2026-12-28 plays `playful-1`; the Sunday
+  episode of 2027-01-03 plays its week's; from 2027-01-08 look for "new melody" in the journal.
+  Sounds are never saved on (his word): 9 218 credits left until 2027-01-10, the four long reels
+  took about 770 each, so 14 more need about 10 700: the share may run out in the last days.
+
 - **T100 merged (#162-#165, his word 2026-12-27, F10, ADR 010):** every reel has two versions
   of one script: 20-30 s for YouTube (`reel/<id>-short`), 62-90 s for TikTok, Facebook and
   Instagram (`reel/<id>`). One preview shows both, his one "так" releases both; `stats/`, edits
@@ -13,9 +22,6 @@ Handoff for the next session (updated 2026-12-10).
   **Next (acceptance):** on 2026-12-28 at 08:00 the preview of 031 has both parts; after
   18:00 both releases are out and postpilot took them; on 2027-01-02 the Sunday script fits
   4-6 min. Seen on the trial: while the narrator speaks of Опанас, the shot shows Степан.
-  ElevenLabs: Hivewood's share has about 1 250 credits left until 2027-01-10, a long reel takes
-  about 1 500 (bed 980, ten sounds): from 031 on reels go with no music, then no new sounds.
-  The account itself has about 27 600 unused; the shares are the producer's (his decision).
 
 - **T102 merged (#166, his word 2026-12-27):** releases are copied to `YouTube/` (short),
   `TikTok/` and `Instagram/` (long; Facebook takes the same file) in his send folder, nothing

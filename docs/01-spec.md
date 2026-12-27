@@ -249,7 +249,9 @@ voice, words, world or heroes (brain stays law there).
   together. A separate task (writer's brief and the script check), under the producer's
   rules for Hivewood's script and promotion; brain stays law for his voice.
 - **F31** Sound effects and music come through ElevenLabs by the assembler (assembly#15) and
-  start only when he puts the API key in; nothing is spent before.
+  start only when he puts the API key in; nothing is spent before. Since 2026-12-27 (his word)
+  the music is made melodies played in turn, a new one only from credits left at the end of
+  the month; the sounds are never saved on.
 
 - **F32** An off-screen **narrator** (his word 2026-12-21): opens with who, where and what is
   going on, and has the last line. Its own voice, heard as nobody in the cast; its lines get

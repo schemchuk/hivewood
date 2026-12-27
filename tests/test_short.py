@@ -15,7 +15,7 @@ import hivewood.build
 import hivewood.check
 import hivewood.timing
 import hivewood.voices
-from hivewood import beats, builds, eleven, growth, release, short, timing, weekly
+from hivewood import beats, builds, growth, melodies, release, short, timing, weekly
 from hivewood import episode as episode_mod
 from hivewood.bot import BotError, both_versions
 from hivewood.build import StageError
@@ -195,15 +195,15 @@ def test_it_plays_the_long_versions_music_for_no_credits(tmp_path):
     (reel / "assets.yaml").write_text(yaml.safe_dump({"music": [bed]}), "utf-8")
     mine = cut / "assets.yaml"
     mine.write_text(yaml.safe_dump({"contract": "assets/v1.3"}), "utf-8")
-    assert eleven.share_music(reel, mine) is True
+    assert melodies.share(reel, mine) is True
     doc = yaml.safe_load(mine.read_text("utf-8"))
     assert doc["music"] == [bed] and doc["contract"] == "assets/v1.4"
     assert (cut / bed["audio"]).read_bytes() == b"bed"
     copied = json.loads((cut / "generated/music/bed.gen.json").read_text("utf-8"))
     assert copied == {"credits": 0.0, "credits_measured": False}
     (reel / "assets.yaml").write_text("{}", "utf-8")
-    assert eleven.share_music(reel, mine) is False
-    assert eleven.share_music(tmp_path / "none", mine) is False
+    assert melodies.share(reel, mine) is False
+    assert melodies.share(tmp_path / "none", mine) is False
 
 
 # --- both builds in the day's cycle ------------------------------------------------------

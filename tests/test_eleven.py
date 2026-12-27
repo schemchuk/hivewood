@@ -1,4 +1,4 @@
-"""T73, T75: every sound and the music from ElevenLabs by its quota; never a failure.
+"""T73, T75, T103: every sound and the melodies from ElevenLabs by its quota; never a failure.
 
 The fake engine plays assembly T23: with the quota file saying 0 left it makes nothing and
 prints the entry (exit 0); with credits it writes the WAV and its sidecar.
@@ -18,7 +18,7 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
-from hivewood import assets, build, eleven
+from hivewood import assets, build, eleven, melodies
 from test_assets import EP, OURS, SCHEMA, make_root, plan, voice
 
 REPO = Path(__file__).resolve().parents[1]
@@ -36,12 +36,13 @@ def no_wait(monkeypatch):
 
 
 def tone(path: Path, seconds: float = 0.5) -> None:
+    """A square wave, loud enough not to be taken for silence."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(44100)
-        w.writeframes(b"\x01\x00" * int(44100 * seconds))
+        w.writeframes((b"\x00\x10" * 50 + b"\x00\xf0" * 50) * int(441 * seconds))
 
 
 def sidecar(wav: Path, kind: str, credits: float = 80.0) -> Path:
@@ -94,8 +95,9 @@ class Quota:
             folder = Path(args[args.index("--assets") + 1]).parent
             self.env_seen = (folder / ".env").exists()
             if self.left > 0:
-                wav = folder / "generated/music/bed.wav"
-                tone(wav, 2.0)
+                name = args[args.index("--id") + 1]
+                wav = folder / f"generated/music/{name}.wav"
+                tone(wav, 20.0)
                 sidecar(wav, "music", 900.0)
             entry = {
                 "id": "bed",
@@ -127,7 +129,7 @@ def build_reel(root: Path, engine) -> dict:
     episode = yaml.safe_load((root / EP / "episode.yaml").read_text("utf-8"))
     build.eleven_sounds(engine, root, plan_path, episode)
     path, lost = assets.write(root, root / EP, plan_path)
-    eleven.add_music(engine, root, plan_path, path)
+    melodies.add(engine, root, plan_path, path, episode)
     assert lost == []
     return yaml.safe_load(path.read_text("utf-8"))
 
@@ -141,7 +143,8 @@ def test_every_sound_is_elevenlabs_and_any_text_is_one():
     assert eleven.resolve(REPO, "свист") is None  # no English words: no id
     for sound in found.sounds.values():
         assert sound.prompt and (sound.duration is None or 0.5 <= sound.duration <= 30)
-    assert found.brief and found.levels == {"gain_db": -6.0, "duck_db": -4.0}
+    assert next(iter(found.moods)) == "playful" and all(found.moods.values())
+    assert found.levels == {"gain_db": -6.0, "duck_db": -4.0}
     assert not (REPO / "src/hivewood/sfx.py").exists()  # the synthesized sounds are gone
 
 
@@ -149,7 +152,7 @@ def test_quota_0_left_renders_without_the_sounds_and_music(root, caplog):
     voice(root)
     (root / ".env").write_text("ELEVENLABS_API_KEY=fixture\n")
     engine = Quota(left=0)
-    with caplog.at_level(logging.WARNING, logger="hivewood.eleven"):
+    with caplog.at_level(logging.WARNING, logger="hivewood"):
         doc = build_reel(root, engine)
     Draft202012Validator(SCHEMA).validate(doc)
     base = root / "out" / ID
@@ -158,7 +161,7 @@ def test_quota_0_left_renders_without_the_sounds_and_music(root, caplog):
         assert sound["audio"].startswith("generated/sfx/") and "ElevenLabs" in sound["source"]
         assert not (base / sound["audio"]).exists() and "fallback" not in sound
     assert not (base / "sounds").exists()  # no old synthesized sound anywhere
-    assert "music" not in doc  # no bed made: no music
+    assert "music" not in doc  # no melody made: no music
     assert not (base / ".env").exists()  # the link to the key is gone
     assert "goes without" in caplog.text and "no music" in caplog.text
     asked = yaml.safe_load((root / eleven.LIST).read_text("utf-8"))["sounds"]
@@ -195,7 +198,7 @@ def test_a_made_sound_is_reused_with_no_call(root):
     again = Quota(left=0)
     doc = build_reel(root, again)
     assert {s["id"]: s["audio"] for s in doc["sounds"]}["steps"] == "generated/sfx/steps.wav"
-    assert [c[0] for c in again.calls] == ["music"]  # no sfx call: every sound is made
+    assert again.calls == [] and doc["music"]  # every sound and the melody are made (T103)
 
 
 def test_a_sound_refused_once_is_asked_for_again(root, caplog):
@@ -234,7 +237,8 @@ def test_no_catalogue_no_call(tmp_path):
     engine = Quota(left=100)
     (tmp_path / "plan.json").write_text(json.dumps(SHOTS))
     (tmp_path / "assets.yaml").write_text("contract: assets/v1.2\n")
-    made = eleven.add_music(engine, tmp_path, tmp_path / "plan.json", tmp_path / "assets.yaml")
+    paths = (tmp_path / "plan.json", tmp_path / "assets.yaml")
+    made = melodies.add(engine, tmp_path, *paths, {"id": ID})
     assert made is False
     assert engine.calls == []
 

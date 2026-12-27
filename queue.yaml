@@ -120,5 +120,6 @@ items:
   built_on: '2026-12-26'
   release_tag: reel/029-20261226
 - episode: 030-20261227
-  state: approved
+  state: released
   message_id: 213
+  release_tag: reel/030-20261227

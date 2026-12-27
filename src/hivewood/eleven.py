@@ -127,6 +127,19 @@ def made(root: Path, sound: str) -> Path | None:
     return wav if wav.is_file() and side.is_file() else None
 
 
+def made_for(root: Path, plan: Path) -> list[str]:
+    """The ids of the sounds a built reel's plan names, those that are made; empty when it
+    has no plan that can be read."""
+    from hivewood.assets import plan_sounds, sound_id
+
+    try:
+        doc = json.loads(plan.read_text(encoding="utf-8"))
+        ids = dict.fromkeys(sound_id(text) for text in plan_sounds(doc))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
+    return [key for key in ids if key and made(root, key) is not None]
+
+
 def make_sounds(engine: Any, root: Path, sounds: list[Sound]) -> None:
     """Make every sound not made yet, in up to `SFX_TRIES` calls. Never raises."""
     wanted = {s.id: s for s in sounds}

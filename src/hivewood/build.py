@@ -5,10 +5,9 @@ The shared path (assembly ADR 010, `docs/consumers.md` part 5):
 1. `hivewood beats` writes `out/<id>/script.v1.json` (script/v1.1, the brain's `beats` job);
 2. the director's `direct` turns it into `out/<id>/shotplan.json`, keeping out what
    what assembly cannot render (`--avoid`, the director's vocabulary minus `assembly
-   capabilities --json`, T52), planning only our sounds (`--sounds`, the ids of
-   `sounds/sounds.yaml`, director#22, and of `sounds/eleven.yaml`, T73) and, with the drawn
-   style, only our movements (`--moves`: the rig file's, as far as assembly renders them,
-   director T17);
+   capabilities --json`, T52), planning any sound (T76), for a short version only those made
+   for the long one (`--sounds`, T100), and, with the drawn style, only our
+   movements (`--moves`: the rig file's, as far as assembly renders them, director T17);
 3. `assembly sfx` makes the reel's sounds not made yet (T73, T75: all from ElevenLabs);
 4. `hivewood assets` writes `out/<id>/assets.yaml` for that plan, and `assembly music` adds
    its music bed (T73): no bed, no music, the build goes on; a plan sound that spells no id
@@ -30,7 +29,7 @@ import logging
 import re
 import shutil
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -145,6 +144,7 @@ def director_command(
     moves: list[str],
     style: str | None = None,
     reuse: list[tuple[Path, Path]] = (),  # type: ignore[assignment]
+    sounds: Sequence[str] = (),
 ) -> list[str]:
     cmd = [uv, "run", "--quiet", "--project", str(home), "director", "direct", str(script)]
     if style:
@@ -153,6 +153,8 @@ def director_command(
         cmd += ["--avoid", item]
     if moves:
         cmd += ["--moves", ",".join(moves)]
+    if sounds:
+        cmd += ["--sounds", ",".join(sounds)]
     for reel_plan, reel_script in reuse:  # director T27: a moment keeps its reel's shots
         cmd += ["--reuse", str(reel_plan), str(reel_script)]
     return cmd + ["--out", str(plan)]
@@ -166,8 +168,10 @@ def direct(
     style: str | None = None,
     director_style: str | None = None,
     reuse: list[tuple[Path, Path]] = (),  # type: ignore[assignment]
+    sounds: Sequence[str] = (),
 ) -> None:
-    """The director's `direct` from its live clone; StageError("director", ...) on failure."""
+    """The director's `direct` from its live clone; StageError("director", ...) on failure.
+    `sounds`: the only ones it may plan; none given, any."""
     from hivewood.beats import director_home
 
     home, uv = director_home(), shutil.which("uv")
@@ -187,6 +191,7 @@ def direct(
         moves,
         director_style,
         [(p.resolve(), s.resolve()) for p, s in reuse],
+        sounds,
     )
     wait = LONG_DIRECT_TIMEOUT if director_style else DIRECT_TIMEOUT
     try:
@@ -267,7 +272,10 @@ def through_assembly(
         direct(root, script, plan, caps, style, beats.STYLE_LONG, reuse)
         place_shots(plan, script, episode)
     else:
-        direct(root, script, plan, caps, style)
+        # T100: a short version plays the long one's sounds, already paid for
+        of = episode.get("short_of")
+        sounds = eleven.made_for(root, root / OUT / str(of) / PLAN) if of else []
+        direct(root, script, plan, caps, style, sounds=sounds)
     off_screen(plan)  # the narrator is heard, never drawn (T78)
     watchable(plan, script)  # T98: no cropped bodies, no empty frames, the speaker is seen
     # T73, T75: every sound of the reel from ElevenLabs by its quota

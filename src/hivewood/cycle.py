@@ -581,7 +581,7 @@ class DailyCycle:
         )
 
     def _release(self, now: dt.datetime, at: dt.time) -> None:
-        from hivewood.release import ReleaseError, prepare, publish, send_copy
+        from hivewood.release import ReleaseError, hand_over
 
         for item in self.bot.store.all():
             if item.get("state") != "approved":
@@ -609,23 +609,23 @@ class DailyCycle:
             slot = dt.datetime.combine(day, at, BERLIN)
             release_at = max(slot, now.astimezone(BERLIN).replace(microsecond=0)).isoformat()
             try:
-                plan = prepare(
+                out = hand_over(
                     path, self.root, release_at=release_at, now=now, queue=self.bot.store
                 )
-                tag = publish(plan)
-                send_copy(plan, self.root)
             except ReleaseError as exc:
-                if "already exists" not in str(exc):
-                    self._release_failed(episode_id, exc)
-                    continue  # tried again on the next tick; the rest of the cycle goes on
-                tag = f"reel/{episode_id}"
+                self._release_failed(episode_id, exc)
+                continue  # tried again on the next tick; the rest of the cycle goes on
             self._failures(episode_id).unlink(missing_ok=True)
-            self.bot.store.released(episode_id, tag)
+            self.bot.store.released(episode_id, *(version.tag for version in out))
             if message_id := item.get("message_id"):  # nothing to rebuild any more
                 self._unbutton(int(message_id))
-            self.bot.telegram.send_message(
-                self.bot.owner_id, f"🚀 {episode_id}: передано у postpilot."
-            )
+            said = f"🚀 {episode_id}: передано у postpilot."
+            if len(out) > 1:  # T100
+                said = (
+                    f"🚀 {episode_id}: обидві версії передано у postpilot. Коротка йде на YouTube,"
+                    " довга на TikTok, Facebook та Instagram."
+                )
+            self.bot.telegram.send_message(self.bot.owner_id, said)
 
     def _unbutton(self, message_id: int) -> None:
         try:

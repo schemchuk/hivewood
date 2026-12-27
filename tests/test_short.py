@@ -3,20 +3,25 @@
 import datetime as dt
 import json
 import shutil
+import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 
+import hivewood.bot
 import hivewood.build
 import hivewood.check
 import hivewood.timing
 import hivewood.voices
-from hivewood import beats, builds, eleven, growth, short, timing
+from hivewood import beats, builds, eleven, growth, release, short, timing
 from hivewood import episode as episode_mod
+from hivewood.bot import BotError, both_versions
 from hivewood.build import StageError
 from hivewood.check import Result
-from hivewood.cycle import CycleError
+from hivewood.cycle import BERLIN, CycleError
+from hivewood.telegram import video_shape
 from hivewood.voices import Base, Voice, clip_key, reel_clips
 from test_bot import EPISODE, OWNER, get_state, init_repo
 from test_builds import NOON, Telegram, tap
@@ -223,6 +228,8 @@ def day(tmp_path, monkeypatch):
     monkeypatch.setattr(hivewood.check, "run", lambda *a: [])
     monkeypatch.setattr(hivewood.timing, "fit", lambda *a: False)
     monkeypatch.setattr(hivewood.voices, "run_apart", lambda *a: 0)
+    joined = tmp_path / "out" / EPISODE / "video.mp4"  # the faked videos cannot be joined
+    monkeypatch.setattr(hivewood.bot, "both_versions", lambda *a: (joined, "🎬 Дві версії."))
     telegram = Telegram()
     bot = BotController(tmp_path, telegram, OWNER)
     return tmp_path, path, bot, DailyCycle(bot), telegram, make
@@ -321,3 +328,68 @@ def test_an_interrupted_rework_builds_both_anew(day):
     cycle._rejections(NOON)
     assert cycle._needs_build(path) and get_state(root)["state"] == "building"
     assert not (root / "out" / EPISODE / "video.mp4").exists()
+
+
+# --- one preview, two releases (T100c) ---------------------------------------------------
+
+
+def film(path, seconds, colour):
+    """A small video of the shape the build gives both versions."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    source = ["-f", "lavfi", "-i", f"color=c={colour}:s=108x192:r=30:d={seconds}"]
+    source += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest"]
+    done = ["-c:v", "libx264", "-c:a", "aac", str(path)]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *source, *done], check=True)
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_one_preview_carries_both_versions(day, monkeypatch):
+    root, path, bot, cycle, telegram, make = day
+    monkeypatch.setattr(hivewood.bot, "both_versions", both_versions)
+    film(root / "out" / CUT / "video.mp4", 2, "red")
+    film(root / "out" / EPISODE / "video.mp4", 5, "blue")
+    (root / "out" / CUT / "sounds.note.txt").write_text("крок", "utf-8")
+    bot.preview(path)
+    video, caption = telegram.videos[-1][1:3]
+    assert len(telegram.videos) == 1 and video == root / "out" / EPISODE / "both.mp4"
+    assert video_shape(video)[0]["duration"] == "7"
+    assert "0:00 коротка, для YouTube.\n0:02 довга, для TikTok" in caption
+    assert "Коротка версія: 🔇" in caption
+    assert caption.endswith(f"Погоджуєш обидві версії ролика {EPISODE} до випуску?")
+    before = video.stat().st_mtime_ns
+    assert both_versions(root, EPISODE)[0].stat().st_mtime_ns == before  # not joined again
+    (root / "out" / CUT / "video.mp4").unlink()
+    with pytest.raises(BotError, match="has no video"):
+        both_versions(root, EPISODE)
+
+
+def test_his_one_yes_releases_both(day, monkeypatch):
+    root, path, bot, cycle, telegram, make = day
+    bot.store.ensure_pending(EPISODE)
+    bot.store.approve(EPISODE)
+    broken, made = {f"reel/{CUT}"}, []
+
+    def prepare(path, root_, *, cut=False, **_):
+        return SimpleNamespace(tag=f"reel/{CUT if cut else EPISODE}")
+
+    def publish(plan):
+        if plan.tag in made:
+            raise release.AlreadyReleased("already exists")
+        if plan.tag in broken:
+            raise release.ReleaseError("creation failed")
+        made.append(plan.tag)
+        return plan.tag
+
+    monkeypatch.setattr(release, "prepare", prepare)
+    monkeypatch.setattr(release, "publish", publish)
+    monkeypatch.setattr(release, "send_copy", lambda plan, root_: None)
+    evening = dt.datetime.combine(dt.date(2026, 11, 30), dt.time(18, 5), BERLIN)
+    cycle._release(evening, dt.time(18))
+    assert get_state(root)["state"] == "approved" and made == [f"reel/{EPISODE}"]
+    broken.clear()
+    cycle._release(evening, dt.time(18))
+    cycle._release(evening, dt.time(18))
+    item = get_state(root)
+    assert made == [f"reel/{EPISODE}", f"reel/{CUT}"] and item["state"] == "released"
+    assert (item["release_tag"], item["short_tag"]) == (f"reel/{EPISODE}", f"reel/{CUT}")
+    assert "обидві версії передано" in telegram.messages[-1][1]

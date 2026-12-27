@@ -263,6 +263,116 @@ def test_a_failed_send_copy_is_logged_not_raised(tmp_path, monkeypatch, caplog):
     assert "send copy of reel/002-20261201 failed" in caplog.text
 
 
+def test_send_copy_puts_each_version_where_it_went(tmp_path, monkeypatch):  # T100
+    folder = tmp_path / "send"
+    monkeypatch.setenv(release.SEND_DIR, str(folder))
+    long = replace(send_plan(tmp_path, "Т"), channels=release.LONG_CHANNELS)
+    cut = replace(long, tag=f"{long.tag}-short", channels=release.SHORT_CHANNELS)
+    release.send_copy(long, tmp_path)
+    release.send_copy(cut, tmp_path)
+    assert {p.relative_to(folder).as_posix() for p in folder.rglob("*.mp4")} == {
+        "YouTube/002-20261201-short Т.mp4",
+        "TikTok/002-20261201 Т.mp4",
+        "002-20261201 Т - Facebook, Instagram.mp4",
+    }
+
+
+# --- two versions, two releases (T100) ---------------------------------------------------
+
+
+def pair_repo(root: Path) -> Path:
+    episode = release_repo(root)
+    path = episode / "episode.yaml"
+    text = path.read_text("utf-8").split("lines:")[0] + "lines:\n"
+    text += "".join(f"  - {{who: opanas, ua: Рядок {n}.}}\n" for n in range(1, 5))
+    path.write_text(text + "short: [1, 2, 4]\n", "utf-8")
+    cut = root / "out" / "001-test-short"
+    cut.mkdir()
+    (cut / "video.mp4").write_bytes(b"short video")
+    (cut / "cover.png").write_bytes(b"short cover")
+    return episode
+
+
+def test_each_version_carries_its_own_channels(tmp_path):
+    episode, checked = pair_repo(tmp_path), []
+
+    def check(path, root):
+        checked.append(path.parent.name if path.name == "episode.yaml" else path.name)
+        return pass_check(path, root)
+
+    long, cut = (
+        prepare(episode, tmp_path, queue=ApprovedQueue(), check=check, cut=cut)
+        for cut in (False, True)
+    )
+    assert (long.tag, cut.tag) == ("reel/001-test", "reel/001-test-short")
+    assert json.loads(long.manifest)["channels"] == ["tiktok", "facebook", "instagram"]
+    assert json.loads(cut.manifest)["channels"] == ["youtube"]
+    assert json.loads(cut.manifest)["id"] == "001-test-short"
+    assert cut.video.read_bytes() == b"short video" and cut.cover.read_bytes() == b"short cover"
+    assert (cut.title, cut.post) == (long.title, long.post)  # one story, no new words
+    assert checked == ["001-test", "001-test-short"]
+
+
+def test_an_episode_without_a_short_version_has_none_to_release(tmp_path):
+    episode = release_repo(tmp_path)
+    with pytest.raises(ReleaseError, match="no short version"):
+        prepare(episode, tmp_path, queue=ApprovedQueue(), check=pass_check, cut=True)
+
+
+class Hub:
+    """GitHub in memory: `publish` faked, the tags in `broken` fail."""
+
+    def __init__(self, monkeypatch, *broken):
+        self.out, self.broken, self.made = set(), set(broken), []
+        real = prepare
+        monkeypatch.setattr(
+            release, "prepare", lambda *a, **k: real(*a, **{**k, "check": pass_check})
+        )
+        monkeypatch.setattr(release, "publish", self.publish)
+        monkeypatch.setattr(release, "send_copy", lambda plan, root: None)
+
+    def publish(self, plan):
+        if plan.tag in self.out:
+            raise release.AlreadyReleased(f"release {plan.tag} already exists")
+        if plan.tag in self.broken:
+            raise ReleaseError("GitHub release creation failed")
+        self.out.add(plan.tag)
+        self.made.append(plan.tag)
+        return plan.tag
+
+
+@pytest.mark.parametrize("broken", ["reel/001-test", "reel/001-test-short"])
+def test_a_half_done_pair_is_finished_not_repeated(tmp_path, monkeypatch, broken):
+    episode, hub = pair_repo(tmp_path), Hub(monkeypatch, broken)
+    with pytest.raises(ReleaseError, match="creation failed"):
+        release.hand_over(episode, tmp_path, queue=ApprovedQueue())
+    assert len(hub.made) == 1 and broken not in hub.made  # one broken never holds the other
+    hub.broken.clear()
+    out = release.hand_over(episode, tmp_path, queue=ApprovedQueue())
+    assert [version.tag for version in out] == ["reel/001-test", "reel/001-test-short"]
+    assert [version.tag for version in out if version.fresh] == [broken]
+    assert sorted(hub.made) == ["reel/001-test", "reel/001-test-short"]
+
+
+def test_nothing_goes_out_while_one_version_is_not_ready(tmp_path, monkeypatch):
+    episode, hub = pair_repo(tmp_path), Hub(monkeypatch)
+    (tmp_path / "out" / "001-test-short" / "video.mp4").unlink()
+    with pytest.raises(ReleaseError, match="render the episode"):
+        release.hand_over(episode, tmp_path, queue=ApprovedQueue())
+    assert hub.made == []
+
+
+def test_cli_refuses_a_pair_that_is_out(tmp_path, monkeypatch, capsys):
+    pair_repo(tmp_path)
+    hub = Hub(monkeypatch)
+    monkeypatch.setattr(release, "QueueStore", lambda root: ApprovedQueue())
+    command = ["release", "episodes/001-test", "--confirm", "--root", str(tmp_path)]
+    assert main(command) == 0
+    assert capsys.readouterr().out.count("created GitHub release") == 2
+    assert main(command) == 1
+    assert "refusing to publish twice" in capsys.readouterr().err and len(hub.made) == 2
+
+
 class Gh:
     """A fake `gh`: `creates` are the exit codes in turn, `draft` what `view` finds."""
 

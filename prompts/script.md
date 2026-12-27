@@ -18,6 +18,14 @@ The episode:
   viewer would miss or comment with a wink. The last line is his: the sum-up with a wink
   that leads back into the first. Every line of his moves the story or makes it clearer,
   never a retelling of what the heroes just said; the heroes still play the scene.
+- The short version (his word 2026-12-27, spec F10): YouTube gets a reel of 20-30 s made of
+  some of these very lines, TikTok the whole script. Put `short: true` on its lines: line 1
+  (the hook), the last line, and the few between them that make a whole joke by themselves:
+  who wants what, the turn, the payoff. About 40-48 words in all (18-24 s, counted in code),
+  usually 6-8 short lines, at least 2 of them the heroes'. Read the marked lines alone, in a
+  row, as someone who never sees the rest: an answer needs its question, a "він" needs its
+  name, a joke needs its setup. Write the script so that these lines hold together, keep them
+  short, and mark nothing that leans on an unmarked line.
 - `hook`: the first 1-2 seconds, what we see. The first line stops the swipe: a hero
   mid-action, an odd object, a question that begs an answer. No intro, no greeting.
 - Keep the opening line to about 5 spoken words; avoid an address or setup before the odd

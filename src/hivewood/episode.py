@@ -18,7 +18,7 @@ from typing import Any
 import yaml
 
 from hivewood import guests as guests_mod
-from hivewood import new_place
+from hivewood import new_place, short
 
 CAST_PATH = Path("characters/cast.yaml")
 SCENES_PATH = Path("scenes/scenes.yaml")
@@ -168,6 +168,7 @@ def validate(episode: Any, world: World) -> list[str]:
         errors.extend(_validate_line(n, line, world))
     if not errors:
         errors.extend(comings_and_goings(lines))
+        errors.extend(short.problems(episode))
     return errors
 
 

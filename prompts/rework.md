@@ -8,6 +8,11 @@ library, the episode and what to change. Do not read files.
 - Every rule of a new script still holds: one scene, 8-16 hero lines, 65-80 s spoken (140-170
   words in all the lines together at our voices' 2.1 words per second; 62 s is the floor, 82 s the hard limit, `estimate_s` is your estimate), the hook stops the swipe in 1-2 s, the ending
   pays it off and loops, each line's pose one its own hero can take.
+- The short version for YouTube (spec F10): the old one is `short`, the numbers of its lines
+  from 1. In your answer put `short: true` on the lines themselves: line 1, the last line and
+  the few between that make a whole joke of 18-24 s by themselves (about 40-48 words, at least
+  2 lines of the heroes), clear to someone who never sees the rest. An episode written before
+  the short version gets one in the rework.
 - The off-screen narrator (`who: narrator`, spec F32, no `action`, `enter`, `exit`,
   `flavour`): line 1 is his, one short sentence of who, where, what is going on (the hook
   line too); in the middle he speaks as often and as long as the story needs, each line

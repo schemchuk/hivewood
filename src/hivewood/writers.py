@@ -32,7 +32,7 @@ import yaml
 from brain import flavour
 from brain.flavour import FOLK, Line
 
-from hivewood import growth, guests, new_place, places, week
+from hivewood import growth, guests, new_place, places, short, week
 from hivewood.brain import Brain, Job
 from hivewood.episode import EPISODE_FILE, NARRATOR, World, narration, validate
 
@@ -350,7 +350,8 @@ def _episode(
     tag: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     head = {"id": ep_id, "title": answer["title"], "date": date, "source": source} | (tag or {})
-    rest = {k: v for k, v in answer.items() if k != "title" and k not in MOMENT_KEYS}
+    marked = short.numbered(answer)  # T100: its lines for YouTube, by number
+    rest = {k: v for k, v in marked.items() if k != "title" and k not in MOMENT_KEYS}
     return head | rest
 
 
@@ -391,6 +392,7 @@ def _write_job(
             + _instead(root, episode)
             + _guest_voice(root, episode, world)
             + _length(episode, levers)
+            + (short.script_problems(episode) if short.needed(levers.min_s) else [])
         )
 
     folk = flavour.block(sent) + "\n\n" + shares_note(numbers)
@@ -490,10 +492,20 @@ def review(brain: Brain, episode_path: Path) -> dict[str, Any]:
     def check(answer: dict[str, Any]) -> list[str]:
         got = [r["id"] for r in answer["rules"]], [i["id"] for i in answer["items"]]
         want = list(RULES), sorted(weight)
-        return [] if got == want else [f"give rules {want[0]} and items {want[1]} in order"]
+        found = [] if got == want else [f"give rules {want[0]} and items {want[1]} in order"]
+        if cut and "short" not in answer:
+            found.append("give `short`, the mark of the short version")
+        return found
 
-    answer = brain.ask_valid(REVIEW, _task(show(root), model(root), f"The episode:\n{text}"), check)
     episode = yaml.safe_load(text)
+    cut = short.text(episode)
+    task = _task(
+        show(root),
+        model(root),
+        f"The episode:\n{text}",
+        f"Its short version for YouTube, as it is heard:\n{cut}" if cut else "",
+    )
+    answer = brain.ask_valid(REVIEW, task, check)
     local = flavour_problems(episode, flavour.load(brain.data), rules(root))
     verdict = score(answer, weight, bar, local)
     (episode_path.parent / REVIEW_FILE).write_text(
@@ -517,6 +529,8 @@ def score(
     marks = {i["id"]: i["mark"] for i in items}
     broken = [r["id"] for r in rules if not r["ok"]]
     passed = not broken and total >= bar and marks["V1"] > 0 and marks["V3"] > 0
+    cut = answer.get("short")  # T100: a short version nobody can follow is no reel
+    passed = passed and (cut is None or cut["mark"] > 0)
     lost = sorted(items, key=lambda i: weight[i["id"]] - i["points"], reverse=True)
     return {
         "pass": passed,
@@ -526,6 +540,7 @@ def score(
         "weakest": [i["id"] for i in lost if i["mark"] < 2][:3],
         "rubric": FLOW_RUBRIC,
         "flow": dict(answer["flow"]),  # F30: reported next to the total, never part of it
+        **({"short": dict(cut)} if cut else {}),
         "rules": rules,
         "items": items,
     }

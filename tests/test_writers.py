@@ -7,7 +7,7 @@ import pytest
 import yaml
 from brain import flavour
 
-from hivewood import writers
+from hivewood import short, writers
 from hivewood.brain import Brain, BrainError, Run
 from hivewood.cli import build_parser
 from hivewood.episode import validate_path
@@ -312,17 +312,28 @@ def test_no_aims_without_growth_changes(root, data):
     levers["briefs"]["flow"] = ""  # the flow brief (T50) is the one aim set today
     levers["length"] = {"min_s": 62, "max_s": 90}  # the fixture keeps the short reels of old
     (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
-    b, fake = brain(root, data, script_answer(lines=longer(70)))
+    b, fake = brain(root, data, script_answer(narrated=False, lines=longer(70)))
     writers.script(b, IDEA, "001-vudka", DATE)
     assert "Aims for now" not in fake.stdins[0]
 
 
-def longer(seconds):
-    """The answer's lines, its middle one repeated to about `seconds` of speech."""
+def longer(seconds, cut=20):
+    """The answer's lines, its middle one repeated to about `seconds` of speech, those of a
+    short version of about `cut` seconds marked (T100)."""
     lines = script_answer()["lines"]
     while estimate(lines) < seconds:
         lines.insert(1, {"who": "stepan", "ua": "Та я ж кажу, що воно саме так і було."})
-    return lines
+    marked = [line | {"short": True} for line in lines]
+    while estimate([line for line in marked if line.get("short")]) > cut:
+        inner = [n for n, line in enumerate(marked[1:-1], 1) if line.get("short")]
+        if not inner:
+            break
+        del marked[inner[0]]["short"]
+    return marked
+
+
+def unmarked(lines):
+    return [{k: v for k, v in line.items() if k != "short"} for line in lines]
 
 
 @pytest.mark.parametrize("seconds", [30, 100])
@@ -332,11 +343,54 @@ def test_a_script_of_the_wrong_length_goes_back_while_it_is_written(root, data, 
     levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
     levers["length"] = {"min_s": 62, "max_s": 90}
     (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
-    wrong, right = script_answer(lines=longer(seconds)), script_answer(lines=longer(70))
+    wrong, right = (
+        script_answer(narrated=False, lines=longer(seconds)),
+        script_answer(narrated=False, lines=longer(70)),
+    )
     b, fake = brain(root, data, wrong, right)
     path = writers.script(b, IDEA, "001-vudka", DATE)
     assert "length: the lines take about" in fake.stdins[1] and "need 62-82 s" in fake.stdins[1]
-    assert yaml.safe_load(path.read_text("utf-8"))["lines"] == right["lines"]
+    assert yaml.safe_load(path.read_text("utf-8"))["lines"] == unmarked(right["lines"])
+
+
+def long_levers(root):
+    levers = yaml.safe_load((root / "growth.yaml").read_text(encoding="utf-8"))
+    levers["length"] = {"min_s": 62, "max_s": 90}
+    (root / "growth.yaml").write_text(yaml.safe_dump(levers, allow_unicode=True), "utf-8")
+
+
+def test_a_script_keeps_the_numbers_of_its_short_version(root, data):  # T100
+    long_levers(root)
+    b, _ = brain(root, data, script_answer(narrated=False, lines=longer(70)))
+    path = writers.script(b, IDEA, "001-vudka", DATE)
+    episode = yaml.safe_load(path.read_text("utf-8"))
+    assert episode["short"][0] == 1 and episode["short"][-1] == len(episode["lines"])
+    assert 18 <= estimate(short.picked(episode)) <= 24
+    assert not any("short" in line for line in episode["lines"])
+    assert validate_path(path, root) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (unmarked, "no line is marked"),
+        (lambda lines: [unmarked(lines[:1])[0], *lines[1:]], "the hook, must be in it"),
+        (lambda lines: [*lines[:-1], unmarked(lines[-1:])[0]], "the payoff that loops"),
+        (lambda lines: longer(70, cut=10), "need 18-24 s; mark more lines"),
+        (lambda lines: longer(70, cut=35), "need 18-24 s; mark fewer or shorter lines"),
+    ],
+)
+def test_a_bad_short_version_goes_back(root, data, change, why):  # T100
+    long_levers(root)
+    good = longer(70)
+    b, fake = brain(
+        root,
+        data,
+        script_answer(narrated=False, lines=change(good)),
+        script_answer(narrated=False, lines=good),
+    )
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert why in fake.stdins[1]
 
 
 def test_flow_brief_reaches_the_script_and_rework_prompts(root, data):
@@ -514,6 +568,20 @@ def test_review_returns_the_flow_mark_apart_from_the_total(root, data):
     saved = yaml.safe_load((path.parent / "review.yaml").read_text(encoding="utf-8"))
     assert saved["flow"]["mark"] == 0 and saved["rubric"] == "flow/2"
     assert path.read_bytes() == before  # the check never changes a hero's words
+
+
+def test_review_judges_the_short_version_by_itself(root, data):  # T100
+    path = write_episode(root, short=[1, 2, 3, 5])
+    episode = yaml.safe_load(path.read_text("utf-8")) | {"short": [1, 2, 3, 5]}
+    writers._write(root, episode)
+    weak = verdict() | {"short": {"mark": 0, "why": "нема розв'язки"}}
+    b, fake = brain(root, data, verdict(), weak)
+    result = writers.review(b, path)
+    assert "narrator: Так і спить з тих пір." in fake.stdins[0]
+    assert "А корову хто доїтиме?" not in fake.stdins[0].split("Its short version")[1]
+    assert "give `short`" in fake.stdins[1]
+    assert result["pass"] is False and result["short"]["mark"] == 0
+    assert result["total"] == 85  # the whole script's score stays its own
 
 
 def test_review_schema_wants_the_flow_mark():

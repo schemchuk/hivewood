@@ -59,7 +59,8 @@
           "sfx": {"type": "string"},
           "flavour": {"type": "string", "minLength": 1},
           "enter": {"type": "boolean"},
-          "exit": {"type": "boolean"}
+          "exit": {"type": "boolean"},
+          "short": {"type": "boolean"}
         },
         "required": ["who", "ua"],
         "additionalProperties": false

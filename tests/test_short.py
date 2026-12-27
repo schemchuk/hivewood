@@ -16,6 +16,7 @@ from hivewood import beats, builds, eleven, growth, short, timing
 from hivewood import episode as episode_mod
 from hivewood.build import StageError
 from hivewood.check import Result
+from hivewood.cycle import CycleError
 from hivewood.voices import Base, Voice, clip_key, reel_clips
 from test_bot import EPISODE, OWNER, get_state, init_repo
 from test_builds import NOON, Telegram, tap
@@ -273,6 +274,43 @@ def test_a_video_that_fails_its_check_is_never_shown(day, monkeypatch):
     assert (root / "out" / EPISODE / "video.mp4").exists()
     assert "output checks failed: duration" in telegram.messages[-1][1]
     assert get_state(root)["state"] == "building"
+
+
+def test_a_video_whose_check_broke_is_not_kept(day, monkeypatch):
+    root, path, bot, cycle, telegram, make = day
+
+    def broken(path, root_):
+        raise OSError("ffprobe")
+
+    monkeypatch.setattr(hivewood.check, "run", broken)
+    with pytest.raises(CycleError):
+        cycle._build(path, NOON, "assembly")
+    assert cycle._needs_build(path) and not (root / "out" / EPISODE / "video.mp4").exists()
+
+
+def test_a_short_version_of_no_fitting_length_does_not_stop_the_day(day, monkeypatch):
+    root, path, bot, cycle, telegram, make = day
+
+    def fit(version, root_, voice):
+        if version.parent.name == CUT:
+            raise timing.LengthError(["episode lasts 12.0 s, need 16-26 s"])
+        return False
+
+    monkeypatch.setattr(hivewood.timing, "fit", fit)
+    assert cycle._build(path, NOON, "assembly") is True
+    assert make.calls == [(EPISODE, "assembly")]
+    assert not short.marked(path) and not cycle._needs_build(path)
+    assert "короткої версії не буде" in telegram.messages[-1][1]
+
+
+def test_the_new_tempo_is_committed_before_the_render(day, monkeypatch):
+    root, path, bot, cycle, telegram, make = day
+    order = []
+    monkeypatch.setattr(hivewood.timing, "fit", lambda version, *a: version == path)
+    monkeypatch.setattr(cycle, "_commit", lambda paths, message: order.append(message))
+    monkeypatch.setattr(hivewood.build, "make", lambda *a: order.append("make") or make(*a))
+    assert cycle._build(path, NOON, "assembly") is True
+    assert order == [f"tempo of {EPISODE}", "make", "make"]
 
 
 def test_an_interrupted_rework_builds_both_anew(day):

@@ -371,50 +371,83 @@ class DailyCycle:
             raise CycleError(f"new place failed ({type(exc).__name__})") from None
         if drew:
             self._commit([episode_path], f"place of {episode_path.parent.name}")
-        now = now or dt.datetime.now(BERLIN)
+        from hivewood.timing import LengthError
+
+        now, episode_id = now or dt.datetime.now(BERLIN), episode_path.parent.name
         long_video, short_video = self._videos(episode_path)
         if not long_video.is_file():
-            retimed, why, blocked = self._version(episode_path, renderer)
-            if retimed:  # T90: its tempo goes in with the episode
-                self._commit([episode_path], f"tempo of {episode_path.parent.name}")
+            try:
+                if self._fit(episode_path):  # T90: its tempo goes in with the episode at once
+                    self._commit([episode_path], f"tempo of {episode_id}")
+            except LengthError as exc:
+                raise CycleError(f"{episode_id}: {exc}") from None
+            why, blocked = self._render(episode_path, renderer)
             if why:
-                builds.failed(self.bot, episode_path.parent.name, why, blocked, now)
+                builds.failed(self.bot, episode_id, why, blocked, now)
                 return False
         # Written after the long version's tempo is known: both share the voice clips.
         cut = None if short_video.is_file() else short.write(self.root, episode_path)
         if cut is not None:
-            _, why, blocked = self._version(cut, renderer)
+            try:
+                self._fit(cut)
+            except LengthError as exc:
+                self._no_short(episode_path, exc)
+                return True
+            why, blocked = self._render(cut, renderer)
             if why:
-                why = f"коротка версія, {why}"
-                builds.failed(self.bot, episode_path.parent.name, why, blocked, now)
+                builds.failed(self.bot, episode_id, f"коротка версія, {why}", blocked, now)
                 return False
         return True
 
-    def _version(self, path: Path, renderer: str) -> tuple[bool, str, str]:
-        """One version voiced, rendered and checked: whether its tempo changed, why it has no
-        video (empty: it has one) and the line for him when Claude is blocked."""
-        from hivewood.build import make
-        from hivewood.check import run as check
+    def _fit(self, path: Path) -> bool:
+        """Voice one version to its length; True when its tempo changed."""
         from hivewood.timing import LengthError, fit
         from hivewood.voices import run_apart as voices
 
         try:
-            retimed = fit(path, self.root, voices)
-        except LengthError as exc:
-            raise CycleError(f"{path.parent.name}: {exc}") from None
+            return fit(path, self.root, voices)
+        except LengthError:
+            raise
         except Exception as exc:
             raise CycleError(f"build failed ({type(exc).__name__})") from None
+
+    def _render(self, path: Path, renderer: str) -> tuple[str, str]:
+        """Render and check one voiced version: why it has no video (empty: it has one) and
+        the line for him when Claude is blocked. A video that is there has passed its check."""
+        from hivewood.build import OUT, VIDEO, make
+        from hivewood.check import run as check
+
+        made = self.root / OUT / path.parent.name / VIDEO
         try:
             video, failed = make(self.root, path, renderer)
             if video is None:
-                return retimed, str(failed), failed.blocked
+                return str(failed), failed.blocked
             failures = [item.name for item in check(path, self.root) if not item.ok]
         except Exception as exc:
+            made.unlink(missing_ok=True)
             raise CycleError(f"build failed ({type(exc).__name__})") from None
-        if failures:  # it could never be released, so it must not pass for a finished one
-            video.unlink(missing_ok=True)
-            return retimed, "output checks failed: " + ", ".join(failures), ""
-        return retimed, "", ""
+        if failures:
+            made.unlink(missing_ok=True)
+            return "output checks failed: " + ", ".join(failures), ""
+        return "", ""
+
+    def _no_short(self, episode_path: Path, why: Exception) -> None:
+        """No tempo makes the voiced short version 20-30 s long: the finished long one goes to
+        every platform, as before T100, rather than the day stopping."""
+        episode_id = episode_path.parent.name
+        log.warning("%s: no short version: %s", episode_id, why)
+        episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
+        episode.pop(short.KEY, None)
+        text = yaml.safe_dump(episode, allow_unicode=True, sort_keys=False)
+        episode_path.write_text(text, encoding="utf-8")
+        self._commit([episode_path], f"no short version of {episode_id}")
+        said = "її рядки не вкладаються у 20-30 секунд. Довга піде на всі платформи"
+        try:
+            self.bot.telegram.send_message(
+                self.bot.owner_id, f"ℹ️ {episode_id}: короткої версії не буде, {said}."
+            )
+        except TelegramError as exc:
+            log.warning("no short version of %s, not told: %s", episode_id, exc)
 
     def _builds(self, now: dt.datetime) -> None:
         """Every held episode that is due, one at a time: what he tapped for, or assembly again

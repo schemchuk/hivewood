@@ -4,12 +4,24 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T100 merged (#162-#165, his word 2026-12-27, F10, ADR 010):** every reel has two versions
+  of one script: 20-30 s for YouTube (`reel/<id>-short`), 62-90 s for TikTok, Facebook and
+  Instagram (`reel/<id>`). One preview shows both, his one "так" releases both; `stats/`, edits
+  and replies go by the short one; Sunday is told from the short ones. The Sunday release now
+  carries the Ukrainian pair (postpilot would have refused it). Checked on a trial pair of 030
+  (27.8 s, no ElevenLabs credits), not live yet: the first real pair is 031.
+  **Next (acceptance):** on 2026-12-28 at 08:00 the preview of 031 has both parts; after
+  18:00 both releases are out and postpilot took them; on 2027-01-02 the Sunday script fits
+  4-6 min. Seen on the trial: while the narrator speaks of Опанас, the shot shows Степан.
+  ElevenLabs: Hivewood's share has about 1 250 credits left until 2027-01-10, a long reel takes
+  about 1 500 (bed 980, ten sounds): from 031 on reels go with no music, then no new sounds.
+  The account itself has about 27 600 unused; the shares are the producer's (his decision).
+
 - **T101 built (his word 2026-12-27, F17):** the daily report is conclusions from `stats/`
   (`verdict.py`), the weekly note is kept, not sent. Next: his eye on the one of 2026-12-28.
 - **T99 built (his word 2026-12-27):** the week's plan is asked twice and until Wednesday (one
   failure on 2026-12-21 cost the first Sunday episode); copies go to `YouTube/` and `TikTok/` in
-  his send folder. **Next: T100**, two versions of each reel (YouTube 20-30 s, TikTok 62-90 s),
-  before Saturday 2027-01-02: without it the Sunday episode of 2027-01-03 is too long.
+  his send folder.
 
 - **T98 merged (#159, his word 2026-12-26):** a note on the picture keeps the text; a failed
   rework never drops his reel; no `insert` shots, no empty frames, the speaker is seen; fps

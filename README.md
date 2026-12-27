@@ -99,3 +99,8 @@ first-frame cover, labels the media as AI-generated, and refuses an existing rel
 default release time is one hour ahead; override it with `--release-at` and an ISO 8601 offset.
 The command requires `gh` CLI authentication. Only use `--confirm` after Volodymyr's OK for the
 first public Hivewood release. Never put social credentials in Hivewood.
+
+Each reel has two versions of one script ([ADR 010](docs/decisions/010-two-versions-of-a-reel.md)):
+62-90 s for TikTok, Facebook and Instagram (`reel/<id>`) and 20-30 s for YouTube
+(`reel/<id>-short`). `hivewood short <episode>` writes the short one as an episode of its own
+under `work/`; the daily cycle builds both, shows them in one preview and releases both.

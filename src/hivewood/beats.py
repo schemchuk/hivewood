@@ -115,7 +115,16 @@ def task(episode: dict[str, Any], cast: dict[str, str]) -> str:
         "loop": episode.get("loop"),
     }
     body = yaml.safe_dump(parts, allow_unicode=True, sort_keys=False, width=100)
-    return f"Cast (keys):\n{heroes}\n\n---\n\nThe episode:\n{body}\nLines:\n{lines}"
+    note = f"\n\n{SHORT_NOTE}" if episode.get("short_of") else ""
+    return f"Cast (keys):\n{heroes}\n\n---\n\nThe episode:\n{body}\nLines:\n{lines}{note}"
+
+
+# A short version (T100) keeps the long one's `situation`: what its lines leave out stays out.
+SHORT_NOTE = (
+    "This is the short version of a longer episode, 20-30 s: only these lines are heard."
+    " Take from `situation` only what these lines tell; at most two silent actions, the payoff"
+    " among them, and nothing of the scenes left out."
+)
 
 
 def problems(answer: dict[str, Any], episode: dict[str, Any], heroes: set[str]) -> list[str]:

@@ -1447,6 +1447,7 @@ inherits them. A build may take longer and stays within its timeouts.
     **built**
   - **T100b** the build: `<id>-short` under `work/`, the long version's voice clips and music
     bed (no second ElevenLabs bed), a check at 20-30 s; a missing version is built alone.
+    **built**
   - **T100c** one preview with both, two releases, `YouTube/` and `TikTok/` folders. Also the
     Ukrainian pair for a `long` release: postpilot refuses the Sunday episode without it.
   - **T100d** `stats/`, replies and edits by the YouTube release; Sunday from the short versions.

@@ -185,18 +185,35 @@ def check_length(timeline: dict[str, Any], low: float, high: float) -> None:
         raise LengthError([f"episode lasts {seconds:.1f} s, shorter than {low:g} s"])
 
 
+def length_range(episode: dict[str, Any], levers: Any) -> tuple[float, float]:
+    """Seconds the voiced lines may take: the finished video's range without the call to like
+    at its end (`outro`); a short version's (T100) and the Sunday episode's are their own."""
+    from hivewood import outro, short, sunday
+
+    if short.is_short(episode):
+        return short.VOICED
+    low, high = sunday.LENGTH if sunday.is_long(episode) else (levers.min_s, levers.max_s)
+    return low, high - outro.SECONDS
+
+
 def estimate(lines: list[dict[str, Any]]) -> float:
     """Seconds a script will take to say, counted before any voice is made."""
     chars = sum(len(str(line.get("ua") or "").strip()) for line in lines)
     return chars * SECONDS_PER_CHAR + sum(float(line.get("pause") or 0) for line in lines)
 
 
-def fit_tempo(timeline: dict[str, Any], low: float, high: float, now: float = 1.0) -> float | None:
-    """The tempo at which the reel fits `low`..`high` with room for the director's silent
-    shots; None when it fits as it is. LengthError when no tempo in `TEMPO` is enough: then
+def fit_tempo(
+    timeline: dict[str, Any],
+    low: float,
+    high: float,
+    now: float = 1.0,
+    shot_room: float = SHOT_ROOM,
+) -> float | None:
+    """The tempo at which the reel fits `low`..`high` with `shot_room` for the director's
+    silent shots; None when it fits as it is. LengthError when no tempo in `TEMPO` is enough: then
     the script is for him to judge, it is never cut here (his word 2026-12-25)."""
     fps, seconds = timeline["fps"], timeline["duration"] / timeline["fps"]
-    top = high - SHOT_ROOM
+    top = high - shot_room
     if low <= seconds <= top:
         return None
     spoken = sum(line["end"] - line["start"] for line in timeline["lines"]) / fps
@@ -213,7 +230,7 @@ def fit_tempo(timeline: dict[str, Any], low: float, high: float, now: float = 1.
 def fit(episode_path: Path, root: Path, voice: Callable[[Path, Path], object]) -> bool:
     """Voice the episode and lay it out; when it is a little too long or too short, once more at
     the `tempo` that fits, written into `episode.yaml`. True when the file was changed."""
-    from hivewood import growth, outro, sunday
+    from hivewood import growth, short, sunday
     from hivewood.episode import episode_file
 
     file = episode_file(episode_path)
@@ -230,9 +247,9 @@ def fit(episode_path: Path, root: Path, voice: Callable[[Path, Path], object]) -
         episode = yaml.safe_load(file.read_text(encoding="utf-8"))
         if sunday.is_long(episode):
             return False
-    levers = growth.load(root)
-    top, now = levers.max_s - outro.SECONDS, float(episode.get("tempo") or 1.0)
-    tempo = fit_tempo(timeline, levers.min_s, top, now)
+    low, high = length_range(episode, growth.load(root))
+    room = short.SHOT_ROOM if short.is_short(episode) else SHOT_ROOM
+    tempo = fit_tempo(timeline, low, high, float(episode.get("tempo") or 1.0), room)
     if tempo is None:
         return False
     log.info("%s: voiced again at tempo %s", episode["id"], tempo)
@@ -299,8 +316,5 @@ def run(episode_path: Path, root: Path) -> tuple[Path, dict[str, Any]]:
     add_sfx_audio(timeline, root, WORK_DIR / episode["id"] / "sfx")
     path = out_dir / "timeline.json"
     path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    from hivewood import outro, sunday
-
-    low, high = sunday.LENGTH if sunday.is_long(episode) else (levers.min_s, levers.max_s)
-    check_length(timeline, low, high - outro.SECONDS)
+    check_length(timeline, *length_range(episode, levers))
     return path, timeline

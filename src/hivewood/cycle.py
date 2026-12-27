@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from hivewood import builds, locks
+from hivewood import builds, locks, short
 from hivewood.bot import BotController
 from hivewood.episode import EPISODE_FILE, fit_poses
 from hivewood.telegram import TelegramError
@@ -334,21 +334,30 @@ class DailyCycle:
 
     def _needs_build(self, episode_path: Path) -> bool:
         """T59: a reel is built once, not every tick; the video he saw is the one released.
-        Every build runs beats and the director on Claude."""
+        Every build runs beats and the director on Claude. Both versions count (T100)."""
+        videos = self._videos(episode_path)
+        return not all(v.is_file() for v in (videos if short.marked(episode_path) else videos[:1]))
+
+    def _videos(self, episode_path: Path) -> list[Path]:
+        """Where the long version's video goes, and the short one's (T100)."""
         from hivewood.build import OUT, VIDEO
 
-        return not (self.root / OUT / episode_path.parent.name / VIDEO).is_file()
+        name = episode_path.parent.name
+        return [self.root / OUT / n / VIDEO for n in (name, short.version_id(name))]
+
+    def _clear(self, episode_path: Path) -> None:
+        """The next build makes every version anew."""
+        for video in self._videos(episode_path):
+            video.unlink(missing_ok=True)
 
     def _build(
         self, episode_path: Path, now: dt.datetime | None = None, renderer: str | None = None
     ) -> bool:
-        """Voice and render the episode; False when assembly made no video and the episode now
-        waits for him or for the next try (T96). `renderer` defaults to growth.yaml's."""
+        """Voice and render each version of the episode that has no video: the long one, then
+        the short one for YouTube (T100), one at a time. False when one got no video and the
+        episode now waits for him or for the next try (T96), which makes only what is missing.
+        `renderer` defaults to growth.yaml's."""
         from hivewood import growth, new_place
-        from hivewood.build import make
-        from hivewood.check import run as check
-        from hivewood.timing import LengthError, fit
-        from hivewood.voices import run_apart as voices
 
         if renderer is None:
             try:
@@ -362,26 +371,83 @@ class DailyCycle:
             raise CycleError(f"new place failed ({type(exc).__name__})") from None
         if drew:
             self._commit([episode_path], f"place of {episode_path.parent.name}")
-        try:
-            if fit(episode_path, self.root, voices):  # T90: its tempo goes in with the episode
-                self._commit([episode_path], f"tempo of {episode_path.parent.name}")
-        except LengthError as exc:
-            raise CycleError(f"{episode_path.parent.name}: {exc}") from None
-        except Exception as exc:
-            raise CycleError(f"build failed ({type(exc).__name__})") from None
-        try:
-            video, failed = make(self.root, episode_path, renderer)
-            if video is not None:
-                failures = [item.name for item in check(episode_path, self.root) if not item.ok]
-        except Exception as exc:
-            raise CycleError(f"build failed ({type(exc).__name__})") from None
-        if video is None:
-            now = now or dt.datetime.now(BERLIN)
-            builds.failed(self.bot, episode_path.parent.name, str(failed), failed.blocked, now)
-            return False
-        if failures:
-            raise CycleError("output checks failed: " + ", ".join(failures))
+        from hivewood.timing import LengthError
+
+        now, episode_id = now or dt.datetime.now(BERLIN), episode_path.parent.name
+        long_video, short_video = self._videos(episode_path)
+        if not long_video.is_file():
+            try:
+                if self._fit(episode_path):  # T90: its tempo goes in with the episode at once
+                    self._commit([episode_path], f"tempo of {episode_id}")
+            except LengthError as exc:
+                raise CycleError(f"{episode_id}: {exc}") from None
+            why, blocked = self._render(episode_path, renderer)
+            if why:
+                builds.failed(self.bot, episode_id, why, blocked, now)
+                return False
+        # Written after the long version's tempo is known: both share the voice clips.
+        cut = None if short_video.is_file() else short.write(self.root, episode_path)
+        if cut is not None:
+            try:
+                self._fit(cut)
+            except LengthError as exc:
+                self._no_short(episode_path, exc)
+                return True
+            why, blocked = self._render(cut, renderer)
+            if why:
+                builds.failed(self.bot, episode_id, f"коротка версія, {why}", blocked, now)
+                return False
         return True
+
+    def _fit(self, path: Path) -> bool:
+        """Voice one version to its length; True when its tempo changed."""
+        from hivewood.timing import LengthError, fit
+        from hivewood.voices import run_apart as voices
+
+        try:
+            return fit(path, self.root, voices)
+        except LengthError:
+            raise
+        except Exception as exc:
+            raise CycleError(f"build failed ({type(exc).__name__})") from None
+
+    def _render(self, path: Path, renderer: str) -> tuple[str, str]:
+        """Render and check one voiced version: why it has no video (empty: it has one) and
+        the line for him when Claude is blocked. A video that is there has passed its check."""
+        from hivewood.build import OUT, VIDEO, make
+        from hivewood.check import run as check
+
+        made = self.root / OUT / path.parent.name / VIDEO
+        try:
+            video, failed = make(self.root, path, renderer)
+            if video is None:
+                return str(failed), failed.blocked
+            failures = [item.name for item in check(path, self.root) if not item.ok]
+        except Exception as exc:
+            made.unlink(missing_ok=True)
+            raise CycleError(f"build failed ({type(exc).__name__})") from None
+        if failures:
+            made.unlink(missing_ok=True)
+            return "output checks failed: " + ", ".join(failures), ""
+        return "", ""
+
+    def _no_short(self, episode_path: Path, why: Exception) -> None:
+        """No tempo makes the voiced short version 20-30 s long: the finished long one goes to
+        every platform, as before T100, rather than the day stopping."""
+        episode_id = episode_path.parent.name
+        log.warning("%s: no short version: %s", episode_id, why)
+        episode = yaml.safe_load(episode_path.read_text(encoding="utf-8"))
+        episode.pop(short.KEY, None)
+        text = yaml.safe_dump(episode, allow_unicode=True, sort_keys=False)
+        episode_path.write_text(text, encoding="utf-8")
+        self._commit([episode_path], f"no short version of {episode_id}")
+        said = "її рядки не вкладаються у 20-30 секунд. Довга піде на всі платформи"
+        try:
+            self.bot.telegram.send_message(
+                self.bot.owner_id, f"ℹ️ {episode_id}: короткої версії не буде, {said}."
+            )
+        except TelegramError as exc:
+            log.warning("no short version of %s, not told: %s", episode_id, exc)
 
     def _builds(self, now: dt.datetime) -> None:
         """Every held episode that is due, one at a time: what he tapped for, or assembly again
@@ -402,6 +468,10 @@ class DailyCycle:
         from hivewood.build import write_fallback_note
 
         path = self.root / EPISODES_DIR / episode_id / EPISODE_FILE
+        if job.anew:
+            self._clear(path)
+            job.anew = False
+            builds.save(self.root, episode_id, job)
         try:
             # our render only for his tap; else assembly, whatever growth.yaml says by now
             if not self._build(path, now, job.want):
@@ -422,6 +492,7 @@ class DailyCycle:
             if state == "reworking":  # a restart cut it: build what the episode now says
                 episode_id = str(item.get("episode", ""))
                 self.bot.store.count_rework(episode_id)
+                self._clear(self.root / EPISODES_DIR / episode_id / EPISODE_FILE)
                 builds.failed(self.bot, episode_id, "переробка перервалася", "", now)
                 continue
             if state != "rejected":
@@ -490,6 +561,7 @@ class DailyCycle:
             )
             self.bot.preview(episode_path)
             return
+        self._clear(episode_path)  # both versions follow the note
         try:
             built = self._build(episode_path, now)
             self._commit([episode_path, review_path], f"rework {episode_id}")

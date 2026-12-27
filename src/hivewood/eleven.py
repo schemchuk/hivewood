@@ -181,17 +181,7 @@ def entry(root: Path, base: Path, asked: str, sound: Sound) -> dict[str, Any]:
     wav = made(root, sound.id)
     if wav is not None:
         try:
-            side = json.loads(wav.with_name(wav.stem + SIDECAR).read_text(encoding="utf-8"))
-            target = base / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(wav, target)
-            side["credits"] = 0.0
-            if "credits_measured" in side:
-                side["credits_measured"] = False
-            target.with_name(target.stem + SIDECAR).write_text(
-                json.dumps(side, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-            )
-            licence = str(side.get("licence") or PENDING_LICENCE)
+            licence = str(_copy_free(wav, base / rel).get("licence") or PENDING_LICENCE)
         except (OSError, ValueError) as e:  # never a failure: the reel goes without it
             log.warning("%s not copied (%s): the reel goes without it", sound.id, e)
     return {
@@ -202,6 +192,47 @@ def entry(root: Path, base: Path, asked: str, sound: Sound) -> dict[str, Any]:
         "commercial": True,
         "ai_generated": True,
     }
+
+
+def _copy_free(wav: Path, target: Path) -> dict[str, Any]:
+    """A made file and its sidecar copied to `target`; the copy says 0 credits (unmeasured), so
+    the producer counts the call once. Returns the copy's sidecar."""
+    side = json.loads(wav.with_name(wav.stem + SIDECAR).read_text(encoding="utf-8"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(wav, target)
+    side["credits"] = 0.0
+    if "credits_measured" in side:
+        side["credits_measured"] = False
+    target.with_name(target.stem + SIDECAR).write_text(
+        json.dumps(side, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return side
+
+
+def _put_music(assets_yaml: Path, beds: list[dict[str, Any]]) -> None:
+    doc = yaml.safe_load(assets_yaml.read_text(encoding="utf-8"))
+    doc["music"] = beds
+    doc["contract"] = at_least(str(doc.get("contract", "")), 4)
+    assets_yaml.write_text(
+        yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
+    )
+
+
+def share_music(reel: Path, assets_yaml: Path) -> bool:
+    """A short version (T100) plays the music bed of its long one (`reel`, its folder in
+    `out/`) with no call and no credits: assembly takes as much of a bed as the video lasts and
+    fades it out. The long one has none: no music. Never raises."""
+    try:
+        doc = yaml.safe_load((reel / assets_yaml.name).read_text(encoding="utf-8")) or {}
+        beds = doc.get("music") or []
+        for bed in beds:
+            _copy_free(reel / bed["audio"], assets_yaml.parent / bed["audio"])
+        if beds:
+            _put_music(assets_yaml, beds)
+        return bool(beds)
+    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as e:
+        log.warning("%s: its music not taken (%s: %s): no music", reel.name, type(e).__name__, e)
+        return False
 
 
 def add_music(engine: Any, root: Path, plan: Path, assets_yaml: Path) -> bool:
@@ -238,12 +269,7 @@ def add_music(engine: Any, root: Path, plan: Path, assets_yaml: Path) -> bool:
         if not beds:
             log.warning("%s: no music bed made (no key, quota or refused): no music", folder.name)
             return False
-        doc = yaml.safe_load(assets_yaml.read_text(encoding="utf-8"))
-        doc["music"] = beds
-        doc["contract"] = at_least(str(doc.get("contract", "")), 4)
-        assets_yaml.write_text(
-            yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8"
-        )
+        _put_music(assets_yaml, beds)
         return True
     except Exception as e:  # never a failure: the reel goes without music
         log.warning("%s: music bed not made (%s: %s): no music", folder.name, type(e).__name__, e)

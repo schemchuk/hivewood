@@ -168,8 +168,9 @@ def run(episode_path: Path, root: Path) -> list[Result]:
         levers = growth.load(root)
     except growth.GrowthError as e:
         raise CheckError("; ".join(e.problems)) from e
-    from hivewood import sunday
+    from hivewood import short, sunday
 
     if sunday.is_long(episode):  # the Sunday episode (T68): 4-6 minutes, a regular video
         return check(out / "video.mp4", out / "cover.png", sunday.LENGTH, MAX_LONG_VIDEO_BYTES)
-    return check(out / "video.mp4", out / "cover.png", (levers.min_s, levers.max_s))
+    length = short.LENGTH if short.is_short(episode) else (levers.min_s, levers.max_s)  # T100
+    return check(out / "video.mp4", out / "cover.png", length)

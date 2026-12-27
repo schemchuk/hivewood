@@ -281,7 +281,8 @@ def test_a_fake_weeks_build_passes_check_and_releases_as_long(root, data, tmp_pa
 
     release.publish(plan, runner=gh)
     files = [arg.rsplit("/", 1)[-1] for arg in made[1] if arg.startswith("/")]
-    assert "video.mp4" in files and "video_ua.mp4" not in files and "post_ua.txt" not in files
+    # Every account of the project publishes in Ukrainian: without the pair postpilot refuses it.
+    assert {"video.mp4", "video_ua.mp4", "post_ua.txt"} <= set(files)
     assert release.send_copy(plan, root) is None
 
 

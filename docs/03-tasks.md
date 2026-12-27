@@ -1446,10 +1446,12 @@ inherits them. A build may take longer and stays within its timeouts.
     numbers in `short`, counts 18-24 s and the review marks the short version by itself.
     **built**
   - **T100b** the build: `<id>-short` under `work/`, the long version's voice clips and music
-    bed (no second ElevenLabs bed), a check at 20-30 s; a missing version is built alone.
+    bed (no second ElevenLabs bed), its sounds only (T100c), a check at 20-30 s; a missing
+    version is built alone.
     **built**
   - **T100c** one preview with both, two releases, `YouTube/` and `TikTok/` folders. Also the
     Ukrainian pair for a `long` release: postpilot refuses the Sunday episode without it.
+    **built**
   - **T100d** `stats/`, replies and edits by the YouTube release; Sunday from the short versions.
 - **Accept:** one real episode seen by him in both versions and out on both platforms.
 - **Tests:** a `short` without the hook or payoff, or outside 20-30 s, goes back; both releases

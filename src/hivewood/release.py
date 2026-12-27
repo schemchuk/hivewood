@@ -17,6 +17,7 @@ from pathlib import Path
 
 import yaml
 
+from hivewood import short
 from hivewood.bot import QueueStore
 from hivewood.check import CheckError, Result
 from hivewood.check import run as check_episode
@@ -38,11 +39,27 @@ SEND_DIR = "HIVEWOOD_SEND_DIR"
 SEND_SUFFIX = " - Facebook, Instagram.mp4"
 YOUTUBE_DIR, TIKTOK_DIR = "YouTube", "TikTok"  # his folders in it (T99)
 RETRY_PAUSES = (10, 30)  # seconds before the 2nd and 3rd upload (T94)
+# Who gets which version of an episode that has two (T100), by postpilot's logical names: it
+# takes the project's own account of each.
+SHORT_CHANNELS = ("youtube",)
+LONG_CHANNELS = ("tiktok", "facebook", "instagram")
 log = logging.getLogger("hivewood.release")
 
 
 class ReleaseError(RuntimeError):
     """The episode cannot be released safely."""
+
+
+class AlreadyReleased(ReleaseError):
+    """The tag is out: nothing is published twice."""
+
+
+class HalfReleased(ReleaseError):
+    """One version of the pair is out (`tag`), the other failed and is still to come."""
+
+    def __init__(self, tag: str, why: ReleaseError) -> None:
+        self.tag = tag
+        super().__init__(f"{tag} is out, the other version is not: {why}")
 
 
 @dataclass(frozen=True)
@@ -54,6 +71,16 @@ class ReleasePlan:
     cover: Path
     post: bytes
     long: bool = False  # the Sunday episode (T68): a regular YouTube video, YouTube only
+    channels: tuple[str, ...] = ()  # empty: every channel of the project
+
+
+@dataclass(frozen=True)
+class Handed:
+    """One version of an episode that is out: by this run (`fresh`) or by an earlier one."""
+
+    tag: str
+    fresh: bool
+    copy: Path | None = None  # in his send folder
 
 
 def _release_time(value: str | None, now: dt.datetime) -> dt.datetime:
@@ -84,8 +111,10 @@ def prepare(
     now: dt.datetime | None = None,
     queue: QueueStore | None = None,
     check: Callable[[Path, Path], Sequence[Result]] = check_episode,
+    cut: bool = False,
 ) -> ReleasePlan:
-    """Validate an approved episode and describe its exact GitHub release assets."""
+    """Validate an approved episode and describe its exact GitHub release assets. `cut`: those
+    of its short version (T100), approved with the episode and told in its words."""
     root = root.resolve()
     episode_path = episode_path if episode_path.is_absolute() else root / episode_path
     episode_path = episode_path.resolve()
@@ -119,7 +148,13 @@ def prepare(
     if item is None or item.get("state") != "approved":
         raise ReleaseError(f"{episode_id}: approve it in Telegram before release")
 
-    output = root / "out" / episode_id
+    two, version, name = bool(episode.get(short.KEY)), episode_path, episode_id
+    if cut:
+        made = short.write(root, path)
+        if made is None:
+            raise ReleaseError(f"{episode_id}: no short version is marked in it")
+        version, name = made, short.version_id(episode_id)
+    output = root / "out" / name
     video, cover = output / "video.mp4", output / "cover.png"
     long = episode.get("format") == "long"
     limit = MAX_LONG_VIDEO_BYTES if long else MAX_VIDEO_BYTES
@@ -128,7 +163,7 @@ def prepare(
     if video.stat().st_size > limit:
         raise ReleaseError(f"{video}: exceeds the {limit:,}-byte limit")
     try:
-        results = check(episode_path, root)
+        results = check(version, root)
     except (CheckError, OSError, ValueError) as exc:
         raise ReleaseError(f"video check failed: {exc}") from exc
     failures = [result for result in results if not result.ok]
@@ -167,23 +202,27 @@ def prepare(
     manifest = {
         "v": 2,
         "kind": "reel",
-        "id": episode_id,
+        "id": name,
         "release_at": scheduled.isoformat(timespec="seconds"),
         "ai": True,
     }
     if long:
         manifest["format"] = "long"
+    channels = (SHORT_CHANNELS if cut else LONG_CHANNELS) if two else ()
+    if channels:
+        manifest["channels"] = list(channels)
     title = episode.get("title")
     if not isinstance(title, str) or not title.strip() or "\0" in title:
         title = episode_id
     return ReleasePlan(
-        tag=f"reel/{episode_id}",
+        tag=f"reel/{name}",
         title=title,
         manifest=json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
         video=video,
         cover=cover,
         post=post_bytes,
         long=long,
+        channels=channels,
     )
 
 
@@ -228,7 +267,7 @@ def publish(
 ) -> str:
     """Create one regular GitHub release; an existing tag is an idempotent refusal."""
     if _published(plan.tag, runner):
-        raise ReleaseError(f"release {plan.tag} already exists; refusing to publish twice")
+        raise AlreadyReleased(f"release {plan.tag} already exists; refusing to publish twice")
 
     with tempfile.TemporaryDirectory(prefix="hivewood-release-") as temp_name:
         assets = Path(temp_name)
@@ -236,13 +275,10 @@ def publish(
         shutil.copyfile(plan.video, assets / "video.mp4")
         shutil.copyfile(plan.cover, assets / "cover.png")
         (assets / "post_de.txt").write_bytes(plan.post)
-        # The Ukrainian pair for Facebook and Instagram: same video, same text (ADR 028).
-        # A long video goes to YouTube only (postpilot T40), so it carries no pair.
-        ua: list[str] = []
-        if not plan.long:
-            shutil.copyfile(plan.video, assets / "video_ua.mp4")
-            (assets / "post_ua.txt").write_bytes(plan.post)
-            ua = [str(assets / "video_ua.mp4"), str(assets / "post_ua.txt")]
+        # The Ukrainian pair: same video, same text (postpilot ADR 028). Every account of the
+        # project publishes in Ukrainian, so without it nobody takes even a long video.
+        shutil.copyfile(plan.video, assets / "video_ua.mp4")
+        (assets / "post_ua.txt").write_bytes(plan.post)
         # YouTube's title is the episode's title, not postpilot's dated default (T61).
         title = plan.title.strip()
         extra: list[str] = []
@@ -256,7 +292,8 @@ def publish(
             str(assets / "video.mp4"),
             str(assets / "cover.png"),
             str(assets / "post_de.txt"),
-            *ua,
+            str(assets / "video_ua.mp4"),
+            str(assets / "post_ua.txt"),
             *extra,
             "--title",
             plan.title,
@@ -279,6 +316,41 @@ def publish(
     )
 
 
+def hand_over(
+    episode_path: Path,
+    root: Path,
+    *,
+    release_at: str | None = None,
+    now: dt.datetime | None = None,
+    queue: QueueStore | None = None,
+) -> list[Handed]:
+    """Release every version of the episode: the one it always had, then its short one (T100).
+
+    Both are checked before either goes out. One that is out already is left alone and one
+    that fails does not hold the other, so a rerun finishes a half-done pair."""
+    plans = [prepare(episode_path, root, release_at=release_at, now=now, queue=queue)]
+    if short.marked(root / episode_path):
+        plans.append(
+            prepare(episode_path, root, release_at=release_at, now=now, queue=queue, cut=True)
+        )
+    out: list[Handed] = []
+    failed: ReleaseError | None = None
+    for plan in plans:
+        try:
+            tag = publish(plan)
+        except AlreadyReleased:
+            out.append(Handed(plan.tag, fresh=False))
+        except ReleaseError as exc:
+            failed = failed or exc
+        else:
+            out.append(Handed(tag, fresh=True, copy=send_copy(plan, root)))
+    if failed and out:
+        raise HalfReleased(out[0].tag, failed)
+    if failed:
+        raise failed
+    return out
+
+
 def _send_dir(root: Path) -> Path | None:
     value = os.environ.get(SEND_DIR, "")
     env = root / ".env"
@@ -293,10 +365,11 @@ def _send_dir(root: Path) -> Path | None:
 def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
     """Copy the video of a fresh release into his send folder: for Facebook and Instagram
     in the folder itself (T37), and a duplicate of what went to YouTube and to TikTok in a
-    folder of each (T99). A long episode goes to YouTube only.
+    folder of each (T99): of two versions each lies where it went (T100). A long episode goes
+    to YouTube only.
 
     The folder is a machine setting (`HIVEWOOD_SEND_DIR`, environment or .env); unset means
-    no copy. A failed copy is logged and never stops the release. Returns the YouTube copy.
+    no copy. A failed copy is logged and never stops the release. Returns the first copy.
     """
     try:
         folder = _send_dir(root)
@@ -305,8 +378,10 @@ def send_copy(plan: ReleasePlan, root: Path) -> Path | None:
         episode_id = plan.tag.partition("/")[2]
         title = re.sub(r"[/\\\0]", " ", plan.title).strip()
         name = episode_id if title in ("", episode_id) else f"{episode_id} {title}"
-        targets = [folder / YOUTUBE_DIR / f"{name}.mp4"]
-        if not plan.long:
+        targets = []
+        if plan.channels != LONG_CHANNELS:
+            targets.append(folder / YOUTUBE_DIR / f"{name}.mp4")
+        if not plan.long and plan.channels != SHORT_CHANNELS:
             targets += [folder / TIKTOK_DIR / f"{name}.mp4", folder / (name + SEND_SUFFIX)]
         for target in targets:
             target.parent.mkdir(parents=True, exist_ok=True)

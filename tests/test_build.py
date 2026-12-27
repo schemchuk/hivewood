@@ -217,6 +217,24 @@ def test_the_director_may_plan_any_sound(root):  # T76: no list of sounds
     assert args[args.index("direct") + 1] == str((root / "out" / ID / "script.v1.json").resolve())
 
 
+def test_a_short_version_spends_no_elevenlabs_credits(root, monkeypatch):  # T100
+    """Its plan takes only the long version's made sounds, its music is the long one's bed."""
+    long = root / "out" / "001-long"
+    long.mkdir()
+    bought = []
+    monkeypatch.setattr(build, "eleven_sounds", lambda *a: bought.append(a))
+    shots = [{"sound": "Bottle clink"}, {}, {"sound": "never made"}, {"sound": "Стукіт"}]
+    (long / build.PLAN).write_text(json.dumps({"shots": shots}), "utf-8")
+    made_sound(root, "bottle-clink")
+    path = episode(root) / "episode.yaml"
+    path.write_text(yaml.safe_dump({"id": ID, "short_of": "001-long"}), "utf-8")
+    engine = Engine()
+    build.make(root, episode(root), "assembly", lambda: None, engine, own_render([]))
+    args = director_args(root)
+    assert args[args.index("--sounds") + 1] == "bottle-clink"
+    assert [call[0][0] for call in engine.calls] == ["render"] and bought == []
+
+
 def director_args(root):
     return (root / "director-args.txt").read_text().splitlines()
 
@@ -317,7 +335,7 @@ def made_sound(root, sound):
 def planned(monkeypatch, plan_doc):
     """The director's plan is `plan_doc`, written where `direct` would write it."""
 
-    def direct(root_, script, plan, caps, style=None, *rest):
+    def direct(root_, script, plan, caps, style=None, *rest, **_):
         plan.write_text(json.dumps(plan_doc, ensure_ascii=False), "utf-8")
 
     monkeypatch.setattr(build, "direct", direct)

@@ -33,6 +33,11 @@ Option 3.
 ## Consequences
 - Two renders and two director's plans a day, one after the other: about twice the build time
   before the 08:00 preview and twice the `beats` and director runs on the subscription.
+- No more ElevenLabs credits: the short version plays the long one's clips, bed and sounds (the
+  director is given only those already made). The first trial, without that rule, made four
+  new sounds for 200 credits.
+- When no tempo makes the voiced short version 20-30 s long, it is dropped with a message to
+  him and the long one goes everywhere: a day never stops on it.
 - YouTube numbers (`stats/`) describe the short version, so they are read against its plan,
   timeline and length.
 - The Sunday episode tells its moments from the short versions, or it would not fit 4-6 min.

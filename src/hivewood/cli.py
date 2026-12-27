@@ -429,22 +429,24 @@ def run_reply(args: argparse.Namespace) -> int:
 
 
 def run_release(args: argparse.Namespace) -> int:
-    from hivewood.release import ReleaseError, prepare, publish, send_copy
+    from hivewood.release import AlreadyReleased, ReleaseError, hand_over
 
     try:
         if not args.confirm:
             raise ReleaseError(
                 "creating this public GitHub release requires --confirm after Volodymyr's OK"
             )
-        plan = prepare(args.episode, args.root, release_at=args.release_at)
-        tag = publish(plan)
+        out = hand_over(args.episode, args.root, release_at=args.release_at)
+        if not any(version.fresh for version in out):
+            tags = ", ".join(version.tag for version in out)
+            raise AlreadyReleased(f"release {tags} already exists; refusing to publish twice")
     except ReleaseError as exc:
         print(f"hivewood release: {exc}", file=sys.stderr)
         return 1
-    print(f"created GitHub release {tag}")
-    copy = send_copy(plan, args.root)
-    if copy is not None:
-        print(f"copied to {copy}")
+    for version in out:
+        print(f"{'created' if version.fresh else 'already out:'} GitHub release {version.tag}")
+        if version.copy is not None:
+            print(f"copied to {version.copy}")
     return 0
 
 

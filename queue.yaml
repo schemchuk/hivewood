@@ -123,3 +123,5 @@ items:
   state: released
   message_id: 213
   release_tag: reel/030-20261227
+- episode: 031-20261228
+  state: pending

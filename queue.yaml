@@ -124,5 +124,7 @@ items:
   message_id: 213
   release_tag: reel/030-20261227
 - episode: 031-20261228
-  state: approved
+  state: released
   message_id: 217
+  release_tag: reel/031-20261228
+  short_tag: reel/031-20261228-short

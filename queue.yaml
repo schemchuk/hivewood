@@ -129,6 +129,7 @@ items:
   release_tag: reel/031-20261228
   short_tag: reel/031-20261228-short
 - episode: 032-20261229
-  state: building
+  state: pending
   message_id: null
   note_prompt_id: null
+  built_on: '2026-12-29'

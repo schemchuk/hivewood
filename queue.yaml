@@ -128,3 +128,7 @@ items:
   message_id: 217
   release_tag: reel/031-20261228
   short_tag: reel/031-20261228-short
+- episode: 032-20261229
+  state: building
+  message_id: null
+  note_prompt_id: null

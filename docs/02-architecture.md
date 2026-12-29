@@ -22,7 +22,7 @@ cadence and the virality checks. No code is shared by copy without a reason writ
   autopilot buttons)                     Volodymyr + wife)   SVG heroes)  contract)
         │ approve or autopilot
         v
- GitHub release reel/<id> on schemchuk/hivewood ──> postpilot ──> YouTube Shorts, TikTok draft
+ GitHub release reel/<id> on schemchuk/hivewood ──> postpilot ──> YouTube Shorts, TikTok (public, through Buffer)
         │
  YouTube Analytics (own channel) ──> daily report, weekly note ──> next monitor round
 ```

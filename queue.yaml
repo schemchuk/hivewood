@@ -136,5 +136,7 @@ items:
   release_tag: reel/032-20261229
   short_tag: reel/032-20261229-short
 - episode: 033-20261230
-  state: approved
+  state: released
   message_id: 231
+  release_tag: reel/033-20261230
+  short_tag: reel/033-20261230-short

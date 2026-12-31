@@ -141,5 +141,7 @@ items:
   release_tag: reel/033-20261230
   short_tag: reel/033-20261230-short
 - episode: 034-20261231
-  state: approved
+  state: released
   message_id: 237
+  release_tag: reel/034-20261231
+  short_tag: reel/034-20261231-short

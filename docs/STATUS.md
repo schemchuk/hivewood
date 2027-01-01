@@ -4,6 +4,11 @@ Handoff for the next session (updated 2026-12-10).
 
 ## Current handoff (2026-12-11)
 
+- **T104 merged (#169, his word 2027-01-01):** every script prompt shows 12 replies of the heroes
+  of the Енеїда (brain pin 18642a7). Only shown, F33 stays. Bot restarted on it 2027-01-01 13:12.
+  **Next:** the first script with them is 036; after about ten reels count the `folk:` marks
+  (024-035 have none).
+
 - **T103 merged (#167, #168; producer T53, his word 2026-12-27, F31):** no new music for each
   reel. Four melodies (`generated/music/playful-1..4`, the beds of 027-030) play in turn, Sunday
   takes those of its week; new moods are made only from credits left in the last 3 days of the

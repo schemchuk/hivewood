@@ -15,7 +15,7 @@ dependencies = [
     # the canvas of a place (T47, T85: a new place drawn by need is set on it at build time)
     "pillow>=10",
     # Shared Claude runner and his words (ADR 003); private repo, CI reads it with a token.
-    "brain @ git+https://github.com/schemchuk/brain@b6da77d662c6e2883fe238552a2bbc22fab0774e",
+    "brain @ git+https://github.com/schemchuk/brain@18642a709910a941b81ab5a5390e02f6ab16d247",
 ]
 
 [project.optional-dependencies]

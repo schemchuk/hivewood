@@ -174,6 +174,29 @@ def test_folk_block_drops_mat_and_marks_quoted_as_manner(data):
     assert Q1 not in block and "«Чужа гумореска про кума»" in block
 
 
+def test_the_writer_sees_replies_of_the_eneida_with_who_says_them(root, data):
+    """T104: they are filed as humour and never reached the prompt."""
+    for n in range(20):
+        key = f"01K00000000000000000000{n:03}"
+        entry(
+            data / "folk" / "humour",
+            key,
+            id=key,
+            kind="humour",
+            text=f"Гей ти, стариганю {n}!",
+            meaning="Лає старого.",
+            rude="none",
+            rights="public-domain",
+            source={"title": "Енеїда"},
+            tags=[],
+        )
+        path = data / "folk" / "humour" / f"{key}.md"
+        path.write_text(path.read_text("utf-8") + "Хто каже: Еней до Зевса.\n", "utf-8")
+    b, fake = brain(root, data, script_answer())
+    writers.script(b, IDEA, "001-vudka", DATE)
+    assert fake.stdins[0].count("| Еней до Зевса. Лає старого.") == writers.PICK.replies == 12
+
+
 # --- ideas ------------------------------------------------------------------------------
 
 

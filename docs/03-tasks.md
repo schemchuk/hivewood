@@ -1496,3 +1496,15 @@ inherits them. A build may take longer and stays within its timeouts.
 - **Accept:** reel 031 plays `playful-1` with no music credits spent; the Sunday episode of
   2027-01-03 plays the melodies of its week.
 - **Tests:** `test_melodies.py`, `test_leftover.py`, `test_eleven.py`, `test_short.py`.
+
+### T104 — The writer sees the heroes of the Енеїда (his word 2027-01-01) · size S · **built**
+
+- **Why:** he asked why Котляревський's lines are never used. The 130 lines lie in the brain's
+  folk library since 2026-12-20, but `pick` took them for anecdotes, so hardly one reached a
+  prompt; and since T79 no folk line is asked for, so 024-035 have none from any source.
+- **Change:** the pinned brain moves from b6da77d to 18642a7 (its T25): 12 replies of heroes in
+  every script, rework and Sunday prompt, with who says each to whom and when. His choice: they
+  are only shown, F33 stays, a reel without one passes.
+- **Look back** after about ten reels (036-045): how many carry `folk:` marks. Still none: ask
+  him again whether a reel should hold one.
+- **Tests:** `test_writers.py`.

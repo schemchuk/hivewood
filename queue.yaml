@@ -145,3 +145,5 @@ items:
   message_id: 237
   release_tag: reel/034-20261231
   short_tag: reel/034-20261231-short
+- episode: 035-20270101
+  state: pending

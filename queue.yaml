@@ -151,7 +151,7 @@ items:
   release_tag: reel/035-20270101
   short_tag: reel/035-20270101-short
 - episode: 036-20270102
-  state: pending
+  state: approved
   message_id: 245
   note_prompt_id: null
   built_on: '2027-01-02'

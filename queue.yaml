@@ -150,3 +150,7 @@ items:
   message_id: 241
   release_tag: reel/035-20270101
   short_tag: reel/035-20270101-short
+- episode: 036-20270102
+  state: building
+  message_id: null
+  note_prompt_id: null

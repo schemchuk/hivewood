@@ -1,0 +1,371 @@
+id: 037-20270103
+title: Хто п'є Пилипів мед? Новорічне слідство в Плітківцях
+date: 2027-01-03
+source: week:2026-W53
+format: long
+week: 2026-W53
+political: true
+scene: wintering-cellar
+hook: 'Тьмяний зимівник, бочка меду на підлогових вагах, двері на замку. Оповідач:
+  «Плітківці, кінець року. У Пилиповому зимівнику бочка меду на ярмарок, а двері на
+  замку». Стрілка ваг повзе вниз, і звучить питання тижня: хто п''є мед крізь замкнені
+  двері?'
+loop: 'На початку ваги під бочкою показують мінус. В останньому кадрі Пилип знову
+  ставить ту саму бочку на ті самі ваги, і стрілка вперше йде вгору: плюс три. Вулик
+  почав віддавати борг, тож історію можна дивитися з початку.'
+post: 'У Плітківцях останній тиждень року, і в Пилиповому зимівнику щоночі худне бочка
+  новорічного меду. Двері замкнені, замок «розумний», а ваги щоранку показують мінус
+  три.
+
+
+  Пасічник допитує сонного Медунка. Бзинька підозріло мовчить про ситий вулик. Опанас
+  зі Степаном збирають апарат «Медовуха 2027», тільки меду до нього нема. Одарка за
+  один ранок біля криниці «розкриває» справу і вже ділить мед, якого ще ніхто не знайшов.
+  Степан ловить злодія детектором брехні з чайника, а дід Гриць Якович скликає всіх
+  у неділю до зимівника: «бочка сама скаже».
+
+
+  Уся історія тижня в одному фільмі: хто що хотів, хто що ховав і хто насправді пив
+  мед. Спойлер: злодієм виявився найрозумніший у зимівнику.
+
+
+  Щодня новий короткий ролик із Плітківців, а в неділю ціла історія тижня. Підписуйтеся,
+  щоб знати, чим скінчиться наступне слідство.
+
+
+  Мультфільм зроблено за допомогою штучного інтелекту (анімація, голоси, музика).
+  Усі герої та події вигадані.
+
+
+  #Плітківці #мультфільм #українськийгумор #село #пасічник #медовуха #Новийрік'
+estimate_s: 322.2
+parts:
+- kind: opening
+  title: Бочка на рахунку
+  scene: wintering-cellar
+  what: 'Пилип стереже новорічну бочку, а вона щоночі легшає: звучить питання тижня.'
+  start: 0
+  count: 4
+- kind: moment
+  title: Бочка на дієті
+  scene: wintering-cellar
+  moment: 1
+  reel: 031-20261228-short
+  start: 4
+  count: 5
+- kind: bridge
+  title: Вулик співає колядки
+  scene: apiary
+  what: Пилип обирає першим підозрюваним ведмедя, а Бзинька відводить його подалі
+    від надто ситого вулика.
+  start: 9
+  count: 6
+- kind: moment
+  title: Очна ставка з бочкою
+  scene: den
+  moment: 2
+  reel: 032-20261229-short
+  start: 15
+  count: 7
+- kind: bridge
+  title: Пошта від пасічника
+  scene: fence-morning
+  what: Сірий приносить звістку, що меду за роботу не буде, а Опанас просить Степана
+    мовчати про годівницю.
+  start: 22
+  count: 4
+- kind: moment
+  title: Медовуха, яку можна гризти
+  scene: garage
+  moment: 3
+  reel: 033-20261230-short
+  start: 26
+  count: 6
+- kind: bridge
+  title: Вигідна пропозиція
+  scene: fence-golden-evening
+  what: Чорт доносить Одарці про чоловічу медовуху, і вона з заздрощів вирішує пустити
+    чутку.
+  start: 32
+  count: 4
+- kind: moment
+  title: Справу розкрито до сніданку
+  scene: well-morning
+  moment: 4
+  reel: 034-20261231-short
+  start: 36
+  count: 7
+- kind: bridge
+  title: Чайник проти чуток
+  scene: forge
+  what: Пилип приносить друзям Одарчину версію, і Степан пропонує перевірити всіх
+    своїм детектором.
+  start: 43
+  count: 5
+- kind: moment
+  title: Чайник не бреше, бреше бджола
+  scene: apiary
+  moment: 5
+  reel: 035-20270101-short
+  start: 48
+  count: 5
+- kind: bridge
+  title: Суд у шинку
+  scene: tavern
+  what: Бзинька показала на Опанаса, той валить на Степана, а дід Гриць Якович скликає
+    всіх до зимівника.
+  start: 53
+  count: 4
+- kind: moment
+  title: Борошно як аргумент
+  scene: hata-golden-evening
+  moment: 6
+  reel: 036-20270102-short
+  start: 57
+  count: 7
+- kind: bridge
+  title: Годівниця без гальм
+  scene: wintering-cellar
+  what: 'У неділю в зимівнику знаходиться злодій: годівниця без гальм перекачує мед
+    у вулик, і Бзинька зізнається.'
+  start: 64
+  count: 5
+- kind: finale
+  title: Відро, що саме стало медовухою
+  scene: wintering-cellar
+  what: Одарка забирає мед, але забуте Степанове відро саме перебродило на медовуху,
+    а бочка вперше важчає.
+  start: 69
+  count: 6
+lines:
+- who: narrator
+  ua: Плітківці, кінець року. У Пилиповому зимівнику бочка меду на ярмарок, а двері
+    на замку.
+- who: pylyp
+  ua: До ярмарку кожна ложка на рахунку. Зв'язок з бджолами по вай-фаю, все під контролем!
+  action: point
+  flavour: his
+- who: bzynka
+  ua: Під контролем у тебе тільки ваги.
+  action: talking
+- who: narrator
+  ua: А щоночі бочка легшає. Хто п'є мед крізь замкнені двері?
+  sfx: old floor scale creaks
+  pause: 0.5
+- who: narrator
+  ua: У зимівнику худне Пилипова бочка.
+- who: pylyp
+  ua: Мінус три. Знову. Хтось п'є бочку крізь замкнені двері.
+  action: talking
+  sfx: scale needle creaks down
+- who: pylyp
+  ua: Замок у мене розумний, а ваги прості. Брешуть ваги!
+  action: point
+- who: bzynka
+  ua: Злодій у тебе, Пилипе, розумніший за замок. І за тебе.
+  action: laugh
+- who: narrator
+  ua: Бджоли в двері не ходять. А вранці на вагах два замки. І знову мінус три.
+  pause: 0.6
+- who: narrator
+  ua: Пасіка. Пилип шукає злодія з лапами.
+  sfx: a hedgehog snorts and rustles in the snow
+- who: pylyp
+  ua: Хто меду хоче навіть уві сні? Медунко!
+  action: point
+- who: bzynka
+  ua: Точно Медунко! Летімо до барлогу, тільки подалі від вулика.
+  action: talking
+- who: pylyp
+  ua: А чого вулик узимку гуде, як ярмарок?
+  action: shrug
+  sfx: a beehive hums loudly
+- who: bzynka
+  ua: Колядки співають. Летімо!
+  action: shrug
+- who: narrator
+  ua: Вулик підозріло ситий. І домовився мовчати.
+- who: narrator
+  ua: Пасічник привів бочку на допит.
+- who: pylyp
+  ua: Медунку! Впізнаєш потерпілу?
+  action: point
+  sfx: heavy barrel thuds on frozen ground
+- who: medunko
+  ua: Пилипе, а бочка пахне не ведмедем. Пахне... бджілкою.
+  action: point
+  sfx: long bear sniff
+- who: bzynka
+  ua: Пилипе, нам пора, тут холодно!
+  action: talking
+- who: pylyp
+  ua: Холодно? А чого лапки в меду?
+  action: point
+- who: bzynka
+  ua: Нічого не знаю! Я з листопада сплю!
+  action: shrug
+- who: narrator
+  ua: Ведмідь знову спить, а завтра Пилип притягне на допит уже Бзиньку.
+- who: narrator
+  ua: Ведмедя виправдало хропіння. А Сірий несе Степанові пошту від пасічника.
+- who: siryi
+  ua: 'Степане, пише Пилип: меду за годівницю не буде, поки злодія не знайде.'
+  action: talking
+  sfx: paper rustles
+- who: opanas
+  ua: Куме Степане, про годівницю ні слова. Все враховано могутнім ураганом.
+  action: talking
+  flavour: his
+- who: stepan
+  ua: Та я ж лише гальма зняв, куме Опанасе. І ще щось підставив... забув що.
+  action: shrug
+- who: narrator
+  ua: У гаражі медовуха без меду.
+- who: opanas
+  ua: Куме Степане, а де ж мед?
+  action: point
+- who: stepan
+  ua: Пилип не віддав, мед у нього зник.
+  action: shrug
+- who: narrator
+  ua: Замість меду ромашка й цукор. Апарат пихнув твердими грудками.
+  pause: 0.5
+  sfx: machine wheezes and spits clattering lumps
+- who: opanas
+  ua: Тпру, куме Степане. Це ж медовуха нового покоління!
+  action: laugh
+  sfx: loud crunch
+- who: narrator
+  ua: Гуп! Бажали з пляшки медовуху, а знову порожній глечик.
+  sfx: heavy thud, then bubbling
+- who: narrator
+  ua: Увечері до Одарчиного тину приходить той, хто все знає першим.
+- who: chort
+  ua: Одарко, твій Опанас медовуху на всю компанію варить. А мед пропав.
+  action: talking
+- who: odarka
+  ua: А я з пирогами сама? Завтра біля криниці все село знатиме, хто винен.
+  action: point
+- who: hnidko
+  ua: Знову ці двоє. Збіг.
+  action: talking
+  pause: 0.5
+- who: narrator
+  ua: Біля криниці — місце злочину.
+  sfx: rope snaps taut
+- who: odarka
+  ua: Пилипе, справу розкрито. Ще до сніданку!
+  action: point
+- who: pylyp
+  ua: Я ж іще не сказав, що пропало!
+  action: shrug
+- who: odarka
+  ua: Як мед знайду — половина моя, на медівник!
+  action: talking
+- who: bzynka
+  ua: Пилипе, а як мед знайде не вона?
+  action: talking
+- who: pylyp
+  ua: 'Так і задумано: в договорі — «який знайде Одарка».'
+  action: laugh
+- who: narrator
+  ua: Злодія не знайдено, а справу знову розкрито — до сніданку.
+- who: narrator
+  ua: Пилип несе Одарчину версію в кузню.
+  sfx: a hammer rings on an anvil
+- who: pylyp
+  ua: Хлопці, Одарка каже, мед випили ви. Дуже голосно каже.
+  action: talking
+- who: opanas
+  ua: Пилипе, якби ми пили твій мед, то мали б медовуху, а не грудки.
+  action: shrug
+- who: stepan
+  ua: Маю детектор з чайника. Перевіримо всіх, навіть бджіл.
+  action: point
+- who: narrator
+  ua: Про годівницю обоє мовчать.
+- who: narrator
+  ua: На Пилиповій пасіці зник мед, і Степан ловить злодія чайником-детектором.
+- who: pylyp
+  ua: Сідай на дріт, Бзинько. Ти пила мій мед?
+  action: point
+- who: bzynka
+  ua: Та ні, що ви!
+  action: shrug
+  sfx: kettle whistles wildly, bulb buzzes
+- who: bzynka
+  ua: Ой, зізнаюся! Пилипе, це Опанас мені в годівниці дверцята зробив!
+  action: talking
+- who: narrator
+  ua: Злодійка знайшлася, а майстер дверцят знову сідає під чайник.
+- who: narrator
+  ua: Увечері в шинку суд над Опанасом.
+- who: opanas
+  ua: Пилипе, ідеї в мене шикуються у черзі, а руками робив кум Степан.
+  action: shrug
+  flavour: his
+- who: stepan
+  ua: Я лише гальма зняв, щоб швидше годувала!
+  action: talking
+- who: hryts
+  ua: Швидше годувала? А кого, як бджоли сплять? У неділю всі до зимівника, бочка
+    сама скаже.
+  action: point
+  pause: 0.5
+- who: narrator
+  ua: Одарка принесла мішок аргументів.
+- who: odarka
+  ua: 'Борошно куплене. Тепер, чоловіки, ваша черга: мед на медівник до суботи.'
+  action: talking
+  sfx: heavy flour sack thuds on a table, puff of dust
+- who: odarka
+  ua: Тоді ніякої медовухи аж до весни.
+  action: point
+- who: stepan
+  ua: Кумо Одарко, ми на хвилинку, до Пилипа по ключ.
+  action: talking
+- who: odarka
+  ua: А ключ від чого?
+  action: talking
+- who: opanas
+  ua: Від твого медівника, Одарко.
+  action: point
+- who: narrator
+  ua: 'А Одарка гепає мішком: аргументів у неї ще п''ять кіло.'
+  sfx: flour sack thuds, puff of dust
+- who: narrator
+  ua: Неділя. Зимівник. З кутка тихо дзюркоче.
+  sfx: honey gurgles softly through a tube
+- who: stepan
+  ua: Ось моя годівниця без гальм! Качає мед із бочки просто у вулик.
+  action: point
+- who: bzynka
+  ua: Зізнаюся, Пилипе. Вулик ситий, як ведмідь восени, і ми домовилися мовчати.
+  action: talking
+- who: pylyp
+  ua: Добре, Бзинько, ти розумніша за мій винахід. Тільки нікому не кажи.
+  action: shrug
+- who: narrator
+  ua: Медунко спить далі, тепер уже виправданий.
+- who: odarka
+  ua: Мед знайшовся? Решта моя, на медівник. Мука ж куплена!
+  action: point
+- who: opanas
+  ua: Знову без медовухи, куме Степане.
+  action: shrug
+- who: stepan
+  ua: А відро? Я ж під годівницю відро підставив, а воно в теплі само перебродило!
+  action: laugh
+  sfx: a bucket lid pops
+- who: opanas
+  ua: 'Справжня дружба, куме Степане: ще не розказав про біду, а вже налито.'
+  action: laugh
+  flavour: his
+- who: pylyp
+  ua: 'А бджолам я борг записав: навесні віддадуть із відсотками.'
+  action: talking
+- who: narrator
+  ua: 'Пилип ставить бочку на ваги: плюс три. Кожен щось ховав, і кожен щось знайшов.
+    А злодієм виявився винахід.'
+  sfx: old floor scale creaks
+  pause: 0.5
